@@ -49,4 +49,17 @@ Freigegeben bleibt `pw.solanum_lycopersicum.wachstum.ec` mit 1.2 bis 1.4 mS/cm (
 | 2.1 | Nicht empfohlen (am Umsetztag keine gemeinsame EC, später EC 1.5 bis 1.6 schmaler als 0.3; Pak Choi «zu hoch», wird nicht geschnitten; Entscheid 0035) |
 | 3.1 | Nicht empfohlen (Nüsslisalat «zu hoch», wird nicht geschnitten) |
 
-Mit diesen Antworten sind alle Konflikte und Klasse-D-Werte von W0 entschieden. Die Gesamtfreigabe nach Konzept 9.5 Schritt 5 hält der Lead im Issue #292 fest (Entscheid 0018). Der scharfe Seed in die Produktion bleibt Tims direkter Auftrag (Entscheid 0017).
+## Nachbesserung nach dem Urteil des Prüfers (Runde 1, Befund 1)
+
+Drei ältere Konflikte zu Lichtstunden trugen noch Kandidaten im Status `geprueft` ohne Entscheid. Der Lead hat sie am 28.11.2026 nach Entscheid 0018 entschieden (`scripts/w0/lead_entscheide_entscheid_0036_nachbesserung.py`). Keiner wird gewählt, es entsteht keine freigegebene Zeile, `freigegeben/` bleibt unverändert. Lichtstunden sind in diesen Phasen keine Pflichtgrösse (R1.4); die Passung führt «Licht und Schossen» (P4) dort weiter als nicht geprüft.
+
+| Konflikt | Kandidat | Wert | Quelle (Klasse) | Entscheid |
+|---|---|---|---|---|
+| K-basilikum-09 | `pw.ocimum_basilicum.anzucht.licht_h#1` | 16 h | frontiers-basilikum-cea-2021 (A) | verworfen: Einzelwert als Versuchsbedingung der Wachstumskammer, keine Empfehlung und kein Bereich (wie K-spinat-07, K-salat-06) |
+| K-petersilie-04 | `pw.petroselinum_crispum.wachstum.licht_h#1` | 16 h | isu-ph-kraeuter-2025 (B1) | verworfen: Einzelwert als Versuchseinstellung (Tagverlängerung im Gewächshaus) |
+| K-petersilie-04 | `pw.petroselinum_crispum.wachstum.licht_h#3` | 14 bis Ziel 18 h | forkfarms-herb-guide-2025 (B2) | verworfen: Sammelangabe für alle Kräuter ohne Höchstwert; dieselbe Angabe ist für Schnittlauch nicht gewählt (K-schnittlauch-02) |
+| K-petersilie-09 | `pw.petroselinum_crispum.keimung.licht_h#1` | 10 h | vt-spes-466-2023 (B1) | verworfen: Einzelwert der Beleuchtung im Laborversuch; die Keimart «licht» bleibt freigegeben (K-petersilie-07) |
+
+Danach trägt kein Kandidat mit Konflikt-ID mehr den Status `geprueft`.
+
+Mit Tims Antworten und diesen drei Lead-Entscheiden sind alle Konflikte und Klasse-D-Werte von W0 entschieden. Die Gesamtfreigabe nach Konzept 9.5 Schritt 5 hält der Lead im Issue #292 fest (Entscheid 0018). Der scharfe Seed in die Produktion bleibt Tims direkter Auftrag (Entscheid 0017).
