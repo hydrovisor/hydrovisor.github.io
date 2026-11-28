@@ -451,3 +451,61 @@ Hinweise für den Lead:
 ### Nur im Browser lesbar
 
 Keine Quelle dieser Gruppe.
+
+## Runde 16 (Issue #295, 28.11.2026): Nüsslisalat, Anzucht und Wachstum
+
+Gesucht: `pw.valerianella_locusta.anzucht.bbch`, `.anzucht.wechselmerkmal`, `.wachstum.bbch`, `.wachstum.wassertemp` (Ebene Art).
+
+### Suchweg
+
+- BBCH-Monografie 2001 (PDF S. 122 bis 123) neu gelesen: Skala Leaf vegetables not forming heads, Stadien 10 bis 19, 33 bis 39 (Fussnote 1, Rosette) und 41 bis 49.
+- Freigegebene Quellen des Nüsslisalats durchgesehen: Plants 12(7) 1454 (Volltext über Europe PMC, PMC10097257, weil mdpi.com mit 403 sperrt), Plants 10(12) 2733 (PMC8706042), Acta Hort 242 (Abstract), Bucket Hydroponics (Blog), Johnny's Key Growing Information.
+- Websuche «mâche hydroponic transplant true leaves», «Valerianella locusta seedlings transplanted floating leaf stage», «Feldsalat Jungpflanzen Presstopf Blattstadium», «lamb's lettuce nutrient solution temperature».
+- Literaturverweise in Plants 12(7) 1454 verfolgt: Ref. 25 HortScience 46(12) 1619 (Wurzeltemperatur, Floating) und Ref. 26 Applied Thermal Engineering 73 (2014).
+- Hort. J. 85(2) MI-R01 (Übersicht Floating, Babyleaf) nach Temperaturangaben durchsucht; Acta Hort 644 und 1377 (Abstracts) durchgesehen.
+
+### Ergebnis
+
+| Kandidat | Wert | Quelle | Klasse | Datei |
+|---|---|---|---|---|
+| `pw.valerianella_locusta.anzucht.bbch#1` | 10 bis 14 | bbch-monografie-2001 (Ende nach USU) | B1 | profilwert |
+| `pw.valerianella_locusta.anzucht.bbch#2` | 10 bis 14 | usu-lambs-lettuce-2022 (Beginn nach Monografie) | B1 | profilwert |
+| `pw.valerianella_locusta.anzucht.wechselmerkmal#1` | «Hat der Sämling vier bis sechs ausgewachsene Blätter und ein gut entwickeltes Wurzelsystem?» | usu-lambs-lettuce-2022 | B1 | profilwert |
+| `pw.valerianella_locusta.wachstum.bbch#1` | 15 bis 49 | bbch-monografie-2001 | B1 | profilwert |
+| `pw.valerianella_locusta.wachstum.bbch#2` | 3–4, 4–6 bzw. 7–8 Blattpaare | plants-valerianella-salinity-2023 (Literaturangabe) | A | profilwert_offen |
+| `pw.valerianella_locusta.wachstum.bbch#3` | 8 bis 10 Blätter | buckethydroponics-mache-2016 | C | profilwert_offen |
+| `pw.valerianella_locusta.wachstum.wassertemp#1` | 20 °C (beste von 15, 20, 25) | hortsci-valerianella-wurzeltemperatur-2011 | A | profilwert_offen |
+| `pw.valerianella_locusta.wachstum.wassertemp#2` | über 25 °C schädlich | plants-valerianella-salinity-2023 (Literaturangabe) | A | profilwert_offen |
+
+Hinweise für die Prüfung:
+
+- Ende der Anzucht 14: USU nennt «4–6 mature leaves» beim Umsetzen; 14 ist die untere Grenze (wie Salat: «three to four true leaves» ergab 13). Liest der Lead die obere Grenze, wäre das Ende 16. Die USU-Quelle beschreibt Jungpflanzen für das Freiland (Annahme 2 lässt sie für BBCH und Wechselmerkmal zu); eine hydroponische Quelle zum Zustand beim Umsetzen wurde nicht gefunden (Plants 12(7) 1454 nennt nur «After 22 days»).
+- Ende des Wachstums 49 folgt der Lösung beim Salat (ganze Pflanze bei typischer Blattmasse); die Erntezustände des Nüsslisalats stehen nur als Blattpaare (Plants, Literaturangabe aus Acta Hort 467) oder Blattzahl (Bucket, vom Autor nur gelesen) in `profilwert_offen.csv`. Johnny's und USU nennen für die Ernte nur die Höhe («when 2–3" tall»), die keinem Code entspricht; keine Zeile.
+- Wassertemperatur: HortScience 2011 ist ein Versuch im Floating-System (belüftet, Lösung wöchentlich erneuert) mit drei Stufen; 20 °C war die beste, 15 °C ergab wenig Wachstum, 25 °C Stress. Wörtlich belegt ist nur der Einzelwert; ein Bereich steht nicht in der Quelle. Umgebung im Abstract nicht genannt (nur Lufttemperatur konstant 20 °C), daher `andere`.
+
+### Verworfen
+
+| Quelle | Grund |
+|---|---|
+| Plants 10(12) 2733 (Selen) | Umsetzen nach 14 Tagen ohne Blattzahl; Ernte nur in Tagen ab Saat (38, 52, 66); keine Lösungstemperatur |
+| Hort. J. 85(2) MI-R01 | Lösungstemperatur gemessen, aber kein Wert für Nüsslisalat genannt |
+| Acta Hort 644 (Floating, Nüsslisalat), Acta Hort 1377 (Gaswechsel) | Abstracts ohne Lösungstemperatur und ohne Blattstadium |
+| Applied Thermal Engineering 73 (2014), Temperaturregelung im Floating | Elsevier, geschlossen; Abstract bei Semantic Scholar vom Verlag ausgeblendet; nicht gelesen |
+| Cornell GPN Leafy Greens 2016 | «three to four true leaves» gilt für Kopfsalat, nicht übertragbar |
+| scaleandstem.pages.dev (Mâche) | Seite ohne erkennbare Quelle, vermutlich KI-Text |
+| UC Master Gardener Sonoma und Santa Clara (Mâche), merge.epicgardening.com (Mâche) | HTTP 403; zudem nicht hydroponisch (für Wechselmerkmal nach Annahme 2 zulässig, aber USU deckt die Frage ab) |
+| FiBL Merkblatt Gemüsejungpflanzen, Gartenakademie RLP | kein Blattstadium für Feldsalat (Feldsalat dort Direktsaat) |
+
+### Lückenliste Runde 16 (Klasse D)
+
+| Art | Phase | Grösse | Stand |
+|---|---|---|---|
+| valerianella_locusta | wachstum | wassertemp | kein Bereich min bis max aus einer Hydroponik-Quelle; nur Einzelwert 20 °C (A) und Obergrenze 25 °C (Literaturangabe), beide in `profilwert_offen.csv` |
+| valerianella_locusta | anzucht | bbch, wechselmerkmal | keine hydroponische Quelle zum Zustand beim Umsetzen; nur USU (Freiland-Jungpflanzen) |
+| valerianella_locusta | wachstum | bbch (Ende) | keine Quelle, die den Erntezustand als BBCH-Code oder Zahl entfalteter Laubblätter nennt; Blattpaare und Blattzahl nur in `profilwert_offen.csv` |
+
+### Gesperrt (Lesekopie durch den Koordinator)
+
+- https://journals.ashs.org/hortsci/view/journals/hortsci/46/12/article-p1619.xml (HortScience 46(12) 1619, Volltext; WebFetch 403, curl liefert nur die JavaScript-Hülle; PDF-Link `https://journals.ashs.org/downloadpdf/journals/hortsci/46/12/article-p1619.pdf` ebenso). Abstract wörtlich über `api.semanticscholar.org` gelesen.
+- https://www.mdpi.com/2223-7747/12/7/1454/htm (403; Volltext über Europe PMC PMC10097257 gelesen).
+- https://air.uniud.it/handle/11390/881103 (Repositorium der Universität Udine zu HortScience 2011, Cloudflare-Prüfung).
