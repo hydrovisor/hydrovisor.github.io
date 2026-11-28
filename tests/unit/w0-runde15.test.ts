@@ -133,6 +133,14 @@ const ENTSCHEID_0036 = [
   'ak.allium_schoenoprasum.dauerkultur_blatt.entspitzen',
 ];
 
+/**
+ * W0 Runde 16 (#295, gleiches Datum 2026-11-28, eigener Test w0-runde16.test.ts): eine neue Zeile in profilwert.csv
+ * und ihre Quelle in quelle.csv nach der Runde; nicht Teil der Runde 15, im Vergleich mit dem Stand vor der Runde
+ * ausgenommen
+ */
+const RUNDE16_PROFILWERT = ['pw.valerianella_locusta.wachstum.wassertemp'];
+const RUNDE16_QUELLE = ['hortsci-valerianella-wurzeltemperatur-2011'];
+
 interface NeuerProfilwert {
   ebene: string;
   bezug: string;
@@ -422,7 +430,10 @@ function neuInRunde15(pfad: string, d: ReturnType<typeof repository>): Set<strin
   if (pfad === PFAD.quelle)
     return new Set(
       tabelle(d, PFAD.quelle)
-        .zeilen.filter((z) => z['freigegeben_am'] === RUNDE15_DATUM)
+        // #295: ohne die Quelle der Runde 16 (gleiches Datum)
+        .zeilen.filter(
+          (z) => z['freigegeben_am'] === RUNDE15_DATUM && !RUNDE16_QUELLE.includes(z['zeile_id'] ?? ''),
+        )
         .map((z) => z['zeile_id'] ?? ''),
     );
   return new Set();
@@ -490,7 +501,8 @@ describe('W15-AK1 W0 Runde 15 in data/wissensbasis/freigegeben und data/stammdat
       [...Object.keys(RUNDE15_ART), ...KORREKTUR_277, ...ENTSCHEID_0036].sort(),
     );
     const pwNeu = profilwert.filter((z) => z['freigegeben_am'] === RUNDE15_DATUM).map((z) => z['zeile_id']);
-    expect([...pwNeu].sort()).toEqual(Object.keys(RUNDE15_PROFILWERT).sort());
+    // #295: dazu die Zeile der Runde 16
+    expect([...pwNeu].sort()).toEqual([...Object.keys(RUNDE15_PROFILWERT), ...RUNDE16_PROFILWERT].sort());
     for (const pfad of [PFAD.kulturgruppe, PFAD.saatempfehlung])
       expect(
         tabelle(d, pfad).zeilen.filter((z) => z['freigegeben_am'] === RUNDE15_DATUM),
@@ -585,7 +597,11 @@ describe('W15-AK1 W0 Runde 15 in data/wissensbasis/freigegeben und data/stammdat
     for (const [pfad, stand] of Object.entries(AUSGANGSSTAND)) {
       const t = tabelle(d, pfad);
       const neu = neuInRunde15(pfad, d);
-      const uebrige = t.zeilen.filter((z) => !neu.has(z['zeile_id'] ?? ''));
+      // #295: die Zeilen der Runde 16 ebenfalls ausgenommen
+      const runde16 = [...RUNDE16_PROFILWERT, ...RUNDE16_QUELLE];
+      const uebrige = t.zeilen.filter(
+        (z) => !neu.has(z['zeile_id'] ?? '') && !runde16.includes(z['zeile_id'] ?? ''),
+      );
       expect(uebrige, pfad).toHaveLength(stand.zeilen);
       expect(pruefsumme(t.spalten, uebrige), `${pfad} Stand ${AUSGANGSCOMMIT}`).toBe(stand.pruefsumme);
     }
