@@ -42,6 +42,7 @@ import {
   kopie,
   muss,
   spalteAnhaengen,
+  tabelle as w0Tabelle,
   zeile,
   type Dateien,
 } from '../unit/w0-hilfen.ts';
@@ -122,7 +123,20 @@ function lesen(ordner: string): Dateien {
 const wissen = (): Dateien => lesen('tests/fixtures/wissen');
 function startbelegung(): Dateien {
   const sorten = dateienAus({ [PFAD.sorten]: readFileSync(join(WURZEL, PFAD.sorten), 'utf8') }, '');
-  return { ...lesen('tests/fixtures/seed/startbelegung'), ...sorten };
+  const d = { ...lesen('tests/fixtures/seed/startbelegung'), ...sorten };
+  // #290 (W0 Runde 15): sorten.csv verweist mit katalog_quelle auf Katalogquellen in freigegeben/quelle.csv (V2);
+  // die Fixture übernimmt genau diese Quellzeilen aus data/, sonst bleibt sie unverändert
+  const verweise = new Set(
+    w0Tabelle(sorten, PFAD.sorten)
+      .zeilen.map((z) => z['katalog_quelle'])
+      .filter((q) => q),
+  );
+  const echt = dateienAus({ [PFAD.quelle]: readFileSync(join(WURZEL, PFAD.quelle), 'utf8') }, '');
+  const quelle = w0Tabelle(d, PFAD.quelle);
+  const vorhanden = new Set(quelle.zeilen.map((z) => z['quelle_id']));
+  for (const z of w0Tabelle(echt, PFAD.quelle).zeilen)
+    if (verweise.has(z['quelle_id']) && !vorhanden.has(z['quelle_id'])) quelle.zeilen.push(z);
+  return d;
 }
 function setze(d: Dateien, pfad: string, zeileId: string, werte: Record<string, string | null>): Dateien {
   Object.assign(zeile(d, pfad, zeileId), werte);

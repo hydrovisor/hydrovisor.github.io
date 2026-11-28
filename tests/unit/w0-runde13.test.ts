@@ -26,8 +26,9 @@ type W0Dateien = Parameters<typeof pruefen>[0];
 const AUSGANGSSTAND = {
   commit: '3e31c0b',
   // #277: vorher 149 Zeilen und '18e0f3dfec0aa2' (mit den zwei korrigierten Zeilen)
-  zeilen: 147,
-  pruefsumme: '1b2d83682248a',
+  // #290: vorher 147 Zeilen und '1b2d83682248a' (mit den drei ersetzten Systemeignungen)
+  zeilen: 144,
+  pruefsumme: '14d0d912c0bb43',
   runde13Datum: '2026-11-21',
 } as const;
 
@@ -40,6 +41,19 @@ const AUSGANGSSTAND = {
 const KORRIGIERT_277 = new Set([
   'ak.lactuca_sativa.schnitt.kulturdauer_max_d',
   'ak.valerianella_locusta.kopf.ernte_ab_d',
+]);
+
+/**
+ * #290 (W0 Runde 15, 28.11.2026): Die Systemeignungen von Tomate (kratky), Nüsslisalat (dwc) und Spinat (dwc) sind
+ * durch neue Fassungen mit freigegeben_am 2026-11-28 ersetzt (Konzept 9.3 und 9.4) und fallen aus der Teilmenge vor
+ * dieser Runde. Sie sind deshalb auch im Ausgangsstand ausgenommen; Zeilenzahl und Prüfsumme am 28.11.2026 aus
+ * demselben Commit ohne diese drei Zeilen neu berechnet (Vorgehen wie bei KORRIGIERT_277). Ihren neuen Stand prüft
+ * tests/unit/w0-runde15.test.ts.
+ */
+const ERSETZT_290 = new Set([
+  'art.solanum_lycopersicum.systemeignung',
+  'art.valerianella_locusta.systemeignung',
+  'art.spinacia_oleracea.systemeignung',
 ]);
 
 interface NeueZeile {
@@ -83,7 +97,7 @@ const KLASSE_D_OHNE_ZEILE: string[] = [
   'ak.solanum_lycopersicum.dauerkultur_frucht.schnitte_max',
   'ak.capsicum_annuum.dauerkultur_frucht.schnitte_max',
   'ak.capsicum_annuum.dauerkultur_frucht.kulturdauer_max_d',
-  'art.ocimum_basilicum.umsetzen_bis_d',
+  // #290 (Runde 15): art.ocimum_basilicum.umsetzen_bis_d ist mit 41 belegt (Regel D8, Klasse A) und steht nicht mehr hier
   'ak.ocimum_basilicum.dauerkultur_blatt.schnitte_max',
   'ak.ocimum_basilicum.dauerkultur_blatt.kulturdauer_max_d',
   'ak.ocimum_basilicum.schnitt.schnitte_max',
@@ -191,17 +205,19 @@ describe('W13-AK1 W0 Runde 13 in data/wissensbasis/freigegeben', () => {
     const spalten = tabelle(d, PFAD.art).spalten;
     // Teilmenge vor Runde 13: spätere Runden mit nur neuen Zeilen ändern sie nicht; eine korrigierte alte Zeile
     // trägt ein neues Datum, fällt heraus und macht den Test bewusst rot
-    // #277: die zwei korrigierten Zeilen sind ausgenommen (KORRIGIERT_277)
+    // #277: die zwei korrigierten Zeilen sind ausgenommen (KORRIGIERT_277), #290 die drei ersetzten (ERSETZT_290)
     const vorRunde13 = art.filter(
       (z) =>
-        (z['freigegeben_am'] ?? '') < AUSGANGSSTAND.runde13Datum && !KORRIGIERT_277.has(z['zeile_id'] ?? ''),
+        (z['freigegeben_am'] ?? '') < AUSGANGSSTAND.runde13Datum &&
+        !KORRIGIERT_277.has(z['zeile_id'] ?? '') &&
+        !ERSETZT_290.has(z['zeile_id'] ?? ''),
     );
     expect(vorRunde13).toHaveLength(AUSGANGSSTAND.zeilen);
     expect(pruefsumme(spalten, vorRunde13), `Stand ${AUSGANGSSTAND.commit}`).toBe(AUSGANGSSTAND.pruefsumme);
   });
 
-  it('W13-AK1 verbleibende Klasse-D-Lücken erzeugen keine Zeile (z. B. Basilikum umsetzen_bis_d, Regel D8)', () => {
-    expect(KLASSE_D_OHNE_ZEILE).toContain('art.ocimum_basilicum.umsetzen_bis_d');
+  it('W13-AK1 verbleibende Klasse-D-Lücken erzeugen keine Zeile (z. B. Basilikum Schnitt schnitte_max)', () => {
+    expect(KLASSE_D_OHNE_ZEILE).toContain('ak.ocimum_basilicum.schnitt.schnitte_max');
     const ids = new Set(art.map((z) => z['zeile_id']));
     for (const id of KLASSE_D_OHNE_ZEILE) {
       expect(ids.has(id), id).toBe(false);

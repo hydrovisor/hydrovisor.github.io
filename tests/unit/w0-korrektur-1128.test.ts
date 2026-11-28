@@ -25,9 +25,11 @@ const KORREKTUR_DATUM = '2026-11-28';
  */
 const AUSGANGSSTAND = {
   commit: '049561c',
-  art: { zeilen: 166, pruefsumme: '1b3446426690c8' },
+  // #290: vorher 166 Zeilen und '1b3446426690c8' (mit den drei in Runde 15 ersetzten Systemeignungen)
+  art: { zeilen: 163, pruefsumme: '974735359a9d0' },
   andere: {
-    [PFAD.profilwert]: { zeilen: 381, pruefsumme: 'd01ba457792f8' },
+    // #290: vorher 381 Zeilen und 'd01ba457792f8' (mit den zwei in Runde 15 ersetzten pH-Zeilen der Tomaten-Anzucht)
+    [PFAD.profilwert]: { zeilen: 379, pruefsumme: 'cf918ed526c29' },
     [PFAD.quelle]: { zeilen: 113, pruefsumme: 'b968398b3933e' },
     [PFAD.kulturgruppe]: { zeilen: 6, pruefsumme: '136f279f3faf77' },
     [PFAD.saatempfehlung]: { zeilen: 17, pruefsumme: '744523c0c062e' },
@@ -70,6 +72,25 @@ const KORREKTUREN: Record<string, Korrektur> = {
 };
 
 const BASILIKUM = 'ak.ocimum_basilicum.schnitt.ernte_ab_d';
+
+/**
+ * #290 (W0 Runde 15, freigegeben am selben Tag 2026-11-28): neue oder ersetzte Zeilen der Runde 15 in art.csv und
+ * profilwert.csv sowie neue Quellen in quelle.csv. Sie sind im Vergleich mit dem Stand 049561c ausgenommen; die
+ * ersetzten Fassungen (Systemeignung Tomate, Nüsslisalat, Spinat; pH Tomaten-Anzucht auf Ebene Art und
+ * Kulturgruppe) sind auch im Ausgangsstand ausgenommen (Zeilenzahl und Prüfsumme am 28.11.2026 neu berechnet). Den
+ * Stand der Runde 15 prüft tests/unit/w0-runde15.test.ts.
+ */
+const RUNDE15_DATUM = '2026-11-28';
+const ERSETZT_290 = new Set([
+  'art.solanum_lycopersicum.systemeignung',
+  'art.valerianella_locusta.systemeignung',
+  'art.spinacia_oleracea.systemeignung',
+  'pw.solanum_lycopersicum.anzucht.ph',
+  'pw.fruchtgemuese.anzucht.ph',
+]);
+/** Zeile der Runde 15: Datum 2026-11-28 und keine der zwei Korrekturzeilen */
+const ausRunde15 = (z: Zeile): boolean =>
+  z['freigegeben_am'] === RUNDE15_DATUM && KORREKTUREN[z['zeile_id'] ?? ''] === undefined;
 
 const KANDIDATEN_PFAD = 'data/wissensbasis/kandidaten/art.csv';
 const KANDIDATEN_ROH = import.meta.glob<string>('/data/wissensbasis/kandidaten/art.csv', {
@@ -172,23 +193,35 @@ describe('W277-AK1 W0-Korrekturen C und F in data/wissensbasis/freigegeben', () 
     expect(treffer[0]?.['quelle_id']).toBe('adv-hort-sci-27-basilikum-nft-2013');
   });
 
-  it('W277-AK1 genau die zwei Korrekturzeilen tragen freigegeben_am 2026-11-28', () => {
-    const neu = art.filter((z) => z['freigegeben_am'] === KORREKTUR_DATUM).map((z) => z['zeile_id']);
+  it('W277-AK1 genau die zwei Korrekturzeilen tragen freigegeben_am 2026-11-28 (ohne die Zeilen der Runde 15, #290)', () => {
+    // #290: Runde 15 trägt dasselbe Datum; ihre 25 Zeilen in art.csv sind ausgenommen (w0-runde15.test.ts)
+    expect(art.filter(ausRunde15)).toHaveLength(25);
+    const neu = art
+      .filter((z) => z['freigegeben_am'] === KORREKTUR_DATUM && !ausRunde15(z))
+      .map((z) => z['zeile_id']);
     expect([...neu].sort()).toEqual(Object.keys(KORREKTUREN).sort());
   });
 
-  it('W277-AK1 alle übrigen Zeilen von art.csv entsprechen dem Stand 049561c (keine geändert, entfernt oder neu)', () => {
+  it('W277-AK1 alle übrigen Zeilen von art.csv entsprechen dem Stand 049561c (keine geändert, entfernt oder neu; ohne Runde 15)', () => {
     const spalten = tabelle(d, PFAD.art).spalten;
-    const uebrige = art.filter((z) => KORREKTUREN[z['zeile_id'] ?? ''] === undefined);
+    // #290: Zeilen der Runde 15 ausgenommen, die ersetzten Fassungen auch im Ausgangsstand
+    const uebrige = art.filter(
+      (z) =>
+        KORREKTUREN[z['zeile_id'] ?? ''] === undefined &&
+        !ausRunde15(z) &&
+        !ERSETZT_290.has(z['zeile_id'] ?? ''),
+    );
     expect(uebrige).toHaveLength(AUSGANGSSTAND.art.zeilen);
     expect(pruefsumme(spalten, uebrige), `Stand ${AUSGANGSSTAND.commit}`).toBe(AUSGANGSSTAND.art.pruefsumme);
   });
 
-  it('W277-AK1 profilwert.csv, quelle.csv, kulturgruppe.csv und saatempfehlung.csv sind unverändert gegenüber 049561c', () => {
+  it('W277-AK1 profilwert.csv, quelle.csv, kulturgruppe.csv und saatempfehlung.csv sind unverändert gegenüber 049561c (ohne Runde 15)', () => {
     for (const [pfad, stand] of Object.entries(AUSGANGSSTAND.andere)) {
       const t = tabelle(d, pfad);
-      expect(t.zeilen, pfad).toHaveLength(stand.zeilen);
-      expect(pruefsumme(t.spalten, t.zeilen), `${pfad} Stand ${AUSGANGSSTAND.commit}`).toBe(stand.pruefsumme);
+      // #290: neue Zeilen der Runde 15 (profilwert, quelle) ausgenommen, die ersetzten pH-Zeilen auch im Ausgangsstand
+      const uebrige = t.zeilen.filter((z) => !ausRunde15(z) && !ERSETZT_290.has(z['zeile_id'] ?? ''));
+      expect(uebrige, pfad).toHaveLength(stand.zeilen);
+      expect(pruefsumme(t.spalten, uebrige), `${pfad} Stand ${AUSGANGSSTAND.commit}`).toBe(stand.pruefsumme);
     }
   });
 
