@@ -146,6 +146,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0033 Belegungsplan Runde 1: Umsetztag beim Säen, Petersilie, Schnittsalat, Babyleaf](docs/entscheide/0033-belegungsplan-runde-1.md)
 - [0034 Vault-Einträge des Push-Cron durch den Lead über deploy.yml (Ausnahme)](docs/entscheide/0034-push-vault-durch-den-lead.md)
 - [0035 Mix in Gefäss 2.1 bleibt: Basilikum mit Pak Choi](docs/entscheide/0035-mix-2-1-bleibt.md)
+- [0036 Passungsmatrix nach W0 Runde 15: EC Tomate, Passung am Umsetztag, Höhenregel, Wasserbedarf](docs/entscheide/0036-passungsmatrix-nach-runde-15.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung

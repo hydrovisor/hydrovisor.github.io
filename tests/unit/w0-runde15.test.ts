@@ -124,6 +124,15 @@ const KORREKTUR_277 = [
   'ak.valerianella_locusta.kopf.ernte_ab_d',
 ];
 
+/**
+ * #292 (Entscheid 0036, gleiches Datum 2026-11-28, eigener Test w0-entscheid-0036.test.ts): zwei neue Zeilen nach der
+ * Runde; im Vergleich mit dem Stand vor der Runde wie die Zeilen der Runde ausgenommen
+ */
+const ENTSCHEID_0036 = [
+  'ak.petroselinum_crispum.dauerkultur_blatt.entspitzen',
+  'ak.allium_schoenoprasum.dauerkultur_blatt.entspitzen',
+];
+
 interface NeuerProfilwert {
   ebene: string;
   bezug: string;
@@ -407,7 +416,8 @@ function pruefsumme(spalten: string[], zeilen: Zeile[]): string {
 
 /** neu in Runde 15 je Datei (diese Zeilen sind im Vergleich mit dem Stand vor der Runde ausgenommen) */
 function neuInRunde15(pfad: string, d: ReturnType<typeof repository>): Set<string> {
-  if (pfad === PFAD.art) return new Set(Object.keys(RUNDE15_ART));
+  // #292: dazu die zwei Zeilen nach Entscheid 0036
+  if (pfad === PFAD.art) return new Set([...Object.keys(RUNDE15_ART), ...ENTSCHEID_0036]);
   if (pfad === PFAD.profilwert) return new Set(Object.keys(RUNDE15_PROFILWERT));
   if (pfad === PFAD.quelle)
     return new Set(
@@ -474,9 +484,11 @@ describe('W15-AK1 W0 Runde 15 in data/wissensbasis/freigegeben und data/stammdat
     }
   });
 
-  it('W15-AK1 genau die Zeilen der Runde 15 und der Korrektur #277 tragen freigegeben_am 2026-11-28', () => {
+  it('W15-AK1 genau die Zeilen der Runde 15, der Korrektur #277 und nach Entscheid 0036 (#292) tragen freigegeben_am 2026-11-28', () => {
     const artNeu = art.filter((z) => z['freigegeben_am'] === RUNDE15_DATUM).map((z) => z['zeile_id']);
-    expect([...artNeu].sort()).toEqual([...Object.keys(RUNDE15_ART), ...KORREKTUR_277].sort());
+    expect([...artNeu].sort()).toEqual(
+      [...Object.keys(RUNDE15_ART), ...KORREKTUR_277, ...ENTSCHEID_0036].sort(),
+    );
     const pwNeu = profilwert.filter((z) => z['freigegeben_am'] === RUNDE15_DATUM).map((z) => z['zeile_id']);
     expect([...pwNeu].sort()).toEqual(Object.keys(RUNDE15_PROFILWERT).sort());
     for (const pfad of [PFAD.kulturgruppe, PFAD.saatempfehlung])
