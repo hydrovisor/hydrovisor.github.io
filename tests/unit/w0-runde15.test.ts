@@ -414,6 +414,9 @@ function pruefsumme(spalten: string[], zeilen: Zeile[]): string {
   return cyrb53(sortiert.map((z) => JSON.stringify(spalten.map((sp) => z[sp] ?? ''))).join('\n'));
 }
 
+/** #294: Quellen von Düngerschema und Wissenskarten, gleiches Datum wie Runde 15, aber nicht aus der Runde */
+const QUELLEN_294 = new Set(['terra-aquatica-tripart-2022', 'duengeplan-tripart-v1-6']);
+
 /** neu in Runde 15 je Datei (diese Zeilen sind im Vergleich mit dem Stand vor der Runde ausgenommen) */
 function neuInRunde15(pfad: string, d: ReturnType<typeof repository>): Set<string> {
   // #292: dazu die zwei Zeilen nach Entscheid 0036
@@ -422,7 +425,8 @@ function neuInRunde15(pfad: string, d: ReturnType<typeof repository>): Set<strin
   if (pfad === PFAD.quelle)
     return new Set(
       tabelle(d, PFAD.quelle)
-        .zeilen.filter((z) => z['freigegeben_am'] === RUNDE15_DATUM)
+        // #294: ohne die zwei Quellen von Düngerschema und Wissenskarten (gleiches Datum, nicht aus Runde 15)
+        .zeilen.filter((z) => z['freigegeben_am'] === RUNDE15_DATUM && !QUELLEN_294.has(z['zeile_id'] ?? ''))
         .map((z) => z['zeile_id'] ?? ''),
     );
   return new Set();
@@ -585,7 +589,10 @@ describe('W15-AK1 W0 Runde 15 in data/wissensbasis/freigegeben und data/stammdat
     for (const [pfad, stand] of Object.entries(AUSGANGSSTAND)) {
       const t = tabelle(d, pfad);
       const neu = neuInRunde15(pfad, d);
-      const uebrige = t.zeilen.filter((z) => !neu.has(z['zeile_id'] ?? ''));
+      // #294: die zwei Quellen von Düngerschema und Wissenskarten kamen nach 6d06f91 dazu
+      const uebrige = t.zeilen.filter(
+        (z) => !neu.has(z['zeile_id'] ?? '') && !QUELLEN_294.has(z['zeile_id'] ?? ''),
+      );
       expect(uebrige, pfad).toHaveLength(stand.zeilen);
       expect(pruefsumme(t.spalten, uebrige), `${pfad} Stand ${AUSGANGSCOMMIT}`).toBe(stand.pruefsumme);
     }
