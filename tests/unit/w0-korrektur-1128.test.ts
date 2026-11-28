@@ -92,9 +92,22 @@ const ERSETZT_290 = new Set([
   'pw.solanum_lycopersicum.anzucht.ph',
   'pw.fruchtgemuese.anzucht.ph',
 ]);
-/** Zeile der Runde 15: Datum 2026-11-28 und keine der zwei Korrekturzeilen */
+/**
+ * #292 (Entscheid 0036, gleiches Datum 2026-11-28, eigener Test w0-entscheid-0036.test.ts): zwei neue Zeilen nach
+ * Runde 15; wie die Zeilen der Runde 15 im Vergleich mit dem Stand 049561c ausgenommen
+ */
+const ENTSCHEID_0036 = new Set([
+  'ak.petroselinum_crispum.dauerkultur_blatt.entspitzen',
+  'ak.allium_schoenoprasum.dauerkultur_blatt.entspitzen',
+]);
+/** Zeile der Runde 15: Datum 2026-11-28 und keine der zwei Korrekturzeilen und keine Zeile nach Entscheid 0036 */
 const ausRunde15 = (z: Zeile): boolean =>
-  z['freigegeben_am'] === RUNDE15_DATUM && KORREKTUREN[z['zeile_id'] ?? ''] === undefined;
+  z['freigegeben_am'] === RUNDE15_DATUM &&
+  KORREKTUREN[z['zeile_id'] ?? ''] === undefined &&
+  !ENTSCHEID_0036.has(z['zeile_id'] ?? '');
+/** Zeile nach Entscheid 0036 (#292) */
+const aus0036 = (z: Zeile): boolean =>
+  z['freigegeben_am'] === RUNDE15_DATUM && ENTSCHEID_0036.has(z['zeile_id'] ?? '');
 
 const KANDIDATEN_PFAD = 'data/wissensbasis/kandidaten/art.csv';
 const KANDIDATEN_ROH = import.meta.glob<string>('/data/wissensbasis/kandidaten/art.csv', {
@@ -197,12 +210,14 @@ describe('W277-AK1 W0-Korrekturen C und F in data/wissensbasis/freigegeben', () 
     expect(treffer[0]?.['quelle_id']).toBe('adv-hort-sci-27-basilikum-nft-2013');
   });
 
-  it('W277-AK1 genau die zwei Korrekturzeilen tragen freigegeben_am 2026-11-28 (ohne die Zeilen der Runde 15, #290)', () => {
+  it('W277-AK1 genau die zwei Korrekturzeilen tragen freigegeben_am 2026-11-28 (ohne die Zeilen der Runde 15, #290, und nach Entscheid 0036, #292)', () => {
     // #290: Runde 15 trägt dasselbe Datum; ihre 27 Zeilen in art.csv sind ausgenommen (w0-runde15.test.ts;
     // vor der Nachbesserung nach Prüfer Runde 1 25, dazu umsetzen_bis_d Tomate und Chili)
     expect(art.filter(ausRunde15)).toHaveLength(27);
+    // #292: ebenso die zwei Zeilen nach Entscheid 0036 (w0-entscheid-0036.test.ts)
+    expect(art.filter(aus0036)).toHaveLength(2);
     const neu = art
-      .filter((z) => z['freigegeben_am'] === KORREKTUR_DATUM && !ausRunde15(z))
+      .filter((z) => z['freigegeben_am'] === KORREKTUR_DATUM && !ausRunde15(z) && !aus0036(z))
       .map((z) => z['zeile_id']);
     expect([...neu].sort()).toEqual(Object.keys(KORREKTUREN).sort());
   });
@@ -214,6 +229,7 @@ describe('W277-AK1 W0-Korrekturen C und F in data/wissensbasis/freigegeben', () 
       (z) =>
         KORREKTUREN[z['zeile_id'] ?? ''] === undefined &&
         !ausRunde15(z) &&
+        !aus0036(z) &&
         !ERSETZT_290.has(z['zeile_id'] ?? ''),
     );
     expect(uebrige).toHaveLength(AUSGANGSSTAND.art.zeilen);
