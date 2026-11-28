@@ -1,6 +1,7 @@
 // Ladeskript des Seeds (Plan 10, Lösungsweg 2 bis 5; 03_import_w0.md Abschnitt 8): erzeugt aus dem Ladeplan genau
 // einen SQL-Text. Die Daten stehen als JSON-Literal im Dollar-Quoting mit geprüftem Tag; Vergleich, Schliessen,
-// Einfügen und Zähltest laufen mengenbasiert in SQL, ohne Update fachlicher Spalten und ohne Löschen (8.1 Regel 4).
+// Einfügen und Zähltest laufen mengenbasiert in SQL, ohne Update fachlicher Spalten und ohne Löschen (8.1 Regel 4);
+// einzige Ausnahme ist die Nachführung des Beginns von auswertung_fenster (fensterNachfuehren, Entscheid 0037).
 // Rein, ohne Node- oder Browser-Abhängigkeit: die Unit-Tests prüfen es ohne Datenbank.
 import {
   KULTURGRUPPE_SPALTEN,
@@ -8,6 +9,7 @@ import {
   type Ladeplan,
   type Schritt,
 } from '../../src/domain/w0/abbildung.ts';
+import type { SeedKonstanten } from '../../src/domain/w0/konstanten.ts';
 import { DATEI } from '../../src/domain/w0/schema.ts';
 import { WISSEN_LUECKEN_SQL, WISSEN_PRUEFUNG_SQL } from './wissen-abdeckung.ts';
 
@@ -289,6 +291,29 @@ class Skript {
       );
   }
 
+  /**
+   * Früheren Beginn des Auswertungsfensters auf den neuen setzen (Entscheid 0037), nur bei gleichem Namen und Ende;
+   * jede andere Abweichung bricht danach in festwerte ab (A6)
+   */
+  fensterNachfuehren(f: SeedKonstanten['auswertungFenster']): void {
+    const alt = (f.fruehereBeginne ?? []).map((d) => d.toISOString());
+    if (alt.length === 0) return;
+    const wo = zeilen(
+      `c.name = ${text(f.name)} and c.bis = ${text(f.bis.toISOString())}::timestamptz`,
+      `   and c.von in (select x::timestamptz from jsonb_array_elements_text(${json(alt)}) x)`,
+    );
+    const tag = (spalte: string) => `to_char(${spalte} at time zone 'Europe/Zurich', 'FMDD.FMMM.YYYY')`;
+    this.add(
+      `-- auswertung_fenster: früheren Beginn nachführen (Entscheid 0037)`,
+      `insert into pg_temp.hv_seed_hinweis (text)`,
+      `select 'Auswertungsfenster ' || c.name || ': Beginn von ' || ${tag('c.von')} || ' auf '`,
+      `       || ${tag(`${text(f.von.toISOString())}::timestamptz`)} || ' nachgeführt (Entscheid 0037)'`,
+      `  from public.auswertung_fenster c where ${wo};`,
+      `update public.auswertung_fenster c set von = ${text(f.von.toISOString())}::timestamptz, app_version = ${this.V}`,
+      ` where ${wo};`,
+    );
+  }
+
   konstanten(): void {
     const k = this.plan.konstanten;
     this.festwerte(
@@ -318,6 +343,7 @@ class Skript {
       ['produkt_id'],
       ['name', 'variante', 'gehalt', 'konzentration'],
     );
+    this.fensterNachfuehren(k.auswertungFenster);
     this.festwerte(
       'fenster',
       'auswertung_fenster',

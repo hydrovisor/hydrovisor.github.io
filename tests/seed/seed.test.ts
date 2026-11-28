@@ -385,7 +385,7 @@ describe('Seed Idempotenz', () => {
         await anzahl(
           tx,
           'auswertung_fenster',
-          `name = 'testbetrieb' and von = '2027-01-07 00:00 Europe/Zurich'::timestamptz
+          `name = 'testbetrieb' and von = '2027-01-01 00:00 Europe/Zurich'::timestamptz
              and bis = '2027-04-01 00:00 Europe/Zurich'::timestamptz`,
         ),
       ).toBe(1);
