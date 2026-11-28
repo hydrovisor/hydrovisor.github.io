@@ -1,6 +1,6 @@
 # Passungsmatrix der ersten Runde (Konzept 9.6)
 
-Stand 28.11.2026 · Lead · gerechnet mit `scripts/w0/passungsmatrix.ts` aus `data/wissensbasis/freigegeben/` (381 Profilwerte, 11 Arten) und der Entscheidungstabelle R3.2 der App (`passung()`). Tim bestätigt damit den Mix je Gefäss aus Konzept 5.5 oder passt ihn an.
+Stand 28.11.2026 · Lead · gerechnet mit `scripts/w0/passungsmatrix.ts` aus `data/wissensbasis/freigegeben/` (382 Profilwerte, 11 Arten) und der Entscheidungstabelle R3.2 der App (`passung()`). Tim bestätigt damit den Mix je Gefäss aus Konzept 5.5 oder passt ihn an.
 
 Annahmen (A): Sollwerte der Art, sonst der Kulturgruppe, sonst der Standard (die Ebene Sorte hat in W0 keine Sollwerte); Wuchshöhe und Wuchsform der Art (die App nimmt zuerst den Katalogwert der Sorte aus der Sortendatei, Befund 7); EC-Basis «Zuwachs» plus ECWasser 0.5 (W0 hat keine solche Zeile; 29 von 40 EC-Zeilen tragen die Basis «unbekannt», die App zeigt dazu «EC-Basis unklar»); u_EC 0.10; Bereiche mit den Startwerten aus Konzept 5.2 (15 h Licht, nutzbare Höhe 45, 20, 15, 15 cm); keine gemessene Wassertemperatur. Die Phase am Umsetztag folgt dem Alter nach den typischen Dauern aus W0, ohne bestätigte Phasen. «nicht geprüft» nennt die Zeilen von R3.2, für die in W0 ein Stammwert fehlt; sie werten nicht ab (Fachregeln R3.4).
 
@@ -29,7 +29,7 @@ Codes: P1 Systemeignung, P2 Restbreite pH oder EC, P3 freies Loch, P4 Licht und 
 | Salat | Anzucht | 5.5 bis 6.5 | 0.5 bis 1.0 | 18 bis 22 | 16 | Art / Art |
 | Salat | Wachstum | 5.6 bis 6.0 | 1.2 bis 1.5 | 18 bis 22 | 16 | Art / Art |
 | Nüsslisalat | Anzucht | 5.8 bis 6.2 | 1.2 bis 1.6 | – | – | Art / Art |
-| Nüsslisalat | Wachstum | 5.6 bis 6.0 | 1.2 bis 1.6 | 22 bis 24 | – | Art / Art |
+| Nüsslisalat | Wachstum | 5.6 bis 6.0 | 1.2 bis 1.6 | 16 bis 25 | – | Art / Art |
 | Spinat | Anzucht | 6.0 bis 7.0 | 1.6 bis 1.8 | – | – | Art / Art |
 | Spinat | Wachstum | 6.0 bis 7.0 | 1.4 bis 2.0 | 20 bis 25 | 14 | Art / Art |
 
