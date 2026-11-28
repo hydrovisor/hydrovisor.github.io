@@ -106,3 +106,60 @@ Auftrag `auftrag_runde-11.md`: `brassica_rapa_chinensis.kopf.kulturdauer_max_d`.
 | Art | Kulturform | Feld | Stand |
 |---|---|---|---|
 | brassica_rapa_chinensis | kopf | kulturdauer_max_d | nur eine Quelle (B2); Anbauquellen: UF/IFAS HS1337 nennt 40 bis 50 Tage ab Saat (https://edis.ifas.ufl.edu/pdffiles/HS/HS133700.pdf), NC State rund 60 Tage (https://plants.ces.ncsu.edu/plants/brassica-rapa-chinensis-group) |
+
+## Runde 15 (#290)
+
+Auftrag `auftrag_runde-15.md`: C Umsetztag und Anzuchtdauer Pak Choi (Keimdauer, Umsetztag ab Saat und Stadium in derselben Quelle); D Stammwerte (`wuchshoehe_max_mm`, `pythium`, `wasserbedarf_je_pflanze_l`, `liter_je_pflanze`); E Katalogwert Misome. Abruf 28.11.2026.
+
+### Suchweg
+
+- Bestehende Quellen erneut gelesen: frankiesgarten.de Pak Choi (Anbauplan Tag 0 bis 7, 7 bis 21, ab 21, ab 35), SFA 2026 (PDF), Frontiers 2025 (Europe PMC, PMC12358294), PLoS ONE 2018 (PMC6114716), Revista Caatinga 2024 (SciELO), Rise Gardens Bok Choy, CTAHR VC-1.
+- Websuche: «bok choy hydroponic seeds germinated days after sowing transplanted rockwool deep water culture true leaves».
+- Neu: Frontiers in Plant Science 15 (2024), Bok Choy mit Plasma in belüfteter Hoagland-Lösung (Europe PMC, PMC11456478).
+- Katalog: saemereien.ch Pak Choi mini 'Misome'.
+
+### Kandidaten
+
+| Kandidat | Wert | Quelle | Hinweis |
+|---|---|---|---|
+| art.brassica_rapa_chinensis.umsetzen_ab_d#3 | 21 (Tage ab Saat) | frankiesgarten-pakchoi-2026 (C) | Umsetzen aus der Anzuchtstation in den Tower «etwa ab Tag 21» bei mehreren echten Blättern; dieselbe Seite: Keimung 4 bis 7 Tage, Anzucht Tag 7 bis 21 (offen `keimung.dauer#2`, `anzucht.dauer#4`); passt zu Keimung typ 5 + Anzucht typ 14 = 19 besser als das freigegebene 14 (SFA) |
+| art.brassica_rapa_chinensis.umsetzen_ab_d#4 | 1 (Woche ab Saat) | frontiers-bokchoy-plasma-2024 (A, neu) | Keimung im Schwammwürfel 25 × 25 × 30 mm (nahe am Würfel der Anlage), eine Woche bei 25 °C im Dunkeln, danach direkt in belüftete Hoagland-Lösung ohne eigene Anzucht; Stadium: gekeimt |
+| art.brassica_rapa_chinensis.umsetzen_ab_d#5 | 35 (Tage ab Saat) | caatinga-pakchoi-ec-2024 (A) | Umsetzen bei 4 bis 5 echten Blättern in NFT; Anzucht in Kokosfaser mit Kapillar-Fertigation; Keimdauer nicht genannt; Klima Brasilien |
+| pw.brassica_rapa_chinensis.keimung.dauer#4 (offen) | «1 week» | frontiers-bokchoy-plasma-2024 (A) | Einzelwert in Wochen, nicht umgerechnet |
+| art.brassica_rapa_chinensis.wasserbedarf_je_pflanze_l#1 | 2 (Gallonen) | ctahr-vc1-2010 (B1) | Kriterium des Kratky-Verfahrens «less than 2 gallons … from transplanting to harvest» mit Pak Choi in der Kulturliste; kein Messwert für Pak Choi |
+| art.brassica_rapa_chinensis.wuchshoehe_max_mm#1 | 18 (Zoll) | risegardens-bok-choy-2026 (B2) | Vollgrösse «12–18 inches»; Babysorten «4–6 inches» (Misome ist mini) |
+
+`sorte_katalog.csv` (neu): `sorte-pak-choi-misome.wuchsform#1` = rosette aus «dichten Blätterkranz» (Zuordnung Blätterkranz = Rosette zur Prüfung; freigegeben ist auf Artebene schon `rosette`).
+
+Neue Quellen: `frontiers-bokchoy-plasma-2024` (peer_review, dwc), `katalog-saemereien-pak-choi-misome` (katalog, keine).
+
+Hinweise für den Lead (Abschnitt C):
+- Keine Quelle der Klasse A oder B1 nennt Keimdauer, Umsetztag und Stadium zusammen mit einer getrennten Anzuchtphase. Frankiesgarten (C) ist die einzige Quelle mit allen drei Angaben und dem Ablauf der Anlage (Würfel, Station, Zielgefäss): Keimung 4 bis 7, Umsetzen ab Tag 21. Frontiers 2024 setzt nach einer Woche Keimung direkt ins Endsystem (ohne Anzucht), Caatinga erst nach 35 Tagen.
+- `umsetzen_bis_d`: keine neue obere Grenze; alle neuen Werte sind Einzelwerte.
+
+### Verworfen oder ohne Zahl
+
+| Quelle | Grund |
+|---|---|
+| Frontiers 2025 (PMC12358294) | nur Umsetzen 11 DAS in Steinwollblöcke, keine Keimdauer (Stratifikation 96 h bei 4 °C, dann Keimraum ohne Tageszahl); als `ernte_ab_d#2` schon verwendet |
+| PLoS ONE 2018 (PMC6114716) | Umsetzen beim sechsten Laubblatt ohne Tageszahl |
+| SFA 2026 | keine Keimdauer (nur Umsetzen 14 bis 16 Tage ab Saat, freigegeben) |
+| Rise Gardens Bok Choy | Keimung «Days 1–5» und Umsetzen «Days 5–10» sind schon Kandidaten (`umsetzen_ab_d#2`, `bis_d#2`, offen `keimung.dauer#1`); Pythium nur als Ursache von Wurzelfäule ohne Einordnung der Art |
+| growyourhealthgardening.com, bartonbreeze.com, lanitexhydrogarden.com.au, plantedinthegarden.com, hydrohowto.com | Ratgeberseiten ohne erkennbare Quelle bzw. ohne eigenen Versuch |
+| UF HS1488 | Baby Bok Choy nur als Bild im Kratky-Eimer, kein Wert |
+| NC State Plant Toolbox (Brassica rapa Chinensis Group) | keine Angabe «Dimensions»; nur «Habit/Form: Erect» (Wuchsform der Art ist mit `rosette` freigegeben, nicht gesucht) |
+| saemereien.ch Misome | keine Wuchshöhe |
+
+### Lückenliste Runde 15 (Klasse D)
+
+| Art | Feld | Stand |
+|---|---|---|
+| brassica_rapa_chinensis | anzucht.dauer | kein neuer Kandidat in Validatorform; Frankiesgarten nur Einzelwert 14 (offen #4), Frontiers 2024 ohne Anzuchtphase |
+| brassica_rapa_chinensis | umsetzen_bis_d (Klasse A/B1 mit Keimdauer) | nicht gefunden |
+| brassica_rapa_chinensis | pythium | keine Quelle mit Einordnung der Art |
+| brassica_rapa_chinensis | liter_je_pflanze | kein Wert je Pflanze (Frontiers 2024: 8 l je 20 Töpfchen, wäre eigene Rechnung) |
+| Sorte Misome | wuchshoehe_max_mm | Katalogseite nennt keinen Wert |
+
+### Nur im Browser lesbar
+
+Keine Quelle dieser Gruppe.

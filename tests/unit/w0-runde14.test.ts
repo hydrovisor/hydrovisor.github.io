@@ -21,8 +21,10 @@ type W0Dateien = Parameters<typeof pruefen>[0];
 const AUSGANGSSTAND = {
   commit: '7cee924',
   // #277: vorher 161 Zeilen und '3de47f35d802' (mit den zwei korrigierten Zeilen)
-  zeilen: 159,
-  pruefsumme: '1f8d8e3b6ea011',
+  // #290: vorher 159 Zeilen und '1f8d8e3b6ea011' (mit den drei ersetzten Systemeignungen)
+  // #290 Nachbesserung: vorher 156 Zeilen und '10cec8a334b61b' (mit den Umsetzfenstern bis Tomate 16 und Chili 20)
+  zeilen: 154,
+  pruefsumme: 'aef020091efd9',
   runde14Datum: '2026-11-22',
 } as const;
 
@@ -35,6 +37,22 @@ const AUSGANGSSTAND = {
 const KORRIGIERT_277 = new Set([
   'ak.lactuca_sativa.schnitt.kulturdauer_max_d',
   'ak.valerianella_locusta.kopf.ernte_ab_d',
+]);
+
+/**
+ * #290 (W0 Runde 15, 28.11.2026): Die Systemeignungen von Tomate (kratky), Nüsslisalat (dwc) und Spinat (dwc) sind
+ * durch neue Fassungen mit freigegeben_am 2026-11-28 ersetzt (Konzept 9.3 und 9.4) und fallen aus der Teilmenge vor
+ * dieser Runde. Sie sind deshalb auch im Ausgangsstand ausgenommen; Zeilenzahl und Prüfsumme am 28.11.2026 aus
+ * demselben Commit ohne diese drei Zeilen neu berechnet (Vorgehen wie bei KORRIGIERT_277). Ihren neuen Stand prüft
+ * tests/unit/w0-runde15.test.ts. Nachbesserung nach Prüfer Runde 1: ebenso ersetzt sind umsetzen_bis_d von Tomate (16
+ * durch 42) und Chili (20 durch 42, Regel D8 Satz 2, Quellen der Klasse B1); Zeilenzahl und Prüfsumme ebenso neu.
+ */
+const ERSETZT_290 = new Set([
+  'art.solanum_lycopersicum.systemeignung',
+  'art.valerianella_locusta.systemeignung',
+  'art.spinacia_oleracea.systemeignung',
+  'art.solanum_lycopersicum.umsetzen_bis_d',
+  'art.capsicum_annuum.umsetzen_bis_d',
 ]);
 
 interface NeueZeile {
@@ -69,7 +87,7 @@ const KLASSE_D_OHNE_ZEILE: string[] = [
   'ak.solanum_lycopersicum.dauerkultur_frucht.schnitte_max',
   'ak.capsicum_annuum.dauerkultur_frucht.schnitte_max',
   'ak.capsicum_annuum.dauerkultur_frucht.kulturdauer_max_d',
-  'art.ocimum_basilicum.umsetzen_bis_d',
+  // #290 (Runde 15): art.ocimum_basilicum.umsetzen_bis_d ist mit 41 belegt (Regel D8, Klasse A) und steht nicht mehr hier
   'ak.ocimum_basilicum.dauerkultur_blatt.schnitte_max',
   'ak.ocimum_basilicum.dauerkultur_blatt.kulturdauer_max_d',
   'ak.ocimum_basilicum.schnitt.schnitte_max',
@@ -154,10 +172,12 @@ describe('W14-AK1 W0 Runde 14 in data/wissensbasis/freigegeben', () => {
     const spalten = tabelle(d, PFAD.art).spalten;
     // Teilmenge vor Runde 14: spätere Runden mit nur neuen Zeilen ändern sie nicht; eine korrigierte alte Zeile
     // trägt ein neues Datum, fällt heraus und macht den Test bewusst rot
-    // #277: die zwei korrigierten Zeilen sind ausgenommen (KORRIGIERT_277)
+    // #277: die zwei korrigierten Zeilen sind ausgenommen (KORRIGIERT_277), #290 die fünf ersetzten (ERSETZT_290)
     const vorRunde14 = art.filter(
       (z) =>
-        (z['freigegeben_am'] ?? '') < AUSGANGSSTAND.runde14Datum && !KORRIGIERT_277.has(z['zeile_id'] ?? ''),
+        (z['freigegeben_am'] ?? '') < AUSGANGSSTAND.runde14Datum &&
+        !KORRIGIERT_277.has(z['zeile_id'] ?? '') &&
+        !ERSETZT_290.has(z['zeile_id'] ?? ''),
     );
     expect(vorRunde14).toHaveLength(AUSGANGSSTAND.zeilen);
     expect(pruefsumme(spalten, vorRunde14), `Stand ${AUSGANGSSTAND.commit}`).toBe(AUSGANGSSTAND.pruefsumme);

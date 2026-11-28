@@ -3,7 +3,7 @@ import csv, io, os, glob, collections
 
 K = 'data/wissensbasis/kandidaten'
 GRUPPEN = ['blattsalat', 'fruchtgemuese', 'kohl', 'kraut_einjaehrig', 'kraut_ausdauernd', 'fuchsschwanz']
-DATEIEN = ['quelle', 'art', 'profilwert', 'profilwert_offen', 'saatempfehlung', 'saatempfehlung_offen']
+DATEIEN = ['quelle', 'art', 'art_offen', 'profilwert', 'profilwert_offen', 'saatempfehlung', 'saatempfehlung_offen']
 OK = ('geprueft', 'vorgeschlagen')
 KLASSE = {'A': 4, 'B1': 3, 'B2': 2, 'C': 1, 'B': 3, 'D': 0}
 HEUTE = os.environ.get('W0_HEUTE', '2026-11-12')  # Datum des Lead-Entscheids; je Runde mit W0_HEUTE setzen
@@ -77,7 +77,7 @@ ART_GRUPPE = {'solanum_lycopersicum': 'fruchtgemuese', 'capsicum_annuum': 'fruch
               'valerianella_locusta': 'blattsalat', 'brassica_rapa_chinensis': 'kohl', 'ocimum_basilicum': 'kraut_einjaehrig',
               'petroselinum_crispum': 'kraut_ausdauernd', 'allium_schoenoprasum': 'kraut_ausdauernd',
               'spinacia_oleracea': 'fuchsschwanz', 'beta_vulgaris_cicla': 'fuchsschwanz', 'beta_vulgaris_conditiva': 'fuchsschwanz'}
-BASIS = {'profilwert': 'profilwert', 'profilwert_offen': 'profilwert', 'art': 'art', 'saatempfehlung': 'saatempfehlung',
+BASIS = {'profilwert': 'profilwert', 'profilwert_offen': 'profilwert', 'art': 'art', 'art_offen': 'art', 'saatempfehlung': 'saatempfehlung',
          'saatempfehlung_offen': 'saatempfehlung'}
 
 
@@ -462,7 +462,7 @@ def uebertrag(b, log):
     schreiben(f'{K}/kulturgruppe.csv', kg, kgkopf)
     b.speichern()
     # Zusammenführen (ablauf.md Abschnitt 5; Quelle: freigegebene bzw. beste Zeile je kandidat_id)
-    for n in ['art', 'profilwert', 'profilwert_offen', 'saatempfehlung', 'saatempfehlung_offen']:
+    for n in ['art', 'art_offen', 'profilwert', 'profilwert_offen', 'saatempfehlung', 'saatempfehlung_offen']:
         rows = b.alle(n)
         kopf = next(b.kopf[(g, n)] for g in GRUPPEN if (g, n) in b.kopf)
         schreiben(f'{K}/{n}.csv', rows, kopf)

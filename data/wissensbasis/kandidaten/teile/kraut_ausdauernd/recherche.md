@@ -605,3 +605,83 @@ Hinweise für den Lead:
 | `ak.allium_schoenoprasum.schnitt.ernte_ab_d#6` | 4 Wochen ab Umsetzen (gleicher Beleg) | lettucegrow-schnittlauch | B2 |
 
 Hinweise: Die Seite nennt das System nicht; Klasse B2 (Hersteller) und `anbaumethode = substrat_inert` stammen aus meiner Kenntnis des Farmstand-Systems (vertikaler Turm, Nährlösung rieselt über die Wurzeln, Setzlinge im Anzuchtpfropfen), analog zu Tower Garden. Ab Saat ist nichts ableitbar, weil das Alter der gelieferten Setzlinge unbekannt ist. Nicht angelegt: «Week 7+ · replant» (`kulturdauer_max_d` verlangt Tage ab Saat; der Wert zählt ab Lieferung) und «Weeks 4–7 · peak freshness» (kein Ernteintervall, keine Schnittzahl). «Growing details» liess sich nicht aufklappen.
+
+## Runde 15 (#290)
+
+Gesucht (Auftrag `auftrag_runde-15.md`): A Systemeignung `dwc` für Schnittlauch (Vorrang), `kratky` für Schnittlauch und Petersilie; C Umsetztag und Anzuchtdauer Schnittlauch (Keimung, Umsetzen ab Saat und Stadium aus derselben Quelle, Klasse A oder B1 zuerst); D Stammwerte `wuchshoehe_max_mm`, `wuchsform`, `pythium`, `photoperiode`, `wasserbedarf_je_pflanze_l`, `liter_je_pflanze`, `kulturdauer_typisch_d` (`dauerkultur_blatt`) für Petersilie und Schnittlauch; E Katalogwerte der Sorten Petersilie glatt und Schnittlauch Twiggy. Abruf 28.11.2026.
+
+### Suchweg
+
+- Systemeignung: Websuche «Allium schoenoprasum deep water culture floating raft», «chives DFT hydroponic», «chives raft aquaponics extension», «Kratky chives parsley», «Kratky parsley study»; Europe PMC (Schnittlauch oder Petersilie mit floating, raft, aquaponic, Kratky, non-circulating, static solution, wick). Gelesen: agrowtronics «Hydroponic Chives: The Grow Guide» (bestehende Quelle), frankiesgarten «Kratky-Methode», Go Green Aquaponics «How to Grow Chives in Aquaponics», IGWorks (bestehend), CAFRE 2020 (Abschnitte 2.1 DWC und 5.9 Chives), FAO TP 589.
+- Umsetztag Schnittlauch: Websuche englisch und koreanisch (Pflanzenfabrik, LED, «days after sowing»); Tower Garden Chives Plant Guide (bestehend) erneut gelesen; neue Seite frankiesgarten «Schnittlauch im Hydro Tower» gelesen.
+- Stammwerte: Simply Hydroponics (bestehend) erneut gelesen (Tageslänge), CAFRE 5.9, FAO Anhang 1 (Parsley), PlantVillage Chives und Parsley, NC State Plant Toolbox (Petroselinum crispum, Allium schoenoprasum), Johnny's Chives Key Growing Information (bestehend), BBCH-Monografie 2001 (Rosette), Summa Phytopathologica (Übersicht Pythium in Hydroponik), Websuche Pythium Petersilie und Schnittlauch, Websuche Photoperiode Petersilie.
+- Katalog: Sämereien.ch Petersilie glatt (Lieferant Sativa, kr36) und Schnittlauch 'Twiggy' (Seite über «Oft zusammengekauft» der Genoveser-Seite gefunden, Lieferant Samen Maier), Sativa kr36 «Gewone Snij 3», Samen Maier «BIO Schnittlauch Twiggy».
+
+### Kandidaten
+
+| kandidat_id | Wert | Quelle | Klasse |
+|---|---|---|---|
+| `art.allium_schoenoprasum.systemeignung#1` | dwc (Floating Raft mit Luftstein, «most similar to DWC») | agrowtronics-schnittlauch-2021 | C |
+| `art.petroselinum_crispum.systemeignung#3` | kratky (Eignungstabelle «Gut», Lösung nicht umgewälzt und nicht belüftet) | frankiesgarten-kratky (neu) | C |
+| `art.allium_schoenoprasum.photoperiode#1` | langtag (Wachstum stockt unter 14 h) | cafre-salate-kraeuter-2020 | B1 |
+| `art.allium_schoenoprasum.photoperiode#2` | langtag (Ruhephase unter 14 h, «critical day length») | simplyhydro-schnittlauch | C |
+| `art.allium_schoenoprasum.kritische_tageslaenge_h#1` | 14 | cafre-salate-kraeuter-2020 | B1 |
+| `art.allium_schoenoprasum.kritische_tageslaenge_h#2` | 14 | simplyhydro-schnittlauch | C |
+| `art.allium_schoenoprasum.wuchshoehe_max_mm#1` | 46 (cm, «approximately», Einzelwert) | plantvillage-psu-schnittlauch | B1 |
+| `art.allium_schoenoprasum.wuchshoehe_max_mm#2` | 18 (Zoll, Bereich 12 bis 18) | johnnys-schnittlauch-key-growing | C katalog |
+| `ak.allium_schoenoprasum.dauerkultur_blatt.kulturdauer_typisch_d#1` | 2 (Jahre, «replacing plants every two years») | simplyhydro-schnittlauch | C |
+| `art.petroselinum_crispum.wuchshoehe_max_mm#1` | 60 (cm, Bereich 30 bis 60) | fao-aquaponik-2014 (neu in dieser Gruppe) | B1 |
+| `art.petroselinum_crispum.wuchshoehe_max_mm#2` | 100 (cm, Bereich 30 bis 100, je nach Sorte) | plantvillage-psu-petersilie (neu) | B1 |
+| `art.petroselinum_crispum.wuchshoehe_max_mm#3` | 3 (Fuss, 0 ft. 8 in. bis 3 ft. 0 in.) | ncsu-toolbox-petersilie (neu) | B1 |
+| `art.petroselinum_crispum.wuchsform#1` | aufrecht («erect growth habit») | plantvillage-psu-petersilie | B1 |
+| `art.petroselinum_crispum.wuchsform#2` | rosette («The leaves form a rosette on younger plants.») | plantvillage-psu-petersilie | B1 |
+| `art.petroselinum_crispum.wuchsform#3` | aufrecht («Clumping», «Erect») | ncsu-toolbox-petersilie | B1 |
+| `sorte-schnittlauch-twiggy.wuchsform#1` | aufrecht («aufrechte Halme») | katalog-samen-maier-schnittlauch-twiggy (neu) | C katalog |
+
+Hinweise für den Lead:
+- A: Für Schnittlauch in belüfteter Tiefwasserkultur gibt es nur die Praxisquelle agrowtronics (Floating Raft mit Luftstein, Aussage zur Eignung, kein Versuch). Keine Studie, Beratungsstelle oder Hersteller nennt *Allium schoenoprasum* in DWC oder Floating; CAFRE führt Schnittlauch nur in NFT. Kratky für Petersilie belegt nur die Eignungstabelle von frankiesgarten (laut Seite aus dem Buch des Autors, ohne Anbaubericht zur Petersilie).
+- D: Photoperiode «langtag» ist meine Zuordnung: beide Quellen beschreiben Wachstumsstillstand bzw. Ruhephase unter 14 h Tageslänge, nicht die Blüteninduktion. Die Höhen streuen (Schnittlauch 46 cm bzw. 18 Zoll; Petersilie 60 cm Aquaponik, 100 cm und 3 ft. allgemein). Petersilie: PlantVillage nennt im selben Absatz «erect growth habit» und «rosette on younger plants»; beide stehen als Kandidaten nebeneinander. `kulturdauer_typisch_d` Schnittlauch nutzt denselben Satz wie das freigegebene `kulturdauer_max_d#2` (730).
+- C: kein neuer Kandidat (siehe Lückenliste).
+
+### Offene Werte und nicht angelegt
+
+| Feld | Wortlaut | Quelle | Grund |
+|---|---|---|---|
+| `umsetzen_ab_d`, `umsetzen_bis_d`, `keimung.dauer` | «Germinate your seeds. This step will take roughly 1-2 weeks. Chives seeds should be ready for transplant (about 1-2 weeks) when they have a good root system growing from the rock fiber cubes.» | tower-garden-schnittlauch-leitfaden (B2) | Bezug der «1-2 weeks» zum Umsetzen (ab Saat oder ab Keimung) offen, gleich wie bei der in Runde 14 verworfenen Ernteangabe derselben Quelle; Keimung und Umsetzen nennen dasselbe Fenster |
+| `keimung.dauer`, Umsetzen | «Bei 18 bis 20 °C zeigen sich die ersten feinen Halme nach etwa 10 bis 14 Tagen»; Umsetzen «Wenn die Wurzeln unten aus dem Würfel schauen» | frankiesgarten «Schnittlauch im Hydro Tower» (neu, Seite «im Aufbau», Werte laut Autor aus Fachquellen, nicht selbst angebaut) | Umsetzen nur als Stadium ohne Tag; Keimdauer ist schon mit 7 bis 14 freigegeben; nicht angelegt |
+| `wuchshoehe_max_mm` | «Height: 1 ft. 0 in. - 1 ft. 6 in.» | NC State Plant Toolbox Allium schoenoprasum | Fuss und Zoll gemischt, keine Rohzahl ohne Umrechnung; zwei andere Quellen liegen vor |
+| `wuchsform` Schnittlauch | «Habit/Form: Clumping» (NC State), «grows in clumps» (PlantVillage), «wächst als dichter Büschel» (frankiesgarten) | – | Horst bzw. Büschel lässt sich keiner Aufzählung (aufrecht, buschig, haengend, rosette) wörtlich zuordnen |
+
+### Verworfen oder ohne geeignete Zahl
+
+| Quelle | Grund |
+|---|---|
+| Go Green Aquaponics «How to Grow Chives in Aquaponics» | Shop-Blog ohne erkennbare Methode, Verdacht auf KI-Text; sagt zudem nur «Chives tolerate rafts but may grow more slowly» |
+| Aquaponik-Blog «Vicenty's Home» (blogspot), lanitexhydrogarden, hydroponicharvesting, hydroponicsup, howtogrowplant, ruralsprout, hydroponicadvice, urbanhydrospace, b-douze.blogspot (Petersilie Kratky) | Blogs oder Seiten ohne erkennbare Quelle (Konzept 9.1) |
+| NMSU Guide H-170 (Aquaponik) | nennt Schnittlauch nur als Pflanze mit geringem Nährstoffbedarf, kein System |
+| FAO TP 589 | Schnittlauch nur in der Liste «not included in this appendix», kein System |
+| Agriculture 13(7) 1346 (2023, MDPI, Umsetzen 15 Tage nach Saat laut Suchauszug) | in Runde 1 verworfen (Salzstress, MDPI gesperrt); Sorte 'Todo Ano Evergreen – Nebuka' ist nach dem Sortennamen eher *Allium fistulosum*; nicht erneut angelegt |
+| Summa Phytopathologica (Übersicht Pythium in Hydroponik) | nennt weder Petersilie noch Schnittlauch |
+| Universität Pretoria (Pythium in südafrikanischer Hydroponik, *P. aphanidermatum* an Petersilie laut Suchauszug) | Befallsbericht ohne Einordnung der Anfälligkeit (Auftrag D) |
+| Sativa kr36 «Glatte Petersilie 'Gewone Snij 3'» | nennt nur Lebensdauer, Abstände und Saattiefe, keine Höhe und keine Wuchsform |
+| Sämereien.ch Petersilie glatt und Schnittlauch 'Twiggy' | keine Höhe, keine Wuchsform |
+| Websuche Photoperiode Petersilie (gardenershq, garden.org, Studie zur Vernalisation) | Ratgeberseiten ohne Quelle bzw. Vernalisation, keine Einordnung der Photoperiode |
+
+### Lückenliste Runde 15 (Klasse D)
+
+| Art | Kulturform / Phase | Feld | Stand |
+|---|---|---|---|
+| allium_schoenoprasum | – | `systemeignung` `kratky` | keine Quelle mit Schnittlauch in einem nicht zirkulierenden Verfahren; nur Ratgeberseiten ohne Quelle |
+| allium_schoenoprasum | – | `umsetzen_ab_d`, `umsetzen_bis_d` (Klasse A oder B1) | keine Quelle der Klasse A oder B1 mit Keimung, Umsetztag ab Saat und Stadium; Tower Garden (B2) mit offenem Bezug; freigegeben bleibt Simply Hydroponics (C) 28 bis 42 |
+| allium_schoenoprasum | keimung, anzucht | `dauer` | keine neue Quelle |
+| allium_schoenoprasum, petroselinum_crispum | – | `pythium` | keine Quelle ordnet die Anfälligkeit der Art ein |
+| petroselinum_crispum | – | `photoperiode` | keine Quelle mit Einordnung (Petersilie zweijährig, Schossen nach Vernalisation, laut FAO im zweiten Jahr) |
+| allium_schoenoprasum, petroselinum_crispum | – | `wasserbedarf_je_pflanze_l`, `liter_je_pflanze` | keine Quelle mit Litern je Pflanze; Simply Hydroponics nur «high water requirement» |
+| allium_schoenoprasum | – | `wuchsform` | Horst bzw. Büschel, keiner Aufzählung zuzuordnen; Sorte Twiggy «aufrechte Halme» (Katalog) |
+| petroselinum_crispum | `dauerkultur_blatt` | `kulturdauer_typisch_d` | keine Tage ab Saat bis zum Kulturende (VT 49 bis 84 Tage Versuch, CRC «easily last a year» verworfen) |
+| sorte-petersilie-glatt | – | `wuchshoehe_max_mm`, `wuchsform` | weder Sämereien.ch noch Sativa nennen Werte |
+| sorte-schnittlauch-twiggy | – | `wuchshoehe_max_mm` | Samen Maier und Sämereien.ch nennen keine Höhe |
+
+### Nur im Browser lesbar
+
+Keine neuen Einträge.

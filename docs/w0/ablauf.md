@@ -24,6 +24,8 @@ data/wissensbasis/kandidaten/
   teile/<kulturgruppe_id>/art.csv             Prüfrollen füllen nur ihre Spalten)
   teile/<kulturgruppe_id>/profilwert.csv
   teile/<kulturgruppe_id>/saatempfehlung.csv
+  teile/<kulturgruppe_id>/art_offen.csv         belegte Artwerte, die die Form des Validators nicht erfüllen (Annahme 10)
+  teile/<kulturgruppe_id>/sorte_katalog.csv     Katalogwerte der Sorten für data/stammdaten/sorten.csv (Annahme 11)
   teile/<kulturgruppe_id>/profilwert_offen.csv  belegte Werte, die die Form des Validators nicht erfüllen
   teile/<kulturgruppe_id>/saatempfehlung_offen.csv  belegte Saatempfehlungen ohne alle Pflichtfelder (Annahme 7)
   teile/<kulturgruppe_id>/recherche.md        Lückenliste und Suchweg des Rechercheurs (nur Koordinator)
@@ -32,6 +34,7 @@ data/wissensbasis/kandidaten/
   quelle.csv, kulturgruppe.csv, art.csv,      zusammengeführt durch den Koordinator;
   profilwert.csv, saatempfehlung.csv          diese Dateien prüft der Validator
   profilwert_offen.csv                        zusammengeführt, vom Validator nicht gelesen
+  art_offen.csv                               zusammengeführt, vom Validator nicht gelesen
   saatempfehlung_offen.csv                    zusammengeführt, vom Validator nicht gelesen
 ```
 
@@ -72,7 +75,7 @@ Je Datei die Kopfzeile der ersten Arbeitsdatei, dann alle Datenzeilen. In `quell
 
 ```bash
 k=data/wissensbasis/kandidaten
-for d in art profilwert profilwert_offen saatempfehlung saatempfehlung_offen; do
+for d in art art_offen profilwert profilwert_offen saatempfehlung saatempfehlung_offen; do
   { head -n 1 "$(ls $k/teile/*/$d.csv | head -n 1)"; tail -q -n +2 $k/teile/*/$d.csv; } > $k/$d.csv
 done
 { head -n 1 "$(ls $k/teile/*/quelle.csv | head -n 1)"; tail -q -n +2 $k/teile/*/quelle.csv | awk -F, '!gesehen[$1]++'; } > $k/quelle.csv
@@ -87,6 +90,8 @@ npm run w0:pruefen -- --kandidaten
 | `art.csv` | `kandidat_id,zeile_id,art_id,kulturform,feld,wert,quelle_id,fundstelle,kurzzitat,evidenzklasse,vermerk,methodenpruefung,quellenpruefung,abgerufen_am,konflikt_id,status,freigegeben_am,notiz_tim` |
 | `profilwert.csv` | `kandidat_id,zeile_id,ebene,bezug,phase,groesse,wert_min,wert_typ,wert_max,text_wert,einheit_quelle,ec_basis,bezugstemperatur_c,bezugs_dli,system_quelle,umgebung_quelle,quelle_id,fundstelle,kurzzitat,evidenzklasse,vermerk,methodenpruefung,quellenpruefung,abgerufen_am,konflikt_id,status,freigegeben_am,notiz_tim` |
 | `profilwert_offen.csv` | Spalten von `profilwert.csv`, dazu am Ende `grund` |
+| `art_offen.csv` | Spalten von `art.csv`, dazu am Ende `grund` |
+| `sorte_katalog.csv` | `kandidat_id,sorte_zeile_id,feld,wert,quelle_id,fundstelle,kurzzitat,methodenpruefung,quellenpruefung,abgerufen_am,status,notiz_tim` |
 | `saatempfehlung_offen.csv` | Spalten von `saatempfehlung.csv`, dazu am Ende `grund` |
 | `saatempfehlung.csv` | `kandidat_id,zeile_id,ebene,bezug,kulturform,samen_je_schwamm,obergrenze_samen,pflanzen_stehen_lassen,klasse_saatmenge,substrat_passung,quelle_id,fundstelle,kurzzitat,begruendung,methodenpruefung,quellenpruefung,abgerufen_am,konflikt_id,status,freigegeben_am,notiz_tim` |
 | `kulturgruppe.csv` | `kandidat_id,zeile_id,kulturgruppe_id,name,leitkultur_art_id,ec_obergrenze_validator,konflikt_id,status,freigegeben_am,notiz_tim` |
@@ -104,3 +109,6 @@ npm run w0:pruefen -- --kandidaten
 7. (A) `saatempfehlung_offen.csv` (Probelauf #184): Nennt eine Quelle der Saatmengen-Skala A bis C nicht alle Pflichtfelder (`samen_je_schwamm`, `obergrenze_samen`, `pflanzen_stehen_lassen`), steht die Zeile unverändert mit `grund` in dieser Datei, wie bei `profilwert_offen.csv` (Annahme 5). Sie durchläuft dieselben Prüfungen; die fehlenden Felder ergänzt nur Tim über «eigener Wert», danach legt der Koordinator die Zeile in `saatempfehlung.csv` an. Klasse-D-Zeilen nach Annahme 6, denen Pflichtfelder fehlen, stehen ebenfalls hier, bis Tim sie ergänzt.
 8. (A) Gleicher Wert aus mehreren geprüften Kandidaten derselben `zeile_id` ist kein Konflikt (Rolle Fachkritiker, «Bestätigung»). Der Koordinator setzt mechanisch den Kandidaten mit der höchsten Evidenzklasse auf `vorgeschlagen` (bei Gleichstand nach Regel 2 aus Konzept 9.3, sonst die kleinste Nummer); die übrigen bleiben `geprueft` als Bestätigung und werden bei Tims Entscheid wie Alternativen `verworfen`.
 9. (A) Entscheid 0018 (12.11.2026): Wo diese Datei von «Tim» als Entscheider spricht (Annahmen 5 bis 7, «eigener Wert»), entscheidet seit Runde 2 der Lead mit Fachlogik; `notiz_tim` beginnt mit «Lead nach Entscheid 0018:». frankiesgarten.de (Tims «frankisgarden.de») ist Praxisquelle der Klasse C (`praxis`) für alle Grössen einschliesslich `dauer` und Saatmenge.
+10. (A) `art_offen.csv` (Runde 15, #290): Nennt eine Quelle einen Artwert in einer Form, die der Validator nicht annimmt (Wuchshöhe «1 ft. 0 in.» oder «3.5 m» statt einer Ganzzahl in mm), steht die Zeile unverändert mit `grund` in dieser Datei, wie bei `profilwert_offen.csv` (Annahme 5). Sie durchläuft dieselben Prüfungen; den Wert in der Form des Felds bildet nur der Lead als eigenen Wert. Rohzahlen in anderer Einheit, die der Validator als Ganzzahl annimmt (Wochen, Zoll, cm), bleiben in `art.csv` mit der Einheit am Anfang von `fundstelle`; auch sie rechnet nur der Lead um.
+11. (A) `sorte_katalog.csv` (Runde 15, #290): Katalogwerte der Sorten (Wuchshöhe, Wuchsform; Konzept 9.1, Klasse C, Vermerk «Katalog») stehen je Kulturgruppe in dieser Arbeitsdatei und durchlaufen Methoden- und Quellenprüfung. Der Validator liest sie nicht. Der Lead entscheidet je Sorte und Feld (`status = freigegeben`) und überträgt den Wert mit `katalog_quelle` nach `data/stammdaten/sorten.csv` (`03_import_w0.md` 4.6).
+12. (A) Klasse der Quellen für Wuchsmerkmale der Art (Runde 15, #290): Wuchshöhe und Wuchsform hängen wie BBCH nicht von der Anbaumethode ab (Annahme 2 sinngemäss). Beratungsquellen ohne Hydroponik (Pflanzendatenbanken von Universitäten) tragen dafür die Klasse ihrer Quellenart (`universitaet_beratung`, B1), obwohl Konzept 9.1 B1 als Hydroponik-Fachquelle beschreibt. Bei gleicher Klasse geht die hydroponische Quelle vor (Konzept 9.3 Regel 2).

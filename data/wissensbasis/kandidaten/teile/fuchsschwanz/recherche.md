@@ -457,3 +457,81 @@ Hinweise für den Lead:
 | Artikelseite | erwartete Fundstelle | gesuchtes Feld |
 |---|---|---|
 | https://iopscience.iop.org/article/10.1088/1755-1315/954/1/012035 (IOP Conf. Ser.: Earth Environ. Sci. 954, 012035, 2022, Omsk State Agrarian University, «Agrotechnological peculiarities of crop combination in Beta vulgaris subsp. vulgaris cultivation in vertical hydroponics»; PDF-Abruf HTTP 403) | Methods bzw. Results: Keimung «7 days», Schnitt der «Baby greens» (laut Fachpresse nach drei Wochen bzw. «3–4 months»), «the leaves are cut about 4–6 times from each container, after that a turnover is performed»; zu prüfen, ob Randen (Rote Bete) oder Mangold gemeint ist | Randen schnitt `ernte_ab_d`, `ernteintervall_d`, `schnitte_max` (obere Grenze 6), `kulturdauer_max_d` |
+
+## Runde 15 (#290)
+
+Auftrag `auftrag_runde-15.md`: A Systemeignung `kratky` Spinat (Vorrang, höhere Klasse als `smgardener-spinat-kratky-2022`), nachrangig `dwc`/`kratky` Mangold und Randen (neue Quellen statt der verworfenen `#1`); D Stammwerte (`wasserbedarf_je_pflanze_l` Spinat im Vorrang, `pythium`, `wuchshoehe_max_mm`, `wuchsform`, `liter_je_pflanze`, `photoperiode`, Mangold und Randen `kulturdauer_typisch_d` schnitt); E Katalogwerte Butterfly, Bright Lights, Bull's Blood. Abruf 28.11.2026.
+
+### Suchweg
+
+- Websuche: «spinach Kratky hydroponic study non-circulating», «spinach hydroponic aerated versus non-aerated nutrient solution dissolved oxygen», «Growing spinach in a floating system with different volumes of aerated or non aerated nutrient solution», «Kratky hydroponics spinach extension», «Swiss chard floating non-aerated Kratky», «beetroot deep water culture aerated».
+- Europe PMC (Open Access, REST-Volltext): Randen bzw. Beta vulgaris mit floating, deep water culture, Kratky; Volltexte PMC8465728 (Mangold, Durchfluss) und PMC13364820 (Randen, Planta 2026).
+- Abstracts: Acta Hort 614 (ishs.org), Advances in Horticultural Science 25(1) 21 (Abstract über die DOAJ-Schnittstelle, Artikelseite mit Bot-Sperre), Journal of Soil and Water Conservation 20(3) 342 (Artikelseite epubs.icar.org.in; PDF-Link 404).
+- UF/IFAS HS1279 «Leafy Greens in Hydroponics and Protected Culture for Florida» (Mangold: Pythium, Wuchshöhe, Wuchsform).
+- NC State Extension Gardener Plant Toolbox: Spinacia oleracea, Beta vulgaris Leaf Beet Group (Mangold), Beta vulgaris Garden Beet Group (Randen).
+- Cornell CEA Spinach Handbook (Wasserbedarf): keine Liter je Pflanze.
+- Katalog: saemereien.ch Butterfly, Bright Lights, Bull's Blood.
+
+### Kandidaten
+
+| Kandidat | Wert | Quelle | Hinweis |
+|---|---|---|---|
+| art.spinacia_oleracea.systemeignung#3 | kratky | ahs-spinat-floating-belueftung-2011 (A, neu) | Floating mit belüfteter oder nicht belüfteter Lösung; ohne Belüftung sank O₂ auf 1.9 bzw. 2.8 mg/l, «Such levels of hypoxia did not affect yield»; ob die Lösung stand (keine Umwälzung, kein Nachfüllen), steht nur im Volltext (Nur im Browser lesbar) |
+| art.spinacia_oleracea.systemeignung#4 | kratky | acta-hort-614-spinat-sauerstoff-2003 (A, neu) | Kontrolle «with no oxygenation» (weder Umwälzung noch Luft) im Floating; im Sommer (23 bis 29 °C Lösung) deutlich schwächer, im Herbst (13 bis 24 °C) meist ohne gesicherten Unterschied; die Autoren empfehlen Sauerstoffzufuhr; spricht eher für «Kratky belüftet» als für Kratky ohne Luft |
+| art.spinacia_oleracea.systemeignung#5 | kratky | jswc-salat-spinat-systeme-2021 (A, neu) | nicht zirkulierendes System mit Spinat, Ertrag +124 % gegen Freiland (NFT +190 %); Belüftung im Abstract nicht beschrieben, Volltext nicht abrufbar |
+| art.spinacia_oleracea.wuchshoehe_max_mm#1 | 1 ft. 0 in. | ncsu-toolbox-spinacia-oleracea (B1, neu) | Beratungsquelle ohne Hydroponik; Rohwert in Fuss und Zoll |
+| art.spinacia_oleracea.wuchsform#1 | rosette | bbch-monografie-2001 (B1) | Spinat ausdrücklich bei den Arten mit Rosettenwuchs (gleiche Stelle wie Salat `wuchsform#1`, freigegeben) |
+| art.spinacia_oleracea.wuchsform#2 | aufrecht | ncsu-toolbox-spinacia-oleracea (B1) | «Habit/Form: Erect»; widerspricht #1, der Lead entscheidet |
+| art.beta_vulgaris_cicla.systemeignung#2 | dwc | plants-mangold-durchfluss-2021 (A) | Floating-Platten in 40-L-Behältern, Lösung von Pumpe dauernd umgewälzt, LED; Quelle schon freigegeben, Volltext frei über Europe PMC |
+| art.beta_vulgaris_cicla.wuchshoehe_max_mm#1 | 24 (Zoll) | ufl-hs1279 (B1, neu) | Hydroponik-Sortenempfehlung, «upright plants can reach 24" tall», Sorte 'Bright Light' in derselben Zeile |
+| art.beta_vulgaris_cicla.wuchshoehe_max_mm#2 | 2 ft. 0 in. | ncsu-toolbox-beta-vulgaris-leaf-beet (B1, neu) | Beratungsquelle ohne Hydroponik |
+| art.beta_vulgaris_cicla.wuchsform#1 | aufrecht | ufl-hs1279 (B1) | «upright» |
+| art.beta_vulgaris_cicla.pythium#1 | gering | ufl-hs1279 (B1) | «does not generally have the susceptibility to Pythium that spinach does»; Einordnung relativ zu Spinat (hoch), «gering» ist die Lesart des Rechercheurs |
+| art.beta_vulgaris_conditiva.systemeignung#2 | kratky | planta-randen-stickstoff-2026 (A, neu) | Sorte Bull's Blood (wie die Anlage) im Floating, 50-L-Becken, Belüftung nur 30 min alle 6 h, keine Umwälzung genannt; zwei Wochen im Freien; ähnlich «Kratky belüftet» der Anlage; ob `kratky` oder `dwc`, entscheidet der Lead |
+| art.beta_vulgaris_conditiva.wuchshoehe_max_mm#1 | 1 ft. 6 in. | ncsu-toolbox-beta-vulgaris-garden-beet (B1, neu) | Beratungsquelle ohne Hydroponik |
+| art.beta_vulgaris_conditiva.wuchsform#1 | aufrecht | ncsu-toolbox-beta-vulgaris-garden-beet (B1) | «Habit/Form: Erect» |
+
+`sorte_katalog.csv` (neu, nur Kopfzeile): Die Produktseiten von Butterfly, Bright Lights und Bull's Blood nennen weder Wuchshöhe noch eine der vier Wuchsformen.
+
+Neue Quellen: `ahs-spinat-floating-belueftung-2011`, `acta-hort-614-spinat-sauerstoff-2003`, `jswc-salat-spinat-systeme-2021`, `planta-randen-stickstoff-2026` (alle peer_review; `anbaumethode` nach dem Verfahren, aus dem der Kandidat stammt: kratky), `ufl-hs1279`, `ncsu-toolbox-spinacia-oleracea`, `ncsu-toolbox-beta-vulgaris-leaf-beet`, `ncsu-toolbox-beta-vulgaris-garden-beet` (universitaet_beratung, keine).
+
+Hinweise für den Lead:
+- Advances in Horticultural Science 25(1): DOAJ und AGRIS führen das Jahr 2013, Band 25 der Zeitschrift ist 2011 erschienen; in `quelle.csv` steht 2011 (vom Quellenprüfer zu bestätigen).
+- Die drei Spinat-Studien ohne Belüftung (#3 bis #5) liefen in Gewächshäusern bzw. im Feldversuch, nicht mit LED; Acta Hort 614 belegt für warme Lösung (über 23 °C) einen Wachstumsnachteil ohne Sauerstoff.
+
+### Verworfen oder ohne Zahl
+
+| Quelle | Grund |
+|---|---|
+| Applied Ecology and Environmental Research 16(3) 3333 (Spinat im Floating, Türkei) | ausschliesslich belüftete Lösung; für `kratky` ungeeignet, `dwc` ist freigegeben |
+| Illinois Extension «Hydroponics at Home» | Spinat nur als Einsteigerkultur in einer belüfteten Wanne; kein Wert gesucht (`dwc` freigegeben) |
+| Cornell Master-Gardener-Projekt Kratky (moodle.cce.cornell.edu) | Projektarbeit, Spinat nur in einer Eignungsliste; nicht weiter verfolgt |
+| UF/IFAS St. Lucie Blog, UC Master Gardener Kratky-Handout, UNL G2358 | kein Spinat bzw. nur Salat |
+| JOHR 2023-0022 (Mangold «floating») | in Runde 13 verworfen (Töpfe mit Erde), nicht erneut aufgenommen |
+| Aquaponik-Randen mit Luftsteinen (ResearchGate) | Volltext nicht frei, Aquaponik mit Substrat nicht geprüft |
+| PMC10255308 (Randen-Microgreens im Floating) | Microgreens (Kulturform keimling), nicht im Auftrag |
+| Cornell CEA Spinach Handbook | keine Liter je Pflanze, kein Wasserbedarf je Pflanze |
+| AHS 25(1) 21 (Spinat) für `liter_je_pflanze` | Volumen nur je m² (252, 126, 60 l); Umrechnung je Pflanze wäre eigene Rechnung |
+| Plants 10(9) 1840 (Mangold) für `liter_je_pflanze` | 40 l mit vier Pflanzen; je Pflanze wäre eigene Rechnung |
+| saemereien.ch Butterfly, Bright Lights, Bull's Blood | weder Wuchshöhe noch Wuchsform genannt (Bright Lights nur «mindestens 10 cm hoch in den Winter gehen lassen», keine Höchsthöhe) |
+
+### Lückenliste Runde 15 (Klasse D)
+
+| Art | Feld | Stand |
+|---|---|---|
+| spinacia_oleracea | wasserbedarf_je_pflanze_l, liter_je_pflanze | kein Wert je Pflanze in einer Hydroponik-Quelle; nur Volumen je m² (AHS 2011) |
+| beta_vulgaris_cicla | wasserbedarf_je_pflanze_l, liter_je_pflanze | kein Wert je Pflanze |
+| beta_vulgaris_cicla | photoperiode | nicht gefunden |
+| beta_vulgaris_cicla | schnitt kulturdauer_typisch_d | kein Hydroponik-Wert ab Saat bis Kulturende (wie kulturdauer_max_d, Runde 14) |
+| beta_vulgaris_cicla | systemeignung `kratky` | keine Quelle mit Mangold ohne dauernde Belüftung |
+| beta_vulgaris_conditiva | systemeignung `dwc` | keine neue Quelle mit dauernd belüftetem Randen-Anbau (Agriculture 15 1914 weiterhin nur als PDF, Runde 13) |
+| beta_vulgaris_conditiva | pythium, photoperiode, wasserbedarf_je_pflanze_l, liter_je_pflanze | nicht gefunden |
+| beta_vulgaris_conditiva | schnitt kulturdauer_typisch_d | kein hydroponischer Mehrfachschnitt (Runde 14) |
+| Sorten Butterfly, Bright Lights, Bull's Blood | wuchshoehe_max_mm, wuchsform | Katalogseite nennt keinen Wert |
+
+### Nur im Browser lesbar
+
+| Artikelseite | erwartete Fundstelle | gesuchtes Feld |
+|---|---|---|
+| https://oaj.fupress.net/index.php/ahs/article/view/2935 (Advances in Horticultural Science 25(1) 21–25, doi:10.13128/ahs-12780; Bot-Prüfung «Anubis») | Materials and methods: Aufbau der Floating-Becken, ob die nicht belüftete Lösung stand (keine Umwälzung, kein Nachfüllen), Saat, Umsetzen, Erntetag | `art.spinacia_oleracea.systemeignung#3` (kratky) |
+| https://epubs.icar.org.in/index.php/JSWC/article/view/120656 (Journal of Soil and Water Conservation 20(3) 342–349; PDF-Link liefert 404) | Materials and methods: Aufbau des «non-circulating system» (Belüftung, Behälter, Nachfüllen) | `art.spinacia_oleracea.systemeignung#5` (kratky) |
