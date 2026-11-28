@@ -56,6 +56,16 @@ const NEU_RUNDE16: Record<string, string[]> = {
   [PFAD.quelle]: [QUELLE],
 };
 
+/**
+ * #294 (Düngerschema und Wissenskarten, nach 7492e36 auf main und in diesen Zweig geführt): zwei neue Quellen in
+ * quelle.csv, nicht aus Runde 16. Der Ausgangsstand bleibt 7492e36 (Stand vor der Runde, Prüfsummen von dort);
+ * die zwei Quellen sind im Vergleich ausgenommen wie die Zeilen der Runde.
+ */
+const QUELLEN_294 = ['terra-aquatica-tripart-2022', 'duengeplan-tripart-v1-6'];
+const NEU_ANDERE: Record<string, string[]> = {
+  [PFAD.quelle]: QUELLEN_294,
+};
+
 /** cyrb53: einfache, deterministische 53-Bit-Prüfsumme als Hex (kein node:crypto in den Unit-Tests) */
 function cyrb53(text: string): string {
   let h1 = 0xdeadbeef;
@@ -163,11 +173,19 @@ describe('W16-AK1 W0 Runde 16 (Nüsslisalat) in data/wissensbasis/freigegeben', 
     for (const [pfad, stand] of Object.entries(AUSGANGSSTAND)) {
       const t = tabelle(d, pfad);
       const neu = new Set(NEU_RUNDE16[pfad] ?? []);
-      const uebrige = t.zeilen.filter((z) => !neu.has(z['zeile_id'] ?? ''));
+      const andere = new Set(NEU_ANDERE[pfad] ?? []);
+      const uebrige = t.zeilen.filter(
+        (z) => !neu.has(z['zeile_id'] ?? '') && !andere.has(z['zeile_id'] ?? ''),
+      );
       expect(uebrige, pfad).toHaveLength(stand.zeilen);
       expect(pruefsumme(t.spalten, uebrige), `${pfad} Stand ${AUSGANGSCOMMIT}`).toBe(stand.pruefsumme);
-      // genau die neuen Zeilen der Runde kommen dazu
-      expect(t.zeilen, pfad).toHaveLength(stand.zeilen + neu.size);
+      // genau die neuen Zeilen der Runde (und die zwei Quellen von #294) kommen dazu
+      for (const id of andere)
+        expect(
+          t.zeilen.some((z) => z['zeile_id'] === id),
+          `${pfad} ${id}`,
+        ).toBe(true);
+      expect(t.zeilen, pfad).toHaveLength(stand.zeilen + neu.size + andere.size);
     }
   });
 
