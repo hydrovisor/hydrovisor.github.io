@@ -140,6 +140,8 @@ const LICHT_NACHBESSERUNG: { kandidatId: string; konfliktId: string; teil: strin
   },
 ];
 
+const QUELLEN_294 = new Set(['terra-aquatica-tripart-2022', 'duengeplan-tripart-v1-6']);
+
 describe('W36-AK1 Entscheid 0036 in data/wissensbasis', () => {
   const d = repository();
   const art = tabelle(d, PFAD.art).zeilen;
@@ -196,7 +198,10 @@ describe('W36-AK1 Entscheid 0036 in data/wissensbasis', () => {
   it('W36-AK1 alle übrigen Zeilen von art, profilwert, quelle, kulturgruppe und saatempfehlung entsprechen dem Stand e49f78d', () => {
     for (const [pfad, stand] of Object.entries(AUSGANGSSTAND)) {
       const t = tabelle(d, pfad);
-      const uebrige = t.zeilen.filter((z) => NEU_0036[z['zeile_id'] ?? ''] === undefined);
+      // #294: die zwei Quellen von Düngerschema und Wissenskarten kamen nach e49f78d dazu
+      const uebrige = t.zeilen.filter(
+        (z) => NEU_0036[z['zeile_id'] ?? ''] === undefined && !QUELLEN_294.has(z['zeile_id'] ?? ''),
+      );
       expect(uebrige, pfad).toHaveLength(stand.zeilen);
       expect(pruefsumme(t.spalten, uebrige), `${pfad} Stand ${AUSGANGSCOMMIT}`).toBe(stand.pruefsumme);
     }
