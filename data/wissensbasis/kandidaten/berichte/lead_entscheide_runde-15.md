@@ -109,7 +109,7 @@ Im eingebauten Browser gelesen und ausserhalb des Repositorys abgelegt: Adv. Hor
 4. Wasserbedarf Salat 5.7 l als Artwert: für Babyleaf in 3.3 (0.875 l je Topf) meldet die Passung «zu wenig Liter je Pflanze» (Möglich). Als Hinweis lassen?
 5. Nüsslisalat in «Kratky belüftet»: nur mit einem Praxisbericht der Klasse C belegt. Zur Kenntnis; Beobachtung im Testbetrieb.
 
-Zur Kenntnis ohne Frage: «Umsetzen bis» von Tomate und Chili ist neu Tag 42 (vorher 16 bzw. 20); «Umsetzen überfällig» erscheint damit erst ab Tag 49, das geplante Fenster 28.1. bis 11.2. liegt ganz davor.
+Zur Kenntnis ohne Frage: «Umsetzen bis» von Tomate und Chili ist neu Tag 42 (vorher 16 bzw. 20); «Umsetzen überfällig» erscheint damit erst ab Tag 49, das geplante Fenster 28.1. bis 11.2. liegt ganz davor. Konzept 14.1 nennt in der Spalte «Umsetzen ab bis» noch 28.1. bis 11.2.; nach W0 gilt 17.1. bis 18.2. (Nachführung in der nächsten Konzeptfassung). Die Kapazitätsprüfung in 14.1 rechnet mit dem geplanten Tag 28.1.: Tomate und Chili müssen spätestens am 14.2. aus den Stationen 4.2 und 4.3 umgesetzt sein, weil dann Basilikum einzieht.
 
 ### Klassen der Quellen für Wuchsmerkmale (A)
 
