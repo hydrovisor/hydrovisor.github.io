@@ -376,3 +376,9 @@ tests/seed/w0-runde15.test.ts
 # W0 nach Entscheid 0036: Entspitzen Petersilie und Schnittlauch, EC Tomate, Passungsmatrix (#292)
 tests/unit/w0-entscheid-0036.test.ts
 tests/seed/w0-entscheid-0036.test.ts
+# Seed-Dateien Düngerschema und Wissenskarten (#294)
+tests/unit/seed-dateien-294.test.ts
+tests/seed/seed-dateien-294.test.ts
+# W0 Runde 16 Prüfaufträge des Nüsslisalats, Wassertemperatur (#295)
+tests/unit/w0-runde16.test.ts
+tests/seed/w0-runde16.test.ts
