@@ -393,3 +393,83 @@ Hinweis für den Lead: Anders als `dauerkultur_blatt.kulturdauer_max_d#1` und `s
 ### Nur im Browser lesbar
 
 Keine neuen Einträge.
+
+## Runde 15 (#290)
+
+Gesucht (Auftrag `auftrag_runde-15.md`): C Umsetztag und Anzuchtdauer Basilikum (Keimung, Umsetzen ab Saat und Stadium aus derselben Quelle; `umsetzen_bis_d` nur Klasse A oder B1 mit mindestens 27 Tagen ab Saat, Regel D8); D Stammwerte `wuchshoehe_max_mm`, `wuchsform`, `photoperiode`, `wasserbedarf_je_pflanze_l`, `liter_je_pflanze`, `kulturdauer_typisch_d` (`dauerkultur_blatt`); E Katalogwerte der Sorten Genoveser und Pourpre. A (Systemeignung) ist für Basilikum freigegeben (`beide`). Abruf 28.11.2026.
+
+### Suchweg
+
+- Europe PMC (Volltext-XML, frei): Basilikum mit Steinwolle, Mineralwolle, Phenolschaum oder Schwamm, Umsetzen und «days after sowing»; gelesen PMC6930681, PMC13024418, PMC10675256, PMC12903902, PMC10688745, PMC12609672, PMC13535336, PMC9021895, PMC12358581, PMC10644351, PMC7952523, PMC6424884.
+- Adv. Hort. Sci. 39 (2025, bestehende Quelle, PDF frei bei fupress) erneut gelesen: Umsetzen 41 Tage ab Saat.
+- Iowa State (Masterarbeit 2015, Dissertation 2019) auf Keimtage durchsucht: nur «until radicle emergence» ohne Tageszahl.
+- FAO TP 589 Anhang 1 (Basil), PlantVillage Basil, NC State Plant Toolbox Ocimum basilicum, Tower Garden Basil Plant Guide, frankiesgarten Basilikum, Acta Hort. 1377 (Abstract).
+- Photoperiode: Websuche «sweet basil photoperiod day-neutral»; MSU Floriculture «herbs article 3» und MSU-Dissertation (etd 48176) gesperrt.
+- Katalog: Sämereien.ch Genoveser und Pourpre (Reiter Beschreibung und Merkmale), Lieferanten Samen Maier (Genoveser) und Ferme de Sainte Marthe (Pourpre).
+
+### Kandidaten
+
+| kandidat_id | Wert | Quelle | Klasse |
+|---|---|---|---|
+| `art.ocimum_basilicum.umsetzen_ab_d#10` | 14 Tage ab Saat (Experiment 1: 18); Steinwollplugs, 5 Tage Keimkammer, Umsetzen bei vier echten Blättern in Floating | frontiers-2019-basilikum-jod-floating (neu) | A |
+| `art.ocimum_basilicum.umsetzen_ab_d#11` | 21 Tage ab Saat (Steinwolle, NFT-Aquaponik) | biology-15-511-basilikum-aquaponik-2026 (neu) | A |
+| `art.ocimum_basilicum.umsetzen_ab_d#12` | 3 Wochen ab Saat (Steinwolle 2.5 cm unter LED, Indoor-Vertikalfarm, Semi-DFT) | plants-12-3842-kraeuter-vertikalfarm-2023 (neu) | A |
+| `art.ocimum_basilicum.umsetzen_ab_d#13` | 14 Tage ab Saat (Mineralwolle, NFT) | peerj-20728-basilikum-nft-2026 (neu) | A |
+| `art.ocimum_basilicum.umsetzen_ab_d#14` | 2 Wochen ab Saat (Phenolschaum 2.5 cm, Ebbe-Flut; Purpurbasilikum 3 Wochen) | plos-one-2023-basilikum-dli-temperatur (neu) | A |
+| `art.ocimum_basilicum.umsetzen_bis_d#1` | 41 Tage ab Saat, zwei Blattpaare (Steinwolle, LED-Klimakammer, belüftetes Floating) | adv-hort-sci-39-basilikum-dauerlicht-2025 | A |
+| `art.ocimum_basilicum.umsetzen_bis_d#2` | 28 Tage ab Saat (Thai-Basilikum, Steinwolle, Klimakammer, DFT in Pflanzenfabrik) | plants-14-3271-thai-basilikum-pflanzenfabrik-2025 (neu) | A |
+| `art.ocimum_basilicum.wuchshoehe_max_mm#1` | 70 (cm, Bereich 30 bis 70) | fao-aquaponik-2014 | B1 |
+| `art.ocimum_basilicum.wuchshoehe_max_mm#2` | 130 (cm, Bereich 30 bis 130, je nach Sorte) | plantvillage-psu-basilikum (neu) | B1 |
+| `art.ocimum_basilicum.wuchshoehe_max_mm#3` | 3 (Fuss, 0 ft. 4 in. bis 3 ft. 0 in.) | ncsu-toolbox-basilikum (neu) | B1 |
+| `art.ocimum_basilicum.wuchsform#1` | buschig (nach Rückschnitt im Tower) | frankiesgarten-basilikum | C |
+| `art.ocimum_basilicum.wuchsform#2` | aufrecht («Ascending», Zuordnung des Rechercheurs) | ncsu-toolbox-basilikum | B1 |
+| `pw.ocimum_basilicum.keimung.dauer#4` (offen) | 5 Tage Keimkammer bei 25 °C | frontiers-2019-basilikum-jod-floating | A |
+| `pw.ocimum_basilicum.anzucht.dauer#10` (offen) | 9 bis 13 (14 bzw. 18 Tage ab Saat minus 5 Tage Keimkammer) | frontiers-2019-basilikum-jod-floating | A |
+| `pw.ocimum_basilicum.anzucht.dauer#11` (offen) | 3 Wochen nach 48 h Dunkelphase | plants-12-3842-kraeuter-vertikalfarm-2023 | A |
+| `sorte-basilikum-pourpre.wuchsform#1` | buschig («kompakten, buschigen Wuchs») | katalog-saemereien-basilikum-pourpre (neu) | C katalog |
+| `sorte-basilikum-genoveser.wuchsform#1` | buschig («fördert buschiges Wachstum», durch Abknipsen der Triebspitzen) | katalog-samen-maier-basilikum-genoveser (neu) | C katalog |
+
+Hinweise für den Lead:
+- C: Nur Frontiers 2019 (`frontiers-2019-basilikum-jod-floating`) nennt in derselben Quelle Keimphase (5 Tage Keimkammer), Umsetztag (14 bzw. 18 Tage ab Saat) und Stadium (vier echte Blätter): Keimung plus Anzucht 14 bis 18 Tage, also deutlich unter der Summe 9 + 18 = 27 der freigegebenen Phasendauern. Die neuen Umsetztage liegen bei 14, 14, 2 Wochen, 21 und 3 Wochen (Umsetzen ab) sowie 28 und 41 (Umsetzen bis, beide Klasse A, über 27). Die 41 Tage (Pisa, LED, Steinwolle) sind eine lange Anzucht bei 220 µmol; die 28 Tage stammen von Thai-Basilikum (gleiche Art, Regel 4).
+- `umsetzen_ab_d#12` (Steinwolle 2.5 cm unter LED, Indoor-Vertikalfarm) ist von den neuen Quellen am nächsten an der Anlage.
+- D: Die Höhen streuen stark (70 Aquaponik, 130 und 3 ft. allgemein je nach Sorte); FAO ist die einzige hydroponische Quelle. `wuchsform`: «buschig» bei frankiesgarten folgt aus dem Rückschnitt, «Ascending» bei NC State ist nicht wörtlich «aufrecht».
+
+### Offene Werte und nicht angelegt
+
+| Feld | Wortlaut | Quelle | Grund |
+|---|---|---|---|
+| `liter_je_pflanze` | «plastic tanks with 14 litres of aerated nutrient solution … Twelve plants were grown in each tank» | adv-hort-sci-39-basilikum-dauerlicht-2025 | Versuchsvolumen je Tank, kein Wert je Pflanze und keine Empfehlung; Division wäre Umrechnung |
+| `liter_je_pflanze` | «each tank hosted 16 plants» in 50-L-Tanks; «3-liter plastic pots … each one hosting 4 plants» | frontiers-2019-basilikum-jod-floating | wie oben; Wasseraufnahme je Pflanze nur als Abbildung 7A über 12 Versuchstage |
+| `umsetzen_ab_d`, `umsetzen_bis_d` | «Germinate your seeds. This step will take roughly 1-2 weeks. Basil seeds should be ready for transplant (about 1-3 weeks)» | Tower Garden Basil Plant Guide (B2) | Bezug der 1 bis 3 Wochen (ab Saat oder ab Keimung) offen; `umsetzen_bis_d` verlangt Klasse A oder B1; schon in Runde 14 gelesen |
+| `ernte_ab_d` (ab Saat) | «Bereits 6–8 Wochen nach Aussaat pflückbereit» | Samen Maier Genoveser (Katalog) | Katalog, nicht gesucht und für Dauern nicht zugelassen |
+
+### Verworfen oder ohne geeignete Zahl
+
+| Quelle | Grund |
+|---|---|
+| Sci. Rep. 2025 (PMC12358581, LED-Spektren Vertikalfarm) | Anzucht in Vermiculit-Töpfen, Umsetzen 7 Tage nach Saat; Anzucht nicht hydroponisch |
+| Frontiers 2022 (PMC9021895, Blaulicht Basilikum) | nach 15 Tagen Umsetzen von Steinwollplugs in Steinwollblöcke auf Ebbe-Flut, kein Wechsel in ein Wasserkultursystem; nicht angelegt |
+| Frontiers 2023 (PMC10644351) und Frontiers 2021 (PMC7952523) | Keimung in Torfwürfeln, Umsetzen in Torf-Perlit-Töpfe |
+| Frontiers 2019 (PMC6424884, Rot-Blau-LED) | Keimung in Torf-Vermiculit, Umsetzen nach 3 Wochen; Anzucht nicht hydroponisch |
+| Plant Environ. Interact. 2026 (PMC13535336, Vertikalfarm gegen Glashaus) | Kokos-Vermiculit-Schalen ohne Umsetzen, Ernte 25 Tage ab Saat |
+| Acta Hort. 1377 (2023), Abstract | Lösungsverbrauch nur relativ («41% less»), keine Liter je Pflanze |
+| MSU Floriculture und MSU-Dissertation (Genovese «day neutral» laut Suchauszug) | gesperrt (Incapsula, HTTP 403); siehe «Nur im Browser lesbar» |
+| Promesse de Fleurs (Wiederverkäufer, Pourpre «30 cm») | weder shop_link noch Züchterseite; nicht verwendet |
+| Sämereien.ch Genoveser | Seite nennt weder Wuchshöhe noch Wuchsform; Wert von der Seite des Lieferanten Samen Maier |
+
+### Lückenliste Runde 15 (Klasse D)
+
+| Art | Kulturform / Phase | Feld | Stand |
+|---|---|---|---|
+| ocimum_basilicum | – | `photoperiode` | keine hydroponische Quelle; MSU-Floriculture-Artikel (Genovese «day neutral») nicht abrufbar |
+| ocimum_basilicum | – | `wasserbedarf_je_pflanze_l`, `liter_je_pflanze` | keine Quelle mit Litern je Pflanze; nur Versuchsvolumen je Tank (Adv. Hort. Sci. 39, Frontiers 2019) |
+| ocimum_basilicum | `dauerkultur_blatt` | `kulturdauer_typisch_d` | keine Quelle mit Tagen ab Saat bis zum Kulturende (CRC 3 bis 4 Monate ohne Bezug, schon verworfen) |
+| ocimum_basilicum | keimung, anzucht | `dauer` | weiterhin keine Quelle der Klasse A oder B1 mit Keimdauer als Bereich mit typischem Wert; neu nur Einzelwerte (offen) |
+| sorte-basilikum-genoveser, sorte-basilikum-pourpre | – | `wuchshoehe_max_mm` | weder Sämereien.ch noch Samen Maier nennen eine Höhe; Ferme de Sainte Marthe nicht abrufbar (HTTP 429) |
+
+### Nur im Browser lesbar
+
+| Artikelseite | erwartete Fundstelle | gesuchtes Feld |
+|---|---|---|
+| MSU Floriculture «herbs article 3», https://www.canr.msu.edu/floriculture/uploads/files/herbs%20article%203.pdf (Incapsula) | Satz zu 'Genovese', 'Cinnamon', 'Sweet Dani Lemon': «not influenced by photoperiod and were classified as day neutral plants»; Anbauweise der Versuchspflanzen | `art.ocimum_basilicum.photoperiode` |
+| Ferme de Sainte Marthe «Basilic pourpre AB», https://www.fermedesaintemarthe.com/products/basilic-pourpre-ab (HTTP 429) | Produktbeschreibung: Höhe («hauteur») und Wuchs der Sorte | `sorte-basilikum-pourpre.wuchshoehe_max_mm` |

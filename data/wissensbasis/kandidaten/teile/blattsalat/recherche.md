@@ -382,3 +382,72 @@ Auftrag `auftrag_runde-12.md`: Salat `ernte_ab_d` (schnitt, babyleaf, Vorrang), 
 ### Lückenliste Runde 12 (Klasse D)
 
 Keine offene Lücke mehr in den gesuchten Feldern; je Feld mindestens ein Kandidat (Klasse A bis C).
+
+## Runde 15 (#290)
+
+Auftrag `auftrag_runde-15.md`: A Systemeignung `kratky` Nüsslisalat (Vorrang); D Stammwerte Salat und Nüsslisalat (Vorrang `wasserbedarf_je_pflanze_l`; `pythium`, `wuchshoehe_max_mm`, Salat `kulturdauer_typisch_d` schnitt und babyleaf); E Katalogwerte der fünf Sorten. Abruf 28.11.2026.
+
+### Suchweg
+
+- Websuche englisch: «lamb's lettuce Valerianella floating aeration non-aerated», «Kratky mâche corn salad non-circulating», «Valerianella Kratky passive hydroponic LED», «mache kratky jar»; deutsch «Feldsalat Kratky Hydroponik ohne Pumpe»; italienisch «valerianella floating ossigenazione non aerata».
+- Gelesen: Acta Hort 644 (2004, Abstract ishs.org), 1142 und 633 (Abstracts), Hort. J. 85(2) MI-R01 (J-STAGE, Übersicht Babyleaf im Floating), Plants 10(12) 2733 (Europe PMC), Plants 14(12) 1887 (LED, kein Hydroponik-System), Blog Bucket Hydroponics (Startseite und Beitrag Mâche), Ratgeber univers-aquaponie.com.
+- Wasserbedarf Salat: UF/IFAS HS1488 (Kratky-Eimer), Acta Hort 843 (2009, «Three Non-Circulating Hydroponic Methods for Growing Lettuce») und CTAHR VC-1 (PDF der University of Hawaii, pdftotext).
+- Wuchshöhe: NC State Extension Gardener Plant Toolbox (Lactuca sativa; Valerianella fehlt dort), Johnny's Mâche Key Growing Information.
+- Pythium Salat: Cornell CEA Lettuce Handbook (Abschnitt Disease), Cornell GPN 2016, UF HS1279.
+- Kulturdauer Salat: bestehende Quellen JAS 9(1) 64, Frontiers 12:645671, Rise Gardens 2026 erneut ausgewertet.
+- Katalog: fünf Produktseiten von saemereien.ch (Roxette, Lollo Rossa Loka, Lattughino Verde, Babyleaf-Mischung, Nüsslisalat Dunkelgrüner vollherziger 2).
+
+### Kandidaten
+
+| Kandidat | Wert | Quelle | Hinweis |
+|---|---|---|---|
+| art.valerianella_locusta.systemeignung#2 | kratky | buckethydroponics-mache-2016 (C, neu) | eigener Anbau einer Mâche-Pflanze im 0.5-Gallonen-Glas nach Kratky (Seite: «non-circulating … does not involve any air pumps»), Steinwollwürfel, Leuchtstoffröhre 16 h, Ernte Tag 51; keine höhere Klasse gefunden |
+| art.valerianella_locusta.wasserbedarf_je_pflanze_l#1 | 0.24 (Liter) | buckethydroponics-mache-2016 (C) | Einzelwert über 35 Tage im Glas; kleine Pflanze, «not growing too much» |
+| art.valerianella_locusta.liter_je_pflanze#1 | 0.5 (Gallonen) | buckethydroponics-mache-2016 (C) | Glas für eine Pflanze (bis Tag 38 mehrere im Würfel) |
+| art.valerianella_locusta.wuchshoehe_max_mm#1 | 3 (Zoll) | johnnys-mache-key-growing-information (C) | Erntehöhe junger Rosetten 2 bis 3 Zoll, Saatgutfirma ohne Hydroponik (Annahme 2 sinngemäss) |
+| art.valerianella_locusta.wuchsform#2 | rosette | johnnys-mache-key-growing-information (C) | «Cut young rosettes (entire plants)»; #1 (Plants 2023) war wegen Einleitungszitat verworfen |
+| art.lactuca_sativa.wasserbedarf_je_pflanze_l#1 | 1.5 (Gallonen) | ufl-hs1488-2025 (B1) | Kratky-Eimer, «1–1.5 gallons … from seed starting to harvest», obere Grenze |
+| art.lactuca_sativa.wasserbedarf_je_pflanze_l#2 | 6 (Liter) | acta-hort-843-salat-nicht-zirkulierend-2009 (A, neu) | «3 to 6 liters per plant» bei Köpfen 150 bis 250 g, obere Grenze; dieselbe Quelle: 200-g-Pflanze «about 3-4 liters» |
+| art.lactuca_sativa.wuchshoehe_max_mm#1 | 1 ft. 0 in. | ncsu-toolbox-lactuca-sativa (B1, neu) | Beratungsquelle ohne Hydroponik; Rohwert in Fuss und Zoll, nicht umgerechnet |
+| ak.lactuca_sativa.babyleaf.kulturdauer_typisch_d#2 | 25 | frontiers-babyleaf-nitrat-floating-2021 (A) | einmalige Babyleaf-Ernte im Herbstzyklus; Frühjahr 30 (= kulturdauer_max_d#1) |
+| ak.lactuca_sativa.babyleaf.kulturdauer_typisch_d#3 | 21 | risegardens-salat-dauer-2026 (B2) | «reach baby-leaf size by day 21», Indoor mit LED, gleich ernte_ab_d#3 |
+| ak.lactuca_sativa.schnitt.kulturdauer_typisch_d#1 | 6 (Wochen) | jas-lettuce-cut-and-come-again-2017 (A) | sechs Wochen ab Saat bis zum zweiten Schnitt mit der Empfehlung «resow … after two harvests»; dieselbe Stelle wie kulturdauer_max_d#2/#3 (dort nach Tims Entscheid C 56 Tage); ob typisch und max zusammenfallen dürfen, entscheidet der Lead |
+
+`sorte_katalog.csv` (neu): `sorte-nuesslisalat-dunkelgruener-vollherziger-2.wuchsform#1` = rosette («damit sich schöne, grosse Rosetten bilden können»).
+
+Neue Quellen: `acta-hort-843-salat-nicht-zirkulierend-2009` (peer_review, kratky), `ncsu-toolbox-lactuca-sativa` (universitaet_beratung, keine), `buckethydroponics-mache-2016` (praxis, kratky), `katalog-saemereien-nuesslisalat-dunkelgruener-vollherziger-2` (katalog, keine).
+
+Hinweise für den Lead:
+- Mengen in Gallonen, Zoll und Fuss stehen als Rohwert in `wert`, Einheit und Bereich am Anfang von `fundstelle` (nicht umgerechnet).
+- Der Wasserbedarf beim Nüsslisalat (0.24 l) stammt aus einer einzelnen, eher schwach gewachsenen Pflanze; für das Kratky-Kriterium (R3.2) ist er nur ein Anhaltspunkt.
+
+### Verworfen oder ohne Zahl
+
+| Quelle | Grund |
+|---|---|
+| Acta Hort 644 (2004, Nüsslisalat im Floating, Abstract) | stehende Lösung in Becken erwähnt, aber die Autoren verlangen Sauerstoffanreicherung durch Umwälzen oder Lufteinblasen in der Hauptwachstumsphase; kein nicht belüfteter Anbau beschrieben; Wasserverbrauch nur je m² (51 l), nicht je Pflanze |
+| Acta Hort 1142 (Nüsslisalat Floating, Kroatien), Acta Hort 604 und 633 (Universität Turin) | Abstracts ohne Angabe zur Belüftung; 604 und 633 mit Torf-Perlit- bzw. Steinwolle-Schalen im Vergleich Ebbe-Flut und Floating |
+| Hort. J. 85(2) MI-R01 (Babyleaf im Floating, Übersicht) | nennt Belüftung als wachstumsfördernd, Nüsslisalat nur in Ebbe-Flut gegen Floating; kein nicht belüfteter Anbau |
+| Plants 10(12) 2733 (Selen, Nüsslisalat) | 5-l-Töpfe mit wöchentlich erneuerter Lösung, Belüftung nicht genannt; weder Kratky noch belegtes DWC; Liter je Pflanze nur als eigene Rechnung (5 l, vier Pflanzen), nicht erfasst |
+| Plants 14(12) 1887 (Nüsslisalat unter LED) | kein Hydroponik-System |
+| univers-aquaponie.com (Ratgeber Kratky, 2026) | Händler-Ratgeber ohne eigenen Anbau, nennt Nüsslisalat, Spinat, Pak Choi und Mangold nur in einer Eignungsliste |
+| NDSU «Dakota Gardener: Water you growing?» (Kratky, Spinat) | Seite leitet auf die Nachrichtenübersicht um, Spiegel auf theminotvoice.com mit HTTP 403; nicht gelesen |
+| Cornell CEA Lettuce Handbook, Cornell GPN 2016 | keine Einordnung der Pythium-Anfälligkeit für Salat (GPN nur «spinach … much more susceptible … than other crops», Art Salat nicht genannt) |
+| saemereien.ch Roxette, Lollo Rossa Loka, Lattughino Verde, Babyleaf-Mischung | keine Wuchshöhe; Wuchsform nur als Kopf- bzw. Pflücksalat beschrieben, keine der Formen `aufrecht`, `buschig`, `haengend`, `rosette`; keine Zeile |
+| saemereien.ch Nüsslisalat | keine Wuchshöhe (nur Wuchsform) |
+
+### Lückenliste Runde 15 (Klasse D)
+
+| Art | Feld | Stand |
+|---|---|---|
+| valerianella_locusta | systemeignung `kratky` in Klasse A oder B | kein Versuch mit Nüsslisalat ohne dauernde Belüftung gefunden; nur Praxisblog (C) |
+| valerianella_locusta | pythium | keine Quelle mit Einordnung |
+| valerianella_locusta | photoperiode, kritische_tageslaenge_h | nicht gefunden |
+| lactuca_sativa | pythium | keine Quelle, die Salat nennt und einordnet |
+| lactuca_sativa | photoperiode, kritische_tageslaenge_h | nicht gefunden (Hydroponik-Quellen nennen Schossen nur über Wärme) |
+| Sorten Roxette, Lollo Rossa Loka, Lattughino Verde, Babyleaf-Mischung | wuchshoehe_max_mm, wuchsform | Katalogseite nennt keinen Wert |
+| Sorte Nüsslisalat Dunkelgrüner vollherziger 2 | wuchshoehe_max_mm | Katalogseite nennt keinen Wert |
+
+### Nur im Browser lesbar
+
+Keine Quelle dieser Gruppe.

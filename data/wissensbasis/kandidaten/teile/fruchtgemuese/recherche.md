@@ -600,3 +600,116 @@ Gesucht: Tomate `schnitte_max`; Chili `schnitte_max`, `kulturdauer_max_d` (je `d
 ### Nur im Browser lesbar
 
 Keine neuen Einträge; die zwei Einträge aus Runde 13 (Container-Farm-Studie Chili, Scientia Horticulturae 2025) gelten weiter.
+
+## Runde 15 (#290)
+
+Auftrag `teile/auftrag_runde-15.md`, Abschnitte A bis E. Abruf 28.11.2026. Alle neuen Zeilen `status = entwurf`, Nummern fortlaufend nach den bestehenden Kandidaten derselben `zeile_id` (über `profilwert.csv` und `profilwert_offen.csv` gezählt). Bestehende Zeilen unverändert.
+
+### Suchweg
+
+- A Systemeignung: Websuche «deep water culture» mit tomato, pepper, Capsicum; Europe PMC (REST) «deep water culture» bzw. «floating raft», «kratky», «non-circulating» mit tomato und pepper; Kratky-Veröffentlichungen der University of Hawaii (Wheel Garden, Projektseite NIFA) nach Paprika durchsucht; indonesische Kratky-Arbeiten zu Cabai; Extension-Merkblätter zu DWC-Eimern (UF/IFAS Volusia, University of Missouri über SARE, University of Minnesota).
+- B Schmale Bänder Tomate: Alberta «Tomato plant propagation», UA/CEAC Kapitel 6 und 10, UA Workshop Modul 2 und Arbeitsheft 2026, Alabama ANR-2954, SARE/Missouri «Production steps», Grodan 6-Phasen-Beratung (Prestige 10 cm), Frontiers 2023 (LED-Sämlinge, PMC10400448), VTechWorks-Masterarbeit 2023 (Zwergtomaten indoor, NFT, Grodan-Würfel 25 mm, LED); Websuchen «tomato seedlings» mit «pH was maintained» und Bereichen.
+- C Umsetztag: dieselben Anzuchtquellen, dazu Alberta «Production of sweet bell peppers», BMC Plant Biology 2024 (Paprika in belüfteten Eimern), Revista Chapingo 17(2) 2011 (Paprika, Auflaufen 16 dds, Umsetzen 67 dds), La Molina Boletín 46.
+- D Stammwerte: frankiesgarten.de Tomaten und Paprika (Volltext), Alberta Tomate und Paprika, Kratky 2005 (Wasserbedarf), Frontiers 2016 NFT Bari (PMC4876364, Lösungsverbrauch je Pflanze), Frontiers 2018 Paprika NFT (PMC6117410), BC Ministry of Agriculture «Pythium diseases of greenhouse vegetables», SciELO-Review zu Pythium in Hydroponik (nur Suchauszug), Websuchen zu Photoperiode (tagneutral) und zu Liter je Pflanze im DWC.
+- E Katalog: alle neun `shop_link` aus `sorten.csv` (saemereien.ch) mit curl geladen, Reiter «Beschreibung» und Tabelle «Produkteigenschaft» gelesen; Züchterseiten für fehlende Höhen gesucht (Quedlinburger), nicht gefunden.
+
+### Kandidaten
+
+| Abschnitt | kandidat_id | Wert | Quelle | Klasse |
+|---|---|---|---|---|
+| A | `art.solanum_lycopersicum.systemeignung#2` | `dwc` («Floating Raft or Deep Water Culture (DWC) … air pump. Can be used for miniature tomato varieties.») | University of Missouri Extension (SARE) | B1 |
+| A | `art.solanum_lycopersicum.systemeignung#3` | `dwc` (DWC-Eimer mit Luftpumpe und Luftstein, «suitable for … Tomatoes - Peppers») | UF/IFAS Extension Volusia County | B1 |
+| A | `art.capsicum_annuum.systemeignung#1` | `dwc` (Eimer mit 4 l belüfteter Nährlösung, Luftpumpe 2 W) | BMC Plant Biology 2024 | A |
+| A | `art.capsicum_annuum.systemeignung#2` | `dwc` (wie Tomate #3) | UF/IFAS Extension Volusia County | B1 |
+| B | `pw.solanum_lycopersicum.anzucht.ph#3` bis `#6` (offen) | 5.7, 5.8, 5.5, 6.0 (je Einzelwert) | VTechWorks 2023, Alberta, Frontiers 2023, UA Arbeitsheft 2026 | B1, B1, A, B1 |
+| B | `pw.solanum_lycopersicum.wachstum.ec#7` bis `#11` (offen) | 1.5 gesamt und 1.1 zuwachs (UA Arbeitsheft, Woche 4 bis 8), 1.8 und 2.0 (VTechWorks, Wochen 1 bzw. 2 bis 3 nach Umsetzen, NFT indoor LED), ~1.2 (UA/CEAC Kap. 10, erste 6 Wochen) | siehe links | B1 |
+| C | `art.solanum_lycopersicum.umsetzen_ab_d#2` | 35 Tage ab Saat (Auflaufen Dy 14 auf derselben Folie) | UA Workshop Modul 2 | B1 |
+| C | `art.solanum_lycopersicum.umsetzen_ab_d#3`, `umsetzen_bis_d#2` | Wochen 5 bis 6 (7 bis 8 echte Blätter; Auflaufen «within 10 days») | Alberta Tomate | B1 |
+| C | `art.solanum_lycopersicum.umsetzen_ab_d#4` | Wochen 4 (Tucson, Sommer) | UA/CEAC Kap. 6 | B1 |
+| C | `pw.solanum_lycopersicum.keimung.dauer#7` (offen) | bis 10 Tage («within 10 days») | Alberta Tomate | B1 |
+| C | `art.capsicum_annuum.umsetzen_ab_d#3` | 35 Tage ab Saat (Spalte Pepper, Auflaufen Dy 14) | UA Workshop Modul 2 | B1 |
+| C | `art.capsicum_annuum.umsetzen_ab_d#4` | Wochen 6 (etwa 25 cm, 4 Blätter am Haupttrieb) | Alberta Paprika | B1 |
+| C | `art.capsicum_annuum.umsetzen_ab_d#5` | Wochen 5 (vier echte Blätter) | BMC Plant Biology 2024 | A |
+| C | `art.capsicum_annuum.umsetzen_ab_d#6` | Wochen 4 | UA/CEAC Kap. 6 | B1 |
+| C | `art.capsicum_annuum.umsetzen_ab_d#7`, `umsetzen_bis_d#3`; `umsetzen_ab_d#8`, `umsetzen_bis_d#4` | Wochen 5 bis 6 (S. 72) bzw. 6 bis 7 (S. 70) | La Molina Boletín 46 | C |
+| D | `art.solanum_lycopersicum.wuchshoehe_max_mm#1`, `#2` | m: 2 (Stabtomaten im Tower); m: 3.5 (Bestandeshöhe am Tragdraht) | frankiesgarten.de; Alberta Tomate | C; B1 |
+| D | `art.capsicum_annuum.wuchshoehe_max_mm#1` | m: bis 4 je Trieb | Alberta Paprika | B1 |
+| D | `art.solanum_lycopersicum.wasserbedarf_je_pflanze_l#1`, `#2` | 137 l bzw. 168 l je Pflanze über die Kultur (NFT) | Frontiers 2016 (Bari) | A |
+| D | `art.solanum_lycopersicum.liter_je_pflanze#1` | Gallonen: 5 (Eimer je Pflanze) | UF/IFAS Volusia | B1 |
+| D | `art.capsicum_annuum.liter_je_pflanze#1` | 3 l je Pflanze (umlaufendes Volumen im NFT-Versuch) | Frontiers 2018 (Athen) | A |
+| E | 14 Zeilen in `sorte_katalog.csv` | siehe Tabelle unten | saemereien.ch (9 Produktseiten) | Katalog |
+
+### Hinweise für Methodenprüfung und Lead
+
+1. A Tomate: Beide DWC-Quellen sind Beratungsmerkblätter ohne Versuch. Die Missouri-Quelle schränkt ein: «Cannot support large varieties well»; das passt zu den kompakten Sorten der Anlage. Die BMC-Studie (Paprika) ist ein Physiologieversuch über 10 Wochen nach dem Umsetzen, kein Ertragsversuch; die Conclusion nennt das System «floating hydroponic culture», die Methode beschreibt Eimer mit Deckel, Luftspalt und Luftpumpe (entspricht DWC-Eimer). Die Eimer tragen vier Pflanzen in 4 l, wie Tims 20-l-Behälter mit 4 Töpfen, aber mit viel weniger Volumen.
+2. B: Keine Quelle der Klassen A bis B2 nennt einen pH-**Bereich** für Tomaten-Jungpflanzen oder einen EC-**Bereich** für das vegetative Wachstum in Validatorform. Alle Funde sind Einzelwerte und stehen in `profilwert_offen.csv`. Die Einzelwerte für die Anzucht liegen zwischen 5.5 und 6.0 (vier Quellen, davon eine A und drei B1); für das Wachstum zwischen 1.1 (Zuwachs) bzw. 1.2 und 2.0 (gesamt). Ein Band daraus bildet der Lead (Regel E1 o. ä.); ich habe nichts zusammengesetzt.
+3. B, UA Arbeitsheft 2026: Die Tabelle nennt keine Einheit für EC; der Text des PDF ist spaltenweise verschoben, die Zuordnung (Spalte «1. Vegetative (Week 4 - 8)»: TDS 704, EC 1.1, EC+tap 1.5, pH 6.0) habe ich im Fliesstext-Auszug (`pdftotext` ohne Layout) geprüft; bitte am PDF, Seite 9, bestätigen. «EC» ist die Leitfähigkeit des Rezepts, «EC+tap» mit Leitungswasser, daher `zuwachs` bzw. `gesamt`.
+4. B, VTechWorks 2023: Die Toleranz «± 0.1» ist nicht als Band erfasst (wäre 0.2 breit und eine Rechnung). Die Zeichen «±» und «·» sind im PDF-Text nur als Ersatzzeichen lesbar; Quellenprüfer bitte am PDF bestätigen.
+5. C: Die Wochenangaben stehen nach Auftrag ohne Umrechnung in `wert` mit «Wochen: …» am Anfang der Fundstelle; die Umrechnung macht der Lead (Regel D4). Nur UA Modul 2 nennt Tage (35, beide Arten). Keine Quelle nennt Auflaufen **und** Umsetzen in Tagen mit Bereich; daher keine neuen gültigen `keimung.dauer`- oder `anzucht.dauer`-Kandidaten. Rechnung aus UA Modul 2 (35 − 14 = 21) steht schon als `anzucht.dauer#2` (Tomate) bzw. `#5` (Chili) in `profilwert_offen.csv`. Alberta Tomate: Umsetzen 5 bis 6 Wochen und Auflaufen bis 10 Tage stammen aus derselben Quelle, eine Anzuchtdauer daraus wäre eine Umrechnung von Wochen und ist nicht angelegt.
+6. C, Stadium beim Umsetzen: Alberta Tomate 7 bis 8 echte Blätter (Umsetzen ins Produktionshaus) bzw. erstes Umsetzen in Blöcke bei Keimblättern oder erstem echten Blatt; Alberta Paprika etwa 25 cm, 4 Blätter am Haupttrieb; BMC vier echte Blätter; VTechWorks nach dem vierten echten Blatt (Tage nicht genannt); Missouri «when the first pair of true leaves are fully expanded. About 2 weeks after germinating» (Bezug Keimung, nicht Saat; nicht angelegt).
+7. C, Tims Anlage setzt aus 2.2-cm-Würfeln um; die Quellen mit 5 bis 7 Wochen setzen aus Steinwollblöcken (10 cm) in Produktionshäuser um. Näher an der Anlage sind UA Modul 2 (35 Tage) und Fork Farms (10 bis 16 bzw. 10 bis 20 Tage, schon freigegeben).
+8. D, `wuchshoehe_max_mm`: Rohzahlen in Metern (2, 3.5, 4); beide Alberta-Werte beschreiben Hochdraht-Gewächshauskulturen und sind für die kompakten Sorten der Anlage nicht typisch. Die Sortenwerte in `sorte_katalog.csv` (20 bis 50 cm) sind für die Passung massgebender.
+9. D, `wasserbedarf_je_pflanze_l` Tomate: 137 bzw. 168 l gelten für Cherry-Tomate Naomi im NFT über einen Winter-Frühjahrs-Satz (Apulien, Erntebeginn um 115 bis 121 DAT); Kulturlänge laut Quelle bis Versuchsende. Für Tims Kratky-Kriterium ist Tomate ohnehin DWC.
+10. D, `liter_je_pflanze`: Beide Werte sind keine Empfehlung im engeren Sinn (Volusia: Eimergrösse 5 Gallonen für eine Pflanze; Frontiers 2018: Systemvolumen je Pflanze im NFT-Versuch, derselbe Absatz nennt später 70 l je Versuchseinheit). Methodenprüfung bitte entscheiden.
+11. E: Die Shop-Tabelle «Höhe: 21 - 50 cm» ist eine Höhenklasse des Shops (Filter), keine Sortenangabe des Züchters; bei Vilma F1 nennt der Beschreibungstext zusätzlich «ca. 30 cm» (#2). Ampelo Gelb F1: dieselbe Stelle trägt «überhängend» und «buschig», darum zwei Kandidaten (`haengend`, `buschig`); Lead wählt.
+
+### Katalogwerte (Abschnitt E)
+
+| Sorte | `wuchshoehe_max_mm` | `wuchsform` | Bemerkung |
+|---|---|---|---|
+| Tumbling Tom | – | `haengend` («Hängende Tomate») | Höhe nicht genannt |
+| Ampelo Gelb F1 | cm: 21 bis 50 → 50 | `haengend` #1, `buschig` #2 | «überhängenden, buschigem … Wuchs» |
+| Vilma F1 | 50 (Höhenklasse) #1, 30 (Text) #2 | `buschig` («Buschtomate») | |
+| Balconi Red | – | `buschig` | Höhe nicht genannt |
+| Balconi Yellow | – | `buschig` | Höhe nicht genannt |
+| Basket of Fire F1 | 30 («Pflanzenhöhe ca. 30cm») | `buschig` | «Hängekörbe» als Verwendung, nicht als Wuchsform erfasst |
+| Prairie Fire | – | `buschig` («breit-buschigen») | Höhe nicht genannt |
+| Sweet Pickle | 50 (Höhenklasse 21 bis 50 cm) | – | Wuchsform nicht genannt |
+| Sibirischer Hauspaprika | 20 («etwa 20 cm» im 18-cm-Topf) | – | «kompakten Wuchs», «stark verzweigt», im Garten «buschiger»: kein Wert der Aufzählung eindeutig, keine Zeile |
+
+### Verworfen (Runde 15)
+
+| Quelle | Grund |
+|---|---|
+| PMC12677966 (2025, Gemüse in «Deep Water Culture» im Gewächshaus, Pakistan, mit Tomate und Chili) | Aufbau ist ein Rohrsystem mit Umwälzpumpe ohne Belüftung, kein pH- und kein EC-Management; keine belüftete Tiefwasserkultur |
+| PMC13608903 (2026, Tomaten Heinz und Roma in DWC, Johannesburg) | DWC als «open containers … covered with perforated polystyrene trays» ohne Angabe zu Belüftung oder Umwälzung; belegt weder `dwc` (Belüftung) noch `kratky` (stehend ohne Luft) eindeutig |
+| Revista Chapingo 17(2) 2011 (Auflaufen 16 dds, Umsetzen bei vier echten Blättern 67 dds) | Anzucht in Torf und Perlit 2:1 (organisches Substrat); Keim- und Anzuchtdauer nicht hydroponisch |
+| Explora: Environment and Resource 2025 (Chili in nicht zirkulierenden Flaschen) | schon in Runde 3 wegen Rückzug verworfen |
+| Philippinische Studie zu Chili in verschiedenen Systemen (ejournals.ph) | Art Capsicum frutescens, nicht C. annuum (Konzept 9.3 Regel 4) |
+| Indonesische Arbeiten zu Cabai (Unhas, Jurnal Hortikultura Indonesia 2026) | kein Kratky-Versuch bzw. Salzstress-Versuch ohne Hydroponik-Systemangabe |
+| University of Hawaii, Wheel Garden und NIFA-Projektseite | keine Paprika im nicht zirkulierenden Verfahren |
+| SARE/Missouri «3 Production steps» (Folien) | pH 5.5 bis 6.0 gehört zur Salatlösung, nicht zu Tomaten; Tomaten-Stufen ohne pH- und EC-Zahl |
+| Grodan 6-Phasen-Beratung Tomate (Prestige 10 cm) | Block-EC 4.0 bis 11.0 mS/cm in der generativen Steuerung, keine Jungpflanzen-pH-Spanne |
+| Alberta «Tomatoes, electrical conductivity and temperature» | EC über 3.5 «millimhos» für Hochdraht-Tomaten, Leserfrage aus 1999; nicht Jungpflanze |
+| Alabama ANR-2954, UA/CEAC Kapitel 6, UA Workshop Modul 2 | keine pH- oder EC-Angabe für die Anzucht (nur ppm N) |
+| BC Ministry of Agriculture «Pythium diseases of greenhouse vegetables», Penn State «Pythium», SciELO-Review 2020 | nennen Tomate und Paprika als Wirte, ordnen die Anfälligkeit aber nicht ein («no Pythium resistant varieties»); trägt `pythium` nicht |
+| AgriEngineering 7 (2025) 242 (Cherry-Tomate im Vertical Farm, Photoperiode) | nur die ersten drei Seiten lesbar; Einordnung lang-, kurz- oder tagneutral nur allgemein, nicht für Tomate |
+| Kratky 2005 (Tomate nicht zirkulierend) | kein Wasserverbrauch je Pflanze, nur Topf- und Substratvolumen |
+| frankiesgarten.de Tomaten und Paprika | Wasserverbrauch nur für 36 Pflanzen gemeinsam («200 Liter in der Woche»), Behältervolumen für 9 Pflanzen; je Pflanze wäre eine Rechnung. Paprika: «2,50 Meter» ist die Höhe des Towers, nicht der Pflanze |
+| University of Minnesota Extension «Small-scale hydroponics» | HTTP 403 |
+| fryd.app, sekluva.lt, toom.de (Höhen von Balconi Red) | Pflanzendatenbank bzw. fremde Händler, nicht der `shop_link` und nicht der Züchter |
+
+### Lückenliste Runde 15 (Klasse D)
+
+| Art | Feld | Stand |
+|---|---|---|
+| Tomate | `pw.anzucht.ph` als Bereich | D: nur Einzelwerte 5.5 bis 6.0 (offen #3 bis #6) |
+| Tomate | `pw.wachstum.ec` als Bereich | D: nur Einzelwerte 1.1 bis 2.0 (offen #7 bis #11) |
+| Tomate, Chili | `keimung.dauer`, `anzucht.dauer` aus einer Quelle mit Auflaufen und Umsetzen in Tagen | D: nur UA Modul 2 (Einzelwerte 14 und 35, schon offen); übrige in Wochen |
+| Chili | `systemeignung = kratky` | D: keine Quelle mit C. annuum im nicht zirkulierenden, unbelüfteten Verfahren |
+| Tomate | `wuchsform` (Art) | D: sortenabhängig (Stab-, Busch-, Ampeltomate); nur Sortenwerte aus dem Katalog |
+| Chili | `wuchsform` (Art) | D |
+| Tomate, Chili | `pythium` | D: Quellen nennen beide Arten als Wirte ohne Einordnung der Anfälligkeit |
+| Chili | `wasserbedarf_je_pflanze_l` | D: einziger Fund betrifft C. chinense («Biquinho», Suchauszug) |
+| Tomate, Chili | `photoperiode`, `kritische_tageslaenge_h` | D: keine hydroponische Quelle mit Einordnung (tagneutral) gefunden |
+| Tomate, Chili | `ak.….dauerkultur_frucht.kulturdauer_typisch_d` | D: nur Monatsangaben ohne Zählbeginn (UA Modul 5 «~9 months», UA/CEAC Kap. 3 «9-10 months» ab Pflanzung; Alberta Paprika Jahreskultur), schon in Runde 11 als offen geführt |
+| Tumbling Tom, Balconi Red, Balconi Yellow, Prairie Fire | `wuchshoehe_max_mm` (Sorte) | D: Shopseite ohne Höhe, Züchterseite nicht gefunden |
+| Sweet Pickle, Sibirischer Hauspaprika | `wuchsform` (Sorte) | D: Seite ohne eindeutigen Wert der Aufzählung |
+
+### Nur im Browser lesbar
+
+| Rang | Artikelseite | erwartete Fundstelle | Feld |
+|---|---|---|---|
+| 1 | University of Minnesota Extension, «A quick guide to hydroponics» bzw. «Small-scale hydroponics», https://extension.umn.edu/gardening-minnesota/small-scale-hydroponics (HTTP 403 beim automatischen Abruf) | Abschnitte zu Kratky und DWC mit geeigneten Kulturen; ob Paprika oder Tomate genannt werden, ist offen | Chili `systemeignung` (`kratky`), Tomate `systemeignung` |
+
+Die zwei Einträge aus Runde 13 (Container-Farm-Studie Chili mit DWC und LED, Scientia Horticulturae 2025) gelten weiter; der erste würde zusätzlich Chili `systemeignung = dwc` (Klasse A, Indoor mit LED) und `liter_je_pflanze` belegen.
