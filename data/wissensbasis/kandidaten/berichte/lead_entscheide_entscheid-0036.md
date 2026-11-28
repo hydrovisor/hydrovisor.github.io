@@ -1,6 +1,6 @@
 # Lead-Entscheide nach Entscheid 0036 (Issue #292)
 
-Stand 28.11.2026. Von Hand geschrieben (A): Das Paket führt nur zwei freigegebene Zeilen und zwei verworfene Kandidaten nach. Werkzeug: `scripts/w0/lead_entscheide_entscheid_0036.py` mit `scripts/w0/w0lib.py` (einmal mit `--schreiben` gelaufen).
+Stand 28.11.2026. Von Hand geschrieben (A): Das Paket führt nur zwei freigegebene Zeilen und sechs verworfene Kandidaten nach (zwei nach Tims Entscheid, vier nach der Nachbesserung). Werkzeuge: `scripts/w0/lead_entscheide_entscheid_0036.py` und `scripts/w0/lead_entscheide_entscheid_0036_nachbesserung.py` mit `scripts/w0/w0lib.py` (je einmal mit `--schreiben` gelaufen).
 
 Anlass: Tims Antworten im Chat am 28.11.2026 auf die vier Fragen des Lead nach W0 Runde 15 (#290), wörtlich: «1. lassen, 2. weiter mit Sollwerten bewerten. 3. geschnittene Kulturen ausnehmen, 4. ja, Führe alle weiteren Schritte nun eigenständig aus.» Entscheid: `docs/entscheide/0036-passungsmatrix-nach-runde-15.md`.
 
