@@ -379,3 +379,6 @@ tests/seed/w0-entscheid-0036.test.ts
 # Seed-Dateien Düngerschema und Wissenskarten (#294)
 tests/unit/seed-dateien-294.test.ts
 tests/seed/seed-dateien-294.test.ts
+# Welle 1 ab 1.1.2027 (#299)
+tests/unit/welle1-ab-1-1.test.ts
+tests/seed/welle1-ab-1-1.test.ts
