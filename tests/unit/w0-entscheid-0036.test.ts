@@ -8,6 +8,9 @@
 // verworfen mit Verweis auf Tims Entscheid, freigegeben bleibt 1.2 bis 1.4; docs/plaene/passungsmatrix_runde1.md ist
 // die Ausgabe von scripts/w0/passungsmatrix.ts, 2.2 ist nicht mehr «zu hoch», Petersilie am Umsetztag «Empfohlen»,
 // Nüsslisalat in 3.1 und Pak Choi in 2.1 bleiben «zu hoch».
+// Nachführung nach Prüfer Runde 1 (Befund 2): kein Kandidat mit konflikt_id ist mehr offen (nur freigegeben oder
+// verworfen, in allen Kandidatendateien); die vier Lichtstunden-Kandidaten aus K-basilikum-09, K-petersilie-04 und
+// K-petersilie-09 sind verworfen mit Verweis auf Entscheid 0036, ohne freigegebene Zeile.
 // Datenpaket: Die Daten sind vor den Tests freigegeben (Commit 8a328ca), die Tests sind deshalb sofort grün.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -96,12 +99,46 @@ const KANDIDATEN_ROH = import.meta.glob<string>(
 );
 
 function kandidaten(pfad: string): Zeile[] {
-  const text = KANDIDATEN_ROH[`/${pfad}`];
+  const text = KANDIDATEN_ROH[`/${pfad}`] ?? ALLE_KANDIDATEN_ROH[`/${pfad}`];
   if (text === undefined) throw new Error(`${pfad} fehlt`);
   const t = csvLesen(pfad, text);
   if (Array.isArray(t)) throw new Error(`${pfad} nicht lesbar: ${JSON.stringify(t)}`);
   return (t as unknown as { zeilen: Zeile[] }).zeilen;
 }
+
+/** alle Kandidatendateien (Gesamtdateien und Teile) für die Prüfung «kein Konflikt mehr offen» (Prüfer Runde 1, Befund 2) */
+const ALLE_KANDIDATEN_ROH = import.meta.glob<string>('/data/wissensbasis/kandidaten/**/*.csv', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+/**
+ * Nachbesserung nach Prüfer Runde 1 (Befund 1): drei ältere Lichtstunden-Konflikte, vom Lead nach Entscheid 0018 im
+ * Rahmen von Entscheid 0036 entschieden; kein Kandidat gewählt, keine freigegebene Zeile.
+ */
+const LICHT_NACHBESSERUNG: { kandidatId: string; konfliktId: string; teil: string }[] = [
+  {
+    kandidatId: 'pw.ocimum_basilicum.anzucht.licht_h#1',
+    konfliktId: 'K-basilikum-09',
+    teil: 'data/wissensbasis/kandidaten/teile/kraut_einjaehrig/profilwert_offen.csv',
+  },
+  {
+    kandidatId: 'pw.petroselinum_crispum.wachstum.licht_h#1',
+    konfliktId: 'K-petersilie-04',
+    teil: 'data/wissensbasis/kandidaten/teile/kraut_ausdauernd/profilwert_offen.csv',
+  },
+  {
+    kandidatId: 'pw.petroselinum_crispum.wachstum.licht_h#3',
+    konfliktId: 'K-petersilie-04',
+    teil: 'data/wissensbasis/kandidaten/teile/kraut_ausdauernd/profilwert_offen.csv',
+  },
+  {
+    kandidatId: 'pw.petroselinum_crispum.keimung.licht_h#1',
+    konfliktId: 'K-petersilie-09',
+    teil: 'data/wissensbasis/kandidaten/teile/kraut_ausdauernd/profilwert_offen.csv',
+  },
+];
 
 describe('W36-AK1 Entscheid 0036 in data/wissensbasis', () => {
   const d = repository();
@@ -225,6 +262,51 @@ describe('W36-AK1 Entscheid 0036 in data/wissensbasis', () => {
         expect(frei[0]?.['freigegeben_am'], `${pfad} ${zeileId}`).toBe(DATUM);
       }
     }
+  });
+
+  it('W36-AK1 Kandidaten: in keiner Kandidatendatei ist ein Konflikt mehr offen (jeder Kandidat mit konflikt_id ist freigegeben oder verworfen)', () => {
+    const pfade = Object.keys(ALLE_KANDIDATEN_ROH)
+      .map((p) => p.slice(1))
+      .sort();
+    // Gesamtdateien und Teile; profilwert_offen.csv mit den Lichtstunden-Kandidaten muss dabei sein
+    expect(pfade).toContain(KANDIDATEN.profilwertOffen);
+    expect(pfade.filter((p) => p.includes('/teile/')).length).toBeGreaterThan(0);
+    let mitKonflikt = 0;
+    const offen: string[] = [];
+    for (const pfad of pfade) {
+      for (const z of kandidaten(pfad)) {
+        if ((z['konflikt_id'] ?? '') === '') continue;
+        mitKonflikt++;
+        if (z['status'] !== 'freigegeben' && z['status'] !== 'verworfen')
+          offen.push(`${pfad} ${z['kandidat_id'] ?? ''} ${z['konflikt_id'] ?? ''} ${z['status'] ?? ''}`);
+      }
+    }
+    expect(mitKonflikt).toBeGreaterThan(0);
+    expect(offen).toEqual([]);
+  });
+
+  it('W36-AK1 Kandidaten: die vier Lichtstunden-Kandidaten (K-basilikum-09, K-petersilie-04, K-petersilie-09) sind verworfen mit Verweis auf Entscheid 0036, ohne freigegebene Zeile', () => {
+    for (const { kandidatId, konfliktId, teil } of LICHT_NACHBESSERUNG) {
+      for (const pfad of [KANDIDATEN.profilwertOffen, teil]) {
+        const z = kandidaten(pfad).filter((x) => x['kandidat_id'] === kandidatId);
+        expect(z, `${pfad} ${kandidatId}`).toHaveLength(1);
+        expect(z[0]?.['konflikt_id'], `${pfad} ${kandidatId}`).toBe(konfliktId);
+        expect(z[0]?.['status'], `${pfad} ${kandidatId}`).toBe('verworfen');
+        expect(z[0]?.['freigegeben_am'] ?? '', `${pfad} ${kandidatId}`).toBe('');
+        const notiz = z[0]?.['notiz_tim'] ?? '';
+        expect(notiz, `${pfad} ${kandidatId}`).toContain('Entscheid 0036');
+        expect(notiz, `${pfad} ${kandidatId}`).toContain(konfliktId);
+        expect(notiz, `${pfad} ${kandidatId}`).toContain('nicht gewählt');
+      }
+    }
+    // zu den drei zeile_id steht keine Zeile in freigegeben/profilwert.csv
+    const zeilenIds = [...new Set(LICHT_NACHBESSERUNG.map((k) => k.kandidatId.replace(/#\d+$/, '')))];
+    expect(zeilenIds).toHaveLength(3);
+    for (const zeileId of zeilenIds)
+      expect(
+        profilwert.filter((z) => z['zeile_id'] === zeileId),
+        zeileId,
+      ).toEqual([]);
   });
 });
 
