@@ -289,11 +289,12 @@ describe('W0-Konstanten (Abschnitt 9, R1.2, 4.7, G6)', () => {
     expect(k.messgeraet.modell).toBe('Aquamaster P160 Pro2');
   });
 
-  it('W0-Konstanten Auswertungsfenster testbetrieb 7.1.2027 bis 1.4.2027 Europe/Zurich, halboffen', () => {
+  it('W0-Konstanten Auswertungsfenster testbetrieb 1.1.2027 bis 1.4.2027 Europe/Zurich, halboffen', () => {
     const f = seedKonstanten.auswertungFenster;
     expect(f.name).toBe('testbetrieb');
-    // 7.1.2027 00:00 MEZ = 06.01. 23:00 UTC; 1.4.2027 00:00 MESZ (Umstellung 28.3.2027) = 31.03. 22:00 UTC
-    expect(new Date(f.von).toISOString()).toBe('2027-01-06T23:00:00.000Z');
+    // Entscheid 0037: Beginn 1.1.2027 00:00 MEZ = 31.12.2026 23:00 UTC (vorher 7.1.2027);
+    // 1.4.2027 00:00 MESZ (Umstellung 28.3.2027) = 31.03. 22:00 UTC
+    expect(new Date(f.von).toISOString()).toBe('2026-12-31T23:00:00.000Z');
     expect(new Date(f.bis).toISOString()).toBe('2027-03-31T22:00:00.000Z');
   });
 });
