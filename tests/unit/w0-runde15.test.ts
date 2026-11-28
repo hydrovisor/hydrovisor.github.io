@@ -414,9 +414,10 @@ function pruefsumme(spalten: string[], zeilen: Zeile[]): string {
   return cyrb53(sortiert.map((z) => JSON.stringify(spalten.map((sp) => z[sp] ?? ''))).join('\n'));
 }
 
-/** neu in Runde 15 je Datei (diese Zeilen sind im Vergleich mit dem Stand vor der Runde ausgenommen) */
+/** #294: Quellen von Düngerschema und Wissenskarten, gleiches Datum wie Runde 15, aber nicht aus der Runde */
 const QUELLEN_294 = new Set(['terra-aquatica-tripart-2022', 'duengeplan-tripart-v1-6']);
 
+/** neu in Runde 15 je Datei (diese Zeilen sind im Vergleich mit dem Stand vor der Runde ausgenommen) */
 function neuInRunde15(pfad: string, d: ReturnType<typeof repository>): Set<string> {
   // #292: dazu die zwei Zeilen nach Entscheid 0036
   if (pfad === PFAD.art) return new Set([...Object.keys(RUNDE15_ART), ...ENTSCHEID_0036]);
