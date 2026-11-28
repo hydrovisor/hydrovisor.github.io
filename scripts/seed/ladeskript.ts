@@ -1,6 +1,7 @@
 // Ladeskript des Seeds (Plan 10, Lösungsweg 2 bis 5; 03_import_w0.md Abschnitt 8): erzeugt aus dem Ladeplan genau
 // einen SQL-Text. Die Daten stehen als JSON-Literal im Dollar-Quoting mit geprüftem Tag; Vergleich, Schliessen,
-// Einfügen und Zähltest laufen mengenbasiert in SQL, ohne Update fachlicher Spalten und ohne Löschen (8.1 Regel 4).
+// Einfügen und Zähltest laufen mengenbasiert in SQL, ohne Update fachlicher Spalten und ohne Löschen (8.1 Regel 4);
+// einzige Ausnahme ist die Nachführung des Beginns von auswertung_fenster (fensterNachfuehren, Entscheid 0037).
 // Rein, ohne Node- oder Browser-Abhängigkeit: die Unit-Tests prüfen es ohne Datenbank.
 import {
   KULTURGRUPPE_SPALTEN,
