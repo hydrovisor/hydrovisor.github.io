@@ -26,7 +26,8 @@ const KORREKTUR_DATUM = '2026-11-28';
 const AUSGANGSSTAND = {
   commit: '049561c',
   // #290: vorher 166 Zeilen und '1b3446426690c8' (mit den drei in Runde 15 ersetzten Systemeignungen)
-  art: { zeilen: 163, pruefsumme: '974735359a9d0' },
+  // #290 Nachbesserung: vorher 163 Zeilen und '974735359a9d0' (mit den Umsetzfenstern bis Tomate 16 und Chili 20)
+  art: { zeilen: 161, pruefsumme: '4af92fce6c572' },
   andere: {
     // #290: vorher 381 Zeilen und 'd01ba457792f8' (mit den zwei in Runde 15 ersetzten pH-Zeilen der Tomaten-Anzucht)
     [PFAD.profilwert]: { zeilen: 379, pruefsumme: 'cf918ed526c29' },
@@ -78,13 +79,16 @@ const BASILIKUM = 'ak.ocimum_basilicum.schnitt.ernte_ab_d';
  * profilwert.csv sowie neue Quellen in quelle.csv. Sie sind im Vergleich mit dem Stand 049561c ausgenommen; die
  * ersetzten Fassungen (Systemeignung Tomate, Nüsslisalat, Spinat; pH Tomaten-Anzucht auf Ebene Art und
  * Kulturgruppe) sind auch im Ausgangsstand ausgenommen (Zeilenzahl und Prüfsumme am 28.11.2026 neu berechnet). Den
- * Stand der Runde 15 prüft tests/unit/w0-runde15.test.ts.
+ * Stand der Runde 15 prüft tests/unit/w0-runde15.test.ts. Nachbesserung nach Prüfer Runde 1: ebenso ersetzt sind
+ * umsetzen_bis_d von Tomate (16 durch 42) und Chili (20 durch 42); Zeilenzahl und Prüfsumme ebenso neu berechnet.
  */
 const RUNDE15_DATUM = '2026-11-28';
 const ERSETZT_290 = new Set([
   'art.solanum_lycopersicum.systemeignung',
   'art.valerianella_locusta.systemeignung',
   'art.spinacia_oleracea.systemeignung',
+  'art.solanum_lycopersicum.umsetzen_bis_d',
+  'art.capsicum_annuum.umsetzen_bis_d',
   'pw.solanum_lycopersicum.anzucht.ph',
   'pw.fruchtgemuese.anzucht.ph',
 ]);
@@ -194,8 +198,9 @@ describe('W277-AK1 W0-Korrekturen C und F in data/wissensbasis/freigegeben', () 
   });
 
   it('W277-AK1 genau die zwei Korrekturzeilen tragen freigegeben_am 2026-11-28 (ohne die Zeilen der Runde 15, #290)', () => {
-    // #290: Runde 15 trägt dasselbe Datum; ihre 25 Zeilen in art.csv sind ausgenommen (w0-runde15.test.ts)
-    expect(art.filter(ausRunde15)).toHaveLength(25);
+    // #290: Runde 15 trägt dasselbe Datum; ihre 27 Zeilen in art.csv sind ausgenommen (w0-runde15.test.ts;
+    // vor der Nachbesserung nach Prüfer Runde 1 25, dazu umsetzen_bis_d Tomate und Chili)
+    expect(art.filter(ausRunde15)).toHaveLength(27);
     const neu = art
       .filter((z) => z['freigegeben_am'] === KORREKTUR_DATUM && !ausRunde15(z))
       .map((z) => z['zeile_id']);

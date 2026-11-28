@@ -27,8 +27,9 @@ const AUSGANGSSTAND = {
   commit: '3e31c0b',
   // #277: vorher 149 Zeilen und '18e0f3dfec0aa2' (mit den zwei korrigierten Zeilen)
   // #290: vorher 147 Zeilen und '1b2d83682248a' (mit den drei ersetzten Systemeignungen)
-  zeilen: 144,
-  pruefsumme: '14d0d912c0bb43',
+  // #290 Nachbesserung: vorher 144 Zeilen und '14d0d912c0bb43' (mit den Umsetzfenstern bis Tomate 16 und Chili 20)
+  zeilen: 142,
+  pruefsumme: '1bfb0609edf48',
   runde13Datum: '2026-11-21',
 } as const;
 
@@ -48,12 +49,15 @@ const KORRIGIERT_277 = new Set([
  * durch neue Fassungen mit freigegeben_am 2026-11-28 ersetzt (Konzept 9.3 und 9.4) und fallen aus der Teilmenge vor
  * dieser Runde. Sie sind deshalb auch im Ausgangsstand ausgenommen; Zeilenzahl und Prüfsumme am 28.11.2026 aus
  * demselben Commit ohne diese drei Zeilen neu berechnet (Vorgehen wie bei KORRIGIERT_277). Ihren neuen Stand prüft
- * tests/unit/w0-runde15.test.ts.
+ * tests/unit/w0-runde15.test.ts. Nachbesserung nach Prüfer Runde 1: ebenso ersetzt sind umsetzen_bis_d von Tomate (16
+ * durch 42) und Chili (20 durch 42, Regel D8 Satz 2, Quellen der Klasse B1); Zeilenzahl und Prüfsumme ebenso neu.
  */
 const ERSETZT_290 = new Set([
   'art.solanum_lycopersicum.systemeignung',
   'art.valerianella_locusta.systemeignung',
   'art.spinacia_oleracea.systemeignung',
+  'art.solanum_lycopersicum.umsetzen_bis_d',
+  'art.capsicum_annuum.umsetzen_bis_d',
 ]);
 
 interface NeueZeile {
@@ -205,7 +209,7 @@ describe('W13-AK1 W0 Runde 13 in data/wissensbasis/freigegeben', () => {
     const spalten = tabelle(d, PFAD.art).spalten;
     // Teilmenge vor Runde 13: spätere Runden mit nur neuen Zeilen ändern sie nicht; eine korrigierte alte Zeile
     // trägt ein neues Datum, fällt heraus und macht den Test bewusst rot
-    // #277: die zwei korrigierten Zeilen sind ausgenommen (KORRIGIERT_277), #290 die drei ersetzten (ERSETZT_290)
+    // #277: die zwei korrigierten Zeilen sind ausgenommen (KORRIGIERT_277), #290 die fünf ersetzten (ERSETZT_290)
     const vorRunde13 = art.filter(
       (z) =>
         (z['freigegeben_am'] ?? '') < AUSGANGSSTAND.runde13Datum &&

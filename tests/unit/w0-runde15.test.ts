@@ -3,8 +3,10 @@
 // meldet keinen Verstoss; die Zeilen der Runde 15 (data/wissensbasis/kandidaten/berichte/lead_entscheide_runde-15.md)
 // stehen mit genau diesen Werten und freigegeben_am 2026-11-28 in freigegeben/art.csv und profilwert.csv; die
 // ersetzten Fassungen (Systemeignung Tomate kratky, Nüsslisalat dwc, Spinat dwc; pH der Tomaten-Anzucht 5.6 bis 5.8
-// auf Ebene Art und Kulturgruppe) stehen nicht mehr in freigegeben/ und sind in kandidaten/ verworfen mit Verweis
-// «ersetzt durch»; die geprüften und nicht geänderten Werte (EC Tomate Wachstum, Umsetzfenster) bleiben; alle übrigen
+// auf Ebene Art und Kulturgruppe; nach Prüfer Runde 1 umsetzen_bis_d Tomate 16 und Chili 20, neu je 42) stehen nicht
+// mehr in freigegeben/ und sind in kandidaten/ verworfen mit Verweis «ersetzt durch»; die geprüften und nicht
+// geänderten Werte (EC Tomate Wachstum, umsetzen_ab_d Tomate und Chili, Umsetzfenster Pak Choi und Schnittlauch)
+// bleiben; alle übrigen
 // Zeilen der fünf freigegebenen Dateien entsprechen dem Stand vor der Runde (origin/main 6d06f91, Zeilenzahl und
 // Prüfsumme als Konstante); Lücken ohne Quelle erzeugen keine Zeile; jede Quelle neuer Zeilen steht in quelle.csv;
 // sorten.csv trägt die 13 Katalogwerte von 11 Sorten mit katalog_quelle, sonst unverändert.
@@ -28,13 +30,14 @@ const WURZEL = fileURLToPath(new URL('../..', import.meta.url));
 /**
  * Stand vor Runde 15: Dateien auf origin/main 6d06f91 (28.11.2026, nach der Korrektur #277 und der Passungsmatrix
  * #287). Zeilenzahl und Prüfsumme einmalig am 28.11.2026 aus `git show origin/main:<datei>` mit pruefsumme() unten
- * berechnet (dieselbe Funktion wie in w0-runde13.test.ts); bei art.csv ohne die drei ersetzten Systemeignungen (168
- * Zeilen, davon 165 unverändert), bei profilwert.csv ohne die zwei ersetzten pH-Zeilen (381, davon 379). quelle.csv
+ * berechnet (dieselbe Funktion wie in w0-runde13.test.ts); bei art.csv ohne die drei ersetzten Systemeignungen und
+ * (Nachbesserung nach Prüfer Runde 1) ohne umsetzen_bis_d von Tomate und Chili (168 Zeilen, davon 163 unverändert;
+ * vorher 165 und '97454cbb87b20'), bei profilwert.csv ohne die zwei ersetzten pH-Zeilen (381, davon 379). quelle.csv
  * hat in Runde 15 nur neue Zeilen. Der Test braucht so keine Git-Historie (Job unit checkt flach aus).
  */
 const AUSGANGSCOMMIT = '6d06f91';
 const AUSGANGSSTAND: Record<string, { zeilen: number; pruefsumme: string }> = {
-  [PFAD.art]: { zeilen: 165, pruefsumme: '97454cbb87b20' },
+  [PFAD.art]: { zeilen: 163, pruefsumme: '10f9da92f56728' },
   [PFAD.profilwert]: { zeilen: 379, pruefsumme: 'cf918ed526c29' },
   [PFAD.quelle]: { zeilen: 113, pruefsumme: 'b968398b3933e' },
   [PFAD.kulturgruppe]: { zeilen: 6, pruefsumme: '136f279f3faf77' },
@@ -54,7 +57,10 @@ interface NeueZeile {
   quelleId: string;
 }
 
-/** Tabelle «Neue oder geänderte freigegebene Zeilen auf Ebene Art» im Bericht (25 Zeilen in art.csv) */
+/**
+ * Tabelle «Neue oder geänderte freigegebene Zeilen auf Ebene Art» im Bericht (27 Zeilen in art.csv; davon zwei aus
+ * der Nachbesserung nach Prüfer Runde 1: umsetzen_bis_d Tomate und Chili 42, Regel D8 Satz 2, Klasse B1)
+ */
 const RUNDE15_ART: Record<string, NeueZeile> = {
   'ak.lactuca_sativa.babyleaf.kulturdauer_typisch_d': {
     wert: '25',
@@ -96,6 +102,8 @@ const RUNDE15_ART: Record<string, NeueZeile> = {
     wert: '168',
     quelleId: 'frontiers-nft-cherry-bari-2016',
   },
+  'art.solanum_lycopersicum.umsetzen_bis_d': { wert: '42', quelleId: 'alberta-tomaten-vermehrung' },
+  'art.capsicum_annuum.umsetzen_bis_d': { wert: '42', quelleId: 'alberta-sweet-bell-peppers' },
   'art.spinacia_oleracea.systemeignung': { wert: 'beide', quelleId: 'ahs-spinat-floating-belueftung-2011' },
   'art.spinacia_oleracea.wuchsform': { wert: 'rosette', quelleId: 'bbch-monografie-2001' },
   'art.spinacia_oleracea.wuchshoehe_max_mm': { wert: '305', quelleId: 'ncsu-toolbox-spinacia-oleracea' },
@@ -167,6 +175,17 @@ const ERSETZT_ART: Record<string, Ersetzt> = {
     altWert: 'dwc',
     neu: 'art.spinacia_oleracea.systemeignung#6',
   },
+  // Nachbesserung nach Prüfer Runde 1
+  'art.solanum_lycopersicum.umsetzen_bis_d': {
+    alt: 'art.solanum_lycopersicum.umsetzen_bis_d#1',
+    altWert: '16',
+    neu: 'art.solanum_lycopersicum.umsetzen_bis_d#3',
+  },
+  'art.capsicum_annuum.umsetzen_bis_d': {
+    alt: 'art.capsicum_annuum.umsetzen_bis_d#1',
+    altWert: '20',
+    neu: 'art.capsicum_annuum.umsetzen_bis_d#5',
+  },
 };
 
 const ERSETZT_PROFILWERT: Record<string, Ersetzt> = {
@@ -182,12 +201,13 @@ const ERSETZT_PROFILWERT: Record<string, Ersetzt> = {
   },
 };
 
-/** Abschnitt «Geprüft und nicht geändert»: Wert und freigegeben_am bleiben */
+/**
+ * Abschnitt «Geprüft und nicht geändert»: Wert und freigegeben_am bleiben. umsetzen_bis_d von Tomate (16) und Chili
+ * (20) ist seit der Nachbesserung nach Prüfer Runde 1 ersetzt (42, RUNDE15_ART und ERSETZT_ART).
+ */
 const NICHT_GEAENDERT_ART: [string, string, string][] = [
   ['art.solanum_lycopersicum.umsetzen_ab_d', '10', '2026-11-12'],
-  ['art.solanum_lycopersicum.umsetzen_bis_d', '16', '2026-11-12'],
   ['art.capsicum_annuum.umsetzen_ab_d', '10', '2026-11-12'],
-  ['art.capsicum_annuum.umsetzen_bis_d', '20', '2026-11-12'],
   ['art.brassica_rapa_chinensis.umsetzen_ab_d', '14', '2026-11-12'],
   ['art.brassica_rapa_chinensis.umsetzen_bis_d', '16', '2026-11-12'],
   ['art.allium_schoenoprasum.umsetzen_ab_d', '28', '2026-11-21'],
@@ -410,8 +430,8 @@ describe('W15-AK1 W0 Runde 15 in data/wissensbasis/freigegeben und data/stammdat
     expect(pruefen(d as unknown as W0Dateien, { modus: 'freigegeben' }).verstoesse).toEqual([]);
   });
 
-  it('W15-AK1 die 25 Zeilen der Runde 15 stehen mit genau diesen Werten, Quellen und freigegeben_am 2026-11-28 in art.csv', () => {
-    expect(Object.keys(RUNDE15_ART)).toHaveLength(25);
+  it('W15-AK1 die 27 Zeilen der Runde 15 stehen mit genau diesen Werten, Quellen und freigegeben_am 2026-11-28 in art.csv', () => {
+    expect(Object.keys(RUNDE15_ART)).toHaveLength(27);
     for (const [zeileId, { wert, quelleId }] of Object.entries(RUNDE15_ART)) {
       const treffer = art.filter((z) => z['zeile_id'] === zeileId);
       expect(treffer, zeileId).toHaveLength(1);
@@ -466,7 +486,7 @@ describe('W15-AK1 W0 Runde 15 in data/wissensbasis/freigegeben und data/stammdat
       ).toEqual([]);
   });
 
-  it('W15-AK1 die ersetzten Fassungen (kratky, dwc, dwc, pH 5.6 bis 5.8) stehen nicht mehr in freigegeben/', () => {
+  it('W15-AK1 die ersetzten Fassungen (kratky, dwc, dwc, pH 5.6 bis 5.8, Umsetzen bis 16 und 20) stehen nicht mehr in freigegeben/', () => {
     for (const id of Object.keys(ERSETZT_ART)) {
       const zeilen = art.filter((z) => z['zeile_id'] === id);
       expect(zeilen, id).toHaveLength(1);
@@ -535,7 +555,7 @@ describe('W15-AK1 W0 Runde 15 in data/wissensbasis/freigegeben und data/stammdat
     }
   });
 
-  it('W15-AK1 nicht geändert: EC Tomate Wachstum 1.2 bis 1.4 und die Umsetzfenster von Tomate, Chili, Pak Choi, Schnittlauch', () => {
+  it('W15-AK1 nicht geändert: EC Tomate Wachstum 1.2 bis 1.4, umsetzen_ab_d Tomate und Chili 10, Umsetzfenster Pak Choi und Schnittlauch', () => {
     const ec = profilwert.filter((z) => z['zeile_id'] === 'pw.solanum_lycopersicum.wachstum.ec');
     expect(ec).toHaveLength(1);
     expect(ec[0]?.['wert_min']).toBe('1.2');
@@ -559,9 +579,10 @@ describe('W15-AK1 W0 Runde 15 in data/wissensbasis/freigegeben und data/stammdat
     }
   });
 
-  it('W15-AK1 quelle.csv: 24 neue Quellen mit freigegeben_am 2026-11-28, jede quelle_id der neuen Zeilen steht darin', () => {
+  it('W15-AK1 quelle.csv: 25 neue Quellen mit freigegeben_am 2026-11-28, jede quelle_id der neuen Zeilen steht darin', () => {
     const quellen = tabelle(d, PFAD.quelle).zeilen;
-    expect(neuInRunde15(PFAD.quelle, d).size).toBe(24);
+    // Nachbesserung nach Prüfer Runde 1: vorher 24, dazu alberta-tomaten-vermehrung
+    expect(neuInRunde15(PFAD.quelle, d).size).toBe(25);
     const ids = new Set(quellen.map((z) => z['quelle_id']));
     for (const [zeileId, { quelleId }] of Object.entries(RUNDE15_ART))
       expect(ids.has(quelleId), zeileId).toBe(true);
@@ -617,6 +638,17 @@ describe('W15-AK1 W0 Runde 15 in data/wissensbasis/freigegeben und data/stammdat
         .map((z) => Number(z['wert']));
     expect(wert('umsetzen_ab_d')).toEqual([14]);
     expect(wert('umsetzen_bis_d')).toEqual([41]);
+  });
+
+  it('W15-AK1 Tomate und Chili: Umsetzfenster 10 bis 42 (Nachbesserung nach Prüfer Runde 1, Regel D8 Satz 2)', () => {
+    for (const a of ['solanum_lycopersicum', 'capsicum_annuum']) {
+      const wert = (feld: string) =>
+        art.filter((z) => z['art_id'] === a && z['feld'] === feld).map((z) => Number(z['wert']));
+      expect(wert('umsetzen_ab_d'), a).toEqual([10]);
+      expect(wert('umsetzen_bis_d'), a).toEqual([42]);
+      const bis = art.find((z) => z['zeile_id'] === `art.${a}.umsetzen_bis_d`);
+      expect(bis?.['evidenzklasse'], a).toBe('B1');
+    }
   });
 
   it('W15-AK1 sorten.csv: 13 Katalogwerte von 11 Sorten, je Sorte mit katalog_quelle', () => {

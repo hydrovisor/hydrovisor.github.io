@@ -3,7 +3,8 @@
 // Wuchshöhe, Wuchsform, Pythium, Wasserbedarf, umsetzen_bis_d), art_kulturform (Salat kulturdauer_typisch_d Babyleaf
 // 25 und Schnitt 42), profilwert (pH der Tomaten-Anzucht 5.3 bis 5.7 auf Ebene Art und Kulturgruppe) und sorte
 // (Katalogwerte von 11 Sorten); die Lücken ohne Quelle bleiben null. Nach einem Vorlauf mit dem Stand vor der Runde
-// (Systemeignung Tomate kratky, Nüsslisalat und Spinat dwc, pH 5.6 bis 5.8, keine neuen Felder und Katalogwerte)
+// (Systemeignung Tomate kratky, Nüsslisalat und Spinat dwc, pH 5.6 bis 5.8, umsetzen_bis_d Tomate 16 und Chili 20,
+// keine neuen Felder und Katalogwerte)
 // schliesst der Seed die ersetzten Fassungen (gueltig_bis gesetzt, genau eine gültige Zeile je Art, Profilwert und
 // Sorte).
 // Vitest gegen die lokale Datenbank (supabase start); der Seed läuft mit dem kern des Ladeskripts in einer
@@ -44,6 +45,9 @@ const ALT_ART: [string, string, string, string][] = [
   ['art.solanum_lycopersicum.systemeignung', 'kratky', 'uh-kratky-tomaten-2005', 'B1'],
   ['art.valerianella_locusta.systemeignung', 'dwc', 'plants-valerianella-salinity-2023', 'A'],
   ['art.spinacia_oleracea.systemeignung', 'dwc', 'medagrsci-spinat-floating-2022', 'A'],
+  // Nachbesserung nach Prüfer Runde 1: umsetzen_bis_d Tomate 16 und Chili 20 (Stand 6d06f91), neu je 42
+  ['art.solanum_lycopersicum.umsetzen_bis_d', '16', 'forkfarms-minitomaten-2026', 'B2'],
+  ['art.capsicum_annuum.umsetzen_bis_d', '20', 'forkfarms-minipaprika-2026', 'B2'],
 ];
 
 /** Ersetzte pH-Zeilen der Tomaten-Anzucht (Stand 6d06f91): 5.6 bis 5.8, greenhousecanada-rootzone14-2013 (B2) */
@@ -74,7 +78,7 @@ function ausData(): W0Dateien {
 }
 
 /**
- * Stand vor Runde 15 nachgestellt: die drei Systemeignungen und die zwei pH-Zeilen mit Wert, Quelle und Datum der
+ * Stand vor Runde 15 nachgestellt: die drei Systemeignungen, umsetzen_bis_d Tomate und Chili und die zwei pH-Zeilen mit Wert, Quelle und Datum der
  * alten Fassung, alle übrigen Zeilen der Runde 15 (freigegeben_am 2026-11-28 ohne die Korrektur #277) entfernt, die
  * Katalogwerte in sorten.csv leer.
  */
@@ -192,7 +196,7 @@ const ARTWERTE: Record<string, Partial<Omit<ArtZeile, 'art_id' | 'gueltig_bis'>>
     pythium: null,
     wasserbedarf_je_pflanze_l: '168',
     umsetzen_ab_d: 10,
-    umsetzen_bis_d: 16,
+    umsetzen_bis_d: 42,
   },
   capsicum_annuum: {
     systemeignung: 'dwc',
@@ -200,7 +204,7 @@ const ARTWERTE: Record<string, Partial<Omit<ArtZeile, 'art_id' | 'gueltig_bis'>>
     wuchsform: null,
     wasserbedarf_je_pflanze_l: null,
     umsetzen_ab_d: 10,
-    umsetzen_bis_d: 20,
+    umsetzen_bis_d: 42,
   },
   valerianella_locusta: {
     systemeignung: 'beide',
@@ -352,6 +356,9 @@ describe('W15-AK2 W0 Runde 15 nach dem Seed in art, art_kulturform, profilwert u
       expect(eignung(vorher, 'solanum_lycopersicum')).toBe('kratky');
       expect(eignung(vorher, 'valerianella_locusta')).toBe('dwc');
       expect(eignung(vorher, 'spinacia_oleracea')).toBe('dwc');
+      const bisVorher = (artId: string) => vorher.find((a) => a.art_id === artId)?.umsetzen_bis_d;
+      expect(bisVorher('solanum_lycopersicum')).toBe(16);
+      expect(bisVorher('capsicum_annuum')).toBe(20);
       expect(vorher.find((a) => a.art_id === 'ocimum_basilicum')?.umsetzen_bis_d ?? null).toBeNull();
       expect((await phAnzucht(tx)).map((p) => `${zahl(p.wert_min) ?? ''}/${zahl(p.wert_max) ?? ''}`)).toEqual(
         ['5.6/5.8', '5.6/5.8'],
@@ -378,6 +385,20 @@ describe('W15-AK2 W0 Runde 15 nach dem Seed in art, art_kulturform, profilwert u
         const alte = fassungen.filter((a) => a.systemeignung === alt);
         expect(alte, `${artId} ${alt}`).toHaveLength(1);
         expect(alte[0]?.gueltig_bis, `${artId} ${alt}`).not.toBeNull();
+      }
+      // umsetzen_bis_d Tomate 16 und Chili 20: alte Fassung geschlossen, gültig 42, umsetzen_ab_d bleibt 10
+      for (const [artId, alt] of [
+        ['solanum_lycopersicum', 16],
+        ['capsicum_annuum', 20],
+      ] as const) {
+        const fassungen = alle.filter((a) => a.art_id === artId);
+        const gueltig = fassungen.filter((a) => a.gueltig_bis === null);
+        expect(gueltig, artId).toHaveLength(1);
+        expect(gueltig[0]?.umsetzen_bis_d, artId).toBe(42);
+        expect(gueltig[0]?.umsetzen_ab_d, artId).toBe(10);
+        const alte = fassungen.filter((a) => a.umsetzen_bis_d === alt);
+        expect(alte, `${artId} ${String(alt)}`).toHaveLength(1);
+        expect(alte[0]?.gueltig_bis, `${artId} ${String(alt)}`).not.toBeNull();
       }
       // auch Arten mit nur neuen Feldern erhalten eine neue Fassung, die alte ist geschlossen
       const basilikum = alle.filter((a) => a.art_id === 'ocimum_basilicum');
