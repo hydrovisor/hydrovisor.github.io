@@ -84,7 +84,7 @@ Im eingebauten Browser gelesen und ausserhalb des Repositorys abgelegt: Adv. Hor
 | `systemeignung` | Schnittlauch, Randen; Kratky für Chili, Petersilie, Mangold | keine geprüfte Quelle; Schnittlauch DWC nur als allgemeine Aussage ohne Anbaubericht (verworfen) |
 | `wuchshoehe_max_mm` (Art) | Tomate, Chili | Hochdraht-Trieblängen (2 bis 4 m), nicht die Kulturform der Anlage; Sortenmerkmal |
 | `wuchshoehe_max_mm` (Sorte) | alle Sorten ausser Vilma F1 und Basket of Fire F1 | der Katalog nennt keine Höhe (Tumbling Tom, Balconi Red und Yellow, Prairie Fire, Sweet Pickle, Sibirischer Hauspaprika, Ampelo Gelb F1 und alle Blattsorten) |
-| `wuchsform` (Art) | Tomate, Chili, Basilikum, Schnittlauch, Salat hat sie schon | keine geprüfte Aussage zur Art (Basilikum: buschig nur als Folge des Rückschnitts; Schnittlauch: Horst passt zu keinem der vier Werte) |
+| `wuchsform` (Art) | Tomate, Chili, Basilikum, Schnittlauch | keine geprüfte Aussage zur Art (Basilikum: buschig nur als Folge des Rückschnitts; Schnittlauch: Horst passt zu keinem der vier Werte) |
 | `pythium` | Salat, Nüsslisalat, Tomate, Chili, Pak Choi, Petersilie, Schnittlauch, Randen | Quellen nennen die Arten nur als Wirte, ohne Einordnung der Anfälligkeit |
 | `wasserbedarf_je_pflanze_l` | Nüsslisalat, Spinat, Chili, Pak Choi, Kräuter, Mangold, Randen | kein Bedarf einer Pflanze über die ganze Kultur belegt (Pak Choi: nur Eignungsgrenze des Verfahrens) |
 | `liter_je_pflanze` | alle ausser Salat | nur Gefässgrössen einzelner Versuche, keine Empfehlung |
