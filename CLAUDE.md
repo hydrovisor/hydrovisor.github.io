@@ -1,6 +1,6 @@
 # Hydrovisor – Arbeitsanweisung für Claude Code
 
-Private PWA mit Supabase für Tims Hydroponikregal; einziger Nutzer Tim, bedient mit dem Honor Magic5 Pro in Chrome am Regal. Testbetrieb ab 7.1.2027, Datenschluss 31.3.2027. Rollen: Tim ist Product Owner, die Hauptsitzung ist Lead-Entwickler (Konzept 12.1, 12.2).
+Private PWA mit Supabase für Tims Hydroponikregal; einziger Nutzer Tim, bedient mit dem Honor Magic5 Pro in Chrome am Regal. Testbetrieb ab 1.1.2027 mit Welle 1 (Entscheid 0037), Datenschluss 31.3.2027. Rollen: Tim ist Product Owner, die Hauptsitzung ist Lead-Entwickler (Konzept 12.1, 12.2).
 
 ## Wo steht was
 
@@ -147,6 +147,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0034 Vault-Einträge des Push-Cron durch den Lead über deploy.yml (Ausnahme)](docs/entscheide/0034-push-vault-durch-den-lead.md)
 - [0035 Mix in Gefäss 2.1 bleibt: Basilikum mit Pak Choi](docs/entscheide/0035-mix-2-1-bleibt.md)
 - [0036 Passungsmatrix nach W0 Runde 15: EC Tomate, Passung am Umsetztag, Höhenregel, Wasserbedarf](docs/entscheide/0036-passungsmatrix-nach-runde-15.md)
+- [0037 Welle 1 am 1.1.2027, Auswertungsfenster ab 1.1.](docs/entscheide/0037-welle-1-ab-1-1.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung

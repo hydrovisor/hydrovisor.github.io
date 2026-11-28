@@ -19,7 +19,8 @@ export interface SeedKonstanten {
   kStartwerte: { produktId: string; wert: number }[];
   messgeraet: { modell: string; dezimalen: number; uEc: number; uPh: number };
   einstellung: { festeKalibriertermine: string[]; stationsgrenzeAb: string };
-  auswertungFenster: { name: string; von: Date; bis: Date };
+  /** fruehereBeginne: alte Werte von `von`, die der Seed auf den neuen Beginn nachführt (Entscheid 0037) */
+  auswertungFenster: { name: string; von: Date; bis: Date; fruehereBeginne?: Date[] };
 }
 
 const SOLLPHASEN = ['anzucht', 'wachstum', 'bluete', 'fruchtbildung_reife'];
@@ -77,10 +78,12 @@ export const seedKonstanten: SeedKonstanten = {
     festeKalibriertermine: ['2027-01-01', '2027-01-31', '2027-02-24', '2027-03-24'],
     stationsgrenzeAb: '2027-02-04',
   },
-  // 14.4: 7.1.2027 00:00 bis 1.4.2027 00:00 Europe/Zurich, halboffen (MEZ bzw. MESZ ab 28.3.2027)
+  // 14.4 (E36, Entscheid 0037: Welle 1 am 1.1.2027): 1.1.2027 00:00 bis 1.4.2027 00:00 Europe/Zurich, halboffen
+  // (MEZ bzw. MESZ ab 28.3.2027); bis 28.11.2026 begann das Fenster am 7.1.2027, der Seed führt diesen Beginn nach
   auswertungFenster: {
     name: 'testbetrieb',
-    von: new Date('2027-01-07T00:00:00+01:00'),
+    von: new Date('2027-01-01T00:00:00+01:00'),
     bis: new Date('2027-04-01T00:00:00+02:00'),
+    fruehereBeginne: [new Date('2027-01-07T00:00:00+01:00')],
   },
 };
