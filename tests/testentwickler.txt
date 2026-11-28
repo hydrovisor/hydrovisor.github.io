@@ -382,3 +382,6 @@ tests/seed/seed-dateien-294.test.ts
 # Welle 1 ab 1.1.2027 (#299)
 tests/unit/welle1-ab-1-1.test.ts
 tests/seed/welle1-ab-1-1.test.ts
+# W0 Runde 16 Prüfaufträge des Nüsslisalats, Wassertemperatur (#295)
+tests/unit/w0-runde16.test.ts
+tests/seed/w0-runde16.test.ts
