@@ -133,14 +133,6 @@ const ENTSCHEID_0036 = [
   'ak.allium_schoenoprasum.dauerkultur_blatt.entspitzen',
 ];
 
-/**
- * W0 Runde 16 (#295, gleiches Datum 2026-11-28, eigener Test w0-runde16.test.ts): eine neue Zeile in profilwert.csv
- * und ihre Quelle in quelle.csv nach der Runde; nicht Teil der Runde 15, im Vergleich mit dem Stand vor der Runde
- * ausgenommen
- */
-const RUNDE16_PROFILWERT = ['pw.valerianella_locusta.wachstum.wassertemp'];
-const RUNDE16_QUELLE = ['hortsci-valerianella-wurzeltemperatur-2011'];
-
 interface NeuerProfilwert {
   ebene: string;
   bezug: string;
@@ -422,6 +414,9 @@ function pruefsumme(spalten: string[], zeilen: Zeile[]): string {
   return cyrb53(sortiert.map((z) => JSON.stringify(spalten.map((sp) => z[sp] ?? ''))).join('\n'));
 }
 
+/** #294: Quellen von Düngerschema und Wissenskarten, gleiches Datum wie Runde 15, aber nicht aus der Runde */
+const QUELLEN_294 = new Set(['terra-aquatica-tripart-2022', 'duengeplan-tripart-v1-6']);
+
 /** neu in Runde 15 je Datei (diese Zeilen sind im Vergleich mit dem Stand vor der Runde ausgenommen) */
 function neuInRunde15(pfad: string, d: ReturnType<typeof repository>): Set<string> {
   // #292: dazu die zwei Zeilen nach Entscheid 0036
@@ -430,10 +425,8 @@ function neuInRunde15(pfad: string, d: ReturnType<typeof repository>): Set<strin
   if (pfad === PFAD.quelle)
     return new Set(
       tabelle(d, PFAD.quelle)
-        // #295: ohne die Quelle der Runde 16 (gleiches Datum)
-        .zeilen.filter(
-          (z) => z['freigegeben_am'] === RUNDE15_DATUM && !RUNDE16_QUELLE.includes(z['zeile_id'] ?? ''),
-        )
+        // #294: ohne die zwei Quellen von Düngerschema und Wissenskarten (gleiches Datum, nicht aus Runde 15)
+        .zeilen.filter((z) => z['freigegeben_am'] === RUNDE15_DATUM && !QUELLEN_294.has(z['zeile_id'] ?? ''))
         .map((z) => z['zeile_id'] ?? ''),
     );
   return new Set();
@@ -501,8 +494,7 @@ describe('W15-AK1 W0 Runde 15 in data/wissensbasis/freigegeben und data/stammdat
       [...Object.keys(RUNDE15_ART), ...KORREKTUR_277, ...ENTSCHEID_0036].sort(),
     );
     const pwNeu = profilwert.filter((z) => z['freigegeben_am'] === RUNDE15_DATUM).map((z) => z['zeile_id']);
-    // #295: dazu die Zeile der Runde 16
-    expect([...pwNeu].sort()).toEqual([...Object.keys(RUNDE15_PROFILWERT), ...RUNDE16_PROFILWERT].sort());
+    expect([...pwNeu].sort()).toEqual(Object.keys(RUNDE15_PROFILWERT).sort());
     for (const pfad of [PFAD.kulturgruppe, PFAD.saatempfehlung])
       expect(
         tabelle(d, pfad).zeilen.filter((z) => z['freigegeben_am'] === RUNDE15_DATUM),
@@ -597,10 +589,9 @@ describe('W15-AK1 W0 Runde 15 in data/wissensbasis/freigegeben und data/stammdat
     for (const [pfad, stand] of Object.entries(AUSGANGSSTAND)) {
       const t = tabelle(d, pfad);
       const neu = neuInRunde15(pfad, d);
-      // #295: die Zeilen der Runde 16 ebenfalls ausgenommen
-      const runde16 = [...RUNDE16_PROFILWERT, ...RUNDE16_QUELLE];
+      // #294: die zwei Quellen von Düngerschema und Wissenskarten kamen nach 6d06f91 dazu
       const uebrige = t.zeilen.filter(
-        (z) => !neu.has(z['zeile_id'] ?? '') && !runde16.includes(z['zeile_id'] ?? ''),
+        (z) => !neu.has(z['zeile_id'] ?? '') && !QUELLEN_294.has(z['zeile_id'] ?? ''),
       );
       expect(uebrige, pfad).toHaveLength(stand.zeilen);
       expect(pruefsumme(t.spalten, uebrige), `${pfad} Stand ${AUSGANGSCOMMIT}`).toBe(stand.pruefsumme);

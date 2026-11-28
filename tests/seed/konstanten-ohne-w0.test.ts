@@ -40,7 +40,13 @@ async function seedScharf(tx: Db, commit: string): Promise<void> {
   expect(verstoesse).toEqual([]);
   // Seit #188 liegt W0 unter freigegeben/; der Fall «ohne W0» blendet diese Dateien aus (Sorten bleiben, laden aber ohne Art nicht)
   const dateien = Object.fromEntries(
-    Object.entries(alle).filter(([pfad]) => !pfad.startsWith('data/wissensbasis/freigegeben/')),
+    // #294: Düngerschema und Wissenskarten zitieren Quellen aus freigegeben/quelle.csv und fallen mit W0 weg
+    Object.entries(alle).filter(
+      ([pfad]) =>
+        !pfad.startsWith('data/wissensbasis/freigegeben/') &&
+        pfad !== 'data/stammdaten/duengerschema.csv' &&
+        !pfad.startsWith('data/wissen/'),
+    ),
   ) as typeof alle;
   const plan = ladeplan(dateien, artAuswahl(dateien, seedKonstanten.pflichtgroessen), seedKonstanten);
   const seed = ladeskript(plan, { jetzt: JETZT, commit, gesamtfreigabe: false, trocken: false });

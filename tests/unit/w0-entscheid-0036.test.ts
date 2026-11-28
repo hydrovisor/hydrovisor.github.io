@@ -53,16 +53,6 @@ const AUSGANGSSTAND: Record<string, { zeilen: number; pruefsumme: string }> = {
   [PFAD.saatempfehlung]: { zeilen: 17, pruefsumme: '744523c0c062e' },
 };
 
-/**
- * W0 Runde 16 (#295, gleiches Datum 2026-11-28, eigener Test w0-runde16.test.ts): eine neue Zeile in profilwert.csv
- * und ihre Quelle in quelle.csv nach diesem Paket; im Vergleich mit dem Stand e49f78d wie die Zeilen von 0036
- * ausgenommen
- */
-const RUNDE16 = new Set([
-  'pw.valerianella_locusta.wachstum.wassertemp',
-  'hortsci-valerianella-wurzeltemperatur-2011',
-]);
-
 /** Konflikt K-tomate-21 (Entscheid 0036 Punkt 1: «lassen») */
 const EC_TOMATE = 'pw.solanum_lycopersicum.wachstum.ec';
 const EC_KANDIDATEN = [`${EC_TOMATE}#9`, `${EC_TOMATE}#11`];
@@ -150,6 +140,8 @@ const LICHT_NACHBESSERUNG: { kandidatId: string; konfliktId: string; teil: strin
   },
 ];
 
+const QUELLEN_294 = new Set(['terra-aquatica-tripart-2022', 'duengeplan-tripart-v1-6']);
+
 describe('W36-AK1 Entscheid 0036 in data/wissensbasis', () => {
   const d = repository();
   const art = tabelle(d, PFAD.art).zeilen;
@@ -206,9 +198,9 @@ describe('W36-AK1 Entscheid 0036 in data/wissensbasis', () => {
   it('W36-AK1 alle übrigen Zeilen von art, profilwert, quelle, kulturgruppe und saatempfehlung entsprechen dem Stand e49f78d', () => {
     for (const [pfad, stand] of Object.entries(AUSGANGSSTAND)) {
       const t = tabelle(d, pfad);
-      // #295: dazu die Zeilen der Runde 16 ausgenommen
+      // #294: die zwei Quellen von Düngerschema und Wissenskarten kamen nach e49f78d dazu
       const uebrige = t.zeilen.filter(
-        (z) => NEU_0036[z['zeile_id'] ?? ''] === undefined && !RUNDE16.has(z['zeile_id'] ?? ''),
+        (z) => NEU_0036[z['zeile_id'] ?? ''] === undefined && !QUELLEN_294.has(z['zeile_id'] ?? ''),
       );
       expect(uebrige, pfad).toHaveLength(stand.zeilen);
       expect(pruefsumme(t.spalten, uebrige), `${pfad} Stand ${AUSGANGSCOMMIT}`).toBe(stand.pruefsumme);
