@@ -68,7 +68,10 @@ interface Pflanze {
   kf: Kulturform;
   /** Töpfe im Gefäss nach Konzept 5.5 */
   toepfe: number;
-  /** Saat und geplantes Umsetzen in Tagen ab 7.1.2027 (Konzept 14.1); ohne Umsetzen: Direktsaat */
+  /**
+   * Saat und geplantes Umsetzen in Tagen ab 1.1.2027 (Welle 1, Konzept 14.1 v1.13, E36, Entscheid 0037; W2 = 20,
+   * W3 = 34); ohne Umsetzen: Direktsaat
+   */
   saat: number;
   umsetzen?: number;
 }
@@ -156,8 +159,8 @@ const G: Gefaess[] = [
     ebene: 2,
     leitkultur: 'Basilikum',
     pflanzen: [
-      P('Basilikum', 'Basilikum', 'dauerkultur_blatt', 3, 28, 48),
-      P('Pak Choi', 'Pak Choi', 'kopf', 3, 28, 42),
+      P('Basilikum', 'Basilikum', 'dauerkultur_blatt', 3, 34, 54),
+      P('Pak Choi', 'Pak Choi', 'kopf', 3, 34, 48),
     ],
   },
   {
@@ -201,7 +204,7 @@ const G: Gefaess[] = [
     loecher: 6,
     ebene: 3,
     leitkultur: 'Spinat',
-    pflanzen: [P('Spinat Babyleaf', 'Spinat', 'babyleaf', 6)],
+    pflanzen: [P('Spinat Babyleaf', 'Spinat', 'babyleaf', 6, 20)],
   },
   {
     kennung: '3.3',
@@ -211,7 +214,7 @@ const G: Gefaess[] = [
     loecher: 8,
     ebene: 3,
     leitkultur: 'Salat',
-    pflanzen: [P('Babyleaf-Mischung', 'Salat', 'babyleaf', 8)],
+    pflanzen: [P('Babyleaf-Mischung', 'Salat', 'babyleaf', 8, 20)],
   },
 ];
 
@@ -337,7 +340,7 @@ const wachstumAb = (p: Pflanze) => typ(p, 'keimung') + typ(p, 'anzucht');
 const phaseAmTag = (p: Pflanze, tag: number): Phase =>
   p.umsetzen === undefined || tag - p.saat >= wachstumAb(p) ? 'wachstum' : 'anzucht';
 const datum = (tag: number) => {
-  const d = new Date(Date.UTC(2027, 0, 7 + tag));
+  const d = new Date(Date.UTC(2027, 0, 1 + tag));
   return `${String(d.getUTCDate())}.${String(d.getUTCMonth() + 1)}.`;
 };
 for (const g of G)
@@ -423,10 +426,10 @@ for (const ph of ['anzucht', 'wachstum'] as Phase[]) {
   }
 }
 w();
-w('## 4 Befunde (Lead, 28.11.2026, nach W0 Runde 15 und Entscheid 0036)');
+w('## 4 Befunde (Lead, 28.11.2026, nach W0 Runde 15 und den Entscheiden 0036 und 0037)');
 w();
 w(
-  'Stand nach der W0-Nachrecherche Runde 15 (#290, Entscheid 0018) und Tims Antworten vom 28.11.2026 (Entscheid 0036, #292). Am Umsetztag sind 1.1, 1.2, 2.3 und 3.2 «Empfohlen», 3.3 «Möglich», 2.1 und 3.1 «Nicht empfohlen»; in 2.2 ist Petersilie «Empfohlen», Schnittlauch am 4.2. «Nicht empfohlen» und ab dem Wachstum «Empfohlen». Vor Runde 15 waren es fünf Gefässe mit «Nicht empfohlen» (1.1, 2.1, 2.2, 3.1, 3.2).',
+  'Stand nach der W0-Nachrecherche Runde 15 (#290, Entscheid 0018) und Tims Antworten vom 28.11.2026 (Entscheid 0036, #292). Seit Konzept v1.13 (E36, Entscheid 0037, #302) zählt die Matrix ab der Saat der Welle 1 am 1.1.2027 statt am 7.1.: Die Termine der Welle 1 rücken um 6 Tage vor, W2 bis W6 behalten ihr Datum; die Tage ab Saat und damit alle Urteile bleiben gleich. Am Umsetztag sind 1.1, 1.2, 2.3 und 3.2 «Empfohlen», 3.3 «Möglich», 2.1 und 3.1 «Nicht empfohlen»; in 2.2 ist Petersilie «Empfohlen», Schnittlauch am 29.1. «Nicht empfohlen» und ab dem Wachstum «Empfohlen». Vor Runde 15 waren es fünf Gefässe mit «Nicht empfohlen» (1.1, 2.1, 2.2, 3.1, 3.2).',
 );
 w();
 w(
@@ -436,10 +439,10 @@ w(
   '2. **Systemeignung: Widerspruch zur Startbelegung behoben.** Runde 15 hat für Tomate DWC belegt (zwei Quellen der Klasse B1, eine davon ausdrücklich für Miniatur-Tomaten), für Spinat ein nicht zirkulierendes Verfahren ohne Belüftung (Klasse A, Floating in stehender Lösung ohne Ertragsverlust) und für Nüsslisalat Kratky (nur Klasse C, ein Praxisbericht). Alle drei tragen jetzt «beide»; Chili trägt «dwc» (Klasse A). Die App meldet in 1.1 nicht mehr «nicht für DWC» und in 3.1 und 3.2 nicht mehr «nicht für Kratky». Für Schnittlauch fehlt der Wert weiter (nicht geprüft, wertet nicht ab). Zur Kenntnis für Tim: Nüsslisalat in «Kratky belüftet» stützt sich nur auf Klasse C; die Quelle setzt am Tag 16 ins Glas um und wechselt die Lösung einmal, 3.1 sät direkt mit einem Ansatz je Satz.',
 );
 w(
-  '3. **Tomate in 1.1: am Umsetztag «Empfohlen», im Wachstum bleibt die EC zu schmal.** Der pH der Anzucht war 5.6 bis 5.8; die Fundstelle belegte nur das einmalige Tränken der Steinwollblöcke. Runde 15 hat ihn durch 5.3 bis 5.7 ersetzt (Klasse A, Einzelwert 5.5 für Sämlinge in 2-cm-Schwämmen unter LED, Regel E1). Damit ist 1.1 am Umsetztag 28.1. «Empfohlen». Im Wachstum bleibt die EC 1.2 bis 1.4 (Klasse A, 0.2 breit): Keine geprüfte Quelle nennt eine breitere Spanne, die App meldet weiter «EC bleibt 1.2 bis 1.4, schmaler als 0.3» und verlangt bei jedem Ansatz im Wachstum den Mischentscheid nach R2.4. Tim hat am 28.11.2026 entschieden, den Wert zu lassen (Entscheid 0036); ein eigener Wert 1.0 bis 1.4 aus einem Einzelwert der Klasse B1 wäre eine Abweichung von Konzept 9.3 Regel 1 gewesen.',
+  '3. **Tomate in 1.1: am Umsetztag «Empfohlen», im Wachstum bleibt die EC zu schmal.** Der pH der Anzucht war 5.6 bis 5.8; die Fundstelle belegte nur das einmalige Tränken der Steinwollblöcke. Runde 15 hat ihn durch 5.3 bis 5.7 ersetzt (Klasse A, Einzelwert 5.5 für Sämlinge in 2-cm-Schwämmen unter LED, Regel E1). Damit ist 1.1 am Umsetztag 22.1. «Empfohlen». Im Wachstum bleibt die EC 1.2 bis 1.4 (Klasse A, 0.2 breit): Keine geprüfte Quelle nennt eine breitere Spanne, die App meldet weiter «EC bleibt 1.2 bis 1.4, schmaler als 0.3» und verlangt bei jedem Ansatz im Wachstum den Mischentscheid nach R2.4. Tim hat am 28.11.2026 entschieden, den Wert zu lassen (Entscheid 0036); ein eigener Wert 1.0 bis 1.4 aus einem Einzelwert der Klasse B1 wäre eine Abweichung von Konzept 9.3 Regel 1 gewesen.',
 );
 w(
-  '4. **2.2 Petersilie mit Schnittlauch: am Umsetztag des Schnittlauchs «Nicht empfohlen».** Am 4.2. steht Schnittlauch nach W0 noch in der Anzucht (EC 0.4 bis 0.8), Petersilie zählt als reservierte Pflanze im Wachstum (1.0 bis 1.3): keine gemeinsame EC. Sind beide im Wachstum, passen pH 5.5 bis 6.0 und EC 1.0 bis 1.3. Tim kann den Umsetztag des Schnittlauchs beim Säen ab Tag 31 (7.2.) wählen, das Fenster in W0 reicht bis 18.2. (Umsetzen bis Tag 42); Konzept 14.1 nennt für Schnittlauch noch «4.2. bis 11.2.» und wird in der nächsten Fassung nachgeführt. Beide Arten tragen seit Runde 15 eine Wuchshöhe (Petersilie 60 cm, Schnittlauch 46 cm); als geschnittene Kulturen sind sie nach Tims Entscheid vom 28.11.2026 von der Höhenregel ausgenommen (Entscheid 0036, Befund 7).',
+  '4. **2.2 Petersilie mit Schnittlauch: am Umsetztag des Schnittlauchs «Nicht empfohlen».** Am 29.1. steht Schnittlauch nach W0 noch in der Anzucht (EC 0.4 bis 0.8), Petersilie zählt als reservierte Pflanze im Wachstum (1.0 bis 1.3): keine gemeinsame EC. Sind beide im Wachstum, passen pH 5.5 bis 6.0 und EC 1.0 bis 1.3. Tim kann den Umsetztag des Schnittlauchs beim Säen ab Tag 31 (1.2.) wählen, das Fenster in W0 reicht bis 12.2. (Umsetzen bis Tag 42); Konzept 14.1 nennt seit v1.13 das Fenster aus W0, 29.1. bis 12.2. (E31, E36; bis v1.12 4.2. bis 11.2.), und plant den 29.1. Beide Arten tragen seit Runde 15 eine Wuchshöhe (Petersilie 60 cm, Schnittlauch 46 cm); als geschnittene Kulturen sind sie nach Tims Entscheid vom 28.11.2026 von der Höhenregel ausgenommen (Entscheid 0036, Befund 7).',
 );
 const frueh = runde
   .filter((p) => p.umsetzen !== undefined && (zahl(p.art['umsetzen_ab_d']) ?? 0) < wachstumAb(p))
@@ -448,7 +451,7 @@ const frueh = runde
       `${String(p.art['name_de'])} (Umsetzen ab Tag ${String(zahl(p.art['umsetzen_ab_d']))}, Wachstum ab Tag ${String(wachstumAb(p))})`,
   );
 w(
-  `5. **Umsetzfenster vor dem Ende der Anzucht: kein Fehler in W0; Bewertung am Umsetztag von Tim bestätigt (Entscheid 0036).** Bei ${String(frueh.length)} Arten beginnt «Umsetzen ab» in W0 vor Keimung + Anzucht nach den typischen Dauern: ${frueh.join(', ')}. Runde 15 hat die Quellen nachgeprüft: Falsch gezählt (Regeln D5 und D8) war kein Wert. Das Umsetzfenster stammt aus Quellen, die früh aus dem kleinen Würfel umsetzen, die Anzuchtdauer aus Quellen mit grosser Jungpflanze; Konzept 5.8 setzt in der Phase Anzucht um. Die neu gefundenen Quellen der Klassen A und B1 setzen nach 35 bis 42 Tagen um (4 bis 8 echte Blätter, zu gross für die Station mit 15 cm). Geändert ist nur «Umsetzen bis», wo der Wert den Zweck der Regel D8 verfehlte oder fehlte: Tomate und Chili Tag 42 (vorher 16 und 20, also vor dem Ende der Anzucht; die App hätte ab Tag 23 und 27 «Umsetzen überfällig» gemeldet, Konzept 14.1 plant bis Tag 35), Basilikum Tag 41 (vorher ohne Wert). «Umsetzen ab» bleibt bei allen Arten, es ist nur der Vorschlag der App, den Tag wählt Tim beim Säen. Konzept 14.1 nennt für Tomate und Chili «28.1. bis 11.2.»; nach W0 reicht das Fenster jetzt vom 17.1. bis 18.2. (14.1 wird in der nächsten Fassung nachgeführt). Die Stationen 4.2 und 4.3 müssen trotzdem vor dem 14.2. frei sein, weil dann Basilikum einzieht. Die App bewertet diese Kulturen am Umsetztag weiter mit den Sollwerten der Anzucht (R3.1). Tim hat am 28.11.2026 entschieden, dass das so bleibt (Entscheid 0036); R3.1 wird nicht geändert.`,
+  `5. **Umsetzfenster vor dem Ende der Anzucht: kein Fehler in W0; Bewertung am Umsetztag von Tim bestätigt (Entscheid 0036).** Bei ${String(frueh.length)} Arten beginnt «Umsetzen ab» in W0 vor Keimung + Anzucht nach den typischen Dauern: ${frueh.join(', ')}. Runde 15 hat die Quellen nachgeprüft: Falsch gezählt (Regeln D5 und D8) war kein Wert. Das Umsetzfenster stammt aus Quellen, die früh aus dem kleinen Würfel umsetzen, die Anzuchtdauer aus Quellen mit grosser Jungpflanze; Konzept 5.8 setzt in der Phase Anzucht um. Die neu gefundenen Quellen der Klassen A und B1 setzen nach 35 bis 42 Tagen um (4 bis 8 echte Blätter, zu gross für die Station mit 15 cm). Geändert ist nur «Umsetzen bis», wo der Wert den Zweck der Regel D8 verfehlte oder fehlte: Tomate und Chili Tag 42 (vorher 16 und 20, also vor dem Ende der Anzucht; die App hätte ab Tag 23 und 27 «Umsetzen überfällig» gemeldet, Konzept 14.1 plante bis v1.12 bis Tag 35), Basilikum Tag 41 (vorher ohne Wert). «Umsetzen ab» bleibt bei allen Arten, es ist nur der Vorschlag der App, den Tag wählt Tim beim Säen. Konzept 14.1 nennt für Tomate und Chili seit v1.13 das Fenster aus W0, 11.1. bis 12.2. ab der Saat am 1.1. (E31, E36; bis v1.12 28.1. bis 11.2.), und plant den 22.1. Die Stationen 4.2 und 4.3 müssen trotzdem bis 11.2. frei sein, weil 4.2 dann für Basilikum angesetzt wird (Einzug 11. bis 14.2.). Die App bewertet diese Kulturen am Umsetztag weiter mit den Sollwerten der Anzucht (R3.1). Tim hat am 28.11.2026 entschieden, dass das so bleibt (Entscheid 0036); R3.1 wird nicht geändert.`,
 );
 w(
   '6. **1.2, 2.3 und 3.2 sind «Empfohlen», 3.3 «Möglich».** Chili in 1.2 hat Reserve (EC-Breite mindestens 0.4). In 2.3 (Salat, EC 1.2 bis 1.5) ist die Restbreite EC genau die Mindestbreite 0.3 ohne Reserve; liegt u_EC aus der Geräteprüfung über 0.15, wird es zum Konfliktfall (Konzept, Risiko u_EC). 3.3 (Babyleaf-Mischung) passt in der EC ebenfalls genau mit 0.3, ist aber neu «Möglich»: Salat trägt seit Runde 15 den Wasserbedarf 5.7 l je Pflanze über die Kultur (Klasse B1, Salatkopf im nicht zirkulierenden Verfahren), 3.3 bietet 0.875 l je Topf, die App meldet «zu wenig Liter je Pflanze». Der Wert gilt für einen Salatkopf, Babyleaf wird nach drei bis vier Wochen geerntet; Tim hat am 28.11.2026 entschieden, dass der Hinweis so bleibt (Entscheid 0036).',
