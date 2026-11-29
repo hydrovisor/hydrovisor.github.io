@@ -20,6 +20,7 @@ import {
   berichtMarkdown,
   dumpBereinigen,
   geheimnisAuswaehlen,
+  geheimnisseSchwaerzen,
   verdecktLesen,
   manifestPruefen,
   meldungKuerzen,
@@ -110,11 +111,12 @@ function zwischenablageLesen() {
 }
 
 /** Verdeckte Eingabe über die Konsole; Logik in backup-regeln.mjs (verdecktLesen, #310) */
-function verdeckt(frage) {
+function verdeckt(frage, art) {
   return verdecktLesen({
     ein: process.stdin,
     aus: process.stdout,
     frage,
+    vollstaendig: (wert) => geheimnisAuswaehlen(wert, art) !== '',
     zwischenablageLesen,
     zwischenablageLeeren,
     abbrechen: () => process.exit(1),
@@ -219,14 +221,23 @@ try {
   const identitaet = identitaetDatei
     ? (await readFile(identitaetDatei, 'utf8')).split(/\r?\n/).find((z) => z.startsWith('AGE-SECRET-KEY-'))
     : geheimnisAuswaehlen(
-        await verdeckt('Privaten age-Schlüssel (AGE-SECRET-KEY-…) einfügen, dann Enter: '),
+        await verdeckt('Privaten age-Schlüssel (AGE-SECRET-KEY-…) einfügen, dann Enter: ', 'age'),
         'age',
       );
   if (!identitaet || !identitaet.startsWith('AGE-SECRET-KEY-'))
     throw new Error('Kein age-Schlüssel (AGE-SECRET-KEY-…)');
   const entschluessler = new Decrypter();
-  entschluessler.addIdentity(identitaet);
-  const tar = gunzipSync(await entschluessler.decrypt(archiv, 'uint8array'));
+  let entschluesselt;
+  try {
+    // Bibliotheksfehler nennen den Schlüssel im Klartext («Invalid checksum in …»); deshalb eigene Meldung ohne cause
+    entschluessler.addIdentity(identitaet);
+    entschluesselt = await entschluessler.decrypt(archiv, 'uint8array');
+  } catch {
+    throw new Error(
+      'age-Schlüssel ungültig oder passt nicht zum Stand; Probe neu starten und den Schlüssel neu einfügen',
+    );
+  }
+  const tar = gunzipSync(entschluesselt);
   const inhalt = tarLesen(new Uint8Array(tar.buffer, tar.byteOffset, tar.length));
   const datei = (name) => inhalt.get(`sicherung/${name}`);
   const textAus = (name) => {
@@ -263,7 +274,7 @@ try {
   // 4. Ziel
   if (ziel === 'dev') {
     const token = geheimnisAuswaehlen(
-      await verdeckt('Access-Token für hydrovisor-dev (sbp_…) einfügen, dann Enter: '),
+      await verdeckt('Access-Token für hydrovisor-dev (sbp_…) einfügen, dann Enter: ', 'sbp'),
       'sbp',
     );
     if (!token) throw new Error('Kein Access-Token (sbp_ mit 40 Hex-Zeichen) in der Eingabe');
@@ -338,6 +349,12 @@ try {
     }
     process.exitCode = bestanden ? 0 : 1;
   }
+} catch (fehler) {
+  // Nur die geschwärzte Meldung ausgeben, keinen Stack und keine cause (#310)
+  console.error(
+    `Fehler: ${geheimnisseSchwaerzen(fehler instanceof Error ? fehler.message : String(fehler))}`,
+  );
+  process.exitCode = 1;
 } finally {
   await ausfuehrer?.schliessen();
   await rm(temp, { recursive: true, force: true });

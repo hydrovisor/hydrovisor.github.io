@@ -454,16 +454,36 @@ export function s3Url(basis, segmente, abfrage = {}) {
 }
 
 /**
- * Geheimnis aus einer verdeckten Eingabe auswählen (#310): Eingefügter Text kann doppelt, mit Leerzeichen,
- * Zeilenumbrüchen oder Steuerfolgen des Terminals (Bracketed Paste) ankommen. Übernommen wird nur der erste Treffer
- * des erwarteten Musters; ohne Treffer bleibt die Auswahl leer.
+ * Geheimnis aus einer verdeckten Eingabe auswählen (#310): Eingefügter Text kann unvollständig, doppelt, mit
+ * Leerzeichen, Zeilenumbrüchen oder Steuerfolgen des Terminals (Bracketed Paste) ankommen. Übernommen wird der erste
+ * vollständige Kandidat: age-Identität mit genau 58 Zeichen nach «AGE-SECRET-KEY-1», Supabase-Token mit genau
+ * 40 Hex-Zeichen nach «sbp_» (oder «sbp_oauth_», «sbp_v0_»). Ein Kandidat endet vor dem nächsten Präfix, damit ein
+ * unvollständiges erstes Exemplar nicht in das zweite hineinreicht. Ohne Treffer bleibt die Auswahl leer.
  * @param {string} text Rohe Eingabe
  * @param {'age' | 'sbp'} art age-Identität oder Supabase Personal Access Token
  */
 export function geheimnisAuswaehlen(text, art) {
-  const muster = art === 'age' ? /AGE-SECRET-KEY-1[0-9A-Z]{58}/ : /sbp_[0-9a-f]{40}/;
-  const treffer = String(text ?? '').match(muster);
-  return treffer ? treffer[0] : '';
+  const roh = String(text ?? '');
+  const [muster, laenge, praefix] =
+    art === 'age'
+      ? [/AGE-SECRET-KEY-1([0-9A-Z]+?)(?=AGE-SECRET-KEY-|[^0-9A-Z]|$)/g, 58, 'AGE-SECRET-KEY-1']
+      : [/sbp_((?:oauth_|v0_)?)([0-9a-f]+?)(?=sbp_|[^0-9a-f]|$)/g, 40, 'sbp_'];
+  for (const treffer of roh.matchAll(muster)) {
+    if (art === 'age' && treffer[1].length === laenge) return praefix + treffer[1];
+    if (art === 'sbp' && treffer[2].length === laenge) return praefix + treffer[1] + treffer[2];
+  }
+  return '';
+}
+
+/**
+ * Geheimnisse in Meldungen schwärzen (#310): age-Identitäten und Supabase-Tokens, bevor eine Fehlermeldung auf die
+ * Konsole geht (Bibliotheken wie @scure/base nennen den ganzen Schlüssel in «Invalid checksum in …»).
+ * @param {string} text
+ */
+export function geheimnisseSchwaerzen(text) {
+  return String(text ?? '')
+    .replace(/AGE-SECRET-KEY-[0-9A-Za-z-]*/gi, 'AGE-SECRET-KEY-…')
+    .replace(/sbp_[0-9A-Za-z_]*/g, 'sbp_…');
 }
 
 /** Ruhezeit nach Enter, in der die verdeckte Eingabe weitere Eingabe verwirft (#310) */
@@ -472,44 +492,67 @@ export const RUHE_MS = 300;
 /**
  * Verdeckte Eingabe ohne Echo (#310). Ein- und Ausgabe sind übergeben, damit die Logik ohne Konsole prüfbar ist.
  * Einfügen ist erlaubt; Ctrl-V liest die Zwischenablage nur, wenn das Terminal noch keinen Text geliefert hat (sonst
- * käme der Text doppelt). Nach Enter verwirft sie weitere Eingabe, bis sie `ruheMs` ruht, und gibt erst dann die
- * Konsole zurück, damit ein eingefügter Rest nicht als Befehl in der Shell landet. Ctrl+C ruft `abbrechen`.
+ * käme der Text doppelt). Mit «vollstaendig» endet die Eingabe bei Enter erst, wenn sie einen gültigen Wert enthält;
+ * so übersteht ein eingefügter Text mit Kopfzeile (z. B. «# created: …») den ersten Zeilenumbruch. Nach dem Ende
+ * verwirft sie weitere Eingabe, bis sie «ruheMs» ruht, und gibt erst dann die Konsole zurück, damit ein eingefügter
+ * Rest nicht als Befehl in der Shell landet. Ctrl+C räumt auf und ruft «abbrechen»; das Ende der Eingabe (EOF) löst
+ * mit leerem Wert auf.
  * @param {{ein: any, aus: {write: (t: string) => void}, frage: string, zwischenablageLesen?: () => string,
- *   zwischenablageLeeren?: () => void, abbrechen: () => void, ruheMs?: number}} o
- * @returns {Promise<string>} rohe Eingabe; das Geheimnis wählt `geheimnisAuswaehlen`
+ *   zwischenablageLeeren?: () => void, abbrechen: () => void, vollstaendig?: (wert: string) => boolean,
+ *   ruheMs?: number}} o
+ * @returns {Promise<string>} rohe Eingabe; das Geheimnis wählt «geheimnisAuswaehlen»
  */
 export function verdecktLesen(o) {
   const { ein, aus, frage, abbrechen } = o;
   const lesenAblage = o.zwischenablageLesen ?? (() => '');
   const leerenAblage = o.zwischenablageLeeren ?? (() => {});
+  const vollstaendig = o.vollstaendig ?? (() => true);
   const ruheMs = o.ruheMs ?? RUHE_MS;
   return new Promise((aufloesen) => {
     aus.write(frage);
     let wert = '';
-    ein.setRawMode(true);
-    ein.resume();
-    ein.setEncoding('utf8');
+    let ruhe;
+    let fertig = false;
+    const freigeben = () => {
+      clearTimeout(ruhe);
+      ein.off('data', lesen);
+      ein.off('data', verwerfen);
+      ein.off('end', amEnde);
+      ein.setRawMode(false);
+      ein.pause();
+      leerenAblage();
+    };
+    const abschliessen = (ergebnis) => {
+      if (fertig) return;
+      fertig = true;
+      freigeben();
+      aufloesen(ergebnis);
+    };
+    const verwerfen = (teil) => {
+      if (teil !== undefined && String(teil).includes('\u0003')) {
+        fertig = true;
+        freigeben();
+        aus.write('\nAbgebrochen.\n');
+        abbrechen();
+        return;
+      }
+      clearTimeout(ruhe);
+      ruhe = setTimeout(() => abschliessen(wert), ruheMs);
+    };
+    const amEnde = () => abschliessen('');
     const lesen = (teil) => {
       for (const z of String(teil)) {
         if (z === '\r' || z === '\n') {
+          if (!vollstaendig(wert)) continue;
           ein.off('data', lesen);
           aus.write('\n');
-          let ruhe;
-          const verwerfen = () => {
-            clearTimeout(ruhe);
-            ruhe = setTimeout(() => {
-              ein.off('data', verwerfen);
-              ein.setRawMode(false);
-              ein.pause();
-              leerenAblage();
-              aufloesen(wert);
-            }, ruheMs);
-          };
           ein.on('data', verwerfen);
           verwerfen();
           return;
         }
         if (z === '\u0003') {
+          fertig = true;
+          freigeben();
           aus.write('\nAbgebrochen.\n');
           abbrechen();
           return;
@@ -528,6 +571,10 @@ export function verdecktLesen(o) {
         }
       }
     };
+    ein.setRawMode(true);
+    ein.resume();
+    ein.setEncoding('utf8');
     ein.on('data', lesen);
+    ein.once('end', amEnde);
   });
 }
