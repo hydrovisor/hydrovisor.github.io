@@ -1,12 +1,12 @@
 # Hydrovisor – Arbeitsanweisung für Claude Code
 
-Private PWA mit Supabase für Tims Hydroponikregal; einziger Nutzer Tim, bedient mit dem Honor Magic5 Pro in Chrome am Regal. Testbetrieb ab 1.1.2027 mit Welle 1 (Entscheid 0037), Datenschluss 31.3.2027. Rollen: Tim ist Product Owner, die Hauptsitzung ist Lead-Entwickler (Konzept 12.1, 12.2).
+Private PWA mit Supabase für Tims Hydroponikregal; einziger Nutzer Tim, bedient mit dem Honor Magic5 Pro in Chrome am Regal. Testbetrieb ab 1.1.2027 mit Welle 1 (Entscheid 0037), Stichtag der Projektarbeit 21.2.2027 und Abgabe Ende Februar, Datenschluss und letzter Tag mit Pflanzen im Regal 31.3.2027 (Umzug, Entscheid 0040). Rollen: Tim ist Product Owner, die Hauptsitzung ist Lead-Entwickler (Konzept 12.1, 12.2).
 
 ## Wo steht was
 
 | Was | Wo |
 |---|---|
-| Fachkonzept (massgebend) | `docs/input/konzept_v1.13.md` (Fassung 1.13 vom 28.11.2026 mit E31 bis E36 bestätigt am 28.11.2026; E26 bis E30 bestätigt am 28.11.2026; E24 und E25 bestätigt am 22.11.2026; E23 beauftragt am 21.11.2026; E17 bis E22 bestätigt am 18.11.2026; E16 Erntekalender beauftragt am 14.11.2026); Änderungen nur als neue Fassung mit Eintrag in Anhang B.2 |
+| Fachkonzept (massgebend) | `docs/input/konzept_v1.14.md` (Fassung 1.14 vom 29.11.2026 mit E37 bis E42 bestätigt am 29.11.2026; E31 bis E36 bestätigt am 28.11.2026; E26 bis E30 bestätigt am 28.11.2026; E24 und E25 bestätigt am 22.11.2026; E23 beauftragt am 21.11.2026; E17 bis E22 bestätigt am 18.11.2026; E16 Erntekalender beauftragt am 14.11.2026); Änderungen nur als neue Fassung mit Eintrag in Anhang B.2 |
 | Rangfolge bei Widerspruch | Konzept vor `docs/input/use_cases_f4.md` vor `docs/input/duengeplan_v1.6.md` vor W0 |
 | Spezifikation (abgenommen 1.11.2026) | `docs/spec/` (Fachregeln, Datenmodell, Import W0, Architektur, Masken, Tests, Glossar) |
 | Entscheide | `docs/spec/00_rueckfragen.md` (Auftrag 1) und `docs/entscheide/` (je Entscheid eine Datei) |
@@ -150,6 +150,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0037 Welle 1 am 1.1.2027, Auswertungsfenster ab 1.1.](docs/entscheide/0037-welle-1-ab-1-1.md)
 - [0038 Probe «Gerät neu» mit zweitem Chrome-Profil entfällt](docs/entscheide/0038-geraet-neu-entfaellt.md)
 - [0039 Tütenfotos nicht im Backup](docs/entscheide/0039-tuetenfotos-nicht-im-backup.md)
+- [0040 Abgabe Ende Februar, letzter Pflanzentag 31.3., Anlage am neuen Ort](docs/entscheide/0040-abgabe-februar-ende-maerz.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung
