@@ -150,6 +150,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0037 Welle 1 am 1.1.2027, Auswertungsfenster ab 1.1.](docs/entscheide/0037-welle-1-ab-1-1.md)
 - [0038 Probe «Gerät neu» mit zweitem Chrome-Profil entfällt](docs/entscheide/0038-geraet-neu-entfaellt.md)
 - [0039 Tütenfotos nicht im Backup](docs/entscheide/0039-tuetenfotos-nicht-im-backup.md)
+- [0040 Abgabe Ende Februar, letzter Pflanzentag 31.3., Anlage am neuen Ort](docs/entscheide/0040-abgabe-februar-ende-maerz.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung
