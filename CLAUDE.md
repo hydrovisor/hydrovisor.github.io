@@ -149,6 +149,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0036 Passungsmatrix nach W0 Runde 15: EC Tomate, Passung am Umsetztag, Höhenregel, Wasserbedarf](docs/entscheide/0036-passungsmatrix-nach-runde-15.md)
 - [0037 Welle 1 am 1.1.2027, Auswertungsfenster ab 1.1.](docs/entscheide/0037-welle-1-ab-1-1.md)
 - [0038 Probe «Gerät neu» mit zweitem Chrome-Profil entfällt](docs/entscheide/0038-geraet-neu-entfaellt.md)
+- [0039 Tütenfotos nicht im Backup](docs/entscheide/0039-tuetenfotos-nicht-im-backup.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung

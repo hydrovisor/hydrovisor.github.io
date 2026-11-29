@@ -26,3 +26,5 @@ Weitere Schutzmassnahmen (Prüfer Sicherheit): höchstens 100 Listenseiten, Abbr
 
 - Unit: `tests/unit/backup-s3.test.ts` mit den AWS-Testvektoren `get-vanilla` und `get-vanilla-query-order-key-case` sowie dem GetObject-Beispiel aus der S3-Dokumentation. Dazu das Lesen der Liste mit Fortsetzung und die Ablehnung unsicherer Schlüssel.
 - Lokal gegen `supabase start` (S3 der lokalen Instanz): Upload, `backup-storage.mjs` über S3, 1 von 1 Dateien gesichert, Manifest mit SHA-256.
+
+**Nachtrag 29.11.2026 (Entscheid 0039):** Tim legt den S3-Schlüssel nicht an; das Backup sichert die Tütenfotos bis auf Weiteres nicht. Der Weg bleibt im Code und lässt sich mit den drei Werten einschalten.
