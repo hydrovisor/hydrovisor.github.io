@@ -20,7 +20,7 @@ Datum 29.11.2026 · Entscheid von Tim auf Empfehlung des Lead
 ## Folgen
 
 - **Abweichung vom Konzept:** Konzept 11.7 und 12.6 (E33, Entscheid 0013) sehen vor, dass der Bucket `saattueten` über die S3-Schnittstelle ins Backup kopiert wird. Der Weg bleibt im Code und lässt sich mit den drei Werten jederzeit einschalten; er bleibt bis auf Weiteres aus. Die Nachführung als Erratum in Anhang B.2 bestimmt Tim bei der nächsten Fassung (A).
-- **Im Ernstfall** (Projekt verloren) kommen die Zeilen von `tuetenfoto` und der Fotopfad in `ki_feldprotokoll` ohne Dateien zurück; Saatgut und Säen zeigen dann keine Tütenbilder. Tim nimmt die Fotos über «Fotos nachtragen» neu auf, die Tüten liegen bei ihm.
+- **Im Ernstfall** (Projekt verloren) kommen die Zeilen von `tuetenfoto` und der Fotopfad in `ki_feldprotokoll` ohne Dateien zurück; Saatgut und Säen zeigen dann keine Tütenbilder. Tim nimmt die Fotos im Detail jeder Sorte über die Karte «Tütenfoto» mit «Foto ersetzen» neu auf (UC4, Storno plus neue Zeile); die Tüten liegen bei ihm. «Fotos nachtragen» greift dann nicht, weil die Zeilen mit Pfad wieder da sind und die Sorten nicht als «ohne Foto» gelten.
 - Entscheid 0013 erhält einen Nachtrag mit Verweis auf diesen Entscheid.
 - `docs/anleitung/backup.md`: Einleitung (Inhalt des Stands), Abschnitt 2 (das Storage-Manifest ist kein Kriterium für «bestanden», solange keine Fotos gesichert werden) und Abschnitt 3 Schritt 4 (Fotos nur hochladen, wenn der Stand welche enthält).
 - `docs/plaene/m0_2026-12-15.md`: Zeile 4 und Tims Liste nennen den S3-Schlüssel nicht mehr als offenen Handgriff.
