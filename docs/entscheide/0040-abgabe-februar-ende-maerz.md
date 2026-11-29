@@ -28,7 +28,7 @@ Der Lead hat das Konzept v1.13 dagegen geprüft (Kapitel 2.3, 2.4, 4, 8.6, 13, 1
 - Nach der Bestätigung:
   - `CLAUDE.md` (Kopf, Tabelle «Wo steht was»), `.claude/agents/`, `docs/input/README.md` und `use_cases_f4.md` zeigen auf v1.14.
   - `docs/plaene/pakete.md` erhält in I3 den Schnappschuss vom 22.2. als Paket.
-  - `docs/plaene/risiken.md` erhält RR14.
+  - `docs/plaene/risiken.md` erhält RR17.
   - Dashboard und Entwurf der Projektarbeit werden nachgeführt (Kapitel 6 «Erste Erkenntnisse», Termine).
 - Die festen Kalibriertermine (Tabelle `einstellung`, 24.2. und 24.3.) bleiben.
 - Das Mindestziel bis 31.3. bleibt für den Nachbetrieb.
