@@ -784,7 +784,9 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
         max={0}
         gesperrt={teilweise}
         onWert={(w) => (teilweise ? undefined : setRueck(-w))}
-        anzeige={(w) => (w === 0 ? `Heute, ${tagKurz(heute)}` : tagKurz(tagPlus(heute, w)))}
+        // Plan 304 (A1): Wert nur das Datum, damit er bei 360 dp zwischen «−» und «+» passt; Zusatz darunter
+        anzeige={(w) => tagKurz(tagPlus(heute, w))}
+        hinweis={rueck === 0 ? 'Heute' : rueck === 1 ? 'vor 1 Tag' : `vor ${rueck} Tagen`}
       />
       {saetze.map((s) => (
         <SatzKarte
