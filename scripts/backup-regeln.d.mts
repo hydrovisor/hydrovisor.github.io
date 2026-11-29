@@ -86,6 +86,8 @@ export declare function geheimnisseSchwaerzen(text: string): string;
 
 export declare const RUHE_MS: number;
 
+export declare const HINWEIS_UNGUELTIG: string;
+
 export interface VerdeckteEingabe {
   setRawMode(an: boolean): unknown;
   resume(): unknown;

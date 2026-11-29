@@ -3,6 +3,7 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
+  HINWEIS_UNGUELTIG,
   RUHE_MS,
   geheimnisAuswaehlen,
   geheimnisseSchwaerzen,
@@ -23,6 +24,8 @@ it('RR17-AK1 nimmt bei unvollständigem erstem Exemplar das vollständige zweite
   expect(geheimnisAuswaehlen(AGE.slice(0, -1) + AGE, 'age')).toBe(AGE);
   expect(geheimnisAuswaehlen(AGE.slice(0, -3) + AGE, 'age')).toBe(AGE);
   expect(geheimnisAuswaehlen(SBP.slice(0, -2) + SBP, 'sbp')).toBe(SBP);
+  // erstes Exemplar nur aus dem Präfix
+  expect(geheimnisAuswaehlen('AGE-SECRET-KEY-1' + AGE, 'age')).toBe(AGE);
 });
 
 it('RR17-AK1 wählt das Token auch bei doppeltem Einfügen, Steuerfolgen und mit Formatpräfix', () => {
@@ -31,6 +34,8 @@ it('RR17-AK1 wählt das Token auch bei doppeltem Einfügen, Steuerfolgen und mit
   expect(geheimnisAuswaehlen(`\u001b[200~ ${SBP} \u001b[201~`, 'sbp')).toBe(SBP);
   const oauth = 'sbp_oauth_' + SBP.slice(4);
   expect(geheimnisAuswaehlen(oauth, 'sbp')).toBe(oauth);
+  const v0 = 'sbp_v0_' + SBP.slice(4);
+  expect(geheimnisAuswaehlen(v0, 'sbp')).toBe(v0);
 });
 
 it('RR17-AK1 bleibt ohne Treffer leer', () => {
@@ -118,6 +123,24 @@ it('RR17-AK2 übersteht einen Zeilenumbruch vor dem Schlüssel (Kopfzeile der Sc
   expect(geheimnisAuswaehlen(wert, 'age')).toBe(AGE);
 });
 
+it('RR17-AK2 zeigt bei Enter ohne gültigen Wert einen Hinweis und liest weiter', async () => {
+  const ein = new FakeEin();
+  const ausgabe: string[] = [];
+  const p = verdecktLesen({
+    ein,
+    aus: { write: (t: string) => void ausgabe.push(t) },
+    frage: '',
+    abbrechen: () => {},
+    vollstaendig: nurSbp,
+  });
+  ein.emit('data', 'sbp_kurz\r');
+  expect(ausgabe.join('')).toContain(HINWEIS_UNGUELTIG);
+  expect(ein.roh).toEqual([true]);
+  ein.emit('data', SBP + '\r');
+  vi.advanceTimersByTime(RUHE_MS + 10);
+  expect(geheimnisAuswaehlen(await p, 'sbp')).toBe(SBP);
+});
+
 it('RR17-AK2 löst beim Ende der Eingabe (EOF) leer auf und räumt auf', async () => {
   const ein = new FakeEin();
   const p = verdecktLesen({ ein, aus: { write: () => {} }, frage: '', abbrechen: () => {} });
@@ -172,6 +195,27 @@ it('RR17-AK3 räumt bei Ctrl+C auf: Raw-Modus aus, Zwischenablage geleert, dann 
     vollstaendig: nurSbp,
   });
   ein.emit('data', SBP.slice(0, 10) + '\u0003');
+  expect(ein.roh).toEqual([true, false]);
+  expect(geleert).toHaveBeenCalledTimes(1);
+  expect(abbrechen).toHaveBeenCalledTimes(1);
+  expect(ein.listenerCount('data')).toBe(0);
+});
+
+it('RR17-AK3 räumt bei Ctrl+C auch während des Verwerfens nach Enter auf', () => {
+  const ein = new FakeEin();
+  const geleert = vi.fn();
+  const abbrechen = vi.fn();
+  void verdecktLesen({
+    ein,
+    aus: { write: () => {} },
+    frage: '',
+    zwischenablageLeeren: geleert,
+    abbrechen,
+    vollstaendig: nurSbp,
+  });
+  ein.emit('data', SBP + '\r');
+  ein.emit('data', '\u0003');
+  vi.advanceTimersByTime(RUHE_MS + 10);
   expect(ein.roh).toEqual([true, false]);
   expect(geleert).toHaveBeenCalledTimes(1);
   expect(abbrechen).toHaveBeenCalledTimes(1);
