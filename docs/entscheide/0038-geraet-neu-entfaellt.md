@@ -7,7 +7,7 @@ Datum 29.11.2026 · Entscheid von Tim
 ## Entscheid
 
 1. **Die getrennte Probe «Gerät neu» mit einem zweiten Chrome-Profil und die Zeitmessung unter 20 Minuten (UC0-AK8, Issue #98) entfallen.** Tim hat die Schritte 1 bis 8 der Anleitung `docs/anleitung/geraet-neu.md` mit dem Erstprofil durchlaufen und alle erfüllt: Chrome öffnen, Anmelden, Installieren, Push abonnieren, Test-Push, Link-Freigabe, dauerhafter Speicher, Akku-Optimierung.
-2. **Schritt 9** (Etikett scannen, Messung speichern und zurücknehmen) wird nicht eigens geprobt. Der Scan ist mit #85 abgenommen, die Messmaske am Gerät prüfen #94 und #95 (Sammelauftrag #144) und die Messwoche ab 1.1.2027.
+2. **Schritt 9** (Etikett scannen, Messung speichern und zurücknehmen) wird nicht eigens geprobt. Der Scan ist mit #85 abgenommen, die Messmaske am Gerät prüfen #94 und #95 (Sammelauftrag #144) und die Messwoche ab 1.1.2027; das Zurücknehmen prüft der E2E-Test «U4 Rückgängig storniert die Messung» (`tests/e2e/messung.spec.ts`).
 3. Die Anleitung «Gerät neu» bleibt für einen echten Gerätewechsel gültig.
 
 ## Folgen
