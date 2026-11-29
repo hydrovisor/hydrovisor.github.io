@@ -452,3 +452,82 @@ export function s3Url(basis, segmente, abfrage = {}) {
     .join('&');
   return `${basis.replace(/\/+$/, '')}/${pfad}${q ? `?${q}` : ''}`;
 }
+
+/**
+ * Geheimnis aus einer verdeckten Eingabe auswählen (#310): Eingefügter Text kann doppelt, mit Leerzeichen,
+ * Zeilenumbrüchen oder Steuerfolgen des Terminals (Bracketed Paste) ankommen. Übernommen wird nur der erste Treffer
+ * des erwarteten Musters; ohne Treffer bleibt die Auswahl leer.
+ * @param {string} text Rohe Eingabe
+ * @param {'age' | 'sbp'} art age-Identität oder Supabase Personal Access Token
+ */
+export function geheimnisAuswaehlen(text, art) {
+  const muster = art === 'age' ? /AGE-SECRET-KEY-1[0-9A-Z]{58}/ : /sbp_[0-9a-f]{40}/;
+  const treffer = String(text ?? '').match(muster);
+  return treffer ? treffer[0] : '';
+}
+
+/** Ruhezeit nach Enter, in der die verdeckte Eingabe weitere Eingabe verwirft (#310) */
+export const RUHE_MS = 300;
+
+/**
+ * Verdeckte Eingabe ohne Echo (#310). Ein- und Ausgabe sind übergeben, damit die Logik ohne Konsole prüfbar ist.
+ * Einfügen ist erlaubt; Ctrl-V liest die Zwischenablage nur, wenn das Terminal noch keinen Text geliefert hat (sonst
+ * käme der Text doppelt). Nach Enter verwirft sie weitere Eingabe, bis sie `ruheMs` ruht, und gibt erst dann die
+ * Konsole zurück, damit ein eingefügter Rest nicht als Befehl in der Shell landet. Ctrl+C ruft `abbrechen`.
+ * @param {{ein: any, aus: {write: (t: string) => void}, frage: string, zwischenablageLesen?: () => string,
+ *   zwischenablageLeeren?: () => void, abbrechen: () => void, ruheMs?: number}} o
+ * @returns {Promise<string>} rohe Eingabe; das Geheimnis wählt `geheimnisAuswaehlen`
+ */
+export function verdecktLesen(o) {
+  const { ein, aus, frage, abbrechen } = o;
+  const lesenAblage = o.zwischenablageLesen ?? (() => '');
+  const leerenAblage = o.zwischenablageLeeren ?? (() => {});
+  const ruheMs = o.ruheMs ?? RUHE_MS;
+  return new Promise((aufloesen) => {
+    aus.write(frage);
+    let wert = '';
+    ein.setRawMode(true);
+    ein.resume();
+    ein.setEncoding('utf8');
+    const lesen = (teil) => {
+      for (const z of String(teil)) {
+        if (z === '\r' || z === '\n') {
+          ein.off('data', lesen);
+          aus.write('\n');
+          let ruhe;
+          const verwerfen = () => {
+            clearTimeout(ruhe);
+            ruhe = setTimeout(() => {
+              ein.off('data', verwerfen);
+              ein.setRawMode(false);
+              ein.pause();
+              leerenAblage();
+              aufloesen(wert);
+            }, ruheMs);
+          };
+          ein.on('data', verwerfen);
+          verwerfen();
+          return;
+        }
+        if (z === '\u0003') {
+          aus.write('\nAbgebrochen.\n');
+          abbrechen();
+          return;
+        }
+        if (z === '\u007f' || z === '\b') {
+          if (wert) aus.write('\b \b');
+          wert = wert.slice(0, -1);
+        } else if (z === '\u0016') {
+          if (wert) continue;
+          const eingefuegt = lesenAblage();
+          wert += eingefuegt;
+          aus.write('*'.repeat(eingefuegt.length));
+        } else if (z >= ' ') {
+          wert += z;
+          aus.write('*');
+        }
+      }
+    };
+    ein.on('data', lesen);
+  });
+}

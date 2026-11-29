@@ -79,3 +79,26 @@ export declare function s3ListeLesen(xml: string): {
 export declare function s3Kodieren(text: string): string;
 
 export declare function s3Url(basis: string, segmente: string[], abfrage?: Record<string, string>): string;
+
+export declare function geheimnisAuswaehlen(text: string, art: 'age' | 'sbp'): string;
+
+export declare const RUHE_MS: number;
+
+export interface VerdeckteEingabe {
+  setRawMode(an: boolean): unknown;
+  resume(): unknown;
+  pause(): unknown;
+  setEncoding(kodierung: string): unknown;
+  on(ereignis: 'data', f: (teil: string) => void): unknown;
+  off(ereignis: 'data', f: (teil: string) => void): unknown;
+}
+
+export declare function verdecktLesen(o: {
+  ein: VerdeckteEingabe;
+  aus: { write: (t: string) => unknown };
+  frage: string;
+  zwischenablageLesen?: () => string;
+  zwischenablageLeeren?: () => void;
+  abbrechen: () => void;
+  ruheMs?: number;
+}): Promise<string>;

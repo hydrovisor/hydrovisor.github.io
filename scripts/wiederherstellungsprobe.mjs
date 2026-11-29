@@ -19,6 +19,8 @@ import postgres from 'postgres';
 import {
   berichtMarkdown,
   dumpBereinigen,
+  geheimnisAuswaehlen,
+  verdecktLesen,
   manifestPruefen,
   meldungKuerzen,
   probeErgebnisLesen,
@@ -107,45 +109,15 @@ function zwischenablageLesen() {
   }
 }
 
-/** Verdeckte Eingabe ohne Echo (Einfügen erlaubt); Ctrl+C bricht ab */
+/** Verdeckte Eingabe über die Konsole; Logik in backup-regeln.mjs (verdecktLesen, #310) */
 function verdeckt(frage) {
-  return new Promise((aufloesen) => {
-    process.stdout.write(frage);
-    const ein = process.stdin;
-    let wert = '';
-    ein.setRawMode(true);
-    ein.resume();
-    ein.setEncoding('utf8');
-    const lesen = (teil) => {
-      for (const z of teil) {
-        if (z === '\r' || z === '\n') {
-          ein.setRawMode(false);
-          ein.pause();
-          ein.off('data', lesen);
-          process.stdout.write('\n');
-          zwischenablageLeeren();
-          aufloesen(wert.trim());
-          return;
-        }
-        if (z === '\u0003') {
-          process.stdout.write('\nAbgebrochen.\n');
-          process.exit(1);
-        }
-        if (z === '\u007f' || z === '\b') {
-          if (wert) process.stdout.write('\b \b');
-          wert = wert.slice(0, -1);
-        } else if (z === '\u0016') {
-          // Ctrl-V kommt im Raw-Modus als Steuerzeichen an; die Zwischenablage selbst lesen (nur Windows)
-          const eingefuegt = zwischenablageLesen();
-          wert += eingefuegt;
-          process.stdout.write('*'.repeat(eingefuegt.length));
-        } else if (z >= ' ') {
-          wert += z;
-          process.stdout.write('*');
-        }
-      }
-    };
-    ein.on('data', lesen);
+  return verdecktLesen({
+    ein: process.stdin,
+    aus: process.stdout,
+    frage,
+    zwischenablageLesen,
+    zwischenablageLeeren,
+    abbrechen: () => process.exit(1),
   });
 }
 
@@ -246,7 +218,10 @@ try {
   // 2. Entschlüsseln im Speicher
   const identitaet = identitaetDatei
     ? (await readFile(identitaetDatei, 'utf8')).split(/\r?\n/).find((z) => z.startsWith('AGE-SECRET-KEY-'))
-    : await verdeckt('Privaten age-Schlüssel (AGE-SECRET-KEY-…) einfügen, dann Enter: ');
+    : geheimnisAuswaehlen(
+        await verdeckt('Privaten age-Schlüssel (AGE-SECRET-KEY-…) einfügen, dann Enter: '),
+        'age',
+      );
   if (!identitaet || !identitaet.startsWith('AGE-SECRET-KEY-'))
     throw new Error('Kein age-Schlüssel (AGE-SECRET-KEY-…)');
   const entschluessler = new Decrypter();
@@ -287,8 +262,11 @@ try {
 
   // 4. Ziel
   if (ziel === 'dev') {
-    const token = await verdeckt('Access-Token für hydrovisor-dev (sbp_…) einfügen, dann Enter: ');
-    if (!token.startsWith('sbp_')) throw new Error('Access-Token beginnt nicht mit sbp_');
+    const token = geheimnisAuswaehlen(
+      await verdeckt('Access-Token für hydrovisor-dev (sbp_…) einfügen, dann Enter: '),
+      'sbp',
+    );
+    if (!token) throw new Error('Kein Access-Token (sbp_ mit 40 Hex-Zeichen) in der Eingabe');
     ausfuehrer = ausfuehrerDev(token);
   } else {
     ausfuehrer = ausfuehrerLokal();
