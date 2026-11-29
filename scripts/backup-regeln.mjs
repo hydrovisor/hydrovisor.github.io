@@ -452,3 +452,138 @@ export function s3Url(basis, segmente, abfrage = {}) {
     .join('&');
   return `${basis.replace(/\/+$/, '')}/${pfad}${q ? `?${q}` : ''}`;
 }
+
+/**
+ * Geheimnis aus einer verdeckten Eingabe auswählen (#310): Eingefügter Text kann unvollständig, doppelt, mit
+ * Leerzeichen, Zeilenumbrüchen oder Steuerfolgen des Terminals (Bracketed Paste) ankommen. Übernommen wird der erste
+ * vollständige Kandidat: age-Identität mit genau 58 Zeichen nach «AGE-SECRET-KEY-1», Supabase-Token mit genau
+ * 40 Hex-Zeichen nach «sbp_» (oder «sbp_oauth_», «sbp_v0_»). Ein Kandidat endet vor dem nächsten Präfix, damit ein
+ * unvollständiges erstes Exemplar nicht in das zweite hineinreicht. Ohne Treffer bleibt die Auswahl leer.
+ * @param {string} text Rohe Eingabe
+ * @param {'age' | 'sbp'} art age-Identität oder Supabase Personal Access Token
+ */
+export function geheimnisAuswaehlen(text, art) {
+  const roh = String(text ?? '');
+  const [muster, laenge, praefix] =
+    art === 'age'
+      ? [/AGE-SECRET-KEY-1([0-9A-Z]*?)(?=AGE-SECRET-KEY-|[^0-9A-Z]|$)/g, 58, 'AGE-SECRET-KEY-1']
+      : [/sbp_((?:oauth_|v0_)?)([0-9a-f]+?)(?=sbp_|[^0-9a-f]|$)/g, 40, 'sbp_'];
+  for (const treffer of roh.matchAll(muster)) {
+    if (art === 'age' && treffer[1].length === laenge) return praefix + treffer[1];
+    if (art === 'sbp' && treffer[2].length === laenge) return praefix + treffer[1] + treffer[2];
+  }
+  return '';
+}
+
+/**
+ * Geheimnisse in Meldungen schwärzen (#310): age-Identitäten und Supabase-Tokens, bevor eine Fehlermeldung auf die
+ * Konsole geht (Bibliotheken wie @scure/base nennen den ganzen Schlüssel in «Invalid checksum in …»).
+ * @param {string} text
+ */
+export function geheimnisseSchwaerzen(text) {
+  return String(text ?? '')
+    .replace(/AGE-SECRET-KEY-[0-9A-Za-z-]*/gi, 'AGE-SECRET-KEY-…')
+    .replace(/sbp_[0-9A-Za-z_]*/g, 'sbp_…');
+}
+
+/** Ruhezeit nach Enter, in der die verdeckte Eingabe weitere Eingabe verwirft (#310) */
+export const RUHE_MS = 300;
+
+/** Rückmeldung, wenn Enter ohne gültigen Wert kommt (#310) */
+export const HINWEIS_UNGUELTIG = 'Noch kein gültiger Wert erkannt; neu einfügen und Enter, oder Ctrl+C: ';
+
+/**
+ * Verdeckte Eingabe ohne Echo (#310). Ein- und Ausgabe sind übergeben, damit die Logik ohne Konsole prüfbar ist.
+ * Einfügen ist erlaubt; Ctrl-V liest die Zwischenablage nur, wenn das Terminal noch keinen Text geliefert hat (sonst
+ * käme der Text doppelt). Mit «vollstaendig» endet die Eingabe bei Enter erst, wenn sie einen gültigen Wert enthält;
+ * so übersteht ein eingefügter Text mit Kopfzeile (z. B. «# created: …») den ersten Zeilenumbruch. Nach dem Ende
+ * verwirft sie weitere Eingabe, bis sie «ruheMs» ruht, und gibt erst dann die Konsole zurück, damit ein eingefügter
+ * Rest nicht als Befehl in der Shell landet. Endet ein Block mit Enter ohne gültigen Wert, zeigt sie HINWEIS_UNGUELTIG.
+ * Ctrl+C räumt auf und ruft «abbrechen», das den Prozess beenden muss (das Promise löst danach nicht mehr auf); das
+ * Ende der Eingabe (EOF) löst mit leerem Wert auf.
+ * @param {{ein: any, aus: {write: (t: string) => void}, frage: string, zwischenablageLesen?: () => string,
+ *   zwischenablageLeeren?: () => void, abbrechen: () => void, vollstaendig?: (wert: string) => boolean,
+ *   ruheMs?: number}} o
+ * @returns {Promise<string>} rohe Eingabe; das Geheimnis wählt «geheimnisAuswaehlen»
+ */
+export function verdecktLesen(o) {
+  const { ein, aus, frage, abbrechen } = o;
+  const lesenAblage = o.zwischenablageLesen ?? (() => '');
+  const leerenAblage = o.zwischenablageLeeren ?? (() => {});
+  const vollstaendig = o.vollstaendig ?? (() => true);
+  const ruheMs = o.ruheMs ?? RUHE_MS;
+  return new Promise((aufloesen) => {
+    aus.write(frage);
+    let wert = '';
+    let ruhe;
+    let fertig = false;
+    const freigeben = () => {
+      clearTimeout(ruhe);
+      ein.off('data', lesen);
+      ein.off('data', verwerfen);
+      ein.off('end', amEnde);
+      ein.setRawMode(false);
+      ein.pause();
+      leerenAblage();
+    };
+    const abschliessen = (ergebnis) => {
+      if (fertig) return;
+      fertig = true;
+      freigeben();
+      aufloesen(ergebnis);
+    };
+    const verwerfen = (teil) => {
+      if (teil !== undefined && String(teil).includes('\u0003')) {
+        fertig = true;
+        freigeben();
+        aus.write('\nAbgebrochen.\n');
+        abbrechen();
+        return;
+      }
+      clearTimeout(ruhe);
+      ruhe = setTimeout(() => abschliessen(wert), ruheMs);
+    };
+    const amEnde = () => abschliessen('');
+    const lesen = (teil) => {
+      let enterOhneWert = false;
+      for (const z of String(teil)) {
+        if (z === '\r' || z === '\n') {
+          if (!vollstaendig(wert)) {
+            enterOhneWert = true;
+            continue;
+          }
+          ein.off('data', lesen);
+          aus.write('\n');
+          ein.on('data', verwerfen);
+          verwerfen();
+          return;
+        }
+        if (z === '\u0003') {
+          fertig = true;
+          freigeben();
+          aus.write('\nAbgebrochen.\n');
+          abbrechen();
+          return;
+        }
+        if (z === '\u007f' || z === '\b') {
+          if (wert) aus.write('\b \b');
+          wert = wert.slice(0, -1);
+        } else if (z === '\u0016') {
+          if (wert) continue;
+          const eingefuegt = lesenAblage();
+          wert += eingefuegt;
+          aus.write('*'.repeat(eingefuegt.length));
+        } else if (z >= ' ') {
+          wert += z;
+          aus.write('*');
+        }
+      }
+      if (enterOhneWert) aus.write(`\n${HINWEIS_UNGUELTIG}`);
+    };
+    ein.setRawMode(true);
+    ein.resume();
+    ein.setEncoding('utf8');
+    ein.on('data', lesen);
+    ein.once('end', amEnde);
+  });
+}

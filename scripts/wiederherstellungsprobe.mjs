@@ -19,6 +19,9 @@ import postgres from 'postgres';
 import {
   berichtMarkdown,
   dumpBereinigen,
+  geheimnisAuswaehlen,
+  geheimnisseSchwaerzen,
+  verdecktLesen,
   manifestPruefen,
   meldungKuerzen,
   probeErgebnisLesen,
@@ -107,45 +110,16 @@ function zwischenablageLesen() {
   }
 }
 
-/** Verdeckte Eingabe ohne Echo (Einfügen erlaubt); Ctrl+C bricht ab */
-function verdeckt(frage) {
-  return new Promise((aufloesen) => {
-    process.stdout.write(frage);
-    const ein = process.stdin;
-    let wert = '';
-    ein.setRawMode(true);
-    ein.resume();
-    ein.setEncoding('utf8');
-    const lesen = (teil) => {
-      for (const z of teil) {
-        if (z === '\r' || z === '\n') {
-          ein.setRawMode(false);
-          ein.pause();
-          ein.off('data', lesen);
-          process.stdout.write('\n');
-          zwischenablageLeeren();
-          aufloesen(wert.trim());
-          return;
-        }
-        if (z === '\u0003') {
-          process.stdout.write('\nAbgebrochen.\n');
-          process.exit(1);
-        }
-        if (z === '\u007f' || z === '\b') {
-          if (wert) process.stdout.write('\b \b');
-          wert = wert.slice(0, -1);
-        } else if (z === '\u0016') {
-          // Ctrl-V kommt im Raw-Modus als Steuerzeichen an; die Zwischenablage selbst lesen (nur Windows)
-          const eingefuegt = zwischenablageLesen();
-          wert += eingefuegt;
-          process.stdout.write('*'.repeat(eingefuegt.length));
-        } else if (z >= ' ') {
-          wert += z;
-          process.stdout.write('*');
-        }
-      }
-    };
-    ein.on('data', lesen);
+/** Verdeckte Eingabe über die Konsole; Logik in backup-regeln.mjs (verdecktLesen, #310) */
+function verdeckt(frage, art) {
+  return verdecktLesen({
+    ein: process.stdin,
+    aus: process.stdout,
+    frage,
+    vollstaendig: (wert) => geheimnisAuswaehlen(wert, art) !== '',
+    zwischenablageLesen,
+    zwischenablageLeeren,
+    abbrechen: () => process.exit(1),
   });
 }
 
@@ -246,12 +220,24 @@ try {
   // 2. Entschlüsseln im Speicher
   const identitaet = identitaetDatei
     ? (await readFile(identitaetDatei, 'utf8')).split(/\r?\n/).find((z) => z.startsWith('AGE-SECRET-KEY-'))
-    : await verdeckt('Privaten age-Schlüssel (AGE-SECRET-KEY-…) einfügen, dann Enter: ');
+    : geheimnisAuswaehlen(
+        await verdeckt('Privaten age-Schlüssel (AGE-SECRET-KEY-…) einfügen, dann Enter: ', 'age'),
+        'age',
+      );
   if (!identitaet || !identitaet.startsWith('AGE-SECRET-KEY-'))
     throw new Error('Kein age-Schlüssel (AGE-SECRET-KEY-…)');
   const entschluessler = new Decrypter();
-  entschluessler.addIdentity(identitaet);
-  const tar = gunzipSync(await entschluessler.decrypt(archiv, 'uint8array'));
+  let entschluesselt;
+  try {
+    // Bibliotheksfehler nennen den Schlüssel im Klartext («Invalid checksum in …»); deshalb eigene Meldung ohne cause
+    entschluessler.addIdentity(identitaet);
+    entschluesselt = await entschluessler.decrypt(archiv, 'uint8array');
+  } catch {
+    throw new Error(
+      'age-Schlüssel ungültig oder passt nicht zum Stand; Probe neu starten und den Schlüssel neu einfügen',
+    );
+  }
+  const tar = gunzipSync(entschluesselt);
   const inhalt = tarLesen(new Uint8Array(tar.buffer, tar.byteOffset, tar.length));
   const datei = (name) => inhalt.get(`sicherung/${name}`);
   const textAus = (name) => {
@@ -287,8 +273,11 @@ try {
 
   // 4. Ziel
   if (ziel === 'dev') {
-    const token = await verdeckt('Access-Token für hydrovisor-dev (sbp_…) einfügen, dann Enter: ');
-    if (!token.startsWith('sbp_')) throw new Error('Access-Token beginnt nicht mit sbp_');
+    const token = geheimnisAuswaehlen(
+      await verdeckt('Access-Token für hydrovisor-dev (sbp_…) einfügen, dann Enter: ', 'sbp'),
+      'sbp',
+    );
+    if (!token) throw new Error('Kein Access-Token (sbp_ mit 40 Hex-Zeichen) in der Eingabe');
     ausfuehrer = ausfuehrerDev(token);
   } else {
     ausfuehrer = ausfuehrerLokal();
@@ -360,6 +349,12 @@ try {
     }
     process.exitCode = bestanden ? 0 : 1;
   }
+} catch (fehler) {
+  // Nur die geschwärzte Meldung ausgeben, keinen Stack und keine cause (#310)
+  console.error(
+    `Fehler: ${geheimnisseSchwaerzen(fehler instanceof Error ? fehler.message : String(fehler))}`,
+  );
+  process.exitCode = 1;
 } finally {
   await ausfuehrer?.schliessen();
   await rm(temp, { recursive: true, force: true });
