@@ -26,4 +26,4 @@ Für einen Gerätewechsel oder ein zweites Chrome-Profil (Konzept 11.7, UC0-AK8)
 
 ## Zeit messen
 
-Die Probe im Dezember mit einem zweiten Chrome-Profil durchspielen und die Dauer im Issue zu I1b-07 als Abnahme von UC0-AK8 (`offen-regal`) eintragen.
+Die getrennte Probe mit einem zweiten Chrome-Profil entfällt (Entscheid 0038, 29.11.2026): Tim hat die Schritte 1 bis 8 mit dem Erstprofil erfüllt. Bei einem echten Gerätewechsel gilt die Anleitung weiter.
