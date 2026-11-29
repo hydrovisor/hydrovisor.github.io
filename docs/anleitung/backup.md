@@ -1,6 +1,6 @@
 # Backup und Wiederherstellungsprobe (I0-11)
 
-Anleitung für Tim, Plan 16. Jede Nacht um 03:00 UTC sichert `backup.yml` die Produktion. Der Stand umfasst Schema und Daten aus `public`, eine Zählung je Tabelle, die Migrationsliste und die Fotos im Bucket `saattueten`. Er wird mit `age` verschlüsselt und im privaten Repository `hydrovisor/hydrovisor-backup` abgelegt. Es bleiben 30 Stände. Schlüssel und Passwörter siehst nur du; der Lead sieht sie nie (CLAUDE.md Regel 2).
+Anleitung für Tim, Plan 16. Jede Nacht um 03:00 UTC sichert `backup.yml` die Produktion. Der Stand umfasst Schema und Daten aus `public`, eine Zählung je Tabelle, die Migrationsliste. Die Fotos im Bucket `saattueten` sichert es nach Entscheid 0039 bis auf Weiteres nicht. Der Stand wird mit `age` verschlüsselt und im privaten Repository `hydrovisor/hydrovisor-backup` abgelegt. Es bleiben 30 Stände. Schlüssel und Passwörter siehst nur du; der Lead sieht sie nie (CLAUDE.md Regel 2).
 
 ## 1 Einrichten (einmal, rund 10 Minuten)
 
@@ -54,6 +54,6 @@ Meldet das Skript «Im Ziel fehlen Migrationen des Stands», startet der Lead zu
    ```
 
 3. Neues Supabase-Projekt oder leeres `public`: zuerst die Migrationen aus dem Repository einspielen (`deploy.yml`), dann `sicherung/daten.sql` mit `psql` in einer Transaktion laden. `postgres` darf in Supabase `session_replication_role` nicht setzen. Deshalb vorher die eigenen Trigger abschalten (`alter table … disable trigger user`) und die Fremdschlüssel aufschieben, wie es die Probe in `scripts/backup-regeln.mjs` macht. Die Fremdschlüssel auf `auth.users` (Tabelle `zugang`) greifen erst nach der neuen Anmeldung. Der Lead bereitet das Skript im Ernstfall vor.
-4. Fotos aus `sicherung/storage/saattueten/` in den Bucket `saattueten` hochladen. Die Pfade bleiben gleich.
+4. Nur wenn der Stand Fotos enthält: Fotos aus `sicherung/storage/saattueten/` in den Bucket `saattueten` hochladen, die Pfade bleiben gleich. Nach Entscheid 0039 enthält er keine; dann nimmst du die Tütenfotos in der App über «Fotos nachtragen» neu auf.
 5. Neu anmelden: Die Zeile in `zugang` entsteht nach Konzept 11.6. Die Konten aus `auth` sind nicht gesichert.
 6. Push neu einrichten (`docs/anleitung/push-einrichten.md`, mit dem bestehenden VAPID-Schlüssel) und `scripts/backup-einrichten.mjs` erneut ausführen.

@@ -19,8 +19,9 @@ Datum 29.11.2026 · Entscheid von Tim auf Empfehlung des Lead
 
 ## Folgen
 
-- **Abweichung vom Konzept:** Konzept 11.7 (E33, Entscheid 0013) sieht vor, dass der Bucket `saattueten` über die S3-Schnittstelle ins Backup kopiert wird. Der Weg bleibt im Code und lässt sich mit den drei Werten jederzeit einschalten; er bleibt bis auf Weiteres aus. Die Nachführung als Erratum in Anhang B.2 bestimmt Tim bei der nächsten Fassung (A).
+- **Abweichung vom Konzept:** Konzept 11.7 und 12.6 (E33, Entscheid 0013) sehen vor, dass der Bucket `saattueten` über die S3-Schnittstelle ins Backup kopiert wird. Der Weg bleibt im Code und lässt sich mit den drei Werten jederzeit einschalten; er bleibt bis auf Weiteres aus. Die Nachführung als Erratum in Anhang B.2 bestimmt Tim bei der nächsten Fassung (A).
+- **Im Ernstfall** (Projekt verloren) kommen die Zeilen von `tuetenfoto` und der Fotopfad in `ki_feldprotokoll` ohne Dateien zurück; Saatgut und Säen zeigen dann keine Tütenbilder. Tim nimmt die Fotos über «Fotos nachtragen» neu auf, die Tüten liegen bei ihm.
 - Entscheid 0013 erhält einen Nachtrag mit Verweis auf diesen Entscheid.
-- `docs/anleitung/backup.md` Abschnitt 2: Das Storage-Manifest ist kein Kriterium für «bestanden», solange nach diesem Entscheid keine Fotos gesichert werden.
+- `docs/anleitung/backup.md`: Einleitung (Inhalt des Stands), Abschnitt 2 (das Storage-Manifest ist kein Kriterium für «bestanden», solange keine Fotos gesichert werden) und Abschnitt 3 Schritt 4 (Fotos nur hochladen, wenn der Stand welche enthält).
 - `docs/plaene/m0_2026-12-15.md`: Zeile 4 und Tims Liste nennen den S3-Schlüssel nicht mehr als offenen Handgriff.
-- Im Dashboard entfällt der Schritt P21.
+- Dashboard «Hydrovisor Projektstand» (ausserhalb des Repositorys): Schritt P21 (S3-Schlüssel anlegen) entfällt.
