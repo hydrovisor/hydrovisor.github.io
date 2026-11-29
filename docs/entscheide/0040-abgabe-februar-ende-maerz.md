@@ -4,6 +4,8 @@ Datum 29.11.2026 · Entscheid von Tim, geprüft vom Lead
 
 **Tims Wortlaut im Chat (29.11.2026):**
 
+- «Aktuell beabsichtige ich, mein CAS weiterzuführen und das CAS KI-Agenten als Teammitglied ab dem 19.03. am IKF weiterzuführen.»
+- «Ich habe ab dem 16.01. den letzten Schultag vom CAS AI Hands-on, kann dann noch parallel weiter anpflanzen und die Tests durchführen.»
 - «Aufgrund der aktuellen Situation habe ich mich dazu entschieden, die Arbeit bereits ab Ende Februar abzugeben, so dass ich ab Beginn März entsprechend alle Aufgaben gemacht habe und keine parallelen Schnittstellen zwischen der Abgabe der Arbeit und dann dem neuen CAS haben werde.»
 - «Zusätzlich werden wir unseren Wohnsitz noch zügeln, wobei ich beachten muss, dass das Regal bis Ende April abgebaut werden muss.»
 - «Abgabedatum noch offen seitens IKF, ich werde sie aber sicher vor dem Beginn des neuen CAS abgeben. Letzter Tag ist der 31.03.36, Ja Dachterrasse wird es geben. Ich erhalte ab Januar einen 3Drucker und werde dann die anlage parallel drucken für Betrieb ab ca. Mai am neuen Ort.»
