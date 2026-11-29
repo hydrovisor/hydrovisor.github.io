@@ -37,7 +37,7 @@ node scripts/wiederherstellungsprobe.mjs
 - Ohne Angabe nimmt das Skript den jüngsten Stand. Einen bestimmten wählst du mit `--stand backup-2026-11-20`.
 - Es fragt verdeckt nach deinem privaten `age`-Schlüssel (`AGE-SECRET-KEY-…`) und dem Access-Token für `hydrovisor-dev` (`sbp_…`). Beide liegen im Passwortmanager.
 - Das Archiv wird nur im Speicher entschlüsselt. Unverschlüsselt landet nichts auf der Platte.
-- Am Ende zeigt es den Bericht und legt ihn unter `reports/wiederherstellungsprobe-<stand>.md` ab. Bestanden heisst: «n von n Tabellen gleich», das Storage-Manifest ist vollständig, und im Migrationsstand fehlt in dev nichts.
+- Am Ende zeigt es den Bericht und legt ihn unter `reports/wiederherstellungsprobe-<stand>.md` ab. Bestanden heisst: «n von n Tabellen gleich» und im Migrationsstand fehlt in dev nichts. Das Storage-Manifest zählt nur, wenn Tütenfotos gesichert werden; nach Entscheid 0039 ist das bis auf Weiteres nicht der Fall («nicht gesichert»).
 
 Schick dem Lead die Zeilen der Tabelle «Prüfung | Ergebnis» aus dem Bericht. Sie enthalten nur Namen und Zahlen. Er trägt sie als Abnahme 2 ins Issue #16 ein.
 
