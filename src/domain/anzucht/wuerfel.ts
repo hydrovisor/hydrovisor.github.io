@@ -129,49 +129,62 @@ export function wuerfelText(nummern: readonly number[], r: Raster): string {
 export interface WuerfelAnzeige {
   nr: number;
   text: string;
+  /** Sorte des Satzes; bei doppelt vergebenem Würfel beide Sorten, durch Komma getrennt (Plan 319 A10) */
   sorte?: string;
-  /** Nummer des Satzes in der Sortenliste («S1») */
+  /** Nummer des Satzes in der Sortenliste («S1»), bei doppelt vergebenem Würfel die des ersten Satzes */
   marke?: number;
+  /** alle Marken am Würfel; mehr als eine nur bei doppelter Vergabe (Plan 319 A10) */
+  marken?: number[];
 }
 
 export interface WuerfelRaster {
   raster: Raster;
   wuerfel: WuerfelAnzeige[];
   sorten: { marke: number; sorte: string; text: string }[];
-  /** Pflanzungen in der Box ohne Würfelplatz (Altbestand, volle Box; Plan 319 A6) */
+  /** Pflanzungen in der Box ohne Würfelplatz (Altbestand, volle Box; Plan 319 A6); doppelt vergebene stehen am Würfel */
   ohneWuerfel: { sorte: string; anzahl: number }[];
 }
 
-/** Raster der Maske einer Box: alle Würfel in Nummernfolge, je Satz eine Marke, Sätze nach ihrem ersten Würfel */
+/**
+ * Raster der Maske einer Box: alle Würfel in Nummernfolge, je Satz eine Marke, Sätze nach ihrem ersten Würfel. Ein
+ * doppelt vergebener Würfel (zwei Säen-Vorgänge vor dem Nachladen des Bündels) nennt beide Sorten (Plan 319 A10).
+ */
 export function wuerfelRaster(teile: Teile, boxPlatzId: string): WuerfelRaster {
   const raster = rasterDerBox(teile, boxPlatzId);
   const nummer = nummerIn(teile, raster);
   const jeSatz = new Map<string, number[]>();
   const ohne = new Map<string, number>();
-  const vergeben = new Set<number>();
   for (const p of pflanzungenInBox(teile, boxPlatzId)) {
     const n = nummer(p.pflanzungId);
-    if (n === undefined || vergeben.has(n)) {
+    if (n === undefined) {
       const sorte = sorteDesSatzes(teile, p.satzId) ?? 'Sorte';
       ohne.set(sorte, (ohne.get(sorte) ?? 0) + 1);
       continue;
     }
-    vergeben.add(n);
     jeSatz.set(p.satzId, [...(jeSatz.get(p.satzId) ?? []), n]);
   }
   const saetze = [...jeSatz]
     .map(([satzId, nummern]) => ({ satzId, nummern, erster: Math.min(...nummern) }))
     .sort((a, b) => a.erster - b.erster);
-  const anWuerfel = new Map<number, { sorte: string; marke: number }>();
+  const anWuerfel = new Map<number, { sorte: string; marke: number }[]>();
   const sorten = saetze.map((s, i) => {
     const sorte = sorteDesSatzes(teile, s.satzId) ?? 'Sorte';
-    for (const n of s.nummern) anWuerfel.set(n, { sorte, marke: i + 1 });
+    for (const n of new Set(s.nummern))
+      anWuerfel.set(n, [...(anWuerfel.get(n) ?? []), { sorte, marke: i + 1 }]);
     return { marke: i + 1, sorte, text: wuerfelText(s.nummern, raster) };
   });
   const wuerfel = Array.from({ length: wuerfelZahl(raster) }, (_, i): WuerfelAnzeige => {
     const nr = i + 1;
-    const an = anWuerfel.get(nr);
-    return { nr, text: wuerfelplatz(nr, raster).text, ...(an ?? {}) };
+    const an = anWuerfel.get(nr) ?? [];
+    const text = wuerfelplatz(nr, raster).text;
+    if (an.length === 0) return { nr, text };
+    return {
+      nr,
+      text,
+      sorte: [...new Set(an.map((x) => x.sorte))].join(', '),
+      marke: an[0]?.marke as number,
+      ...(an.length > 1 ? { marken: an.map((x) => x.marke) } : {}),
+    };
   });
   return {
     raster,

@@ -49,7 +49,11 @@ export function Wuerfelraster({
               style={{ gridColumn: lage.reihe, gridRow: 2 + plaetze - lage.platz + 1 }}
             >
               <span>{w.text}</span>
-              {w.marke !== undefined ? <span className="hv-wuerfel-marke">S{w.marke}</span> : null}
+              {w.marke !== undefined ? (
+                <span className="hv-wuerfel-marke">
+                  {(w.marken ?? [w.marke]).map((m) => `S${String(m)}`).join('·')}
+                </span>
+              ) : null}
             </div>
           );
         })}

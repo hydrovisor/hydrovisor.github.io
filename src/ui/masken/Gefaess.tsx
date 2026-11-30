@@ -365,7 +365,6 @@ function phaseOffen(teile: Teile, satzId: string): boolean {
   return zustand.phase !== (PROFILENDE[satz.kulturform as Kulturform] ?? 'wachstum');
 }
 
-/** Deckel des Gefässes mit Töpfen (Plan 33): Tipp auf einen Topf zeigt «Topf 2.3.1 · Eichblatt» und «Verschieben» */
 /** Würfelplätze einer Anzuchtbox (Issue #319, Entscheid 0041): Raster, Sorten je Marke, Pflanzungen ohne Würfelplatz */
 function BoxAnsicht({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
   const platzId = ortAufloesen(a.code, teile as Record<string, readonly unknown[]>)?.platzId;
@@ -393,6 +392,7 @@ function BoxAnsicht({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
   );
 }
 
+/** Deckel des Gefässes mit Töpfen (Plan 33): Tipp auf einen Topf zeigt «Topf 2.3.1 · Eichblatt» und «Verschieben» */
 function DeckelAnsicht({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
   const [gewaehlt, setGewaehlt] = useState<number>();
   const platzId = ortAufloesen(a.code, teile as Record<string, readonly unknown[]>)?.platzId;
