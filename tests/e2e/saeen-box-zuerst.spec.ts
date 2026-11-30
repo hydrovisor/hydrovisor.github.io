@@ -481,7 +481,7 @@ test('BZ-AK3 Schwämme + markiert einen Würfel mehr ohne Neuladen', async ({ pa
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
 });
 
-test('BZ-AK3 volle Box (Randfall): «A1: 27 von 25 Würfeln» ohne Sperre, das Raster zeigt nur die freien Würfel als neu', async ({
+test('BZ-AK3 volle Box (Randfall): «A1: 30 von 25 Würfeln» ohne Sperre, das Raster zeigt nur die freien Würfel als neu', async ({
   page,
 }) => {
   const t = saatRegal();
@@ -494,13 +494,14 @@ test('BZ-AK3 volle Box (Randfall): «A1: 27 von 25 Würfeln» ohne Sperre, das R
   await lolloInSchritt2(page, t);
   const k = karte(page, 'Lollo Rossa');
   const schwaemme = gruppe(k, 'Schwämme');
-  // Schwämme auf 4: 23 + 4 = 27
+  // Schwämme auf 4: 23 + 4 = 27 Würfel; die Fixture hat in A1 schon 3 Pflanzungen ohne Würfelplatz, die
+  // Kapazität zählt sie mit (Plan 319 A6): 30 von 25
   for (let i = 0; i < 30 && Number(await wert(schwaemme).innerText()) < 4; i += 1)
     await schwaemme.getByRole('button', { name: 'Schwämme mehr', exact: true }).click();
   for (let i = 0; i < 30 && Number(await wert(schwaemme).innerText()) > 4; i += 1)
     await schwaemme.getByRole('button', { name: 'Schwämme weniger', exact: true }).click();
   await expect(wert(schwaemme)).toHaveText('4');
-  await expect(page.getByText('A1: 27 von 25 Würfeln')).toBeVisible();
+  await expect(page.getByText('A1: 30 von 25 Würfeln')).toBeVisible();
   const box = raster(page, 'A1');
   await expect(neuFuer(box, 'Lollo Rossa')).toHaveCount(2);
   await expect(box.locator('[aria-label="Würfel 5.4, neu für Lollo Rossa"]')).toHaveCount(1);

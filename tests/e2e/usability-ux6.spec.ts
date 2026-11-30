@@ -187,7 +187,8 @@ test('UX6-AK2 ohne empfohlenes Ziel ist nichts vorgewählt und nichts reserviert
   for (const z of await ziele(page).all()) await expect(z).toContainText('Nicht empfohlen');
   await expect(zielGruppe(page).locator('button[aria-pressed="true"]')).toHaveCount(0);
   await expect(loecher(page)).toHaveCount(0);
-  await expect(page.getByText(/^Ochsenherz: /)).toHaveCount(0);
+  // seit #323 stehen Hinweise wie «Ochsenherz: Keine Saatempfehlung» im selben Schritt; nur die Passung zählt
+  await expect(page.getByText(/^Ochsenherz: (Empfohlen|Möglich|Nicht empfohlen)/)).toHaveCount(0);
   // Plan 323: statt «Weiter» gesperrt bleibt ohne Vorwahl nichts reserviert; der Titel nennt keinen Stand
   await expect(zielReservieren(page)).toHaveAccessibleName('Ziel jetzt reservieren einklappen');
   await expect(page.getByRole('region', { name: 'Ochsenherz', exact: true })).toContainText('Ziel später');

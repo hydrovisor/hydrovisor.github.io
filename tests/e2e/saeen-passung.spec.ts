@@ -149,8 +149,9 @@ test('UC5 Schritt 2: nach der Wahl des Zielgefässes steht je gewählte Sorte ei
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   // Plan 323: die Zielwahl mit den Passungszeilen steht im Teil «Ziel jetzt reservieren»
   await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
-  // vor der Gefässwahl keine Einstufung
-  await expect(page.getByText(/^Ochsenherz: /)).toHaveCount(0);
+  // vor der Gefässwahl keine Einstufung (seit #323 steht Schritt 2 mit Hinweisen wie «Ochsenherz: Keine
+  // Saatempfehlung» auf demselben Bildschirm; geprüft wird nur die Zeile der Passung)
+  await expect(page.getByText(/^Ochsenherz: (Empfohlen|Möglich|Nicht empfohlen)/)).toHaveCount(0);
 
   // die Passung rechnet aus dem Bündel, ohne Netz
   await context.setOffline(true);

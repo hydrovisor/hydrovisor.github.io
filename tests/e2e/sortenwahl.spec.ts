@@ -60,7 +60,8 @@ test('SW1-AK2 Kacheln je Gemüse, Sorten mit gemeinsamen Angaben und «Alle Gem�
 }) => {
   await oeffnen(page);
   const kacheln = page.getByRole('group', { name: 'Gemüse' }).getByRole('button');
-  await expect(kacheln).toHaveText([/^Chili/, /^Petersilie/, /^Rucola/, /^Salat/, /^Tomate/]);
+  // Start aus A1 (Lichtkeimer): seit #323 (Entscheid 0042, BZ-AK2) Gemüse mit passender Keimart zuerst
+  await expect(kacheln).toHaveText([/^Rucola/, /^Salat/, /^Tomate/, /^Chili/, /^Petersilie/]);
   await expect(gemueseKachel(page, 'Salat')).toContainText('2 Sorten');
   for (const k of await kacheln.all())
     expect((await k.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(68);
