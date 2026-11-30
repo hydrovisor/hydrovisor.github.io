@@ -271,7 +271,9 @@ test('WP-AK7 Säen mit einer Sorte in eine Box: Bestätigung nennt 1.1 bis 1.n, 
   await tipp(m, knopf(page, 'Alle freien wählen und weiter'));
   await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
   // Satzkarte: Würfeltext in der vorhandenen Boxzeile, ohne eigenen Tipp
-  await expect(page.getByText(/Box A1 · Lichtkeimer · 1\.1 bis 1\.\d/)).toBeVisible();
+  // seit #321 stehen die Würfel in einer eigenen Zeile unter der Box
+  await expect(page.getByText('Box A1 · Lichtkeimer', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Würfel 1\.1 bis 1\.\d$/)).toBeVisible();
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(/Lollo Rossa · A1 · 1\.1 bis 1\.\d/)).toBeVisible();

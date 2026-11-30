@@ -62,7 +62,8 @@ test('NV4-AK4 Indoor zeigt je Ebene die Gefässe mit Belegung und Sorten als Wor
   await expect(page.getByRole('heading', { name: 'R · Indoor-Regal', level: 3 })).toBeVisible();
   await expect(page.getByText('Töpfe: 3 belegt · 1 reserviert · 80 frei')).toBeVisible();
   const ebenen = page.getByRole('heading', { level: 4 });
-  await expect(ebenen).toHaveText(['Ebene 4', 'Ebene 3', 'Ebene 2', 'Ebene 1', 'Anzuchtboxen', 'Messstelle']);
+  // seit #321: Anzuchtboxen zuoberst (Tim arbeitet meist von der Anzucht aus)
+  await expect(ebenen).toHaveText(['Anzuchtboxen', 'Ebene 4', 'Ebene 3', 'Ebene 2', 'Ebene 1', 'Messstelle']);
 
   await expect(zeile(page, '2.3, 3 belegt · 3 frei, Lollo Rossa 3')).toBeVisible();
   await expect(zeile(page, '2.1, 1 reserviert · 5 frei')).toBeVisible();
