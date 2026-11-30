@@ -112,14 +112,16 @@ for (const hoehe of [640, 780]) {
       deviceScaleFactor: 3.5,
     });
 
-    test(`U03-AK1 Säen Schritt 2 auf 360 × ${hoehe}: «Zurück», «Ziel später», «Weiter» ohne Textüberstand, 68 dp, innerhalb 360 dp`, async ({
+    // Plan 323: Säen hat zwei Schritte; der Fuss von Schritt 2 trägt «Zurück» und «Säen speichern» (kein «Ziel später»,
+    // kein «Weiter»)
+    test(`U03-AK1 Säen Schritt 2 auf 360 × ${hoehe}: «Zurück», «Säen speichern» ohne Textüberstand, 68 dp, innerhalb 360 dp`, async ({
       page,
     }) => {
       await oeffnen(page, duplizierRegal(), '/#/saeen', JETZT_W4);
       await knopf(page, 'Lollo Rossa vom 7.1. duplizieren').click();
-      await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+      await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
       await schriftBereit(page);
-      for (const name of ['Zurück', 'Ziel später', 'Weiter']) {
+      for (const name of ['Zurück', 'Säen speichern']) {
         const k = knopf(page, name);
         await textPasst(k);
         const b = await k.boundingBox();

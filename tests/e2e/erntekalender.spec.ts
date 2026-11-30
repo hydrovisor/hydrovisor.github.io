@@ -19,7 +19,7 @@
 // - Pflanze mit ?von=ernte: h1 «Pflanze», Link «Zurück» nach #/ernte/<satz>.
 // - Leer: Text «Kein Satz aktiv. Säen findest du unter Saatgut.» mit Link «Saatgut öffnen» nach #/saatgut.
 // - Saatgut (#/saatgut): erster Link oder Knopf in main ist der Link «Säen» (hv-btn hv-btn-primary hv-btn-block) über
-//   «Tüte erfassen»; er öffnet #/saeen, Schritt 1 von 3, dort ist «Saatgut» aktiv.
+//   «Tüte erfassen»; er öffnet #/saeen, Schritt 1 von 2, dort ist «Saatgut» aktiv.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { EISSALAT, ernteTeile, ERNTE_JETZT, SATZ, SATZ_VOR } from '../fixtures/ernte.ts';
@@ -170,7 +170,7 @@ test('UC15-AK6 «Saatgut» zeigt «Säen» als oberste Taste (primär, volle Bre
   await saeen.click();
   await expect(page).toHaveURL(/#\/saeen$/);
   await expect(page.getByRole('heading', { name: 'Säen', level: 1 })).toBeVisible();
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await aktiv(page, 'Saatgut', 'saatgut');
 });
 

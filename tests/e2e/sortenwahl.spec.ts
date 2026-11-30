@@ -152,7 +152,9 @@ test('SW1-AK4 Kulturform als Vorgabe, «Kulturform ändern» nur bei mehreren Fo
   await expect(sortenZeile(page, 'Lollo Rossa')).toContainText('gewählt · Schnitt');
   await expect(page.getByLabel('Gewählte Sorten')).toHaveText('Gewählt: Lollo Rossa (Schnitt)');
   await knopf(page, 'Weiter').click();
-  await knopf(page, 'Ziel später').click();
+  // Plan 323: kein Knopf «Ziel später»; ohne Zieltöpfe trägt die Satzkarte in Schritt 2 «Ziel später»
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await expect(knopf(page, 'Ziel später')).toHaveCount(0);
   await expect(page.getByText('Lollo Rossa · Schnitt · Ziel später')).toBeVisible();
   await knopf(page, 'Säen speichern').click();
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible();
@@ -193,7 +195,7 @@ test('SW1-AK5 Zeile «Gewählt» nennt alle gewählten Sorten, «Abwählen» im 
   await expect(gemueseKachel(page, 'Salat')).toContainText('1 gewählt');
 
   await knopf(page, 'Weiter').click();
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   // «Zurück» aus Schritt 2 zeigt wieder die Kacheln, nicht das Detail der letzten Sorte (Runde 1 Befund 7)
   await knopf(page, 'Zurück').click();
   await expect(gemueseKachel(page, 'Salat')).toContainText('1 gewählt');

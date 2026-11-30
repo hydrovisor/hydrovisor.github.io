@@ -14,7 +14,7 @@ import { JETZT as RUNDGANG_JETZT, rundgangTeile } from '../fixtures/rundgang.ts'
 import { saatTeile, SORTE } from '../fixtures/saeen.ts';
 import { sichtenNachrechnen, stornoAufnehmen, zeileAufnehmen } from '../fixtures/sichten.ts';
 import { authNachbilden, einrichtungZeigen, sitzungSpeichern } from './hilfen.ts';
-import { sorteWaehlen } from './sortenwahl-hilfe.ts';
+import { sorteWaehlen, zielTeilOeffnen } from './sortenwahl-hilfe.ts';
 import { restNachbilden } from './rest.ts';
 
 test.use({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3.5 });
@@ -201,7 +201,9 @@ test('U04-AK4 Nachfolge-Topf im Deckel zeigt «bis 4.3.» statt «4.3.», zugän
 }) => {
   await oeffnen(page, duplizierRegal(), '/#/saeen', JETZT_W4);
   await knopf(page, 'Lollo Rossa vom 7.1. duplizieren').click();
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  // Plan 323: der Deckel steht im Teil «Ziel jetzt reservieren»
+  await zielTeilOeffnen(page);
   const loch = page.getByRole('button', { name: /^Loch 3, frei als Nachfolge, belegt bis 4\.3\.$/ });
   await expect(loch).toHaveText('bis 4.3.');
   const [scroll, client] = await loch.evaluate((e) => [e.scrollWidth, e.clientWidth]);

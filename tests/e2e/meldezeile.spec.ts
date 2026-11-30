@@ -666,9 +666,8 @@ test('UX2-AK5 Säen bietet nach dem Speichern «Nächste Aufgabe» (erste Aufgab
   });
   await sorteWaehlen(page, 'Salat', 'Eichblatt', (ziel) => tipp(m, ziel));
   await tipp(m, taste(page, 'Weiter'));
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
-  await tipp(m, taste(page, 'Ziel später'));
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  // Plan 323: zwei Schritte; ohne Zieltöpfe gilt «Ziel später» ohne eigenen Knopf
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await sperreBeobachten(page);
   await tipp(m, taste(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible();

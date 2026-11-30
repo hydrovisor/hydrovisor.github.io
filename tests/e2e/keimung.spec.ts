@@ -29,7 +29,7 @@ import {
   zeileAufnehmen,
 } from '../fixtures/sichten.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
-import { sorteWaehlen } from './sortenwahl-hilfe.ts';
+import { sorteWaehlen, zielReservieren } from './sortenwahl-hilfe.ts';
 import { REST, restNachbilden } from './rest.ts';
 
 const JETZT = KEIM_JETZT;
@@ -111,7 +111,9 @@ async function deckel23(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Säen', level: 1 })).toBeVisible();
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa');
   await knopf(page, 'Weiter').click();
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  // Plan 323: zwei Schritte; mit Ziel aus der Adresse ist der Teil «Ziel jetzt reservieren» mit dem Deckel offen
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await expect(zielReservieren(page)).toHaveAttribute('aria-expanded', 'true');
 }
 
 test('UC6-AK9 Keimung versehentlich mit 0 erfasst: nach dem Wiederherstellen ist der Zieltopf wieder reserviert', async ({

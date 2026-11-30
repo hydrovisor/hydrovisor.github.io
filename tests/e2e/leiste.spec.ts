@@ -294,10 +294,10 @@ test('NV1-AK7 Ansatz (Lösung wechseln) ohne Leiste', async ({ page }) => {
 test('NV1-AK7 Säen: Schritt 1 mit Leiste («Saatgut» aktiv), ab Schritt 2 ohne', async ({ page }) => {
   await oeffnen(page, saatTeile(SAAT_JETZT, { ohneSatzIn23: true }), '/#/saeen', SAAT_JETZT);
   await expect(page.getByRole('heading', { name: 'Säen', level: 1 })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await aktiv(page, 'Saatgut', 'saatgut');
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', undefined, { weiter: true });
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await ohneLeiste(page);
 });
 
