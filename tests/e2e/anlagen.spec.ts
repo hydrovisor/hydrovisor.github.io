@@ -6,7 +6,8 @@
 // - Karte der Anlage (h3 «R · Indoor-Regal») mit Zeile «Töpfe: 3 belegt · 1 reserviert · 80 frei».
 // - je Ebene h4 «Ebene 4» … «Ebene 1» und je Gefäss ein Link (Baustein Belegungszeile, `a.hv-belegung`) mit dem
 //   zugänglichen Namen «<Kennung>, <Belegung>[, <Sorten>][, <Prüfstatus>]», etwa «2.3, 3 belegt · 3 frei, Lollo Rossa 3».
-// - h4 «Anzuchtboxen» mit «A3, Anzucht dunkel · 5 von 25, Rucola 5»; h4 «Messstelle» mit «W, Leitungswasser».
+// - h4 «Anzuchtboxen» mit «A3, Anzucht dunkel · 5 × 5 · 5 von 25, Rucola 5» (Raster seit #319, Plan 319 A7);
+//   h4 «Messstelle» mit «W, Leitungswasser».
 import { expect, test, type Page } from '@playwright/test';
 import { leeresRegal, netztopfId, type Teile } from '../fixtures/regal.ts';
 import { inDerBox, reservierung, saatTeile, SORTE } from '../fixtures/saeen.ts';
@@ -70,9 +71,9 @@ test('NV4-AK4 Indoor zeigt je Ebene die Gefässe mit Belegung und Sorten als Wor
   await expect(zeile(page, '1.2, 4 frei, ruht')).toBeVisible();
   await expect(zeile(page, '3.3, 8 frei, nicht geprüft')).toBeVisible();
   // Boxen mit Inhalt
-  await expect(zeile(page, 'A1, Anzucht hell · leer')).toBeVisible();
-  await expect(zeile(page, 'A2, Anzucht hell · 1 von 25, Ochsenherz 1')).toBeVisible();
-  await expect(zeile(page, 'A3, Anzucht dunkel · 5 von 25, Rucola 5')).toBeVisible();
+  await expect(zeile(page, 'A1, Anzucht hell · 5 × 5 · leer')).toBeVisible();
+  await expect(zeile(page, 'A2, Anzucht hell · 5 × 5 · 1 von 25, Ochsenherz 1')).toBeVisible();
+  await expect(zeile(page, 'A3, Anzucht dunkel · 5 × 5 · 5 von 25, Rucola 5')).toBeVisible();
   await expect(zeile(page, 'W, Leitungswasser')).toBeVisible();
   // sichtbarer Text der Zeile trägt die Belegung als Wort
   await expect(zeile(page, '2.3, 3 belegt · 3 frei, Lollo Rossa 3')).toContainText('3 belegt · 3 frei');
@@ -96,7 +97,7 @@ test('NV4-AK5 ein Tipp öffnet das Gefäss, die Box oder bei W die Messmaske', a
   await expect(page.getByRole('heading', { level: 1 })).toContainText('2.3');
 
   await page.goBack();
-  await zeile(page, 'A3, Anzucht dunkel · 5 von 25, Rucola 5').click();
+  await zeile(page, 'A3, Anzucht dunkel · 5 × 5 · 5 von 25, Rucola 5').click();
   await expect(page).toHaveURL(/#\/gefaess\/R-A3$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('A3');
 
