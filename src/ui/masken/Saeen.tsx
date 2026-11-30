@@ -208,7 +208,8 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
     ? 'duplizieren'
     : von === 'gefaess'
       ? 'gefaess'
-      : scanBox
+      : // Plan 323 A13: «scan» nur bei ?box=; ?ziel= mit einer Box (Keimung, Nachsaat) bleibt «heute» (Prüfer Befund 1)
+        boxOrt?.rolle === 'anzuchtort'
         ? 'scan'
         : 'heute';
 
@@ -752,7 +753,9 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
             onWechsel={(o) => (teilweise ? undefined : zielTeil(o))}
           />
         </h2>
-        {zielOffen ? (
+        {/* Prüfer #324 Befund 2: nach einem Teilerfolg bleibt die Zielwahl fest wie die übrigen Eingaben */}
+        {zielOffen && teilweise ? <p className="hv-saeen-zeile">{zielTitel}</p> : null}
+        {zielOffen && !teilweise ? (
           <>
             <p className="hv-saeen-zeile">Anlage {anlageKuerzel}</p>
             <Choice

@@ -180,7 +180,7 @@ export function SaeenSortenwahl({
     const d = details.get(s.sorteId);
     return [
       // Plan 323 (BZ-AK2): Keimart als Wort zuerst, bei unpassender Box gleich der Hinweis
-      s.keimart ? (KEIMART[s.keimart]?.[0] ?? s.keimart) : 'Keimart offen',
+      s.keimart ? (KEIMART[s.keimart]?.[0] ?? s.keimart) : '',
       boxHinweis?.(s.sorteId) ?? '',
       passungText(s.sorteId),
       s.wieLetztesMal ? `Wie letztes Mal: ${kfName(s.wieLetztesMal)}` : '',

@@ -601,7 +601,6 @@ export function boxenAus(teile: Teile, anlageId: string): BoxWahl[] {
 
 const KEIMART_NAME: Record<string, string> = { licht: 'Lichtkeimer', dunkel: 'Dunkelkeimer' };
 
-/** Box nach Keimart (licht und indifferent → Lichtbox, dunkel → Dunkelbox); eine vorgewählte Box gilt mit Hinweis */
 /** Keimart passt zur Box (Konzept 5.8, Plan 323 A2): licht → Lichtbox, dunkel → Dunkelbox, sonst beide */
 export function boxPasst(keimart: string | undefined, typ: 'box_licht' | 'box_dunkel'): boolean {
   if (keimart === 'dunkel') return typ === 'box_dunkel';
@@ -634,6 +633,7 @@ export function sortenFuerBox(
   return [...mit.filter((s) => s.passtInBox), ...mit.filter((s) => !s.passtInBox)];
 }
 
+/** Box nach Keimart (licht und indifferent → Lichtbox, dunkel → Dunkelbox); eine vorgewählte Box gilt mit Hinweis */
 export function boxFuer(
   teile: Teile,
   anlageId: string,
