@@ -152,6 +152,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0039 Tütenfotos nicht im Backup](docs/entscheide/0039-tuetenfotos-nicht-im-backup.md)
 - [0040 Abgabe Ende Februar, letzter Pflanzentag 31.3., Anlage am neuen Ort](docs/entscheide/0040-abgabe-februar-ende-maerz.md)
 - [0041 Würfelplätze der Anzuchtboxen: Reihen × Plätze, «Reihe.Platz»](docs/entscheide/0041-wuerfelplaetze-anzuchtbox.md)
+- [0042 Säen beginnt in der Anzucht: zwei Schritte, Ziel optional](docs/entscheide/0042-saeen-box-zuerst.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung

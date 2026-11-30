@@ -15,7 +15,7 @@ import { DECKELTYPEN, leeresRegal, type Teile } from '../fixtures/regal.ts';
 import { netztopfPlatz, saatWissen } from '../fixtures/saeen.ts';
 import { sichtenNachrechnen, stornoAufnehmen, zeileAufnehmen } from '../fixtures/sichten.ts';
 import { authNachbilden, einrichtungZeigen, sitzungSpeichern } from './hilfen.ts';
-import { sorteWaehlen } from './sortenwahl-hilfe.ts';
+import { sorteWaehlen, zielTeilOeffnen } from './sortenwahl-hilfe.ts';
 import { restNachbilden } from './rest.ts';
 
 type Zeile = Record<string, unknown>;
@@ -275,15 +275,15 @@ test('IB-AK2 nach dem Seed führt die Checkliste Punkt für Punkt durch die Inbe
   await expect(page.getByRole('heading', { name: 'Säen', level: 1 })).toBeVisible();
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa');
   await knopf(page, 'Weiter').click();
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  // Plan 323: zwei Schritte, die Zielwahl hinter «Ziel jetzt reservieren»
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await zielTeilOeffnen(page);
   await page
     .getByRole('button', { name: /^2\.3(?![.\d])/ })
     .first()
     .click();
   // eine Sorte: keine Sortenleiste, Reihe 1 (Loch 1, 3, 5) direkt wählen
   await page.getByRole('button', { name: 'Reihe 1 wählen' }).click();
-  await knopf(page, 'Weiter').click();
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
   await knopf(page, 'Säen speichern').click();
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible();
 

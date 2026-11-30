@@ -68,7 +68,7 @@ test('SL-AK1 Säen Schritt 1: Sortenliste zeigt das Tütenbild der Sorte mit Fot
   page,
 }) => {
   const signiert = await oeffnen(page, saatRegal(), '/#/saeen', ZB_JETZT);
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
   await gemueseKachel(page, 'Salat').click();
   await expect(page.locator('.hv-saeen-gemuesekopf h2')).toHaveText('Salat');
 
@@ -102,14 +102,14 @@ test('SL-AK2 Anlagen zeigt die Anzuchtboxen vor den Ebenen', async ({ page }) =>
   ]);
 });
 
-test('SL-AK3 Säen Schritt 3: Box und Würfelplätze in eigenen Zeilen, nichts überlappt «Box wechseln»', async ({
+// Plan 323: Box und Würfel stehen seit den zwei Schritten in Schritt 2 (vorher Schritt 3)
+test('SL-AK3 Säen Schritt 2: Box und Würfelplätze in eigenen Zeilen, nichts überlappt «Box wechseln»', async ({
   page,
 }) => {
   await oeffnen(page, saatRegal(), '/#/saeen', ZB_JETZT);
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', undefined, { weiter: true });
-  await page.getByRole('button', { name: 'Alle freien wählen und weiter', exact: true }).click();
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
 
   const box = page.locator('.hv-saeen-box');
   const boxZeile = box.getByText('Box A1 · Lichtkeimer', { exact: true });

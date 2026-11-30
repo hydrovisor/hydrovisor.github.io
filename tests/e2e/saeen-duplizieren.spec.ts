@@ -5,12 +5,14 @@
 //
 // Erwartete Oberfläche (vom Testentwickler festgelegt, wo Plan 25 offen ist):
 // - Schritt 1: Überschrift «Satz duplizieren», je Satz der Text «Lollo Rossa · Schnitt · gesät 7.1. · 2.3, 2 Töpfe»
-//   und ein Button mit dem Namen «Lollo Rossa vom 7.1. duplizieren». Ein Tipp springt in «Schritt 2 von 3».
-// - Schritt 2: übernommene Töpfe gewählt für die Sorte (Name «Loch n, … für Lollo Rossa»); ein freier Nachfolge-Topf
-//   heisst «Loch n, frei als Nachfolge, belegt bis 4.3.» (Status nie nur über Farbe); Hinweise als Text:
-//   «2.3 belegt bis voraussichtlich 5.3.; frei gleicher Grösse: …» und «Fester Takt alle 14 Tage: 2 Pflanzen je
-//   Folgesatz (6 Löcher × 14 / 42 Tage)»; «Weiter» und «Ziel später» wie in Säen.
-// - Schritt 3: die Hinweise nochmals; «Säen speichern»; danach «Gespeichert: 1 Satz, 4 Schwämme».
+//   und ein Button mit dem Namen «Lollo Rossa vom 7.1. duplizieren». Ein Tipp springt in «Schritt 2 von 2» (seit
+//   Plan 323, Entscheid 0042: zwei Schritte).
+// - Schritt 2: mit übernommenen Töpfen ist der Teil «Ziel jetzt reservieren» offen, die Töpfe sind gewählt für die
+//   Sorte (Name «Loch n, … für Lollo Rossa»); ein freier Nachfolge-Topf heisst «Loch n, frei als Nachfolge, belegt bis
+//   4.3.» (Status nie nur über Farbe); Hinweise als Text: «2.3 belegt bis voraussichtlich 5.3.; frei gleicher
+//   Grösse: …» und «Fester Takt alle 14 Tage: 2 Pflanzen je Folgesatz (6 Löcher × 14 / 42 Tage)». Ohne übernommene
+//   Töpfe ist der Teil zu und es gilt «Ziel später» ohne eigenen Knopf. «Säen speichern» steht im Fuss von Schritt 2;
+//   danach «Gespeichert: 1 Satz, 4 Schwämme».
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   duplizierTeile,
@@ -25,6 +27,7 @@ import { SORTE } from '../fixtures/saeen.ts';
 import { zeileAufnehmen } from '../fixtures/sichten.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
+import { zielReservieren } from './sortenwahl-hilfe.ts';
 
 const JETZT = JETZT_W4;
 const ORIGINAL = satzId(70);
@@ -94,14 +97,16 @@ function regal(kulturdauerMax: number, nachfolgeIn233 = false): Teile {
   return t;
 }
 
-test('UC5 Satz duplizieren aus Schritt 1: vorbelegt, drei Berührungen bis Speichern', async ({ page }) => {
+test('UC5 Satz duplizieren aus Schritt 1: vorbelegt, zwei Berührungen bis Speichern', async ({ page }) => {
   const m = await mitDaten(page, regal(56, true), '/#/saeen');
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Satz duplizieren' })).toBeVisible();
   await expect(page.getByText('Lollo Rossa · Schnitt · gesät 7.1. · 2.3, 2 Töpfe')).toBeVisible();
 
   await tipp(m, knopf(page, 'Lollo Rossa vom 7.1. duplizieren'));
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  // Plan 323: mit übernommenen Töpfen ist der Teil «Ziel jetzt reservieren» offen
+  await expect(zielReservieren(page)).toHaveAttribute('aria-expanded', 'true');
   // übernommene Töpfe 1 und 2 gewählt für Lollo Rossa, 3 frei als Nachfolge (Text, nicht nur Farbe)
   await expect(page.getByRole('button', { name: /^Loch [12], .*für Lollo Rossa$/ })).toHaveCount(2);
   await expect(
@@ -111,12 +116,11 @@ test('UC5 Satz duplizieren aus Schritt 1: vorbelegt, drei Berührungen bis Speic
     page.getByText('Fester Takt alle 14 Tage: 2 Pflanzen je Folgesatz (6 Löcher × 14 / 42 Tage)').first(),
   ).toBeVisible();
   await expect(page.getByText(/belegt bis voraussichtlich/)).toHaveCount(0);
-  await tipp(m, knopf(page, 'Weiter'));
 
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  // Plan 323: kein «Weiter» mehr, gespeichert wird in Schritt 2 (vorher drei Berührungen)
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText('Gespeichert: 1 Satz, 4 Schwämme')).toBeVisible();
-  expect(m.beruehrungen).toBe(3);
+  expect(m.beruehrungen).toBe(2);
 
   await expect.poll(() => zeilenVon(m, 'reservierung').length).toBe(2);
   const vorgaenge = zeilenVon(m, 'pflanzvorgang');
@@ -146,19 +150,21 @@ test('UC5 Satz duplizieren mit belegten Töpfen zeigt den Hinweis «belegt bis v
   // Kulturdauer max. 57: Ende 5.3. nach dem Umsetzdatum 4.3. → Ziel später
   const m = await mitDaten(page, regal(57), '/#/saeen');
   await tipp(m, knopf(page, 'Lollo Rossa vom 7.1. duplizieren'));
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  // Plan 323: ohne übernommene Töpfe ist der Teil zu, es gilt «Ziel später»
+  await expect(zielReservieren(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(knopf(page, 'Ziel später')).toHaveCount(0);
+  await expect(page.getByText('Lollo Rossa · Schnitt · Ziel später')).toBeVisible();
   const hinweis =
     /2\.3 belegt bis voraussichtlich 5\.3\.; frei gleicher Grösse: 2\.3\.3, 2\.3\.4, 2\.3\.5, 2\.3\.6/;
   await expect(page.getByText(hinweis).first()).toBeVisible();
   // die Töpfe des Originals sind nicht gewählt
   await expect(page.getByRole('button', { name: /^Loch \d+, .*für Lollo Rossa$/ })).toHaveCount(0);
-  await tipp(m, knopf(page, 'Ziel später'));
 
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
   await expect(page.getByText(hinweis).first()).toBeVisible();
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz, \d+ Schwämme/)).toBeVisible();
-  expect(m.beruehrungen).toBe(3);
+  expect(m.beruehrungen).toBe(2);
 
   await expect.poll(() => zeilenVon(m, 'pflanzung').length).toBeGreaterThan(0);
   expect(zeilenVon(m, 'pflanzvorgang')[0]?.['einstieg']).toBe('duplizieren');

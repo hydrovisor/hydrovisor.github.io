@@ -13,8 +13,9 @@
 //   links im Bild), 1.2 dahinter (darüber), 2.1 rechts daneben. Darunter die Liste der Sorten «S1 Lollo Rossa ·
 //   1.1 bis 1.4».
 // - Anlagen: Boxzeile «A1, Anzucht hell · 5 × 5 · 4 von 25, Lollo Rossa 4» (Link a.hv-belegung).
-// - Säen: Satzkarte in Schritt 3 «Box A1 · Lichtkeimer · 1.1 bis 1.n»; Bestätigung unter «Gespeichert: 1 Satz, …»
-//   mit «Lollo Rossa · A1 · 1.1 bis 1.n». Tipperzahl wie UX6-AK3 (höchstens 6 ab «Säen», 7 ab der Leiste).
+// - Säen: Satzkarte in Schritt 2 (seit Plan 323 «In die Box», zwei Schritte) «Box A1 · Lichtkeimer» und «Würfel 1.1 bis
+//   1.n»; Bestätigung unter «Gespeichert: 1 Satz, …» mit «Lollo Rossa · A1 · 1.1 bis 1.n». Tipperzahl ohne Ziel wie
+//   BZ-AK1 (höchstens 5 ab «Säen», eingeschlossen, 6 ab der Leiste).
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { platzId, regalTeile, type Teile } from '../fixtures/regal.ts';
 import { passungTeile, SORTE as SORTE_P, ZB_JETZT } from '../fixtures/passung.ts';
@@ -251,7 +252,7 @@ function saatRegal(): Teile {
   return t;
 }
 
-test('WP-AK7 Säen mit einer Sorte in eine Box: Bestätigung nennt 1.1 bis 1.n, Tipperzahl wie UX6-AK3', async ({
+test('WP-AK7 Säen mit einer Sorte in eine Box: Bestätigung nennt 1.1 bis 1.n, Tipperzahl ohne Ziel wie BZ-AK1', async ({
   page,
 }) => {
   const m = await oeffnen(page, saatRegal(), '/#/heute', ZB_JETZT);
@@ -265,11 +266,10 @@ test('WP-AK7 Säen mit einer Sorte in eine Box: Bestätigung nennt 1.1 bis 1.n, 
   await expect(page.getByRole('heading', { name: 'Saatgut', level: 1 })).toBeVisible();
   const abLeiste = m.tipper;
   await tipp(m, page.locator('main').getByRole('link', { name: 'Säen', exact: true }));
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel), { weiter: true });
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
-  await tipp(m, knopf(page, 'Alle freien wählen und weiter'));
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  // Plan 323: nach «Wählen und weiter» direkt Schritt 2 mit Box und Würfeln, ohne Zielwahl
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   // Satzkarte: Würfeltext in der vorhandenen Boxzeile, ohne eigenen Tipp
   // seit #321 stehen die Würfel in einer eigenen Zeile unter der Box
   await expect(page.getByText('Box A1 · Lichtkeimer', { exact: true })).toBeVisible();
@@ -278,15 +278,17 @@ test('WP-AK7 Säen mit einer Sorte in eine Box: Bestätigung nennt 1.1 bis 1.n, 
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(/Lollo Rossa · A1 · 1\.1 bis 1\.\d/)).toBeVisible();
 
-  // gleich viele Tipper wie UX6-AK3
-  expect(m.tipper - abLeiste, 'ab «Säen» in Saatgut').toBeLessThanOrEqual(6);
-  expect(m.tipper, 'ab der Leiste').toBeLessThanOrEqual(7);
+  // Tipper ohne Ziel wie BZ-AK1 (vorher mit Ziel wie UX6-AK3: 6 und 7)
+  expect(m.tipper - abLeiste, 'ab «Säen» in Saatgut').toBeLessThanOrEqual(5);
+  expect(m.tipper, 'ab der Leiste').toBeLessThanOrEqual(6);
 
   // geschrieben: Würfel 1 bis n in A1
   await expect.poll(() => zeilenVon(m, 'pflanzung').length, { timeout: 15_000 }).toBeGreaterThan(0);
   const saetze = zeilenVon(m, 'satz');
   expect(saetze).toHaveLength(1);
   expect(saetze[0]).toMatchObject({ sorte_id: SORTE_P.lollo, anzuchtort_platz_id: platzId('A1') });
+  // ohne Ziel: keine Reservierung (Plan 323)
+  expect(zeilenVon(m, 'reservierung')).toEqual([]);
   const nummern = zeilenVon(m, 'pflanzung')
     .map((p) => Number(p['wuerfel_nr']))
     .sort((a, b) => a - b);

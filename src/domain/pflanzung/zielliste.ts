@@ -23,6 +23,11 @@ export interface ZielUrteil {
 
 export const OHNE_URTEIL = 'ohne Urteil';
 
+/** Ziele mit freiem Loch zuerst, Reihenfolge sonst unverändert (Plan 323, BZ-AK4) */
+export function mitFreiemLochZuerst(liste: readonly ZielUrteil[]): ZielUrteil[] {
+  return [...liste.filter((z) => z.freieLoecher > 0), ...liste.filter((z) => z.freieLoecher <= 0)];
+}
+
 const RANG: Readonly<Record<Einstufung, number>> = { empfohlen: 0, moeglich: 1, nicht_empfohlen: 2 };
 const OHNE_RANG = 3;
 

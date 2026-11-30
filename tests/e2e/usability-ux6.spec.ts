@@ -1,24 +1,26 @@
 // UX6 (Issue #228, Usability-Runde vom 14.11.2026; Plan 228 Testliste E2E): Säen Schritt 2 mit Titel, Urteil der
-// Passung und freien Löchern je Ziel, Vorwahl des besten empfohlenen Ziels und «Alle freien wählen und weiter»
-// (UX6-AK2, UX6-AK3); «Tüte erfassen» liest nach der Rückseite von selbst (UX6-AK4). REST, Storage und Edge Functions
-// sind über page.route nachgebildet (tests/e2e/rest.ts, wie saeen-passung.spec.ts und kamera.spec.ts); die Claude API
+// Passung und freien Löchern je Ziel, Vorwahl des besten empfohlenen Ziels und «Alle freien wählen» (seit Plan 323
+// im Teil «Ziel jetzt reservieren», vorher «Alle freien wählen und weiter»; UX6-AK2, UX6-AK3); «Tüte erfassen» liest
+// nach der Rückseite von selbst (UX6-AK4). REST, Storage und Edge Functions sind über page.route nachgebildet (tests/e2e/rest.ts, wie saeen-passung.spec.ts und kamera.spec.ts); die Claude API
 // wird nie aufgerufen, ki-tuete und ki-recherche antworten aus der Nachbildung und werden gezählt. Feste Uhr ZB_JETZT
 // (Mo 18.1.2027 09:00 Zürich) für Säen, 7.1.2027 für «Tüte erfassen»; 360 × 640 aus der Konfiguration. Keine
 // Personendaten; der Name der neuen Sorte ist erfunden.
 //
 // Erwartete Oberfläche (Plan 228; vom Testentwickler festgelegt, wo der Plan offen ist):
-// - Säen Schritt 2: h2 «Wohin? · Anlage R»; Gruppe «Zielgefäss» (Choice, role=group) mit je Ziel einem Button, dessen
+// - Säen Schritt 2 (seit Plan 323, Entscheid 0042: «Schritt 2 von 2», Zielwahl hinter der Aufklappzeile «Ziel jetzt
+//   reservieren» statt h2 «Wohin? · Anlage R»): Gruppe «Zielgefäss» (Choice, role=group) mit je Ziel einem Button, dessen
 //   Name mit der Kennung beginnt und das Wort der Stufe (Baustein Stufe, .hv-badge: «Empfohlen», «Möglich», «Nicht
 //   empfohlen») oder «ohne Urteil» sowie «n freie Löcher», «1 freies Loch» oder «kein freies Loch» enthält. Geordnet
 //   nach Urteil, bei Gleichstand nach Kennung; das erste empfohlene Ziel mit freiem Loch ist vorgewählt
 //   (aria-pressed=true), sein Deckel («Loch n, …») steht im Bild.
 // - Regal aus tests/fixtures/passung.ts: für Lollo Rossa sind 1.1, 1.2, 2.1, 2.2, 3.1, 3.2, 3.3 Empfohlen, 2.3 Nicht
 //   empfohlen; freie Löcher 1.1 4, 2.3 0, 3.1 8. Ochsenherz ist überall Nicht empfohlen.
-// - Bei genau einer Sorte heisst die Taste unter dem Deckel «Alle freien wählen und weiter» und öffnet Schritt 3; mit
-//   zwei Sorten «Alle freien wählen» ohne Schrittwechsel.
+// - Seit Plan 323 heisst die Taste unter dem Deckel auch bei einer Sorte «Alle freien wählen», ohne Schrittwechsel;
+//   «Säen speichern» steht im Fuss von Schritt 2.
 // - «Tüte erfassen»: nach dem Foto der Rückseite im Fotofeld wechselt die Maske ohne Tipp in den Schritt «Ergebnis»
 //   und ruft ki-tuete genau einmal mit beiden Fotos; kein Knopf «Tüte lesen»; «Ohne Rückseite lesen» bleibt.
-// - Zählweise: Säen ab der Leiste «Saatgut» (7) bzw. ab «Säen» in Saatgut (6); «Tüte erfassen» ab der Seite «Saatgut»
+// - Zählweise: Säen mit Ziel ab der Leiste «Saatgut» (8) bzw. ab «Säen» in Saatgut (7, ein Tipper mehr für
+//   «Ziel jetzt reservieren anzeigen», Plan 323 Abweichung 3); «Tüte erfassen» ab der Seite «Saatgut»
 //   (A9, ohne die Tipper in der Kamera-App von Android beim Fotofeld).
 import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 import { netztopfId, type Teile } from '../fixtures/regal.ts';
@@ -28,7 +30,7 @@ import { zeileAufnehmen } from '../fixtures/sichten.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { fotoWaehlen, FUNKTIONEN, kiOk, NICHT_EINGERICHTET, SIGNIEREN, testbild } from './lokal-db.ts';
 import { restNachbilden } from './rest.ts';
-import { sorteOeffnen, sorteWaehlen } from './sortenwahl-hilfe.ts';
+import { sorteOeffnen, sorteWaehlen, zielReservieren, zielTeilOeffnen } from './sortenwahl-hilfe.ts';
 
 // Kamera-Weg (UX6-AK4): nachgebildete Kamera wie kamera.spec.ts; launchOptions gehen nur auf oberster Ebene
 test.use({
@@ -112,7 +114,7 @@ function regal(): Teile {
 /** Säen ohne Box und Ziel öffnen und Lollo Rossa mit «Wählen und weiter» wählen */
 async function lolloInSchritt2(page: Page, pfad = '/#/saeen'): Promise<Mitschnitt> {
   const m = await oeffnen(page, regal(), pfad, ZB_JETZT);
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel), { weiter: true });
   return m;
 }
@@ -121,14 +123,16 @@ async function lolloInSchritt2(page: Page, pfad = '/#/saeen'): Promise<Mitschnit
 // UX6-AK2 Säen Schritt 2: Titel, Urteil je Ziel, Vorwahl
 // ---------------------------------------------------------------------
 
-test('UX6-AK2 Schritt 2 zeigt «Wohin? · Anlage R» und an jedem Ziel das Urteil als Wort, ohne dass ein Ziel angetippt wurde', async ({
+test('UX6-AK2 Schritt 2 zeigt aufgeklappt die Gruppe «Zielgefäss» und an jedem Ziel das Urteil als Wort, ohne dass ein Ziel angetippt wurde', async ({
   page,
 }) => {
   const m = await lolloInSchritt2(page);
   // nur Kachel, Sortenzeile, «Wählen und weiter»: kein Ziel angetippt
   expect(m.tipper).toBe(3);
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Wohin? · Anlage R', level: 2 })).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  // Plan 323: die Zielwahl steht hinter «Ziel jetzt reservieren» (aufgeklappt, kein Ziel angetippt)
+  await zielTeilOeffnen(page);
+  await expect(zielGruppe(page)).toBeVisible();
 
   await expect(ziele(page)).toHaveCount(LOLLO_ORDNUNG.length);
   for (const z of await ziele(page).all()) {
@@ -148,7 +152,8 @@ test('UX6-AK2 Ziele nach Urteil geordnet; das beste empfohlene Ziel ist vorgewä
   page,
 }) => {
   await lolloInSchritt2(page);
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await zielTeilOeffnen(page);
   await expect(ziele(page)).toHaveCount(LOLLO_ORDNUNG.length);
   expect(await kennungen(page)).toEqual(LOLLO_ORDNUNG);
 
@@ -159,26 +164,34 @@ test('UX6-AK2 Ziele nach Urteil geordnet; das beste empfohlene Ziel ist vorgewä
   await expect(loecher(page)).toHaveCount(4);
   // im Honor-Viewport 360 × 780 (CLAUDE.md); das erste Loch im DOM liegt in der vorderen, unteren Reihe (column-reverse)
   await page.setViewportSize({ width: 360, height: 780 });
+  // Plan 323: die Zielwahl steht unter der Satzkarte; steht die Zeile «Ziel jetzt reservieren» oben im Bild, sind die
+  // Ziele und der Deckel ohne weiteres Scrollen sichtbar (vorher: Überschrift «Wohin?» oben in Schritt 2)
+  await zielReservieren(page).evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await expect(loecher(page).first()).toBeInViewport();
   await expect(page.getByText(/^Lollo Rossa: Empfohlen/)).toBeVisible();
-  await expect(knopf(page, 'Alle freien wählen und weiter')).toBeEnabled();
+  await expect(knopf(page, 'Alle freien wählen')).toBeEnabled();
 });
 
-test('UX6-AK2 ohne empfohlenes Ziel ist nichts vorgewählt, «Weiter» gesperrt', async ({ page }) => {
+test('UX6-AK2 ohne empfohlenes Ziel ist nichts vorgewählt und nichts reserviert («Ziel später»)', async ({
+  page,
+}) => {
   const m = await oeffnen(page, regal(), '/#/saeen', ZB_JETZT);
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
   await sorteWaehlen(page, 'Tomate', 'Ochsenherz', (ziel) => tipp(m, ziel), { weiter: true });
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Wohin? · Anlage R', level: 2 })).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
 
   // Ochsenherz passt nirgends: jedes Ziel trägt «Nicht empfohlen»
   await expect(ziele(page)).toHaveCount(LOLLO_ORDNUNG.length);
   for (const z of await ziele(page).all()) await expect(z).toContainText('Nicht empfohlen');
   await expect(zielGruppe(page).locator('button[aria-pressed="true"]')).toHaveCount(0);
   await expect(loecher(page)).toHaveCount(0);
-  await expect(page.getByText(/^Ochsenherz: /)).toHaveCount(0);
-  await expect(knopf(page, 'Weiter')).toBeDisabled();
+  // seit #323 stehen Hinweise wie «Ochsenherz: Keine Saatempfehlung» im selben Schritt; nur die Passung zählt
+  await expect(page.getByText(/^Ochsenherz: (Empfohlen|Möglich|Nicht empfohlen)/)).toHaveCount(0);
+  // Plan 323: statt «Weiter» gesperrt bleibt ohne Vorwahl nichts reserviert; der Titel nennt keinen Stand
+  await expect(zielReservieren(page)).toHaveAccessibleName('Ziel jetzt reservieren einklappen');
+  await expect(page.getByRole('region', { name: 'Ochsenherz', exact: true })).toContainText('Ziel später');
   // nicht empfohlene Ziele bleiben mit einem Tipp wählbar (A10)
   await tipp(m, zielgefaess(page, '1.1'));
   await expect(zielgefaess(page, '1.1')).toHaveAttribute('aria-pressed', 'true');
@@ -189,8 +202,10 @@ test('UX6-AK2 Einstieg aus Gefäss (?ziel=R-3.3&von=gefaess) behält das Ziel au
   page,
 }) => {
   await lolloInSchritt2(page, '/#/saeen?ziel=R-3.3&von=gefaess');
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Wohin? · Anlage R', level: 2 })).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  // Plan 323: mit Ziel aus der Adresse ist «Ziel jetzt reservieren» schon offen
+  await expect(zielReservieren(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(zielGruppe(page)).toBeVisible();
   // 1.1 steht vorne, gewählt bleibt 3.3 aus der Adresse
   expect((await kennungen(page))[0]).toBe('1.1');
   await expect(zielgefaess(page, '3.3')).toHaveAttribute('aria-pressed', 'true');
@@ -204,10 +219,11 @@ test('UX6-AK2 zurück in Schritt 1 ohne gewähltes Ziel zeigt keine Stufe an den
   page,
 }) => {
   await lolloInSchritt2(page);
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await zielTeilOeffnen(page);
   await expect(zielgefaess(page, '1.1')).toHaveAttribute('aria-pressed', 'true');
   await knopf(page, 'Zurück').click();
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await expect(page.getByText(STUFE)).toHaveCount(0);
   await sorteOeffnen(page, 'Salat', 'Lollo Rossa');
   await expect(page.getByText(STUFE)).toHaveCount(0);
@@ -218,7 +234,8 @@ test('UX6-AK2 Status nie nur über Farbe: jede Stufe an einem Ziel ist ein Wort;
   page,
 }) => {
   await lolloInSchritt2(page);
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await zielTeilOeffnen(page);
   await expect(ziele(page)).toHaveCount(LOLLO_ORDNUNG.length);
   const badges = zielGruppe(page).locator('.hv-badge');
   await expect(badges).toHaveCount(LOLLO_ORDNUNG.length);
@@ -236,7 +253,7 @@ test('UX6-AK2 Status nie nur über Farbe: jede Stufe an einem Ziel ist ein Wort;
 // UX6-AK3 Tipperzahl «Säen»
 // ---------------------------------------------------------------------
 
-test('UX6-AK3 Säen mit einer Sorte, vorgewähltem Ziel und «Alle freien wählen und weiter»: höchstens 6 Tipper ab «Säen» in Saatgut bis «Gespeichert», 7 ab der Leiste', async ({
+test('UX6-AK3 Säen mit einer Sorte, vorgewähltem Ziel und «Alle freien wählen»: höchstens 7 Tipper ab «Säen» in Saatgut bis «Gespeichert», 8 ab der Leiste (Plan 323 Abweichung 3)', async ({
   page,
 }) => {
   const m = await oeffnen(page, regal(), '/#/heute', ZB_JETZT);
@@ -250,19 +267,22 @@ test('UX6-AK3 Säen mit einer Sorte, vorgewähltem Ziel und «Alle freien wähle
   await expect(page.getByRole('heading', { name: 'Saatgut', level: 1 })).toBeVisible();
   const abLeiste = m.tipper;
   await tipp(m, page.locator('main').getByRole('link', { name: 'Säen', exact: true }));
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel), { weiter: true });
 
-  // Schritt 2: 1.1 vorgewählt, ein Tipp gibt alle freien Löcher und öffnet Schritt 3
+  // Schritt 2: «Ziel jetzt reservieren» aufklappen (Plan 323), 1.1 vorgewählt, ein Tipp gibt alle freien Löcher
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   await expect(zielgefaess(page, '1.1')).toHaveAttribute('aria-pressed', 'true');
-  await tipp(m, knopf(page, 'Alle freien wählen und weiter'));
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  await expect(knopf(page, 'Alle freien wählen und weiter')).toHaveCount(0);
+  await tipp(m, knopf(page, 'Alle freien wählen'));
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible({ timeout: 15_000 });
 
-  // abLeiste zählt den Tipp auf die Leiste schon mit: ab «Säen» (eingeschlossen) sind es m.tipper - abLeiste
-  expect(m.tipper - abLeiste, 'ab «Säen» in Saatgut').toBeLessThanOrEqual(6);
-  expect(m.tipper, 'ab der Leiste').toBeLessThanOrEqual(7);
+  // abLeiste zählt den Tipp auf die Leiste schon mit: ab «Säen» (eingeschlossen) sind es m.tipper - abLeiste;
+  // ein Tipper mehr als vor Plan 323 (Aufklappen, Abweichung 3); der Weg ohne Ziel wird kürzer (BZ-AK1)
+  expect(m.tipper - abLeiste, 'ab «Säen» in Saatgut').toBeLessThanOrEqual(7);
+  expect(m.tipper, 'ab der Leiste').toBeLessThanOrEqual(8);
 
   // geschrieben: ein Satz Lollo Rossa, Reservierungen auf alle freien 8-cm-Töpfe von 1.1, Einstufung empfohlen
   await expect.poll(() => zeilenVon(m, 'reservierung').length, { timeout: 15_000 }).toBe(4);
@@ -283,44 +303,45 @@ test('UX6-AK3 zwei Sorten: die Taste heisst «Alle freien wählen» und bleibt i
   page,
 }) => {
   const m = await oeffnen(page, regal(), '/#/saeen', ZB_JETZT);
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
   await sorteWaehlen(page, 'Salat', 'Eichblatt', (ziel) => tipp(m, ziel), { weiter: true });
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   // beide Salate passen in 1.1: vorgewählt
   await expect(zielgefaess(page, '1.1')).toHaveAttribute('aria-pressed', 'true');
   await expect(knopf(page, 'Alle freien wählen und weiter')).toHaveCount(0);
   await tipp(m, knopf(page, 'Alle freien wählen'));
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await expect(zielReservieren(page)).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('button', { name: /^Loch \d+, gewählt für / })).toHaveCount(4);
-  await expect(knopf(page, 'Weiter')).toBeEnabled();
+  await expect(knopf(page, 'Säen speichern')).toBeEnabled();
 });
 
-test('UX6-AK3 «Zurück» aus Schritt 3 zeigt die gewählten Löcher im Deckel, «Gesät» zurückdatiert ändert das vorgewählte Ziel nicht', async ({
+test('UX6-AK3 Einklappen behält die gewählten Löcher, «Gesät» zurückdatiert in Schritt 2 lässt Ziel und Löcher stehen', async ({
   page,
 }) => {
   const m = await lolloInSchritt2(page);
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   await expect(zielgefaess(page, '1.1')).toHaveAttribute('aria-pressed', 'true');
-  await tipp(m, knopf(page, 'Alle freien wählen und weiter'));
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  await tipp(m, knopf(page, 'Alle freien wählen'));
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
 
-  // «Zurück» zeigt die Wahl im Deckel und lässt sie ändern
-  await tipp(m, knopf(page, 'Zurück'));
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  // Plan 323 (statt «Zurück» aus Schritt 3): einklappen und wieder aufklappen zeigt die Wahl im Deckel (A11)
+  await tipp(m, zielReservieren(page));
+  await expect(zielReservieren(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(zielReservieren(page)).toHaveAccessibleName(/^Ziel jetzt reservieren · 1\.1, 4 Zieltöpfe/);
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   await expect(zielgefaess(page, '1.1')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: /^Loch \d+, gewählt für / })).toHaveCount(4);
-  await tipp(m, knopf(page, 'Weiter'));
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
 
   // zwei Tage zurückdatiert: Ziel und Löcher bleiben (Vorwahl ist ein Zustand, R1)
   await tipp(m, knopf(page, 'Gesät weniger'));
   await tipp(m, knopf(page, 'Gesät weniger'));
-  await tipp(m, knopf(page, 'Zurück'));
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await expect(zielgefaess(page, '1.1')).toHaveAttribute('aria-pressed', 'true');
   await expect(zielGruppe(page).locator('button[aria-pressed="true"]')).toHaveCount(1);
   await expect(page.getByRole('button', { name: /^Loch \d+, gewählt für / })).toHaveCount(4);
-  await tipp(m, knopf(page, 'Weiter'));
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => zeilenVon(m, 'reservierung').length, { timeout: 15_000 }).toBe(4);

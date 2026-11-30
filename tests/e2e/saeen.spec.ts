@@ -4,16 +4,18 @@
 // Keimwerten in v_sollwert. Feste Uhr 2027-01-07T08:00:00Z; 360 × 640 aus der Konfiguration.
 //
 // Erwartete Oberfläche (vom Testentwickler festgelegt, wo Plan 23 offen ist):
-// - main mit data-density="regal", h1 «Säen», Text «Schritt n von 3»; mit Box aus der Adresse «Anzuchtbox A1 ·
-//   Lichtkeimer».
+// - main mit data-density="regal", h1 «Säen», Text «Schritt n von 2» (seit Plan 323, Entscheid 0042: zwei Schritte,
+//   vorher drei); mit Box aus der Adresse «Anzuchtbox A1 · Lichtkeimer».
 // - Schritt 1: Sorten als Buttons (Choice, aria-pressed), deren Name mit dem Sortennamen beginnt; «Weiter».
-// - Schritt 2: Zielgefässe als Buttons, deren Name mit der Kennung beginnt («2.3 …»); Sortenleiste mit Buttons, deren
-//   Name den Sortennamen enthält und nicht mit «Loch» beginnt; Deckel mit «Reihe n wählen» und «Loch n, …»;
-//   «Ziel später»; «Weiter». Die zuerst gewählte Sorte ist aktiv; Reihe n gibt der aktiven Sorte die freien
+// - Schritt 2 «In die Box»: Satzkarten, «Gesät», Stationsvorschau; die Zielwahl hinter der Aufklappzeile «Ziel jetzt
+//   reservieren» (zu; ein Tipp öffnet sie): Zielgefässe als Buttons, deren Name mit der Kennung beginnt («2.3 …»);
+//   Sortenleiste mit Buttons, deren Name den Sortennamen enthält und nicht mit «Loch» beginnt; Deckel mit «Reihe n
+//   wählen» und «Loch n, …». Ohne Zieltöpfe gilt «Ziel später» ohne eigenen Knopf. Die zuerst gewählte Sorte ist
+//   aktiv; Reihe n gibt der aktiven Sorte die freien
 //   Löcher der Reihe (D2 «3, 3» spaltenweise, #136: Reihe 1 = Loch 1, 3, 5, Reihe 2 = Loch 2, 4, 6;
 //   UC5-AK1: Lollo Rossa mit Reihe 1, Eichblatt mit Loch 2, 4, 6 einzeln).
-// - Schritt 3: «Säen speichern» (Button), Stationsvorschau «Station am TT.MM.: frei x von 32 (5 cm), y von 8 (8 cm)»,
-//   Warnung «Zu wenig Platz auf der Station am …» ohne Sperre.
+// - Schritt 2 (vorher Schritt 3): «Säen speichern» (Button im Fuss), Stationsvorschau «Station am TT.MM.: frei x von
+//   32 (5 cm), y von 8 (8 cm)», Warnung «Zu wenig Platz auf der Station am …» ohne Sperre.
 // - Nach dem Speichern: «Gespeichert: 2 Sätze, m Schwämme» bzw. «Gespeichert: 1 Satz, m Schwämme» und
 //   «Rückgängig machen».
 // - Kein Eingabefeld, das die Systemtastatur öffnet (input für Text oder Zahl, textarea, select, contenteditable).
@@ -23,7 +25,7 @@ import { aufStation, saatTeile, SORTE, STATION_5CM } from '../fixtures/saeen.ts'
 import { zeileAufnehmen } from '../fixtures/sichten.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
-import { sorteWaehlen } from './sortenwahl-hilfe.ts';
+import { sorteWaehlen, zielTeilOeffnen } from './sortenwahl-hilfe.ts';
 
 const JETZT = new Date('2027-01-07T08:00:00Z');
 
@@ -87,20 +89,21 @@ async function ohneTastatur(page: Page): Promise<void> {
 
 const regal = () => saatTeile(JETZT, { ohneSatzIn23: true });
 
-test('UC5-AK1 6 Zieltöpfe in 2.3 mit 2 Sorten, Anzucht in A1, in höchstens 14 Berührungen und 3 Schritten', async ({
+test('UC5-AK1 6 Zieltöpfe in 2.3 mit 2 Sorten, Anzucht in A1, in höchstens 14 Berührungen und 2 Schritten', async ({
   page,
 }) => {
   const m = await mitDaten(page, regal(), '/#/saeen?box=R-A1');
   await expect(page.getByText('Anzuchtbox A1 · Lichtkeimer')).toBeVisible();
 
   // Schritt 1: zwei Sorten
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
   // Plan 205 A6: «Wählen und weiter» bei der letzten Sorte spart den Tipp auf «Weiter»
   await sorteWaehlen(page, 'Salat', 'Eichblatt', (ziel) => tipp(m, ziel), { weiter: true });
 
-  // Schritt 2: Malmodus in 2.3
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  // Schritt 2: «Ziel jetzt reservieren» aufklappen (Plan 323, statt «Weiter» nach den Löchern), Malmodus in 2.3
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   await tipp(m, zielgefaess(page, '2.3'));
   await expect(page.getByRole('button', { name: /^Loch \d+,/ })).toHaveCount(6);
   await tipp(m, sortenleiste(page, 'Lollo Rossa'));
@@ -111,10 +114,9 @@ test('UC5-AK1 6 Zieltöpfe in 2.3 mit 2 Sorten, Anzucht in A1, in höchstens 14 
   await tipp(m, loch(page, 6));
   // Zustand im Namen, nie nur Farbe
   await expect(page.getByRole('button', { name: /^Loch \d+, gewählt für / })).toHaveCount(6);
-  await tipp(m, knopf(page, 'Weiter'));
 
-  // Schritt 3: Speichern
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  // Speichern im selben Schritt, kein dritter Schritt
+  await expect(page.getByText(/Schritt 3 von/)).toHaveCount(0);
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 2 Sätze, \d+ Schwämme/)).toBeVisible();
   expect(m.beruehrungen).toBeLessThanOrEqual(14);
@@ -155,10 +157,11 @@ test('R6.1 Stationsvorschau und Warnung ohne Sperre, Speichern bleibt möglich',
   const m = await mitDaten(page, t, '/#/saeen?box=R-A1');
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
   await tipp(m, knopf(page, 'Weiter'));
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   await tipp(m, zielgefaess(page, '2.3'));
   await tipp(m, reihe(page, 1));
-  await tipp(m, knopf(page, 'Weiter'));
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  // Plan 323: die Stationsvorschau steht in Schritt 2
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await expect(
     page.getByText(/Station am 11\.1\.: frei \d+ von 32 \(5 cm\), \d+ von 8 \(8 cm\)/),
   ).toBeVisible();
@@ -174,9 +177,10 @@ test('UC5 Ziel später speichert ohne Reservierung', async ({ page }) => {
   const m = await mitDaten(page, regal(), '/#/saeen?box=R-A1');
   await sorteWaehlen(page, 'Salat', 'Eichblatt', (ziel) => tipp(m, ziel));
   await tipp(m, knopf(page, 'Weiter'));
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
-  await tipp(m, knopf(page, 'Ziel später'));
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  // Plan 323: kein Knopf «Ziel später»; ohne Zieltöpfe gilt «Ziel später», direkt «Säen speichern»
+  await expect(knopf(page, 'Ziel später')).toHaveCount(0);
+  await expect(page.getByText('Eichblatt · Kopf · Ziel später')).toBeVisible();
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible();
   await expect.poll(() => zeilenVon(m, 'pflanzung').length).toBeGreaterThan(0);
@@ -189,9 +193,9 @@ test('UC5 Rückgängig sendet Storno für alle Zeilen', async ({ page }) => {
   const m = await mitDaten(page, regal(), '/#/saeen?box=R-A1');
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
   await tipp(m, knopf(page, 'Weiter'));
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   await tipp(m, zielgefaess(page, '2.3'));
   await tipp(m, reihe(page, 1));
-  await tipp(m, knopf(page, 'Weiter'));
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible();
   await expect.poll(() => zeilenVon(m, 'reservierung').length).toBe(3); // Reihe 1 von D2 «3, 3» (#136)
@@ -206,16 +210,17 @@ test('UC5 Rückgängig sendet Storno für alle Zeilen', async ({ page }) => {
 
 test('UC5 Maske ohne Systemtastatur (kein input mit Tastatur)', async ({ page }) => {
   const m = await mitDaten(page, regal(), '/#/saeen?box=R-A1');
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await ohneTastatur(page);
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
   await tipp(m, knopf(page, 'Weiter'));
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await ohneTastatur(page);
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   await tipp(m, zielgefaess(page, '2.3'));
   await ohneTastatur(page);
   await tipp(m, reihe(page, 1));
-  await tipp(m, knopf(page, 'Weiter'));
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await ohneTastatur(page);
   // «Säen speichern» ohne Scrollen im Bild (fest unten, A16)
   const speichern = await knopf(page, 'Säen speichern').boundingBox();
@@ -224,7 +229,7 @@ test('UC5 Maske ohne Systemtastatur (kein input mit Tastatur)', async ({ page })
   expect(speichern?.height ?? 0).toBeGreaterThanOrEqual(68);
 });
 
-test('TO8 Säen ohne Netz: «nicht gespeichert», Schritt 3 mit Eingaben bleibt, erneut senden speichert genau einen Vorgang', async ({
+test('TO8 Säen ohne Netz: «nicht gespeichert», Schritt 2 von 2 mit Eingaben bleibt, erneut senden speichert genau einen Vorgang', async ({
   page,
   context,
 }) => {
@@ -244,16 +249,17 @@ test('TO8 Säen ohne Netz: «nicht gespeichert», Schritt 3 mit Eingaben bleibt,
 
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
   await tipp(m, knopf(page, 'Weiter'));
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   await tipp(m, zielgefaess(page, '2.3'));
   await tipp(m, reihe(page, 1));
-  await tipp(m, knopf(page, 'Weiter'));
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
 
   ohneNetz = true;
   await context.setOffline(true);
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByRole('alert').filter({ hasText: /nicht gespeichert/ })).toBeVisible();
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Loch \d+, gewählt für / })).toHaveCount(3);
   await expect(page.getByText(/Lollo Rossa/).first()).toBeVisible();
   await expect(knopf(page, 'Säen speichern')).toBeVisible();
   await expect(page.getByText(/Gespeichert: /)).toHaveCount(0);
@@ -303,19 +309,20 @@ test('UC5 Saatgut auf 360 × 640 zeigt den Link «Säen» im Bild, ohne waagrech
   await expect(page.getByRole('heading', { name: 'Säen', level: 1 })).toBeVisible();
 });
 
-// Issue #278, Plan 278: Schritt 3 zeigt je Satz mit Zieltopf den Stepper «Umsetzen am» (Baustein Stepper, Gruppe
-// «Umsetzen am», Knöpfe «Umsetzen am weniger» und «Umsetzen am mehr»), Wert «T.M.», Hinweis «Vorschlag T.M. ·
-// spätestens T.M.» (A5). Lollo Rossa (Fixture Salat ab 21, bis 28), Saat heute 7.1.: Vorschlag 28.1., letzter Tag 10.2.
+// Issue #278, Plan 278: der Stepper «Umsetzen am» (Baustein Stepper, Gruppe «Umsetzen am», Knöpfe «Umsetzen am
+// weniger» und «Umsetzen am mehr»), Wert «T.M.», Hinweis «Vorschlag T.M. · spätestens T.M.» (A5). Seit Plan 323 (A8,
+// Abweichung 4) steht er nur einmal, im offenen Teil «Ziel jetzt reservieren» für die aktive Sorte; die Satzkarte
+// nennt den Tag als Text. Lollo Rossa (Fixture Salat ab 21, bis 28), Saat heute 7.1.: Vorschlag 28.1., letzter Tag 10.2.
 test('UC5-AK21 Umsetzen am mit −/+ 68 dp, Vorschlag, Grenzen deaktiviert, Speichern sendet das Ereignis', async ({
   page,
 }) => {
   const m = await mitDaten(page, regal(), '/#/saeen?box=R-A1');
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
   await tipp(m, knopf(page, 'Weiter'));
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   await tipp(m, zielgefaess(page, '2.3'));
   await tipp(m, reihe(page, 1));
-  await tipp(m, knopf(page, 'Weiter'));
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
 
   const gruppe = page.getByRole('group', { name: 'Umsetzen am', exact: true });
   await expect(gruppe).toHaveCount(1);
@@ -345,6 +352,11 @@ test('UC5-AK21 Umsetzen am mit −/+ 68 dp, Vorschlag, Grenzen deaktiviert, Spei
   // zurück auf 29.1.
   for (let i = 0; i < 12; i += 1) await weniger.click();
   await expect(gruppe.getByText('29.1.', { exact: true })).toBeVisible();
+  // die Satzkarte nennt den gewählten Tag als Text (A8)
+  await expect(page.getByRole('region', { name: 'Lollo Rossa', exact: true })).toContainText(
+    'Umsetzen am 29.1.',
+  );
+  await expect(page.getByRole('button', { name: /^Loch \d+, gewählt für / })).toHaveCount(3);
 
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible();
@@ -369,10 +381,13 @@ test('UC5-AK21 ohne Tipp auf «Umsetzen am» kein Ereignis, Reservierung am Vors
   const m = await mitDaten(page, regal(), '/#/saeen?box=R-A1');
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
   await tipp(m, knopf(page, 'Weiter'));
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   await tipp(m, zielgefaess(page, '2.3'));
   await tipp(m, reihe(page, 1));
-  await tipp(m, knopf(page, 'Weiter'));
   await expect(page.getByRole('group', { name: 'Umsetzen am', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('region', { name: 'Lollo Rossa', exact: true })).toContainText(
+    'Umsetzen am 28.1.',
+  );
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible();
   await expect.poll(() => zeilenVon(m, 'reservierung').length).toBe(3);
@@ -381,7 +396,7 @@ test('UC5-AK21 ohne Tipp auf «Umsetzen am» kein Ereignis, Reservierung am Vors
     expect(r).toMatchObject({ umsetzen_vorgabe_am: '2027-01-28', umsetzen_geplant_am: '2027-01-28' });
 });
 
-// Plan 278 A10: «Umsetzen am» auch in Schritt 2 für die aktive Sorte; der Deckel rechnet am gewählten Tag. Lokal im
+// Plan 278 A10: «Umsetzen am» im Teil der Zielwahl für die aktive Sorte; der Deckel rechnet am gewählten Tag. Lokal im
 // Test: Vorgänger Eichblatt kopf (Satz 60, gesät 8.12.2026) steht auf 2.3 Loch 1; art_kulturform Salat kopf einmalig,
 // Ernte ab 33 Tagen nach dem Umsetzen (8.12. + 21 = 29.12., + 33 = 31.1.). Lollo Rossa, Saat 7.1.: am Vorschlag 28.1.
 // und bis 31.1. ist Loch 1 belegt, ab 1.2. frei als Nachfolge (einmalig: Ende vor dem Umsetztag, R11.2).
@@ -436,13 +451,14 @@ function mitVorgaengerIn23(): Teile {
   return t;
 }
 
-test('UC5-AK21 Schritt 2: Umsetzen am macht einen Nachfolge-Topf wählbar, Schritt 3 zeigt den Tag, Speichern sendet Ereignis und Reservierung', async ({
+test('UC5-AK21 Schritt 2: Umsetzen am macht einen Nachfolge-Topf wählbar, die Satzkarte zeigt den Tag, Speichern sendet Ereignis und Reservierung', async ({
   page,
 }) => {
   const m = await mitDaten(page, mitVorgaengerIn23(), '/#/saeen?box=R-A1');
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
   await tipp(m, knopf(page, 'Weiter'));
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   await tipp(m, zielgefaess(page, '2.3'));
 
   // Schritt 2: Stepper der aktiven Sorte am Vorschlag, Loch 1 belegt und nicht wählbar
@@ -470,13 +486,15 @@ test('UC5-AK21 Schritt 2: Umsetzen am macht einen Nachfolge-Topf wählbar, Schri
   await expect(
     page.getByRole('button', { name: 'Loch 1, gewählt für Lollo Rossa', exact: true }),
   ).toHaveCount(1);
-  await tipp(m, knopf(page, 'Weiter'));
 
-  // Schritt 3 zeigt denselben Tag
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  // Plan 323 (A8): kein dritter Schritt; der Stepper steht einmal, die Satzkarte nennt denselben Tag als Text
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   const gruppe3 = page.getByRole('group', { name: 'Umsetzen am', exact: true });
   await expect(gruppe3).toHaveCount(1);
   await expect(gruppe3.getByText('1.2.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Lollo Rossa', exact: true })).toContainText(
+    'Umsetzen am 1.2.',
+  );
 
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible();

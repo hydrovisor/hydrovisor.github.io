@@ -135,6 +135,21 @@ export interface WuerfelAnzeige {
   marke?: number;
   /** alle Marken am Würfel; mehr als eine nur bei doppelter Vergabe (Plan 319 A10) */
   marken?: number[];
+  /** beim Säen vorgemerkt, noch nicht gespeichert (Plan 323, BZ-AK3) */
+  neu?: boolean;
+}
+
+/** Raster mit den vorgemerkten Würfeln eines Säen-Vorgangs: freie Würfel werden «neu» mit Sorte (Plan 323) */
+export function wuerfelMitNeuen(
+  basis: WuerfelRaster,
+  neu: readonly { sorte: string; nummern: readonly number[] }[],
+): WuerfelAnzeige[] {
+  const an = new Map<number, string>();
+  for (const n of neu) for (const nr of n.nummern) if (!an.has(nr)) an.set(nr, n.sorte);
+  return basis.wuerfel.map((w) => {
+    const sorte = an.get(w.nr);
+    return sorte !== undefined && w.sorte === undefined ? { ...w, sorte, neu: true } : w;
+  });
 }
 
 export interface WuerfelRaster {

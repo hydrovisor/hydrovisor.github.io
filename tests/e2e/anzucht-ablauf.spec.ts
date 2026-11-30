@@ -24,7 +24,7 @@ import {
 } from '../fixtures/sichten.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
-import { sorteWaehlen } from './sortenwahl-hilfe.ts';
+import { sorteWaehlen, zielTeilOeffnen } from './sortenwahl-hilfe.ts';
 
 const SAEEN = new Date('2027-01-07T08:00:00Z');
 const KEIMEN = new Date('2027-01-11T08:00:00Z');
@@ -103,6 +103,8 @@ test('Anzucht-AK1 6 Zieltöpfe, 2 Sorten, 1 Schwamm ohne Keimling, 5 umgesetzt: 
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
   // Plan 205 A6: «Wählen und weiter» bei der letzten Sorte spart den Tipp auf «Weiter»
   await sorteWaehlen(page, 'Salat', 'Eichblatt', (ziel) => tipp(m, ziel), { weiter: true });
+  // Plan 323: Zielwahl hinter «Ziel jetzt reservieren» (ein Tipp), dafür kein «Weiter» vor dem Speichern
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   await tipp(m, zielgefaess(page, '2.3'));
   await tipp(m, sortenleiste(page, 'Lollo Rossa'));
   await tipp(m, reihe(page, 1));
@@ -110,7 +112,6 @@ test('Anzucht-AK1 6 Zieltöpfe, 2 Sorten, 1 Schwamm ohne Keimling, 5 umgesetzt: 
   await tipp(m, loch(page, 2));
   await tipp(m, loch(page, 4));
   await tipp(m, loch(page, 6));
-  await tipp(m, knopf(page, 'Weiter'));
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 2 Sätze, \d+ Schwämme/)).toBeVisible();
   await expect.poll(() => zeilenVon(m, 'reservierung').length).toBe(6);

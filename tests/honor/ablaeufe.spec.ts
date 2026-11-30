@@ -22,6 +22,7 @@ import {
   umsetzSichtenNachrechnen,
 } from '../fixtures/sichten.ts';
 import { UMSETZ_FAELLIG, UMSETZ_JETZT, umsetzTeile, verschiebTeile } from '../fixtures/umsetzen.ts';
+import { sorteWaehlen, zielTeilOeffnen } from '../e2e/sortenwahl-hilfe.ts';
 import { expect, test } from './vorfuehrung.ts';
 
 const knopf = (ort: Page | Locator, name: string) =>
@@ -72,10 +73,14 @@ test('03 Säen mit zwei Sorten im Malmodus (wie saeen.spec.ts)', async ({ page, 
   await expect(ueberschrift(page, 'Säen')).toBeVisible();
   await sim.zeige('Schritt 1: Sorten wählen');
   await sim.regeln('Säen Schritt 1');
-  await sim.tippe(page.getByRole('button', { name: /^Lollo Rossa/ }).first(), 'Lollo Rossa');
-  await sim.tippe(page.getByRole('button', { name: /^Eichblatt/ }).first(), 'Eichblatt');
-  await sim.tippe(knopf(page, 'Weiter'), 'Weiter');
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  // seit Plan 205 nach Gemüse, seit Plan 323 zwei Schritte (wie saeen.spec.ts UC5-AK1)
+  await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => sim.tippe(ziel, 'Sortenwahl Lollo Rossa'));
+  await sorteWaehlen(page, 'Salat', 'Eichblatt', (ziel) => sim.tippe(ziel, 'Sortenwahl Eichblatt'), {
+    weiter: true,
+  });
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await sim.regeln('Säen Schritt 2 (Box)');
+  await zielTeilOeffnen(page, (ziel) => sim.tippe(ziel, 'Ziel jetzt reservieren'));
   await sim.tippe(page.getByRole('button', { name: /^2\.3(?![.\d])/ }).first(), 'Zielgefäss 2.3');
   await sim.zeige('Malmodus: Sorte in der Leiste wählen, dann Reihen oder Löcher antippen');
   await sim.tippe(page.getByRole('button', { name: /^(?!Loch ).*Lollo Rossa/ }).first(), 'Lollo Rossa malen');
@@ -86,9 +91,6 @@ test('03 Säen mit zwei Sorten im Malmodus (wie saeen.spec.ts)', async ({ page, 
   await sim.tippe(loch(page, 4), 'Loch 4');
   await sim.tippe(loch(page, 6), 'Loch 6');
   await sim.regeln('Säen Schritt 2 (Deckel)');
-  await sim.tippe(knopf(page, 'Weiter'), 'Weiter');
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
-  await sim.regeln('Säen Schritt 3');
   await sim.tippe(knopf(page, 'Säen speichern'), 'Säen speichern');
   await expect(page.getByText(/Gespeichert: 2 Sätze/)).toBeVisible();
   await sim.zeige('Gespeichert, mit «Rückgängig machen»');
@@ -122,14 +124,13 @@ function duplizierRegal(): Teile {
   return t;
 }
 
-test('04 Satz duplizieren in drei Berührungen (wie saeen-duplizieren.spec.ts)', async ({ page, sim }) => {
+test('04 Satz duplizieren in zwei Berührungen (wie saeen-duplizieren.spec.ts)', async ({ page, sim }) => {
   await sim.start(duplizierRegal(), '/#/saeen', JETZT_W4);
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await sim.zeige('Schritt 1: Abschnitt «Satz duplizieren» unter den Sorten');
   await sim.tippe(knopf(page, 'Lollo Rossa vom 7.1. duplizieren'), 'Duplizieren (Lollo Rossa vom 7.1.)');
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await sim.regeln('Duplizieren Schritt 2');
-  await sim.tippe(knopf(page, 'Weiter'), 'Weiter');
   await sim.tippe(knopf(page, 'Säen speichern'), 'Säen speichern');
   await expect(page.getByText('Gespeichert: 1 Satz, 4 Schwämme')).toBeVisible();
   await sim.foto('Duplizieren gespeichert');

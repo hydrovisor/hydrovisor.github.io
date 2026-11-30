@@ -269,6 +269,8 @@ export function gemueseGruppen(
   sorten: readonly SorteWahl[],
   gewaehlt: readonly string[],
   passungen?: readonly { sorteId: string; rang: number; passung: { einstufung: Einstufung } }[],
+  /** Sorten, die in die Box des Einstiegs passen (Plan 323, BZ-AK5): ihre Gruppen kommen zuerst */
+  vorrang?: ReadonlySet<string>,
 ): GemueseGruppe[] {
   const gruppen = new Map<string, GemueseGruppe>();
   for (const s of sorten) {
@@ -284,13 +286,21 @@ export function gemueseGruppen(
     gruppen.set(s.artId, g);
   }
   const liste = [...gruppen.values()];
+  const vorn = (g: GemueseGruppe) =>
+    vorrang && vorrang.size > 0 && g.sorten.some((s) => vorrang.has(s.sorteId)) ? 0 : 1;
   if (passungen?.length)
     return liste.sort(
-      (a, b) => (a.rang ?? Infinity) - (b.rang ?? Infinity) || a.name.localeCompare(b.name, 'de'),
+      (a, b) =>
+        vorn(a) - vorn(b) ||
+        (a.rang ?? Infinity) - (b.rang ?? Infinity) ||
+        a.name.localeCompare(b.name, 'de'),
     );
   const letzte = sorten.find((s) => s.wieLetztesMal)?.artId;
   return liste.sort(
-    (a, b) => Number(b.artId === letzte) - Number(a.artId === letzte) || a.name.localeCompare(b.name, 'de'),
+    (a, b) =>
+      vorn(a) - vorn(b) ||
+      Number(b.artId === letzte) - Number(a.artId === letzte) ||
+      a.name.localeCompare(b.name, 'de'),
   );
 }
 
@@ -591,6 +601,38 @@ export function boxenAus(teile: Teile, anlageId: string): BoxWahl[] {
 
 const KEIMART_NAME: Record<string, string> = { licht: 'Lichtkeimer', dunkel: 'Dunkelkeimer' };
 
+/** Keimart passt zur Box (Konzept 5.8, Plan 323 A2): licht → Lichtbox, dunkel → Dunkelbox, sonst beide */
+export function boxPasst(keimart: string | undefined, typ: 'box_licht' | 'box_dunkel'): boolean {
+  if (keimart === 'dunkel') return typ === 'box_dunkel';
+  if (keimart === 'licht') return typ === 'box_licht';
+  return true;
+}
+
+export type SorteFuerBox = SorteWahl & { passtInBox: boolean; boxHinweis?: string };
+
+/**
+ * Sorten für den Einstieg aus einer Box (Plan 323, BZ-AK5): passende zuerst, dann unpassende, je in der Eingabefolge;
+ * keine fällt weg. Unpassende tragen «gehört in A3 oder A4» (passende Boxen der Anlage). Ohne Box unverändert.
+ */
+export function sortenFuerBox(
+  teile: Teile,
+  anlageId: string,
+  sorten: readonly SorteWahl[],
+  boxPlatzId: string | undefined,
+): SorteFuerBox[] {
+  const boxen = boxenAus(teile, anlageId);
+  const box = boxPlatzId ? boxen.find((b) => b.platzId === boxPlatzId) : undefined;
+  if (!box) return sorten.map((s) => ({ ...s, passtInBox: true }));
+  const mit = sorten.map((s): SorteFuerBox => {
+    if (boxPasst(s.keimart, box.typ)) return { ...s, passtInBox: true };
+    const passende = boxen.filter((b) => boxPasst(s.keimart, b.typ)).map((b) => b.kennung);
+    return passende.length > 0
+      ? { ...s, passtInBox: false, boxHinweis: `gehört in ${passende.join(' oder ')}` }
+      : { ...s, passtInBox: false };
+  });
+  return [...mit.filter((s) => s.passtInBox), ...mit.filter((s) => !s.passtInBox)];
+}
+
 /** Box nach Keimart (licht und indifferent → Lichtbox, dunkel → Dunkelbox); eine vorgewählte Box gilt mit Hinweis */
 export function boxFuer(
   teile: Teile,
@@ -611,9 +653,11 @@ export function boxFuer(
   const empfohlen = boxen.find((b) => b.typ === typ);
   const gewaehlt = vorgewaehlt ? boxen.find((b) => b.platzId === vorgewaehlt) : undefined;
   if (!gewaehlt) return empfohlen ?? boxen[0] ?? keine;
-  const passt = keimart === undefined || keimart === 'indifferent' || gewaehlt.typ === typ;
-  if (passt || !empfohlen) return gewaehlt;
-  return { ...gewaehlt, hinweis: `${KEIMART_NAME[keimart] ?? keimart}: Box ${empfohlen.kennung} empfohlen` };
+  if (boxPasst(keimart, gewaehlt.typ) || !empfohlen) return gewaehlt;
+  return {
+    ...gewaehlt,
+    hinweis: `${KEIMART_NAME[keimart ?? ''] ?? keimart ?? ''}: Box ${empfohlen.kennung} empfohlen`,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

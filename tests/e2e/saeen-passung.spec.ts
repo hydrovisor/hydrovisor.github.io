@@ -9,9 +9,11 @@
 // - Schritt 1 mit Zielgefäss: Sorten als Buttons, deren Name mit dem Sortennamen beginnt; im Button das Wort der Stufe
 //   («Empfohlen», «Möglich», «Nicht empfohlen») und die Gründe («nicht für Kratky»). Die Gruppe «Nicht empfohlen» ist
 //   eingeklappt; der Knopf «Nicht empfohlen (1) anzeigen» klappt sie auf. Danach wählt ein Tipp die Sorte, «Weiter»
-//   öffnet Schritt 2 ohne Dialog.
+//   öffnet Schritt 2 ohne Dialog. Seit Plan 323 (Entscheid 0042) hat Säen zwei Schritte; mit Ziel aus der Adresse ist
+//   der Teil «Ziel jetzt reservieren» in Schritt 2 offen, sonst öffnet ihn ein Tipp.
 // - Schritt 1 ohne Zielgefäss: keine Stufe, kein Aufklappknopf, alle Sorten sichtbar.
-// - Schritt 2: nach der Wahl des Zielgefässes je gewählte Sorte eine Zeile «<Sorte>: <Stufe> · <Grund> · …»; ein
+// - Schritt 2, Teil «Ziel jetzt reservieren»: nach der Wahl des Zielgefässes je gewählte Sorte eine Zeile «<Sorte>:
+//   <Stufe> · <Grund> · …»; ein
 //   Wechsel des Gefässes rechnet neu. Die Passung braucht kein Netz (alle Teile im Bündel).
 // - Gespeicherte pflanzung-Zeilen tragen einstufung, rang und gruende (Codes P1 bis P11).
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -21,7 +23,14 @@ import { saatWissen } from '../fixtures/saeen.ts';
 import { zeileAufnehmen } from '../fixtures/sichten.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
-import { gemueseKachel, sorteOeffnen, sortenZeile, sorteWaehlen } from './sortenwahl-hilfe.ts';
+import {
+  gemueseKachel,
+  sorteOeffnen,
+  sortenZeile,
+  sorteWaehlen,
+  zielReservieren,
+  zielTeilOeffnen,
+} from './sortenwahl-hilfe.ts';
 
 const JETZT = ZB_JETZT;
 const AUS_GEFAESS_33 = '/#/saeen?ziel=R-3.3&von=gefaess';
@@ -78,7 +87,7 @@ test('UC5-AK13 Setzen einer Nicht-empfohlen-Sorte braucht keine zusätzliche Ber
   page,
 }) => {
   const m = await mitDaten(page, regal(), AUS_GEFAESS_33);
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
 
   // Empfohlen offen, Nicht empfohlen eingeklappt (Plan 205: Kacheln je Gemüse; Tomate hat nur Ochsenherz)
   await expect(gemueseKachel(page, 'Salat')).toContainText('Empfohlen');
@@ -93,16 +102,17 @@ test('UC5-AK13 Setzen einer Nicht-empfohlen-Sorte braucht keine zusätzliche Ber
   await expect(page.locator('.hv-saeen-sortekopf')).toContainText('Nicht empfohlen');
   await expect(page.locator('.hv-saeen-sortekopf')).toContainText('nicht für Kratky');
   await tipp(m, knopf(page, 'Wählen und weiter'));
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   const mitTomate = m.beruehrungen;
   expect(mitTomate).toBe(3);
 
-  // Direktsaat in 3.3: Reihe 1, Weiter, Speichern
+  // Direktsaat in 3.3: der Teil «Ziel jetzt reservieren» ist mit dem Ziel aus der Adresse offen (Plan 323); Reihe 1,
+  // Speichern (ohne «Weiter»)
+  await expect(zielReservieren(page)).toHaveAttribute('aria-expanded', 'true');
   await tipp(m, reihe(page, 1));
-  await tipp(m, knopf(page, 'Weiter'));
-  await expect(page.getByText('Schritt 3 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible();
   await expect.poll(() => zeilenVon(m, 'pflanzung').length).toBeGreaterThan(0);
@@ -122,7 +132,7 @@ test('UC5-AK13 Setzen einer Nicht-empfohlen-Sorte braucht keine zusätzliche Ber
   await page.goto('/#/');
   await page.goto(AUS_GEFAESS_33);
   await page.reload();
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel), { weiter: true });
   expect(m.beruehrungen).toBe(3);
   expect(mitTomate - m.beruehrungen).toBeLessThanOrEqual(1);
@@ -136,9 +146,12 @@ test('UC5 Schritt 2: nach der Wahl des Zielgefässes steht je gewählte Sorte ei
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
   await sorteWaehlen(page, 'Tomate', 'Ochsenherz', (ziel) => tipp(m, ziel));
   await tipp(m, knopf(page, 'Weiter'));
-  await expect(page.getByText('Schritt 2 von 3')).toBeVisible();
-  // vor der Gefässwahl keine Einstufung
-  await expect(page.getByText(/^Ochsenherz: /)).toHaveCount(0);
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  // Plan 323: die Zielwahl mit den Passungszeilen steht im Teil «Ziel jetzt reservieren»
+  await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
+  // vor der Gefässwahl keine Einstufung (seit #323 steht Schritt 2 mit Hinweisen wie «Ochsenherz: Keine
+  // Saatempfehlung» auf demselben Bildschirm; geprüft wird nur die Zeile der Passung)
+  await expect(page.getByText(/^Ochsenherz: (Empfohlen|Möglich|Nicht empfohlen)/)).toHaveCount(0);
 
   // die Passung rechnet aus dem Bündel, ohne Netz
   await context.setOffline(true);
@@ -146,18 +159,18 @@ test('UC5 Schritt 2: nach der Wahl des Zielgefässes steht je gewählte Sorte ei
   await expect(page.getByText(/Ochsenherz: Nicht empfohlen · nicht für Kratky/)).toBeVisible();
   await expect(page.getByText(/Lollo Rossa: Empfohlen/)).toBeVisible();
 
-  // Wechsel des Gefässes rechnet neu: in 2.3 (DWC, Salat 1.0–1.4) fehlt die EC-Schnittmenge der Tomate
-  await tipp(m, zielgefaess(page, '2.3'));
-  await expect(
-    page.getByText(/Ochsenherz: Nicht empfohlen · EC: keine Schnittmenge mit 1\.0 bis 1\.4/),
-  ).toBeVisible();
+  // Wechsel des Gefässes rechnet neu. Seit #323 (BZ-AK4) ist 2.3 ohne freies Loch nicht wählbar; der Wechsel geht
+  // deshalb nach 1.1 (DWC): die Zeile der Tomate wird neu gerechnet, «nicht für Kratky» entfällt
+  await expect(zielgefaess(page, '2.3')).toBeDisabled();
+  await tipp(m, zielgefaess(page, '1.1'));
+  await expect(page.getByText(/^Ochsenherz: Nicht empfohlen · /)).toBeVisible();
   await expect(page.getByText(/nicht für Kratky/)).toHaveCount(0);
   await context.setOffline(false);
 });
 
 test('UC5 ohne Zielgefäss zeigt Schritt 1 keine Einstufung', async ({ page }) => {
   await mitDaten(page, regal(), '/#/saeen?box=R-A1');
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   // Plan 205: alle Gemüse als Kacheln, keine Stufe, nichts eingeklappt
   for (const name of ['Basilikum', 'Mangold', 'Rucola', 'Salat', 'Spinat', 'Tomate'])
     await expect(gemueseKachel(page, name)).toBeVisible();
@@ -172,7 +185,7 @@ test('UC5 ohne Zielgefäss zeigt Schritt 1 keine Einstufung', async ({ page }) =
 
 test('UC5 Status nie nur über Farbe: Badge trägt das Wort', async ({ page }) => {
   const m = await mitDaten(page, regal(), AUS_GEFAESS_33);
-  await expect(page.getByText('Schritt 1 von 3')).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   // Plan 205: jede Gemüse-Kachel trägt die beste Stufe ihrer Sorten als Wort
   for (const name of ['Basilikum', 'Mangold', 'Rucola', 'Salat', 'Spinat'])
     await expect(gemueseKachel(page, name)).toContainText(/Empfohlen/);
