@@ -28,6 +28,7 @@ import { ZEITZONE } from '../../domain/zeit.ts';
 import { Button } from '../bausteine/Button.tsx';
 import { Deckel } from '../bausteine/Deckel.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
+import { Stepper } from '../bausteine/Stepper.tsx';
 import { TextField } from '../bausteine/TextField.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
@@ -140,6 +141,9 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
     setDeckelId(undefined);
   };
   const [intervalle, setIntervalle] = useState<Intervalle>();
+  // Raster der Anzuchtbox (Issue #319, Entscheid 0041): Vorgabe 5 × 5 aus dem Vorschlag
+  const [reihenWahl, setReihen] = useState<number>();
+  const [plaetzeWahl, setPlaetze] = useState<number>();
   const [fehler, setFehler] = useState<Verstoss[]>([]);
   const [vorgang, setVorgang] = useState<{ schluessel: string; schritte: Vorgang }>();
   const [ergebnis, setErgebnis] = useState<Schreibergebnis>();
@@ -169,6 +173,8 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
   const iv = intervalle ?? vorschlag?.intervalle ?? INTERVALLE[art];
   const volumenText =
     volumen ?? (vorschlag?.betriebsvolumenL !== undefined ? String(vorschlag.betriebsvolumenL) : '');
+  const reihen = reihenWahl ?? vorschlag?.reihen ?? 5;
+  const plaetzeJeReihe = plaetzeWahl ?? vorschlag?.plaetzeJeReihe ?? 5;
   const bereich = bereiche.find((b) => b.id === bereichId);
   const gewaehlterDeckel = deckel.find((d) => d.id === deckelId);
 
@@ -184,7 +190,9 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
         kennung: vorschlag.kennung,
         typ: vorschlag.typ,
         position: vorschlag.position === 'hinten' ? 'hinten' : 'vorne',
-        platzzahl: vorschlag.platzzahl ?? 25,
+        platzzahl: reihen * plaetzeJeReihe,
+        reihen,
+        plaetzeJeReihe,
       };
     }
     if (!bereichId || pos === undefined || !modellId || !deckelId) return undefined;
@@ -386,7 +394,31 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
               {vorschlag?.kennung ? <p>Kennung {vorschlag.kennung}</p> : null}
             </>
           ) : vorschlag?.kennung ? (
-            <p>Kennung {vorschlag.kennung}</p>
+            <>
+              <p>Kennung {vorschlag.kennung}</p>
+              {rolle === 'anzuchtort' ? (
+                <>
+                  {/* Plan 319 A12: das Produkt bleibt bei höchstens 100 Würfeln */}
+                  <Stepper
+                    label="Reihen"
+                    wert={reihen}
+                    min={1}
+                    max={Math.min(20, Math.floor(100 / plaetzeJeReihe))}
+                    onWert={setReihen}
+                    hinweis="von links nach rechts"
+                  />
+                  <Stepper
+                    label="Plätze je Reihe"
+                    wert={plaetzeJeReihe}
+                    min={1}
+                    max={Math.min(20, Math.floor(100 / reihen))}
+                    onWert={setPlaetze}
+                    hinweis="von vorne nach hinten"
+                  />
+                  <p aria-live="polite">{`${String(reihen * plaetzeJeReihe)} Würfel`}</p>
+                </>
+              ) : null}
+            </>
           ) : (
             <Notice tone="warn" title={vorschlag?.hinweise[0] ?? 'Keine freie Kennung'} />
           )}
@@ -481,6 +513,8 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
                 <dd>{vorschlag?.typ === 'box_dunkel' ? 'Dunkelkeimer, schwarz' : 'Lichtkeimer, weiss'}</dd>
                 <dt>Position</dt>
                 <dd>{vorschlag?.position === 'hinten' ? 'hinten' : 'vorne'}</dd>
+                <dt>Würfel</dt>
+                <dd>{`${String(reihen)} Reihen × ${String(plaetzeJeReihe)} Plätze = ${String(reihen * plaetzeJeReihe)}`}</dd>
               </>
             ) : null}
             {rolle === 'gefaess' ? (

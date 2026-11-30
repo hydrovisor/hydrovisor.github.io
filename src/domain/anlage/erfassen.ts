@@ -1,5 +1,6 @@
 // Assistent «Gefäss erfassen» (UC3 Ablauf Erfassen, R9.3, Konzept 5.3, 5.4, 5.8; Plan 21): Vorschlag, Prüfung und
 // ein Vorgang für schreiben(). Rein: IDs und jetzt kommen von aussen, die Eingabe wird nicht verändert.
+import { rasterVon, type Raster } from '../anzucht/wuerfel.ts';
 import type { Schritt, Verstoss, Vorgang } from '../datenpfad/erfassung.ts';
 import type { Betriebsart } from './anlegen.ts';
 import {
@@ -84,6 +85,9 @@ export type ErfassenEingabe =
       typ: 'box_licht' | 'box_dunkel';
       position: 'vorne' | 'hinten';
       platzzahl: number;
+      /** Raster (Plan 319, Entscheid 0041): Reihen von links nach rechts, Plätze je Reihe von vorne nach hinten */
+      reihen?: number;
+      plaetzeJeReihe?: number;
     }
   | { rolle: 'messstelle'; anlageId: string };
 
@@ -96,6 +100,8 @@ export interface ErfassenVorschlag {
   betriebsvolumenL?: number;
   typ?: 'box_licht' | 'box_dunkel';
   platzzahl?: number;
+  reihen?: number;
+  plaetzeJeReihe?: number;
   bereichId?: string | null;
   toepfe: Topf[];
   hinweise: string[];
@@ -160,6 +166,9 @@ export function erfassenVorschlag(
       code: `${kuerzel}-${kennung}`,
       typ: BOX_TYP(kennung),
       position: BOX_POSITION(kennung),
+      // Vorgabe 5 × 5 (Entscheid 0041)
+      reihen: 5,
+      plaetzeJeReihe: 5,
       platzzahl: 25,
       bereichId,
       toepfe: [],
@@ -204,6 +213,13 @@ export function volumenPasst(
   return ml > 0 && ml * 1000 < modell.innen_l_mm * modell.innen_b_mm * modell.innen_h_mm;
 }
 
+/** Raster der Eingabe; ohne Rasterfelder aus der Platzzahl (rasterVon, Plan 319 A3) */
+function boxRaster(e: Extract<ErfassenEingabe, { rolle: 'anzuchtort' }>): Raster {
+  return e.reihen !== undefined && e.plaetzeJeReihe !== undefined
+    ? { reihen: e.reihen, plaetzeJeReihe: e.plaetzeJeReihe }
+    : rasterVon({ platzzahl: e.platzzahl });
+}
+
 function kennungVon(teile: Teile, e: ErfassenEingabe): string | undefined {
   if (e.rolle === 'messstelle') return 'W';
   if (e.rolle === 'anzuchtort') return e.kennung;
@@ -222,6 +238,14 @@ export function erfassenPruefen(teile: Teile, e: ErfassenEingabe): Verstoss[] {
   }
   if (belegt(teile, platzMit(teile, e.anlageId, kennung)))
     f.push({ feld: 'kennung', grund: `Kennung ${kennung} ist schon belegt.` });
+  if (e.rolle === 'anzuchtort') {
+    const r = boxRaster(e);
+    const ok = (n: number) => Number.isInteger(n) && n >= 1 && n <= 20;
+    if (!ok(r.reihen)) f.push({ feld: 'reihen', grund: 'Reihen 1 bis 20' });
+    if (!ok(r.plaetzeJeReihe)) f.push({ feld: 'plaetze_je_reihe', grund: 'Plätze je Reihe 1 bis 20' });
+    if (ok(r.reihen) && ok(r.plaetzeJeReihe) && r.reihen * r.plaetzeJeReihe > 100)
+      f.push({ feld: 'platzzahl', grund: 'Höchstens 100 Würfel je Box' });
+  }
   if (e.rolle !== 'gefaess') return f;
   const modell = gefaessmodell(teile, e.gefaessmodellId);
   if (!modell) f.push({ feld: 'betriebsvolumen', grund: 'Wähle eine Box.' });
@@ -342,7 +366,10 @@ export function erfassenVorgang(teile: Teile, e: ErfassenEingabe, ids: () => str
         neu('anzuchtort', ids(), {
           platz_id: platzId,
           typ: e.typ,
-          platzzahl: e.platzzahl,
+          // Plan 319: Platzzahl = Reihen × Plätze je Reihe (R6.1 ergänzt)
+          reihen: boxRaster(e).reihen,
+          plaetze_je_reihe: boxRaster(e).plaetzeJeReihe,
+          platzzahl: boxRaster(e).reihen * boxRaster(e).plaetzeJeReihe,
           position: e.position,
         }),
       );

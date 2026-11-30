@@ -16,8 +16,10 @@ import { kuerzlichBeendet } from '../../domain/phasen/ende.ts';
 import { pflanzungVonSatz } from '../../domain/phasen/fragen.ts';
 import { PROFILENDE, type Kulturform } from '../../domain/phasen/profil.ts';
 import { deckelReihen, lochArt, lochName, lochText } from '../../domain/pflanzung/topf.ts';
+import { wuerfelRaster } from '../../domain/anzucht/wuerfel.ts';
 import { Button } from '../bausteine/Button.tsx';
 import { Deckel } from '../bausteine/Deckel.tsx';
+import { Wuerfelraster } from '../bausteine/Wuerfelraster.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
 import { StatusBadge } from '../bausteine/StatusBadge.tsx';
 import { useBuendel } from '../buendel.tsx';
@@ -168,6 +170,7 @@ export function Gefaess({ code }: { code: string }) {
         </a>
       ) : null}
       {a.nebenknoepfe.length > 0 && buendel ? <Nebenknoepfe a={a} teile={buendel.teile} /> : null}
+      {a.rolle === 'anzuchtort' && buendel ? <BoxAnsicht a={a} teile={buendel.teile} /> : null}
       {/* Offene Aufgaben und Deckelgrafik dürfen scrollen; Kopf, Zustand und Hauptknopf bleiben oben (UC1-AK2) */}
       {buendel ? <OffeneAufgaben code={a.code} teile={buendel.teile} jetzt={zeitpunkt} /> : null}
       {a.deckel.length > 0 && buendel ? <DeckelAnsicht a={a} teile={buendel.teile} /> : null}
@@ -360,6 +363,33 @@ function phaseOffen(teile: Teile, satzId: string): boolean {
   ) as { phase: string } | undefined;
   if (!satz || !zustand) return false;
   return zustand.phase !== (PROFILENDE[satz.kulturform as Kulturform] ?? 'wachstum');
+}
+
+/** Würfelplätze einer Anzuchtbox (Issue #319, Entscheid 0041): Raster, Sorten je Marke, Pflanzungen ohne Würfelplatz */
+function BoxAnsicht({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
+  const platzId = ortAufloesen(a.code, teile as Record<string, readonly unknown[]>)?.platzId;
+  const r = useMemo(() => (platzId ? wuerfelRaster(teile, platzId) : undefined), [teile, platzId]);
+  if (!r) return null;
+  return (
+    <section className="hv-gefaess-deckel" aria-labelledby="wuerfel-titel">
+      <h2 id="wuerfel-titel" className="hv-gefaess-h2">
+        {`Würfelplätze · ${String(r.raster.reihen)} × ${String(r.raster.plaetzeJeReihe)}`}
+      </h2>
+      <Wuerfelraster kennung={a.kennung} raster={r.raster} wuerfel={r.wuerfel} />
+      {r.sorten.length > 0 || r.ohneWuerfel.length > 0 ? (
+        <ul className="hv-gefaess-pflanzen" aria-label="Sorten in der Box">
+          {r.sorten.map((s) => (
+            <li key={s.marke} className="hv-gefaess-zeile">{`S${String(s.marke)} ${s.sorte} · ${s.text}`}</li>
+          ))}
+          {r.ohneWuerfel.length > 0 ? (
+            <li className="hv-gefaess-zeile">
+              {`Ohne Würfelplatz: ${r.ohneWuerfel.map((o) => `${o.sorte} ${String(o.anzahl)}`).join(', ')}`}
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+    </section>
+  );
 }
 
 /** Deckel des Gefässes mit Töpfen (Plan 33): Tipp auf einen Topf zeigt «Topf 2.3.1 · Eichblatt» und «Verschieben» */

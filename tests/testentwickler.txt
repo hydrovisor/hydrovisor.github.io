@@ -385,3 +385,8 @@ tests/seed/welle1-ab-1-1.test.ts
 # W0 Runde 16 Prüfaufträge des Nüsslisalats, Wassertemperatur (#295)
 tests/unit/w0-runde16.test.ts
 tests/seed/w0-runde16.test.ts
+# Würfelplätze der Anzuchtboxen (#319)
+tests/unit/wuerfel.test.ts
+tests/unit/saeen-wuerfel.test.ts
+supabase/tests/database/24_wuerfelplatz.test.sql
+tests/e2e/wuerfelplatz.spec.ts

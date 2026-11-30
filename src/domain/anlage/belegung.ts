@@ -1,6 +1,8 @@
 // Belegung einer Anlage für die Übersicht «Anlagen» (Plan 216, Entscheid 0025): Ebenen von oben nach unten mit
 // belegten, reservierten und freien Töpfen je Gefäss, Anzuchtboxen mit Inhalt, Messstellen. Rein: liest nur Teile des
 // Bündels, keine Uhr (A7: Stand des Bündels, keine Prognose).
+import { pflanzungenInBox } from '../anzucht/kapazitaet.ts';
+import { rasterVon, type Raster } from '../anzucht/wuerfel.ts';
 import { deckelBelegung, sorteDesSatzes } from '../pflanzung/topf.ts';
 import {
   anzuchtortAm,
@@ -56,6 +58,8 @@ export interface BoxBelegung {
   typ: 'hell' | 'dunkel';
   belegt: number;
   platzzahl: number;
+  /** Reihen × Plätze je Reihe (Plan 319 A7) */
+  raster: Raster;
   sorten: SortenAnzahl[];
 }
 
@@ -153,18 +157,26 @@ export function anlagenBelegung(teile: Teile, anlageId: string): AnlagenBelegung
     .filter((p) => p.rolle === 'anzuchtort')
     .map((p): BoxBelegung => {
       const box = anzuchtortAm(teile, p.id);
-      const drin = aktiv.filter((z) => z.platz_id === null && satzOrt.get(z.satz_id) === p.id);
-      const platzzahl = Number((box as { platzzahl?: number | string } | undefined)?.platzzahl ?? 25);
+      // eine Definition «noch in der Box» für Kapazität, Anlagen und Würfelvergabe (Plan 319)
+      const drin = pflanzungenInBox(teile, p.id);
+      const zeile = box as {
+        platzzahl?: number | string;
+        reihen?: number | null;
+        plaetze_je_reihe?: number | null;
+      };
+      const zahl = Number(zeile?.platzzahl ?? 25);
+      const platzzahl = Number.isFinite(zahl) && zahl > 0 ? zahl : 25;
       const dunkel = box?.typ === 'box_dunkel';
       return {
         code: code(p),
         kennung: p.kennung,
         typ: dunkel ? 'dunkel' : 'hell',
         belegt: drin.length,
-        platzzahl: Number.isFinite(platzzahl) && platzzahl > 0 ? platzzahl : 25,
+        platzzahl,
+        raster: rasterVon({ reihen: zeile?.reihen, plaetze_je_reihe: zeile?.plaetze_je_reihe, platzzahl }),
         sorten: sortenZaehlen(
           teile,
-          drin.map((z) => z.satz_id),
+          drin.map((z) => z.satzId),
         ),
       };
     })
