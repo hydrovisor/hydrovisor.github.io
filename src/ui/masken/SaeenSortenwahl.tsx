@@ -14,6 +14,7 @@ import {
   type Spanne,
 } from '../../domain/pflanzung/saeen.ts';
 import { Button } from '../bausteine/Button.tsx';
+import { Notice } from '../bausteine/Notice.tsx';
 import { Faktenliste } from '../bausteine/Faktenliste.tsx';
 import { Kulturform, type KulturformHerkunft } from '../bausteine/Kulturform.tsx';
 import { HakenSymbol, PfeilSymbol, Sortenzeile } from '../bausteine/Sortenzeile.tsx';
@@ -117,6 +118,8 @@ export function SaeenSortenwahl({
   nichtOffen,
   setNichtOffen,
   weiter,
+  boxHinweis,
+  vorrang,
 }: {
   teile: Teile;
   /** Sorten in Anzeigereihenfolge (Passung oder «Wie letztes Mal» zuerst) */
@@ -135,6 +138,10 @@ export function SaeenSortenwahl({
   setNichtOffen: (offen: boolean) => void;
   /** zu Schritt 2 */
   weiter: () => void;
+  /** Plan 323: «gehört in A3 oder A4» für Sorten, deren Keimart nicht zur Box des Einstiegs passt */
+  boxHinweis?: (sorteId: string) => string | undefined;
+  /** Plan 323: Sorten, die in die Box des Einstiegs passen; ihre Gemüse kommen zuerst */
+  vorrang?: ReadonlySet<string>;
 }) {
   const details = useMemo(() => {
     const m = new Map<string, SorteDetail | undefined>();
@@ -151,6 +158,7 @@ export function SaeenSortenwahl({
       const st = stufe(s.sorteId);
       return st ? [{ sorteId: s.sorteId, rang: i, passung: { einstufung: st } }] : [];
     }),
+    vorrang,
   );
 
   // jede Ansicht beginnt oben (Regal: kein Suchen nach dem Anfang)
@@ -171,13 +179,14 @@ export function SaeenSortenwahl({
     if (gewaehlt.includes(s.sorteId)) return `gewählt · ${kfName(kulturformVon(s))}`;
     const d = details.get(s.sorteId);
     return [
+      // Plan 323 (BZ-AK2): Keimart als Wort zuerst, bei unpassender Box gleich der Hinweis
+      s.keimart ? (KEIMART[s.keimart]?.[0] ?? s.keimart) : 'Keimart offen',
+      boxHinweis?.(s.sorteId) ?? '',
       passungText(s.sorteId),
       s.wieLetztesMal ? `Wie letztes Mal: ${kfName(s.wieLetztesMal)}` : '',
       s.keimdauer.min !== undefined || s.keimdauer.typ !== undefined
         ? `keimt in ${bereich(s.keimdauer, 'Tagen') ?? ''}`
-        : s.keimart
-          ? (KEIMART[s.keimart]?.[0] ?? '')
-          : '',
+        : '',
       d?.vollstaendig === false ? 'Wissen unvollständig' : '',
     ]
       .filter(Boolean)
@@ -235,6 +244,12 @@ export function SaeenSortenwahl({
           <PfeilSymbol richtung="links" className="hv-btn-icon" />
           {zurueck}
         </Button>
+        {/* Plan 323 (BZ-AK2): Hinweis zur Box über dem Foto, damit er vor «Wählen» im Bild ist */}
+        {boxHinweis?.(s.sorteId) ? (
+          <div className="hv-saeen-sortekopf">
+            <Notice kompakt tone="warn" title={boxHinweis(s.sorteId) ?? ''} />
+          </div>
+        ) : null}
         <TuetenfotoAnzeige sorteId={s.sorteId} />
         <div className="hv-saeen-sortekopf">
           <p className="hv-saeen-sortegemuese">

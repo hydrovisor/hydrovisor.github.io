@@ -7,3 +7,4 @@ Eine Zeile, die einen Abschnitt zeigt oder einklappt, wenn er gerade nicht im We
 - Die Zeile steht in der Überschrift des Abschnitts (`h2`), der Inhalt folgt direkt darunter; eingeklappt ist er nicht im Dokument.
 - Props: `titel`, `offen`, `onWechsel(offen)`. Ob der Abschnitt am Anfang offen ist, entscheidet die Maske.
 - Nicht für Navigation (dafür die Navigationsliste) und nicht für einzelne Zeilen einer Checklist (dort `erledigteZusammenfassen`).
+- Beispiel Säen (Plan 323, Entscheid 0042): «Ziel jetzt reservieren» ist am Anfang zu, offen bei einem Ziel aus der Adresse oder einem Duplikat mit Zieltöpfen; der Titel nennt gewählte Töpfe.

@@ -88,7 +88,12 @@ export function Sortenzeile({
         </span>
         {zusatz ? (
           <span className="hv-sortenzeile-zusatz">
-            {gewaehlt ? <HakenSymbol /> : null} {zusatz}
+            {gewaehlt ? (
+              <>
+                <HakenSymbol />{' '}
+              </>
+            ) : null}
+            {zusatz}
           </span>
         ) : null}
       </span>

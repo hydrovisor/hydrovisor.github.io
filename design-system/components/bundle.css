@@ -314,13 +314,14 @@ button.hv-tile { cursor: pointer; touch-action: manipulation; }
 /* Marke Service-Öffnung an der Vorderkante: Text, nicht nur Form */
 .hv-deckel-service { align-self: flex-start; padding: 0 var(--space-2); border: 2px dashed var(--line-control); border-radius: var(--radius-sm); font-size: var(--text-caption-size); color: var(--ink-muted); }
 /* Würfelraster (Issue #319, Wuerfelraster.md): Anzuchtbox als Anzeige; Reihe 1 links, Platz 1 vorne (unten) */
-.hv-wuerfelraster { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-lg); background: var(--surface-sunken); border: 1px solid var(--line); width: max-content; max-width: none; }
+.hv-wuerfelraster { display: grid; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-lg); background: var(--surface-sunken); border: 1px solid var(--line); width: max-content; max-width: none; }
 .hv-wuerfelraster-kopf { text-align: center; font-size: var(--text-caption-size); font-weight: 700; color: var(--ink-muted); }
 .hv-wuerfelraster-kante { grid-column: 1 / -1; margin: 0; text-align: center; font-size: var(--text-caption-size); color: var(--ink-muted); }
 .hv-wuerfel { box-sizing: border-box; width: var(--size-loch); height: var(--size-loch); border-radius: var(--radius-sm); border: 2px solid var(--line-control); background: var(--surface-raised); color: var(--ink);
   font-size: var(--text-caption-size); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .hv-wuerfel-belegt { background: var(--brand-soft); border: 3px solid var(--brand); color: var(--brand); }
 .hv-wuerfel-marke { font-weight: 400; }
+.hv-wuerfel-neu { background: var(--surface); border: 3px dashed var(--brand); color: var(--brand); }
 /* Vorschau (Entscheid 0021): kleines Lochbild in Wahllisten, nur Anzeige; Löcher als Ringe, Grösse nach Topfdurchmesser */
 .hv-deckel-vorschau { flex: none; display: block; }
 .hv-deckel-vorschau-flaeche { fill: var(--surface-sunken); stroke: var(--line-control); stroke-width: 1; }
