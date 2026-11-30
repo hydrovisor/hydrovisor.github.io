@@ -237,8 +237,9 @@ test('TF1-AK5 ohne Foto «Noch kein Tütenfoto»', async ({ page }) => {
   await expect(platzhalter).toBeVisible();
   await expect(platzhalter).toContainText('Noch kein Tütenfoto');
   await expect(bildVorne(page)).toHaveCount(0);
-  // ohne Zeile tuetenfoto wird nichts signiert
-  expect(s.anfragen).toEqual([]);
+  // ohne Zeile tuetenfoto wird für Eichblatt nichts signiert; seit #321 signiert die Sortenliste von Salat nur das
+  // Tütenbild von Lollo Rossa
+  expect(s.anfragen.filter((a) => a.pfad !== FOTO_LOLLO.pfad)).toEqual([]);
 });
 
 test('TF1-AK5 ohne Verbindung «Foto nur mit Verbindung»', async ({ page }) => {

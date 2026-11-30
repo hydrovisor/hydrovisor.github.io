@@ -766,9 +766,19 @@ html:has(.hv-rahmen-leiste .hv-heute-fuss):not(:has(.hv-block)) {
 
 .hv-saeen-box {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+}
+
+/* #321: Box und Würfel je eine Zeile; reicht die Breite nicht, rückt «Box wechseln» unter den Text */
+.hv-saeen-boxtext {
+  flex: 1 1 12rem;
+}
+
+.hv-saeen-boxtext > p {
+  margin: 0;
 }
 
 /* Säen: Zeile «Satz duplizieren» (Plan 25), Knopf behält seine Breite und bricht auf 360 dp unter den Text */

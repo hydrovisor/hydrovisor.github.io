@@ -20,6 +20,8 @@ import { HakenSymbol, PfeilSymbol, Sortenzeile } from '../bausteine/Sortenzeile.
 import { Stufe } from '../bausteine/Stufe.tsx';
 import { GemueseKachel } from '../bausteine/Tile.tsx';
 import { TuetenfotoAnzeige } from '../TuetenfotoAnzeige.tsx';
+import { tuetenbildPfad } from '../../domain/sorten/saatgut.ts';
+import { useTuetenbild } from '../tuetenbildLink.ts';
 
 export type SortenAnsicht =
   | { typ: 'gemuese' }
@@ -89,6 +91,15 @@ function gemeinsam(sorten: readonly SorteWahl[]): string | undefined {
       .join(' · ');
   const texte = new Set(sorten.map(text));
   return texte.size === 1 ? [...texte][0] : undefined;
+}
+
+/** Sortenzeile mit Tütenbild über den signierten Link (#321), sonst Kamerasymbol */
+function SortenzeileMitBild({
+  pfad,
+  ...rest
+}: { pfad: string | undefined } & Omit<Parameters<typeof Sortenzeile>[0], 'bild' | 'onBildFehler'>) {
+  const { bild, fehler } = useTuetenbild(pfad);
+  return <Sortenzeile {...rest} bild={bild} onBildFehler={fehler} />;
 }
 
 export function SaeenSortenwahl({
@@ -346,8 +357,9 @@ export function SaeenSortenwahl({
         </div>
         <div className="hv-saeen-liste" role="group" aria-label={`Sorten ${name}`}>
           {liste.map((s) => (
-            <Sortenzeile
+            <SortenzeileMitBild
               key={s.sorteId}
+              pfad={tuetenbildPfad(teile ?? {}, s.sorteId)}
               titel={s.name}
               zusatz={zusatzVon(s)}
               gewaehlt={gewaehlt.includes(s.sorteId)}

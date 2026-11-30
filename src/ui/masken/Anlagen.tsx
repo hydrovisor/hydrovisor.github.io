@@ -75,6 +75,26 @@ function AnlageKarte({ anlage, teile }: { anlage: AnlageZeile; teile: Teile }) {
       }
     >
       <p className="hv-anlagen-summe">{`Töpfe: ${topfText(b)}`}</p>
+      {/* #321: Anzucht zuoberst, Tim arbeitet meist von der Anzucht aus */}
+      {b.boxen.length > 0
+        ? gruppe(
+            'Anzuchtboxen',
+            undefined,
+            b.boxen.map((x) => {
+              const zusatz = sortenText(x.sorten);
+              return (
+                <li key={x.code}>
+                  <Belegungszeile
+                    kennung={x.kennung}
+                    zeile={boxZeile(x)}
+                    href={hashZu({ name: 'gefaess', code: x.code })}
+                    {...(zusatz ? { zusatz } : {})}
+                  />
+                </li>
+              );
+            }),
+          )
+        : null}
       {b.ebenen.map((e) =>
         gruppe(
           e.titel,
@@ -96,25 +116,6 @@ function AnlageKarte({ anlage, teile }: { anlage: AnlageZeile; teile: Teile }) {
           }),
         ),
       )}
-      {b.boxen.length > 0
-        ? gruppe(
-            'Anzuchtboxen',
-            undefined,
-            b.boxen.map((x) => {
-              const zusatz = sortenText(x.sorten);
-              return (
-                <li key={x.code}>
-                  <Belegungszeile
-                    kennung={x.kennung}
-                    zeile={boxZeile(x)}
-                    href={hashZu({ name: 'gefaess', code: x.code })}
-                    {...(zusatz ? { zusatz } : {})}
-                  />
-                </li>
-              );
-            }),
-          )
-        : null}
       {b.messstellen.length > 0
         ? gruppe(
             'Messstelle',

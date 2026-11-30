@@ -37,8 +37,13 @@ function ordnen(a: SaatgutZeile, b: SaatgutZeile): number {
   return vergleich(a.artName, b.artName) || vergleich(a.name, b.name);
 }
 
+/** Pfad des Tütenbilds einer Sorte: Vorderseite, sonst Rückseite (Liste «Saatgut», Säen Schritt 1; #321) */
+export function tuetenbildPfad(t: Teile, sorteId: string): string | undefined {
+  const aktuell = aktuelleTuetenfotos((t['tuetenfoto'] ?? []) as TuetenfotoZeile[], sorteId);
+  return aktuell.vorne?.pfad ?? aktuell.hinten?.pfad;
+}
+
 export function saatgutListe(t: Teile, jetzt?: Date): SaatgutZeile[] {
-  const fotos = (t['tuetenfoto'] ?? []) as TuetenfotoZeile[];
   const artVon = new Map(
     ((t['sorte'] ?? []) as Record<string, unknown>[])
       .filter((s) => s['gueltig_bis'] === null || s['gueltig_bis'] === undefined)
@@ -46,8 +51,8 @@ export function saatgutListe(t: Teile, jetzt?: Date): SaatgutZeile[] {
   );
   return sortenListe(t)
     .map((s): SaatgutZeile => {
-      const aktuell = aktuelleTuetenfotos(fotos, s.sorteId);
-      const fotoPfad = aktuell.vorne?.pfad ?? aktuell.hinten?.pfad;
+      // Prüfer #322 Befund 2: eine Regel für das Tütenbild
+      const fotoPfad = tuetenbildPfad(t, s.sorteId);
       const aufgebraucht = !vorratAus(t, s.sorteId, jetzt ?? OHNE_GRENZE).vorraetig;
       return {
         sorteId: s.sorteId,
