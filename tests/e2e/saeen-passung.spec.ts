@@ -159,11 +159,11 @@ test('UC5 Schritt 2: nach der Wahl des Zielgefässes steht je gewählte Sorte ei
   await expect(page.getByText(/Ochsenherz: Nicht empfohlen · nicht für Kratky/)).toBeVisible();
   await expect(page.getByText(/Lollo Rossa: Empfohlen/)).toBeVisible();
 
-  // Wechsel des Gefässes rechnet neu: in 2.3 (DWC, Salat 1.0–1.4) fehlt die EC-Schnittmenge der Tomate
-  await tipp(m, zielgefaess(page, '2.3'));
-  await expect(
-    page.getByText(/Ochsenherz: Nicht empfohlen · EC: keine Schnittmenge mit 1\.0 bis 1\.4/),
-  ).toBeVisible();
+  // Wechsel des Gefässes rechnet neu. Seit #323 (BZ-AK4) ist 2.3 ohne freies Loch nicht wählbar; der Wechsel geht
+  // deshalb nach 1.1 (DWC): die Zeile der Tomate wird neu gerechnet, «nicht für Kratky» entfällt
+  await expect(zielgefaess(page, '2.3')).toBeDisabled();
+  await tipp(m, zielgefaess(page, '1.1'));
+  await expect(page.getByText(/^Ochsenherz: Nicht empfohlen · /)).toBeVisible();
   await expect(page.getByText(/nicht für Kratky/)).toHaveCount(0);
   await context.setOffline(false);
 });
