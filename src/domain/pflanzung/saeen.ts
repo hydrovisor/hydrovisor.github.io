@@ -11,6 +11,7 @@ import {
   type Teile,
 } from '../anlage/teile.ts';
 import { keimdauerTyp, stationsVorschau, type GeplanterSatz } from '../anzucht/kapazitaet.ts';
+import { belegteWuerfel, rasterVon, wuerfelText, wuerfelVergeben, type Raster } from '../anzucht/wuerfel.ts';
 import type { Schritt, Verstoss, Vorgang } from '../datenpfad/erfassung.ts';
 import { keimrate, keimrateArt, saatmenge, type Empfehlung, type Keimrate } from '../saatmenge/saatmenge.ts';
 import { kalendertag, tagKurz, tagPlus, tageZwischen, versatz, type Zeitzone } from '../zeit.ts';
@@ -554,6 +555,8 @@ export interface BoxWahl {
   kennung: string;
   typ: 'box_licht' | 'box_dunkel';
   platzzahl: number;
+  /** Reihen × Plätze je Reihe (Plan 319, Entscheid 0041) */
+  raster: Raster;
   hinweis?: string;
 }
 
@@ -561,6 +564,8 @@ interface AnzuchtortVoll {
   platz_id: string;
   typ: 'box_licht' | 'box_dunkel';
   platzzahl?: number;
+  reihen?: number | null;
+  plaetze_je_reihe?: number | null;
   position?: string | null;
   storniert_am: string | null;
 }
@@ -580,6 +585,7 @@ export function boxenAus(teile: Teile, anlageId: string): BoxWahl[] {
       kennung: p.kennung,
       typ: a.typ,
       platzzahl: Number(a.platzzahl ?? 25),
+      raster: rasterVon(a),
     }));
 }
 
@@ -598,6 +604,7 @@ export function boxFuer(
     kennung: '',
     typ: 'box_licht',
     platzzahl: 0,
+    raster: { reihen: 0, plaetzeJeReihe: 0 },
     hinweis: 'Keine Anzuchtbox erfasst',
   };
   const typ = keimart === 'dunkel' ? 'box_dunkel' : 'box_licht';
@@ -660,6 +667,10 @@ export interface SatzVorschlag {
   /** Einstufung im Zielgefäss am Umsetzdatum (R3.2, R3.4; Plan 36) und Rang in der Gesamtliste */
   passung?: Passung;
   rang?: number;
+  /** Würfelplätze in der Box (R6.4, Plan 319), je Schwamm in Reihenfolge; kürzer bei voller Box; Direktsaat ohne */
+  wuerfel?: number[];
+  /** «1.1 bis 1.4» (Plan 319 A4) */
+  wuerfelText?: string;
 }
 
 /** jüngste nicht stornierte Packung der Sorte (A6) */
@@ -834,6 +845,19 @@ function passungVon(
 const stationsgrenze = (teile: Teile) =>
   zeilen<{ stationsgrenze_ab?: string | null }>(teile, 'einstellung')[0]?.stationsgrenze_ab ?? '9999-12-31';
 
+/** Würfel je Box in Eingabefolge vergeben, jeder Satz gegen die belegten und die schon vergebenen (R6.4, Plan 319) */
+function mitWuerfeln(teile: Teile, saetze: SatzVorschlag[]): SatzVorschlag[] {
+  const jeBox = new Map<string, Set<number>>();
+  return saetze.map((s) => {
+    if (s.direktsaat || !s.box?.platzId) return s;
+    const belegt = jeBox.get(s.box.platzId) ?? new Set(belegteWuerfel(teile, s.box.platzId).keys());
+    jeBox.set(s.box.platzId, belegt);
+    const wuerfel = wuerfelVergeben(s.box.raster, belegt, s.schwaemme);
+    for (const n of wuerfel) belegt.add(n);
+    return wuerfel.length > 0 ? { ...s, wuerfel, wuerfelText: wuerfelText(wuerfel, s.box.raster) } : s;
+  });
+}
+
 /** Vorschlag je Satz (R12), Stationsvorschau und Warnungen (R6.1) und Hinweise, alles ohne Sperre */
 export function saatVorschlag(
   teile: Teile,
@@ -841,9 +865,12 @@ export function saatVorschlag(
   jetzt: Date,
   zeitzone: Zeitzone,
 ): { saetze: SatzVorschlag[]; vorschau: ReturnType<typeof stationsVorschau>; hinweise: string[] } {
-  const saetze = eingabe.saetze
-    .map((s) => satzVorschlag(teile, eingabe, s, jetzt, zeitzone))
-    .filter((s): s is SatzVorschlag => !!s);
+  const saetze = mitWuerfeln(
+    teile,
+    eingabe.saetze
+      .map((s) => satzVorschlag(teile, eingabe, s, jetzt, zeitzone))
+      .filter((s): s is SatzVorschlag => !!s),
+  );
   const hinweise = new Set<string>();
   // R1.6, A15: Termine vor heute liegen auf heute
   if (eingabe.saatdatum < kalendertag(jetzt, zeitzone))
@@ -1039,19 +1066,22 @@ export function saatVorgang(
         }),
       );
     const pflanzungen = Array.from({ length: s.schwaemme }, () => ids());
-    for (const id of pflanzungen)
+    pflanzungen.forEach((id, k) =>
       schritte.push(
         neu('pflanzung', id, {
           satz_id: satzId,
           pflanzvorgang_id: pflanzvorgangId,
           gilt_ab: giltAb,
+          // R6.4, Plan 319: Würfelplatz in der Box als Startplatz; ohne freien Würfel und bei Direktsaat leer
+          ...(s.direktsaat ? {} : { wuerfel_nr: s.wuerfel?.[k] ?? null }),
           // R3.4: Einstufung, Rang und Gründe nur mit Zielgefäss und Zieltöpfen darin (Runde 1 Befund 1: ein Satz
           // «Ziel später» kommt nicht in dieses Gefäss und zählt nicht als Wahl gegen die Empfehlung, EK4)
           ...(s.passung && s.rang !== undefined && e.zieltopfIds.length > 0
             ? { einstufung: s.passung.einstufung, rang: s.rang, gruende: s.passung.gruende }
             : {}),
         }),
-      );
+      ),
+    );
     e.zieltopfIds.forEach((topf, k) => {
       schritte.push(
         neu('reservierung', ids(), {
@@ -1065,6 +1095,30 @@ export function saatVorgang(
     });
   });
   return schritte;
+}
+
+/** Bestätigung je Satz mit Box: «<Sorte> · <Box> · <Würfel>» aus dem geschriebenen Vorgang (WP-AK7, Plan 319) */
+export function saatWuerfelZeilen(teile: Teile, vorgang: Vorgang): string[] {
+  const neue = vorgang.filter((x): x is Extract<Schritt, { art: 'neu' }> => x.art === 'neu');
+  const zeilenText: string[] = [];
+  for (const satz of neue.filter((x) => x.tabelle === 'satz')) {
+    const boxId = satz.felder['anzuchtort_platz_id'];
+    if (typeof boxId !== 'string') continue;
+    const nummern = neue
+      .filter((x) => x.tabelle === 'pflanzung' && x.felder['satz_id'] === satz.felder['id'])
+      .map((x) => x.felder['wuerfel_nr'])
+      .filter((n): n is number => typeof n === 'number');
+    if (nummern.length === 0) continue;
+    const sorte =
+      zeilen<{ sorte_id: string; name: string; gueltig_bis?: string | null }>(teile, 'sorte').find(
+        (z) => z.sorte_id === satz.felder['sorte_id'] && (z.gueltig_bis ?? null) === null,
+      )?.name ?? 'Sorte';
+    const kennung =
+      zeilen<{ id: string; kennung: string }>(teile, 'platz').find((p) => p.id === boxId)?.kennung ?? '';
+    const box = anzuchtortAm(teile, boxId) as AnzuchtortVoll | undefined;
+    zeilenText.push(`${sorte} · ${kennung} · ${wuerfelText(nummern, rasterVon(box ?? {}))}`);
+  }
+  return zeilenText;
 }
 
 /** Rückgängig (U4): Storno aller Zeilen in umgekehrter Reihenfolge, Grund rueckgaengig */

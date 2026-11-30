@@ -22,6 +22,8 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Prüfstatus | `gefaess_status`, `v_gefaess_status` | `Pruefstatus` |
 | Füllzustand | `v_fuellzustand.fuellzustand` (`leer`, `loesung`) | `Fuellzustand` |
 | Anzuchtort (Anzuchtbox) | `anzuchtort` | `Anzuchtort` |
+| Raster der Anzuchtbox (Reihen, Plätze je Reihe) | `anzuchtort.reihen`, `anzuchtort.plaetze_je_reihe` | `Raster`, `rasterVon()`, Baustein `Wuerfelraster` |
+| Würfelplatz («Reihe.Platz») | `pflanzung.wuerfel_nr` | `wuerfelplatz()`, `wuerfelNr()`, `wuerfelVergeben()`, `belegteWuerfel()`, `pflanzungenInBox()`, `wuerfelRaster()`, `wuerfelText()`, `saatWuerfelZeilen()` |
 | Messstelle W | `platz` mit Rolle `messstelle`, Kennung `W` | `Messstelle` |
 | Netztopf, Heimplatz | `netztopf`, `heim_platz_id`, `heim_loch_nr` | `Netztopf`, `heimplatz` |
 | Messgerät, Messunsicherheit | `messgeraet`, `u_ec`, `u_ph` | `Messgeraet`, `uEc`, `uPh` |

@@ -12,9 +12,9 @@
     {"tabelle":"ereignis","ref":"X-s6-umsetzen-2","felder":{"typ":"umsetzen","pflanzung_id":"@X-s6-n2","netztopf_id":"@X-topf-3.1.2","platz_id":"@X-3.1","daten":{"von_platz_id":"@X-3.1","von_loch_nr":null,"nach_platz_id":"@X-3.1","nach_loch_nr":2},"gilt_ab":"jetzt-12d 18:35"}},
     {"tabelle":"ereignis","ref":"X-s6-nuessli-anzucht","felder":{"typ":"phase_antwort","satz_id":"@X-s6-nuessli","daten":{"phase":"anzucht","antwort":"ja","erwartet_am":"heute-9"},"gilt_ab":"jetzt-9d 08:00"}},
     {"tabelle":"satz","ref":"X-s6-spinat","felder":{"sorte_id":"?sorte_schluessel.sorte_key=sorte-spinat-butterfly","kulturform":"babyleaf","anzuchtort_platz_id":"@X-A1","anzahl_schwaemme":2,"samen_je_schwamm":1,"saatdatum":"heute-9","gilt_ab":"jetzt-9d 19:00"}},
-    {"tabelle":"pflanzung","ref":"X-s6-s1","felder":{"satz_id":"@X-s6-spinat","gilt_ab":"jetzt-9d 19:00"}},
+    {"tabelle":"pflanzung","ref":"X-s6-s1","felder":{"wuerfel_nr":11,"satz_id":"@X-s6-spinat","gilt_ab":"jetzt-9d 19:00"}},
     {"tabelle":"reservierung","ref":"X-s6-rs1","felder":{"pflanzung_id":"@X-s6-s1","netztopf_id":"@X-topf-3.1.1","umsetzen_vorgabe_am":"heute","umsetzen_geplant_am":"heute+2","gilt_ab":"jetzt-9d 19:00"}},
-    {"tabelle":"pflanzung","ref":"X-s6-s2","felder":{"satz_id":"@X-s6-spinat","gilt_ab":"jetzt-9d 19:00"}},
+    {"tabelle":"pflanzung","ref":"X-s6-s2","felder":{"wuerfel_nr":12,"satz_id":"@X-s6-spinat","gilt_ab":"jetzt-9d 19:00"}},
     {"tabelle":"reservierung","ref":"X-s6-rs2","felder":{"pflanzung_id":"@X-s6-s2","netztopf_id":"@X-topf-3.1.2","umsetzen_vorgabe_am":"heute","umsetzen_geplant_am":"heute+2","gilt_ab":"jetzt-9d 19:00"}}
   ]
 }

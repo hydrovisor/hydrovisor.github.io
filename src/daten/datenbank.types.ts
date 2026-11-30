@@ -85,14 +85,14 @@ isOneToOne: false
                   ]
                 },"anzuchtort": {
                   Row: {
-                    "app_version": string,"client_id": string | null,"erfasst_am": string,"id": string,"platz_id": string,"platzzahl": number,"position": Database["public"]['Enums']["position_vh"],"storniert_am": string | null,"typ": Database["public"]['Enums']["anzuchtort_typ"]
+                    "app_version": string,"client_id": string | null,"erfasst_am": string,"id": string,"plaetze_je_reihe": number | null,"platz_id": string,"platzzahl": number,"position": Database["public"]['Enums']["position_vh"],"reihen": number | null,"storniert_am": string | null,"typ": Database["public"]['Enums']["anzuchtort_typ"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "app_version": string,"client_id"?: string | null,"erfasst_am"?: string,"id"?: string,"platz_id": string,"platzzahl"?: number,"position": Database["public"]['Enums']["position_vh"],"storniert_am"?: string | null,"typ": Database["public"]['Enums']["anzuchtort_typ"]
+                    "app_version": string,"client_id"?: string | null,"erfasst_am"?: string,"id"?: string,"plaetze_je_reihe"?: number | null,"platz_id": string,"platzzahl"?: number,"position": Database["public"]['Enums']["position_vh"],"reihen"?: number | null,"storniert_am"?: string | null,"typ": Database["public"]['Enums']["anzuchtort_typ"]
                   }
                   Update: {
-                    "app_version"?: string,"client_id"?: string | null,"erfasst_am"?: string,"id"?: string,"platz_id"?: string,"platzzahl"?: number,"position"?: Database["public"]['Enums']["position_vh"],"storniert_am"?: string | null,"typ"?: Database["public"]['Enums']["anzuchtort_typ"]
+                    "app_version"?: string,"client_id"?: string | null,"erfasst_am"?: string,"id"?: string,"plaetze_je_reihe"?: number | null,"platz_id"?: string,"platzzahl"?: number,"position"?: Database["public"]['Enums']["position_vh"],"reihen"?: number | null,"storniert_am"?: string | null,"typ"?: Database["public"]['Enums']["anzuchtort_typ"]
                   }
                   Relationships: [
                     {
@@ -1043,14 +1043,14 @@ isOneToOne: false
                   ]
                 },"pflanzung": {
                   Row: {
-                    "app_version": string,"client_id": string,"client_zeit": string | null,"einstufung": Database["public"]['Enums']["einstufung"] | null,"erfasst_am": string,"ersetzt_id": string | null,"gilt_ab": string,"gruende": (string)[],"id": string,"nacherfasst": boolean | null,"pflanzvorgang_id": string | null,"rang": number | null,"satz_id": string,"storniert_am": string | null,"storno_grund": Database["public"]['Enums']["storno_grund"] | null
+                    "app_version": string,"client_id": string,"client_zeit": string | null,"einstufung": Database["public"]['Enums']["einstufung"] | null,"erfasst_am": string,"ersetzt_id": string | null,"gilt_ab": string,"gruende": (string)[],"id": string,"nacherfasst": boolean | null,"pflanzvorgang_id": string | null,"rang": number | null,"satz_id": string,"storniert_am": string | null,"storno_grund": Database["public"]['Enums']["storno_grund"] | null,"wuerfel_nr": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "app_version": string,"client_id": string,"client_zeit"?: string | null,"einstufung"?: Database["public"]['Enums']["einstufung"] | null,"erfasst_am"?: string,"ersetzt_id"?: string | null,"gilt_ab": string,"gruende"?: (string)[],"id"?: string,"nacherfasst"?: never,"pflanzvorgang_id"?: string | null,"rang"?: number | null,"satz_id": string,"storniert_am"?: string | null,"storno_grund"?: Database["public"]['Enums']["storno_grund"] | null
+                    "app_version": string,"client_id": string,"client_zeit"?: string | null,"einstufung"?: Database["public"]['Enums']["einstufung"] | null,"erfasst_am"?: string,"ersetzt_id"?: string | null,"gilt_ab": string,"gruende"?: (string)[],"id"?: string,"nacherfasst"?: never,"pflanzvorgang_id"?: string | null,"rang"?: number | null,"satz_id": string,"storniert_am"?: string | null,"storno_grund"?: Database["public"]['Enums']["storno_grund"] | null,"wuerfel_nr"?: number | null
                   }
                   Update: {
-                    "app_version"?: string,"client_id"?: string,"client_zeit"?: string | null,"einstufung"?: Database["public"]['Enums']["einstufung"] | null,"erfasst_am"?: string,"ersetzt_id"?: string | null,"gilt_ab"?: string,"gruende"?: (string)[],"id"?: string,"nacherfasst"?: never,"pflanzvorgang_id"?: string | null,"rang"?: number | null,"satz_id"?: string,"storniert_am"?: string | null,"storno_grund"?: Database["public"]['Enums']["storno_grund"] | null
+                    "app_version"?: string,"client_id"?: string,"client_zeit"?: string | null,"einstufung"?: Database["public"]['Enums']["einstufung"] | null,"erfasst_am"?: string,"ersetzt_id"?: string | null,"gilt_ab"?: string,"gruende"?: (string)[],"id"?: string,"nacherfasst"?: never,"pflanzvorgang_id"?: string | null,"rang"?: number | null,"satz_id"?: string,"storniert_am"?: string | null,"storno_grund"?: Database["public"]['Enums']["storno_grund"] | null,"wuerfel_nr"?: number | null
                   }
                   Relationships: [
                     {

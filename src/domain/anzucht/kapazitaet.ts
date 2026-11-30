@@ -336,6 +336,24 @@ export function stationsVorschau(
   return { zeilen: vorschau, warnungen };
 }
 
+/**
+ * Pflanzungen noch in der Box (R6.1, R6.4): aktive Pflanzungen ohne Ort aus nicht stornierten Sätzen dieser Box.
+ * Eine Definition für Kapazität, Anlagen-Belegung und Würfelvergabe (Plan 319).
+ */
+export function pflanzungenInBox(
+  teile: Teile,
+  boxPlatzId: string,
+): { pflanzungId: string; satzId: string }[] {
+  const saetze = new Set(
+    zeilen<SatzZeile>(teile, 'satz')
+      .filter((s) => s.storniert_am === null && s.anzuchtort_platz_id === boxPlatzId)
+      .map((s) => s.id),
+  );
+  return zeilen<ZustandZeile>(teile, 'v_pflanzung_zustand')
+    .filter((z) => z.status === 'aktiv' && z.platz_id === null && saetze.has(z.satz_id))
+    .map((z) => ({ pflanzungId: z.pflanzung_id, satzId: z.satz_id }));
+}
+
 /** Würfel einer Box: aktive Pflanzungen ihrer Sätze ohne Stationsplatz plus neue Schwämme (A12) */
 export function boxBelegung(
   teile: Teile,
@@ -345,15 +363,10 @@ export function boxBelegung(
   const box = zeilen<AnzuchtortZeile>(teile, 'anzuchtort').find(
     (a) => a.platz_id === boxPlatzId && a.storniert_am === null,
   );
-  const saetze = new Set(
-    zeilen<SatzZeile>(teile, 'satz')
-      .filter((s) => s.storniert_am === null && s.anzuchtort_platz_id === boxPlatzId)
-      .map((s) => s.id),
-  );
-  const inBox = zeilen<ZustandZeile>(teile, 'v_pflanzung_zustand').filter(
-    (z) => z.status === 'aktiv' && z.platz_id === null && saetze.has(z.satz_id),
-  ).length;
-  return { belegt: inBox + neu, platzzahl: Number(box?.platzzahl ?? 25) };
+  return {
+    belegt: pflanzungenInBox(teile, boxPlatzId).length + neu,
+    platzzahl: Number(box?.platzzahl ?? 25),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

@@ -45,7 +45,9 @@ function gefaessZeile(g: GefaessBelegung): string {
 }
 
 function boxZeile(b: BoxBelegung): string {
-  return `Anzucht ${b.typ} · ${b.belegt > 0 ? `${String(b.belegt)} von ${String(b.platzzahl)}` : 'leer'}`;
+  // Plan 319 A7: Raster vor der Belegung
+  const raster = `${String(b.raster.reihen)} × ${String(b.raster.plaetzeJeReihe)}`;
+  return `Anzucht ${b.typ} · ${raster} · ${b.belegt > 0 ? `${String(b.belegt)} von ${String(b.platzzahl)}` : 'leer'}`;
 }
 
 function AnlageKarte({ anlage, teile }: { anlage: AnlageZeile; teile: Teile }) {

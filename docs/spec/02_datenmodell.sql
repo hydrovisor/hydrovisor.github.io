@@ -296,12 +296,20 @@ create table public.anzuchtort (
   platz_id uuid not null unique references public.platz (id) on delete cascade,
   typ public.anzuchtort_typ not null,
   platzzahl smallint not null default 25 check (platzzahl between 1 and 100),
+  reihen smallint default 5 check (reihen between 1 and 20),
+  plaetze_je_reihe smallint default 5 check (plaetze_je_reihe between 1 and 20),
   position public.position_vh not null,
   erfasst_am timestamptz not null default now(),
   app_version text not null,
-  storniert_am timestamptz
+  storniert_am timestamptz,
+  constraint anzuchtort_raster_platzzahl check (reihen is null or plaetze_je_reihe is null or reihen * plaetze_je_reihe = platzzahl)
 );
-comment on table public.anzuchtort is 'Anzuchtboxen A1 bis A4 (5.8): A1, A2 Lichtkeimer; A3, A4 Dunkelkeimer; je 25 Würfel; ohne Lösung.';
+comment on table public.anzuchtort is
+  'Anzuchtboxen A1 bis A4 (5.8): A1, A2 Lichtkeimer; A3, A4 Dunkelkeimer; Raster Reihen × Plätze je Reihe, Vorgabe 5 × 5 = 25 Würfel, platzzahl = reihen × plaetze_je_reihe (Entscheid 0041); ohne Lösung.';
+comment on column public.anzuchtort.reihen is
+  'Reihen des Würfelrasters, von links nach rechts gezählt (je Reihe ein Kärtchen), 1 bis 20, Vorgabe 5 (Entscheid 0041). Leer: Rückfall der Domäne, Platzzahl 25 → 5 × 5, sonst 1 Reihe (Plan 319 A3).';
+comment on column public.anzuchtort.plaetze_je_reihe is
+  'Plätze je Reihe des Würfelrasters, von vorne nach hinten gezählt, 1 bis 20, Vorgabe 5 (Entscheid 0041). Würfelplatz «Reihe.Platz», 1.1 vorne links.';
 
 create table public.netztopf (
   id uuid primary key default gen_random_uuid(),
@@ -780,10 +788,13 @@ create table public.pflanzung (
   app_version text not null,
   storniert_am timestamptz,
   storno_grund public.storno_grund,
-  ersetzt_id uuid references public.pflanzung (id) on delete set null
+  ersetzt_id uuid references public.pflanzung (id) on delete set null,
+  wuerfel_nr smallint check (wuerfel_nr between 1 and 100)
 );
 comment on table public.pflanzung is
   'Ein Schwamm vom Säen bis zum Endzustand (R8.1). Einstufung, Rang und Gründe-Codes aus R3.2 beim Setzen (leer bis I2-4). Netztopf, Platz, Phase und Status sind v_pflanzung_zustand.';
+comment on column public.pflanzung.wuerfel_nr is
+  'Würfelplatz beim Säen in eine Anzuchtbox (R6.4, Entscheid 0041): Nummer 1 bis 100, Reihe = (nr − 1) div plaetze_je_reihe + 1, Platz = (nr − 1) mod plaetze_je_reihe + 1, Anzeige «Reihe.Platz». Startplatz, kein Zustand (8.1 Regel 2). Leer bei Direktsaat, voller Box und Altbestand. Kein Schutz gegen doppelte Würfel in der Datenbank (Plan 319 A10).';
 
 create table public.reservierung (
   id uuid primary key default gen_random_uuid(),

@@ -19,6 +19,7 @@ import {
   saatEingabePruefen,
   saatRueckgaengig,
   saatVorgang,
+  saatWuerfelZeilen,
   saatVorschlag,
   sortenAuswahl,
   umsetzFensterSorte,
@@ -253,6 +254,14 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
       <main className="hv-seite hv-saeen" data-density="regal">
         {kopf}
         <p className="hv-saeen-bestaetigung">{fertig.zurueck ? 'Rückgängig gemacht' : fertig.text}</p>
+        {/* Plan 319: Würfelplätze je Satz, damit die Kärtchen beschriftet werden können (WP-AK7) */}
+        {fertig.zurueck
+          ? null
+          : saatWuerfelZeilen(teile, fertig.vorgang).map((z) => (
+              <p key={z} className="hv-saeen-bestaetigung">
+                {z}
+              </p>
+            ))}
         {fehler.length > 0 ? <Notice kompakt tone="danger" title={fehler.join(' · ')} /> : null}
         {fertig.zurueck ? null : (
           <Button variant="secondary" block disabled={sendet} onClick={() => void zuruecknehmen()}>
@@ -925,7 +934,11 @@ function SatzKarte({
         <p>Direktsaat in {zielKennung}</p>
       ) : (
         <div className="hv-saeen-box">
-          <p>{s.box ? `Box ${s.box.kennung} · ${BOXTYP[s.box.typ]}` : 'Keine Anzuchtbox'}</p>
+          <p>
+            {s.box
+              ? `Box ${s.box.kennung} · ${BOXTYP[s.box.typ]}${s.wuerfelText ? ` · ${s.wuerfelText}` : ''}`
+              : 'Keine Anzuchtbox'}
+          </p>
           {boxListe.length > 1 && !boxOffen && !gesperrt ? (
             <Button variant="ghost" size="compact" onClick={() => setBoxOffen(true)}>
               Box wechseln
