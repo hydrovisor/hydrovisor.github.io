@@ -934,11 +934,11 @@ function SatzKarte({
         <p>Direktsaat in {zielKennung}</p>
       ) : (
         <div className="hv-saeen-box">
-          <p>
-            {s.box
-              ? `Box ${s.box.kennung} · ${BOXTYP[s.box.typ]}${s.wuerfelText ? ` · ${s.wuerfelText}` : ''}`
-              : 'Keine Anzuchtbox'}
-          </p>
+          <div className="hv-saeen-boxtext">
+            <p>{s.box ? `Box ${s.box.kennung} · ${BOXTYP[s.box.typ] ?? ''}` : 'Keine Anzuchtbox'}</p>
+            {/* #321: Würfel in eigener Zeile, damit die Boxzeile neben «Box wechseln» nicht umbricht */}
+            {s.box && s.wuerfelText ? <p>{`Würfel ${s.wuerfelText}`}</p> : null}
+          </div>
           {boxListe.length > 1 && !boxOffen && !gesperrt ? (
             <Button variant="ghost" size="compact" onClick={() => setBoxOffen(true)}>
               Box wechseln
