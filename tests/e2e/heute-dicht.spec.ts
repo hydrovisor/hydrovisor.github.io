@@ -28,6 +28,13 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ernteSichtenNachrechnen, ernteTeile, um as ernteUm } from '../fixtures/ernte.ts';
 import { KEIM_JETZT, KEIM_SATZ, KEIM_SATZ_2, KEIM_SATZ_3, keimTeile } from '../fixtures/keimung.ts';
+import {
+  buendelTeile,
+  GLEICH_JETZT,
+  GLEICH_TITEL,
+  gleicheSaetzeTeile,
+  phasenNachrechnen,
+} from '../fixtures/phasen.ts';
 import { platzId, regalTeile, vereinen, weitereAnlage, type Teile } from '../fixtures/regal.ts';
 import { JETZT as RUNDGANG_JETZT, rundgangTeile } from '../fixtures/rundgang.ts';
 import {
@@ -331,6 +338,234 @@ test('UH-AK1 «Ernte möglich · Lollo Rossa» ist eine Zeile: Link links mit de
   expect(z?.height ?? Infinity, 'eine Zeile').toBeLessThan(t.height + 40);
   // «Kultur beenden oder verlängern?» bleibt mit beiden Tasten (R1.7), falls im Datenstand fällig
   await ohneWaagrechtesScrollen(page);
+});
+
+test('UH-AK1 Erntezeile: sichtbar nur die Sorte, «Ernte möglich · » versteckt im Namen, der Ort ungekürzt unter dem Link', async ({
+  page,
+}) => {
+  await heute(page, ernteTeile(), ERNTE_JETZT, (t) => {
+    ernteSichtenNachrechnen(t);
+    return t;
+  });
+  const zeile = page
+    .getByRole('list', { name: 'Ernte und Kulturende', exact: true })
+    .getByRole('listitem')
+    .filter({ hasText: 'Lollo Rossa' });
+  await expect(zeile).toHaveCount(1);
+  const link = zeile.getByRole('link', { name: 'Ernte möglich · Lollo Rossa', exact: true });
+  await expect(link).toBeVisible();
+  // zugänglicher Name und textContent ganz, sichtbar nur die Sorte
+  await expect(link).toHaveText('Ernte möglich · Lollo Rossa');
+  await expect(link.locator('.hv-visually-hidden')).toHaveText('Ernte möglich ·');
+  // der versteckte Teil nimmt keinen Platz ein (visually-hidden), sichtbar bleibt die Sorte
+  const versteckt = await link
+    .locator('.hv-visually-hidden')
+    .evaluate((e) => ({ breite: e.getBoundingClientRect().width, hoehe: e.getBoundingClientRect().height }));
+  expect(versteckt.breite * versteckt.hoehe, '«Ernte möglich · » nicht sichtbar').toBeLessThanOrEqual(1);
+
+  const befund = await zeile.evaluate((li) => {
+    const link = li.querySelector('a');
+    const ort = li.querySelector('.hv-ernte-ort');
+    if (!link || !ort) return undefined;
+    // der Link ist 68 dp hoch, der Ort liegt in seinem unteren Polster: Lage gegen die sichtbare Textzeile der Sorte
+    const sorte = [...link.childNodes].filter(
+      (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim(),
+    );
+    const bereich = document.createRange();
+    const letzte = sorte[sorte.length - 1];
+    if (letzte) bereich.selectNodeContents(letzte);
+    const l = letzte ? bereich.getBoundingClientRect() : link.getBoundingClientRect();
+    const o = ort.getBoundingClientRect();
+    const s = getComputedStyle(ort);
+    return {
+      text: (ort.textContent ?? '').trim(),
+      sichtbar: (ort as HTMLElement).innerText.trim(),
+      darunter: o.top >= l.bottom - 1,
+      breit: o.width > 0 && o.height > 0,
+      ueberlauf: ort.scrollWidth > ort.clientWidth,
+      ellipse: s.textOverflow === 'ellipsis' && ort.scrollWidth > ort.clientWidth,
+    };
+  });
+  expect(befund, 'Link und .hv-ernte-ort in der Zeile').toBeDefined();
+  if (!befund) return;
+  expect(befund.text, 'Ort genannt').not.toBe('');
+  expect(befund.breit, 'Ort sichtbar').toBe(true);
+  expect(befund.sichtbar, 'Ort ganz sichtbar').toBe(befund.text);
+  expect(befund.darunter, 'Ort unter dem Sortennamen').toBe(true);
+  expect(befund.ueberlauf, `«${befund.text}» ohne Überlauf`).toBe(false);
+  expect(befund.ellipse, `«${befund.text}» nicht gekürzt`).toBe(false);
+  expect(befund.text, 'ohne Auslassungspunkte').not.toMatch(/…$|\.\.\.$/);
+  await ohneWaagrechtesScrollen(page);
+});
+
+test('UH-AK1 Kurzprüfung: die Fragen stehen ungekürzt in der Zeile', async ({ page }) => {
+  await heute(page, rundgangTeile(), RUNDGANG_JETZT, nachRundgang);
+  const zeile = zeileIn(page, 'R-1.1', 'Kurzprüfung');
+  await expect(zeile).toHaveCount(1);
+  const unter = zeile.locator('.hv-aufgabe-unter.hv-aufgabe-unter-ganz');
+  await expect(unter).toHaveCount(1);
+  await expect(unter).toBeVisible();
+  await expect(unter).toContainText('Pumpe sprudelt?');
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  const befund = await unter.evaluate((e) => {
+    const s = getComputedStyle(e);
+    return {
+      text: (e.textContent ?? '').trim(),
+      sichtbar: (e as HTMLElement).innerText.trim(),
+      waagrecht: e.scrollWidth > e.clientWidth,
+      senkrecht: e.scrollHeight > e.clientHeight + 1,
+      ellipse: s.textOverflow === 'ellipsis',
+      klemme: s.webkitLineClamp !== 'none' && s.webkitLineClamp !== '',
+      nowrap: s.whiteSpace === 'nowrap' || s.whiteSpace === 'pre',
+    };
+  });
+  // mehrere Fragen, mit « · » getrennt, sonst prüft der Test nichts
+  expect(befund.text.split(' · ').length, 'Fragen der Kurzprüfung').toBeGreaterThanOrEqual(2);
+  expect(befund.sichtbar, 'ganzer Text sichtbar').toBe(befund.text);
+  expect(befund.waagrecht, 'ohne waagrechten Überlauf').toBe(false);
+  expect(befund.senkrecht, 'ohne abgeschnittene Zeile').toBe(false);
+  expect(befund.klemme, 'ohne Zeilenklemme').toBe(false);
+  // Umbruch statt Ellipse
+  expect(befund.nowrap, 'darf umbrechen').toBe(false);
+  expect(befund.ellipse && befund.waagrecht, 'nicht mit Ellipse gekürzt').toBe(false);
+  // die Haupttaste bleibt einzeilig, die Zeile ohne waagrechtes Scrollen
+  zeilenPruefen(await zeilenBefund(zeile), 'Kurzprüfung');
+  await ohneWaagrechtesScrollen(page);
+});
+
+/** Lage der Phasenkarte: Titel, Frage (bzw. Taste «Einzeln beantworten»), «Alle Ja», Antworten */
+async function phasenLage(karte: Locator) {
+  return karte.evaluate((sec) => {
+    const box = (e: Element | null) => {
+      if (!e) return undefined;
+      const r = e.getBoundingClientRect();
+      return { oben: r.top, unten: r.bottom, links: r.left, rechts: r.right, breite: r.width };
+    };
+    const alleJa = [...sec.querySelectorAll('button')].find(
+      (b) => (b.textContent ?? '').trim() === 'Alle Ja',
+    );
+    const frage = sec.querySelector('.hv-phasen-frage');
+    const taste = frage?.closest('button.hv-aufgabe-mehr') ?? null;
+    const innen = sec.getBoundingClientRect();
+    const s = getComputedStyle(sec);
+    return {
+      karte: {
+        links: innen.left + parseFloat(s.paddingLeft) + parseFloat(s.borderLeftWidth),
+        rechts: innen.right - parseFloat(s.paddingRight) - parseFloat(s.borderRightWidth),
+      },
+      titel: box(sec.querySelector('h3.hv-card-title')?.closest('.hv-card-head') ?? null),
+      titelGekuerzt: (() => {
+        const h = sec.querySelector('h3.hv-card-title');
+        return h ? h.scrollWidth > h.clientWidth : true;
+      })(),
+      frage: box(taste ?? frage),
+      frageText: (frage?.textContent ?? '').trim(),
+      alleJa: box(alleJa ?? null),
+      segmente: [...sec.querySelectorAll('[role="group"] button')].map((b) => box(b)),
+    };
+  });
+}
+
+test('UH-AK1 Phasenkarte: Frage und «Alle Ja» in einer Zeile, Antworten sichtbar, «Einzeln beantworten» ist die Frage als Taste', async ({
+  page,
+}) => {
+  const m = await heute(page, gleicheSaetzeTeile(), GLEICH_JETZT, phasenNachrechnen);
+  const karte = page.locator('main section.hv-card.hv-phasen-karte').filter({
+    has: page.getByRole('heading', { name: GLEICH_TITEL, exact: true }),
+  });
+  await expect(karte).toHaveCount(1);
+  const titel = karte.locator('h3.hv-card-title');
+  await expect(titel).toHaveText(GLEICH_TITEL);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+
+  // die Frage ist die Taste «Einzeln beantworten» (eine Gruppe hat 5 Sätze); keine zweite Taste dieses Namens
+  const einzeln = karte.getByRole('button', { name: 'Einzeln beantworten', exact: true });
+  await expect(einzeln).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Einzeln beantworten', exact: true })).toHaveCount(1);
+  await expect(einzeln).toHaveClass(/hv-aufgabe-mehr/);
+  await expect(einzeln).toHaveAttribute('aria-expanded', 'false');
+  const frage = einzeln.locator('.hv-phasen-frage');
+  await expect(frage).toHaveCount(1);
+  await expect(frage).toBeVisible();
+  const frageId = await frage.getAttribute('id');
+  expect(frageId, 'id der Frage').toBeTruthy();
+  await expect(einzeln).toHaveAttribute('aria-describedby', frageId ?? '');
+  await expect(einzeln).toHaveAccessibleDescription(((await frage.textContent()) ?? '').trim());
+
+  const lage = await phasenLage(karte);
+  const { titel: t, frage: f, alleJa: a } = lage;
+  if (!t || !f || !a) throw new Error(`Titel, Frage oder «Alle Ja» fehlt: ${JSON.stringify(lage)}`);
+  expect(lage.frageText, 'Frage mit Text').not.toBe('');
+  expect(lage.titelGekuerzt, 'Titel ohne Überlauf').toBe(false);
+  // Titel über die ganze Breite der Karte, darunter die Zeile mit Frage und «Alle Ja»
+  expect(t.breite, 'Titel über die ganze Breite').toBeGreaterThanOrEqual(
+    lage.karte.rechts - lage.karte.links - 1,
+  );
+  expect(f.oben, 'Frage unter dem Titel').toBeGreaterThanOrEqual(t.unten - 1);
+  expect(a.oben, '«Alle Ja» unter dem Titel').toBeGreaterThanOrEqual(t.unten - 1);
+  // eine Zeile: Frage links, «Alle Ja» rechts, gleiche senkrechte Lage
+  expect(f.rechts, 'Frage links von «Alle Ja»').toBeLessThanOrEqual(a.links + 0.5);
+  const fMitte = (f.oben + f.unten) / 2;
+  expect(fMitte, 'Frage auf der Höhe von «Alle Ja» (oben)').toBeGreaterThanOrEqual(a.oben);
+  expect(fMitte, 'Frage auf der Höhe von «Alle Ja» (unten)').toBeLessThanOrEqual(a.unten);
+  expect(a.rechts, '«Alle Ja» im Bild').toBeLessThanOrEqual(360);
+  // keine Fusszeile: alle Antworten stehen unter der Zeile mit «Alle Ja»
+  expect(lage.segmente.length, 'Antworten je Sorte').toBeGreaterThanOrEqual(6);
+  for (const s of lage.segmente)
+    expect(s?.oben ?? 0, 'Antwort unter «Alle Ja»').toBeGreaterThanOrEqual(a.unten - 1);
+
+  // UC6-AK6: die Antworten je Sorte sind ohne weiteren Tipp sichtbar
+  for (const name of ['Lollo Rossa · Keimung → Anzucht', 'Eichblatt · Keimung → Anzucht']) {
+    const gruppe = karte.getByRole('group', { name, exact: true });
+    for (const antwort of ['Ja', 'Noch nicht', 'Problem'])
+      await expect(
+        gruppe.getByRole('button', { name: antwort, exact: true }),
+        `${name}: ${antwort}`,
+      ).toBeVisible();
+  }
+  expect(m.tipper, 'kein Tipp zum Zeigen der Antworten').toBe(0);
+
+  // die Frage als Taste klappt die Sätze auf
+  await tipp(m, einzeln);
+  await expect(einzeln).toHaveAttribute('aria-expanded', 'true');
+  await expect(karte.getByRole('group', { name: /^Lollo Rossa \d+ · Keimung → Anzucht$/ })).toHaveCount(5);
+  await ohneWaagrechtesScrollen(page);
+});
+
+test('UH-AK1 Phasenkarte mit je einem Satz: Frage als Text ohne Taste «Einzeln beantworten», «Alle Ja» in derselben Zeile', async ({
+  page,
+}) => {
+  const jetzt = new Date('2027-01-23T08:00:00Z');
+  await heute(page, buendelTeile(jetzt, { ohneSpaete: true }), jetzt, phasenNachrechnen);
+  const karte = page.locator('main section.hv-card.hv-phasen-karte').filter({
+    has: page.getByRole('heading', { name: 'Salat · 4.4 · gesät 7.1.', exact: true }),
+  });
+  await expect(karte).toHaveCount(1);
+  await expect(karte.getByRole('button', { name: 'Einzeln beantworten', exact: true })).toHaveCount(0);
+  await expect(karte.locator('button.hv-aufgabe-mehr')).toHaveCount(0);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  const lage = await phasenLage(karte);
+  const { titel: t, frage: f, alleJa: a } = lage;
+  if (!t || !f || !a) throw new Error(`Titel, Frage oder «Alle Ja» fehlt: ${JSON.stringify(lage)}`);
+  expect(t.breite, 'Titel über die ganze Breite').toBeGreaterThanOrEqual(
+    lage.karte.rechts - lage.karte.links - 1,
+  );
+  expect(f.oben, 'Frage unter dem Titel').toBeGreaterThanOrEqual(t.unten - 1);
+  expect(f.rechts, 'Frage links von «Alle Ja»').toBeLessThanOrEqual(a.links + 0.5);
+  const fMitte = (f.oben + f.unten) / 2;
+  expect(fMitte, 'Frage auf der Höhe von «Alle Ja» (oben)').toBeGreaterThanOrEqual(a.oben);
+  expect(fMitte, 'Frage auf der Höhe von «Alle Ja» (unten)').toBeLessThanOrEqual(a.unten);
+  expect(lage.segmente.length, 'Antworten je Sorte').toBeGreaterThanOrEqual(6);
+  for (const s of lage.segmente)
+    expect(s?.oben ?? 0, 'Antwort unter «Alle Ja»').toBeGreaterThanOrEqual(a.unten - 1);
+  // UC6-AK6: die Antworten je Sorte sind ohne weiteren Tipp sichtbar
+  for (const b of await karte.locator('[role="group"] button').all()) await expect(b).toBeVisible();
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -647,8 +882,11 @@ test('UH-AK4 «Mehr» führt zu «Stromausfall» (#/stromausfall) und «Kalibrie
     .getByRole('link', { name: /^Stromausfall/ })
     .click();
   await expect.poll(() => hash(page)).toBe('#/stromausfall');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Stromausfall', level: 1 })).toBeVisible();
 
+  // Stromausfall ist eine Erfassungsmaske ohne Leiste: über «Zu Heute» zurück, dann wieder «Mehr»
+  await page.locator('main').getByRole('link', { name: 'Zu Heute', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
   await leiste(page).getByRole('link', { name: 'Mehr', exact: true }).click();
   await page
     .getByRole('list', { name: 'Mehr', exact: true })
@@ -678,7 +916,8 @@ test('UH-AK5 Orte-Raster: keine Kennung bricht um oder ragt hinaus, keine Status
   await expect(zeile).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('main .hv-orte .hv-tile')).toHaveCount(0);
   const anzahl = Number(/Alle Orte · (\d+)/.exec(await zeile.innerText())?.[1]);
-  expect(anzahl, 'Zahl der Orte in der Aufklappzeile').toBeGreaterThanOrEqual(20);
+  // messbare Orte (src/domain/ort.ts messbareOrte): R mit 13 Gefässen und W, X und Y je 2.3 und W; Boxen zählen nicht
+  expect(anzahl, 'Zahl der Orte in der Aufklappzeile').toBe(18);
   await zeile.click();
   const offen = page.getByRole('button', { name: /^Alle Orte · \d+ einklappen$/ });
   await expect(offen).toHaveAttribute('aria-expanded', 'true');

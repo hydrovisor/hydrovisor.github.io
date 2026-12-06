@@ -475,6 +475,10 @@ for (const hoehe of [640, 780])
 test('UX2-AK3 «Alle Ja» einer Phasenkarte unter dem ersten Bildschirm: Meldung «Gespeichert: …» ohne Scrollen ganz im Bild, «Rückgängig machen» tippbar und storniert', async ({
   page,
 }) => {
+  // seit Plan 334 (dichte Zeilen) liegt die Karte in 360 × 640 knapp im ersten Bildschirm; der niedrigere Bildschirm
+  // stellt die Vorbedingung «Taste unter dem ersten Bildschirm» wieder her, die Aussage bleibt dieselbe
+  const BILD = 520;
+  await page.setViewportSize({ width: 360, height: BILD });
   const m = await heute(
     page,
     buendelTeile(PHASEN_JETZT, { ohneSpaete: true }),
@@ -487,7 +491,7 @@ test('UX2-AK3 «Alle Ja» einer Phasenkarte unter dem ersten Bildschirm: Meldung
   const alleJa = knopf(karte, 'Alle Ja');
   // die Karte liegt mit ihrer Taste unter dem ersten Bildschirm
   const vorher = await alleJa.boundingBox();
-  expect((vorher?.y ?? 0) + (vorher?.height ?? 0), 'Taste unter dem ersten Bildschirm').toBeGreaterThan(640);
+  expect((vorher?.y ?? 0) + (vorher?.height ?? 0), 'Taste unter dem ersten Bildschirm').toBeGreaterThan(BILD);
   await alleJa.scrollIntoViewIfNeeded();
   await frames(page);
 
