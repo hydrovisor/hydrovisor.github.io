@@ -122,11 +122,11 @@ test('UC1-AK2 Maske Gefäss: Kopf, Zustand und Hauptknopf ohne Scrollen; Pflanzd
   await expect(haupt).toBeVisible();
   for (const ort of [kopf, zustand, haupt]) await ohneScrollen(page, ort);
   expect((await haupt.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(72);
-  // darunter der Verlauf als Zahlenreihe (darf scrollen), ohne Diagramm
+  // darunter der Verlauf (darf scrollen): seit #346 Kurven, die Zahlenreihe liegt hinter «Alle Werte anzeigen»
+  await page.getByRole('button', { name: 'Alle Werte anzeigen' }).click();
   const verlauf = page.getByRole('table');
   await expect(verlauf.getByRole('row')).toHaveCount(5);
   await expect(verlauf.getByText('Ansatz')).toBeVisible();
-  await expect(page.locator('canvas, svg.hv-diagramm')).toHaveCount(0);
   await haupt.click();
   await expect(page).toHaveURL(/#\/messen\/R-2\.3$/);
 });
