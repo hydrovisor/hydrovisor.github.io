@@ -47,6 +47,18 @@ export interface GefaessZeile {
   naechster_wechsel_am?: string | null;
   gueltig_von?: string;
 }
+/** Standard der Pflege-Intervalle je Anlage und Betriebsart (Plan 326, R5.2a) */
+export interface AnlageIntervallZeile {
+  id: string;
+  client_id?: string | null;
+  anlage_id: string;
+  betriebsart: string;
+  intervall_messen_d: number;
+  intervall_nachfuellen_d?: number | null;
+  intervall_wechseln_d?: number | null;
+  erfasst_am?: string;
+  storniert_am?: string | null;
+}
 export interface AnzuchtortZeile {
   platz_id: string;
   typ: 'box_licht' | 'box_dunkel';

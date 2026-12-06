@@ -20,6 +20,7 @@ export type Erfassungstabelle =
   | 'aufschub'
   | 'saatgut'
   | 'eigene_aufgabe'
+  | 'anlage_intervall'
   | 'ki_feldprotokoll'
   | 'tuetenfoto'
   | 'vorrat_ereignis'

@@ -1134,6 +1134,30 @@ comment on column public.eigene_aufgabe.ersetzt_id is
 comment on column public.eigene_aufgabe.letzte_erledigung is
   'Ungenutzt und leer (#249 A3, 8.1 Regel 2): die letzte Erledigung kommt aus den Ereignissen aufgabe_erledigt.';
 
+create table public.anlage_intervall (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid not null unique,
+  anlage_id uuid not null references public.anlage (id) on delete cascade,
+  betriebsart public.betriebsart not null,
+  intervall_messen_d smallint not null check (intervall_messen_d between 1 and 60),
+  intervall_nachfuellen_d smallint check (intervall_nachfuellen_d between 1 and 60),
+  intervall_wechseln_d smallint check (intervall_wechseln_d between 1 and 60),
+  erfasst_am timestamptz not null default now(),
+  app_version text not null,
+  storniert_am timestamptz,
+  constraint anlage_intervall_wechsel_pflicht
+    check (betriebsart in ('kratky', 'kratky_belueftet') or intervall_wechseln_d is not null)
+);
+create unique index anlage_intervall_aktiv on public.anlage_intervall (anlage_id, betriebsart)
+  where storniert_am is null;
+comment on table public.anlage_intervall is
+  'Standard der Pflege-Intervalle je Anlage und Betriebsart (Konzept v1.15 E45, Entscheid 0043, R5.2a, #326): '
+  'Vorbelegung neuer Gefässe und Quelle für «Auf bestehende Gefässe anwenden». Massgebend für die Aufgaben bleibt '
+  'gefaess.intervall_*_d. Ohne aktive Zeile gelten die Startwerte (2 / 2 / 14, Kratky 7). Korrektur = Storno plus '
+  'neue Zeile (8.1 Regel 2); die Zeilen verschwinden mit der Anlage (on delete cascade).';
+comment on column public.anlage_intervall.erfasst_am is
+  'Zeitpunkt der Einstellung; die Auswertung nennt damit das Datum einer Änderung im Fenster (Konzept 8.6).';
+
 create table public.auswertung_fenster (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,

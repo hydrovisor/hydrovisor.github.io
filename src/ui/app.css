@@ -810,3 +810,24 @@ html:has(.hv-rahmen-leiste .hv-heute-fuss):not(:has(.hv-block)) {
   flex-direction: column;
   gap: var(--space-3);
 }
+
+/* Abschnitt «Pflege-Intervalle» der Maske Anlage (Plan 326): Stepper untereinander, Vorschau alt → neu */
+.hv-pflege-karte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hv-pflege-vorschau {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.hv-pflege-kennung {
+  font-weight: 600;
+}

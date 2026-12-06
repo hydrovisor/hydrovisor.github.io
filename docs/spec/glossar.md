@@ -18,6 +18,10 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Betriebsart | `betriebsart` (`dwc`, `konstantpegel`, `kratky_belueftet`, `kratky`) | `Betriebsart` |
 | Betriebsvolumen | `betriebsvolumen_l` | `betriebsvolumenL` |
 | Station, feste Dosis | `gefaess.feste_dosis` | `istStation()` |
+| Pflege-Intervall (Messen, Nachfüllen, Lösung wechseln) | `gefaess.intervall_messen_d`, `intervall_nachfuellen_d`, `intervall_wechseln_d` | `Intervalle` (`messenD`, `nachfuellenD`, `wechselnD`) |
+| Standard der Pflege-Intervalle je Anlage und Betriebsart (E45, Entscheid 0043) | `anlage_intervall` | `AnlageIntervallZeile`, `standardLesen()`, `standardVorgang()`, `betriebsartenDerAnlage()` |
+| Startwerte der Pflege-Intervalle | – | `INTERVALLE` |
+| Standard anwenden, «eigener Wert» | – | `anwendenVorschau()`, `anwendenVorgang()`, `VorschauZeile.eigenerWert`, Maske `PflegeIntervalle` |
 | Luftpumpe | `gefaess.luftpumpe` | `luftpumpe` |
 | Prüfstatus | `gefaess_status`, `v_gefaess_status` | `Pruefstatus` |
 | Füllzustand | `v_fuellzustand.fuellzustand` (`leer`, `loesung`) | `Fuellzustand` |

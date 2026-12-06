@@ -6,7 +6,7 @@ import { neueClientId, schreiben, type Schreibergebnis } from '../../daten/schre
 import { aenderungPruefen, aenderungVorgang, type Aenderung } from '../../domain/anlage/aendern.ts';
 import type { Betriebsart } from '../../domain/anlage/anlegen.ts';
 import { entfernenPruefen, entfernenVorgang } from '../../domain/anlage/entfernen.ts';
-import { INTERVALLE } from '../../domain/anlage/erfassen.ts';
+import { standardLesen } from '../../domain/anlage/erfassen.ts';
 import {
   gefaessAm,
   zeilen,
@@ -64,6 +64,7 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
       </main>
     );
   const platzId = ort.platzId;
+  const anlageId = ort.anlageId;
   const alt = g;
   const modelle = zeilen<GefaessmodellZeile>(teile, 'gefaessmodell').filter((m) => m.storniert_am === null);
   const deckel = zeilen<DeckeltypZeile>(teile, 'deckeltyp').filter((d) => d.storniert_am === null);
@@ -206,8 +207,9 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
                 name="betriebsart"
                 checked={art === b.wert}
                 onChange={() => {
-                  // Intervalle der neuen Betriebsart vorschlagen (Plan 21 «Ändern», Befund 1)
-                  const iv = INTERVALLE[b.wert];
+                  // Intervalle der neuen Betriebsart vorschlagen (Plan 21 «Ändern», Befund 1): der Standard der
+                  // Anlage, ohne Einstellung die Startwerte (R5.2a, Plan 326 A4)
+                  const iv = standardLesen(teile, anlageId, b.wert);
                   setWerte((x) => {
                     // zurück zur bisherigen Betriebsart: die eigenen Intervalle der Zeile (Prüfer Runde 2, Befund 1)
                     if (b.wert === alt.betriebsart) {

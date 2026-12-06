@@ -11,6 +11,7 @@ import {
   erfassenVorschlag,
   INTERVALLE,
   positionen,
+  standardLesen,
   toepfe,
   type ErfassenEingabe,
   type Intervalle,
@@ -170,7 +171,9 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
     anlage && deckelId ? erfassenVorschlag(teile, anlage.id, { ...teil, deckeltypId: deckelId }) : ohneDeckel;
   const art = betriebsart ?? vorschlag?.betriebsart ?? 'dwc';
   const pos = position ?? (typeof vorschlag?.position === 'number' ? vorschlag.position : undefined);
-  const iv = intervalle ?? vorschlag?.intervalle ?? INTERVALLE[art];
+  // Standard der Anlage, ohne Einstellung die Startwerte (R5.2a, Plan 326)
+  const iv =
+    intervalle ?? vorschlag?.intervalle ?? (anlage ? standardLesen(teile, anlage.id, art) : INTERVALLE[art]);
   const volumenText =
     volumen ?? (vorschlag?.betriebsvolumenL !== undefined ? String(vorschlag.betriebsvolumenL) : '');
   const reihen = reihenWahl ?? vorschlag?.reihen ?? 5;

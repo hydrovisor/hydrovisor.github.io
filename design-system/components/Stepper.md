@@ -1,6 +1,6 @@
 # Stepper
 
-Ganzzahl oder Datum in Schritten ändern ohne Systemtastatur (Säen: Samen je Schwamm, Schwämme, Pflanzen, «Früher gesät»; Konzept 6.1, UC5).
+Ganzzahl oder Datum in Schritten ändern ohne Systemtastatur (Säen: Samen je Schwamm, Schwämme, Pflanzen, «Früher gesät»; Konzept 6.1, UC5; Anlage: Pflege-Intervalle je Betriebsart «Messen alle», «Nachfüllen alle», «Lösung wechseln alle» mit Anzeige «n Tage» und Hinweis «bisher n», Konzept 5.3, #326).
 
 - Aufbau: Beschriftung oben über die ganze Breite, darunter Knopf «−», Wert (mittig) und Knopf «+»; so passt die Zeile auch in eine Karte auf 360 dp. Die Knöpfe sind `size-touch` (48 dp), in Regal-Masken `size-touch-regal` (68 dp) gross; der Wert steht in `value-regal` bzw. `value`.
 - Grenzen `min` und `max`: an der Grenze ist der Knopf deaktiviert (nicht ausgeblendet), damit die Zeile nicht springt. `gesperrt` deaktiviert beide Knöpfe (Eingabe fest, z. B. nach einem Teilerfolg beim Speichern).
