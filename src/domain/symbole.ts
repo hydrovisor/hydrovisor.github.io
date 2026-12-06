@@ -98,3 +98,14 @@ export const AUFGABEN_NAME: Readonly<Record<AufgabenArt, string>> = {
   strom_messen: 'Messen',
   eigene_aufgabe: 'Eigene Aufgabe',
 };
+
+/** Symbol je Feld der Kurzprüfung: Hauptpunkt des Orts, Licht und Lüfter der Ebene (VH-AK4) */
+export const PUNKT_SYMBOL: Readonly<
+  Record<'pumpe' | 'luftzone' | 'loesung_topfboden' | 'licht' | 'luefter', SymbolName>
+> = {
+  pumpe: 'pumpe',
+  luftzone: 'luftzone',
+  loesung_topfboden: 'topfboden',
+  licht: 'licht',
+  luefter: 'luefter',
+};

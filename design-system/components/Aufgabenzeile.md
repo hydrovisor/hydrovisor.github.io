@@ -19,8 +19,9 @@ und in der Maske Gefäss unter «Offene Aufgaben»; keine Aufgabe steht ohne Tas
 - **Variante «dicht»** (`li.hv-aufgabe.hv-aufgabe-dicht`, Heute seit Plan 334; die Maske Gefäss behält die Tastenreihe):
   eine Zeile je Aufgabe. Ganz links das Symbol der Aufgabenart (ausserhalb der Aufklapptaste, damit sein Name für
   Hilfstechnik sichtbar bleibt), daneben der Text als Aufklapptaste (`button.hv-aufgabe-mehr`, mindestens 68 dp, `aria-expanded`,
-  Name «<Titel> Mehr» bzw. «<Titel> Weniger»): Titel (`hv-aufgabe-titel`, bricht um, nie gekürzt), darunter einzeilig
-  die Marke der Fälligkeit mit dem Hinweis (`hv-aufgabe-unter`, gekürzt mit Auslassung, Zeilenhöhe 20 dp) und rechts das Wort «Mehr» (`hv-aufklapp-aktion`). Rechts in
+  Name «<Titel> Mehr» bzw. «<Titel> Weniger»): Titel (`hv-aufgabe-titel`, bricht um, nie gekürzt) und rechts daneben das Wort «Mehr»
+  (`hv-aufgabe-kopfzeile`), darunter über die Breite von Symbol und Text einzeilig
+  die Marke der Fälligkeit mit dem Hinweis (`hv-aufgabe-unter`, der Hinweis gekürzt mit Auslassung, Zeilenhöhe 18 dp). Rechts in
   derselben Zeile genau eine Haupttaste (`secondary`, ohne Umbruch). Aufgeklappt bricht der Grund ganz um, und unter
   der Zeile stehen im selben Eintrag die Nebentasten (`hv-aufgabe-neben`, `ghost`, 68 dp): die Zweitaktion, «Morgen»,
   «Überspringen», «Pegel ok», «Öffnen»; eingeklappt stehen sie nicht im Dokument. Haupttaste ist die Aktion der
@@ -52,12 +53,11 @@ und in der Maske Gefäss unter «Offene Aufgaben»; keine Aufgabe steht ohne Tas
   die Massnahme. Lange Wörter brechen an einem weichen Trennstrich um («Topf-boden»); der zugängliche Name steht
   ungetrennt im `aria-label`.
   - In Heute (`li.hv-aufgabe-dicht.hv-aufgabe-kurz`): eine schmale Titelzeile (`hv-aufgabe-kurz-kopf`: Symbol 20 dp,
-    Titel, klein «Stimmt etwas nicht? Antippen»), darunter in einer Zeile links die Felder (Abstand `space-1`) und
-    rechts die Haupttaste (90 dp breit, mindestens 68 dp hoch, 21 sp, Zeilenhöhe 24 dp, Text bricht um). Kein
+    Titel, klein «Nicht ok? Antippen»), darunter in einer Zeile links die Felder (Abstand `space-1`) und
+    rechts die Haupttaste (90 dp breit, mindestens 68 dp hoch, 21 sp, Zeilenhöhe 24 dp, Text bricht um); die Zeile ist rund 98 dp hoch. Kein
     «Mehr»: die Kurzprüfung kennt weder «Morgen» noch «Überspringen», und zum Gefäss führen die übrigen Zeilen der
     Ortskarte.
-  - In der Maske Gefäss (`li.hv-aufgabe-umbruch.hv-aufgabe-kurz`): Symbol, Titel und klein «Stimmt etwas nicht?
-    Antippen», darunter die Felder über die ganze Breite, darunter die Haupttaste.
+  - In der Maske Gefäss (`li.hv-aufgabe-umbruch.hv-aufgabe-kurz`): Symbol, Titel und klein «Nicht ok? Antippen», darunter die Felder über die ganze Breite, darunter die Haupttaste.
   - Hat der Ort keine Felder (keine Ebene im Rundgang-Plan), bleibt die Zeile eine gewöhnliche Zeile mit «Alles ok».
 - **Sammelzeile «Keimung prüfen · n Sätze»** (Plan 227): Ab zwei fälligen Keimprüfungen in derselben Anzuchtbox steht
   in Heute eine Zeile statt einer je Satz, an der Stelle der ersten. Unter dem Titel stehen die Sorten mit Anzahl und

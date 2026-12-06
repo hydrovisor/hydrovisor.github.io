@@ -5,7 +5,15 @@ import { aufgabeZiel, type AufgabenZiel } from './aufgaben-folge.ts';
 import type { Aufgabe } from './aufgaben.ts';
 
 export type Aktion =
-  'erledigt' | 'deckel' | 'morgen' | 'ueberspringen' | 'pegel_ok' | 'pruefung_ok' | 'pruefung_auffaellig';
+  | 'erledigt'
+  | 'deckel'
+  | 'morgen'
+  | 'ueberspringen'
+  | 'pegel_ok'
+  | 'pruefung_ok'
+  | 'pruefung_auffaellig'
+  // Kurzprüfung mit gedrückten Feldern, «<Feld> melden» (Plan 342); die Taste entsteht in der Zeile aus pruefTaste()
+  | 'pruefung_melden';
 
 export type AufgabenTaste =
   | { art: 'schreiben'; aktion: Aktion; text: string; betont: boolean }
@@ -40,19 +48,8 @@ function mitHerkunft(ziel: AufgabenZiel, wo: 'heute' | 'gefaess'): AufgabenZiel 
 function eigene(a: Aufgabe, wo: 'heute' | 'gefaess'): Roh[] {
   if (a.typ === 'deckel_oeffnen') return [schreiben('deckel', 'Deckel geöffnet')];
   if (a.typ === 'abdeckung_entfernen') return [schreiben('deckel', 'Abdeckung entfernt')];
-  if (a.typ === 'kurzpruefung')
-    return [
-      schreiben('pruefung_ok', 'Alles ok'),
-      ...(a.ort
-        ? [
-            {
-              art: 'link' as const,
-              ziel: mitHerkunft({ name: 'kurzpruefung', code: a.ort.code }, wo),
-              text: 'Etwas stimmt nicht',
-            },
-          ]
-        : []),
-    ];
+  // die Abweichung meldet die Zeile über ihre Felder (Plan 342), nicht mehr über den Link «Etwas stimmt nicht»
+  if (a.typ === 'kurzpruefung') return [schreiben('pruefung_ok', 'Alles ok')];
   if (a.typ === 'wurzeln_pruefen')
     return [schreiben('pruefung_ok', 'Wurzeln ok'), schreiben('pruefung_auffaellig', 'Auffällig')];
   if (a.erledigtKnopf) return [schreiben('erledigt', 'Erledigt')];
