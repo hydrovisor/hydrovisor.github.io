@@ -234,6 +234,10 @@ function Betriebsartkarte({
           block
           disabled={sendet || ungueltig || (!fehler && (fest || (!geaendert && betroffen.length === 0)))}
           onClick={() => void speichern()}
+          // eindeutiger Name je Card: die Maske hat weitere Knöpfe «Speichern» (Eigene Aufgaben)
+          {...(!fehler && betroffen.length === 0
+            ? { 'aria-label': `Speichern: ${betriebsartName(betriebsart)}` }
+            : {})}
         >
           {fehler
             ? 'Erneut senden'
