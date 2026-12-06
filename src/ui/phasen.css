@@ -49,20 +49,6 @@
   color: var(--ink-muted);
 }
 
-/* Fusszeile in einer Zeile: «Einzeln beantworten» bricht zwischen den Wörtern um, «Alle Ja» bleibt daneben */
-.hv-phasen-fuss {
-  display: flex;
-  flex: 1;
-  gap: var(--space-2);
-}
-
-.hv-phasen-fuss > .hv-btn {
-  flex: 1 1 0;
-  padding: 0 var(--space-2);
-  white-space: normal;
-  text-align: center;
-}
-
 .hv-phasen-knoepfe,
 .hv-pflanze-knoepfe {
   display: flex;
@@ -151,7 +137,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-1) var(--space-2);
+  gap: var(--space-2);
   padding: var(--space-3);
 }
 

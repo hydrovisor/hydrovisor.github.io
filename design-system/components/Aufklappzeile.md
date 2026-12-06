@@ -6,6 +6,7 @@ Eine Zeile, die einen Abschnitt zeigt oder einklappt, wenn er gerade nicht im We
 - Zugänglicher Name: Titel und Verb, «Einrichtung · 4 von 9 erledigt anzeigen». Der Titel nennt den Stand, damit die eingeklappte Zeile für sich spricht.
 - Die Zeile steht in der Überschrift des Abschnitts (`h2`), der Inhalt folgt direkt darunter; eingeklappt ist er nicht im Dokument.
 - In einer Zeile (Aufgabenzeile.md «dicht»): Der Text der Zeile ist die Taste, das Verb heisst «Mehr» bzw. «Weniger», der Inhalt folgt im selben Listeneintrag.
+- Phasenkarte in Heute (Plan 334): Die Frage ist die Taste, das Verb heisst «Einzeln beantworten» (zugleich der zugängliche Name, die Frage ist die Beschreibung); aufgeklappt stehen die Sätze einzeln unter ihrer Sorte.
 - Heute, Übersicht der Orte (Plan 334): «Alle Orte · 23 anzeigen», eingeklappt, solange Aufgaben fällig sind.
 - Props: `titel`, `offen`, `onWechsel(offen)`. Ob der Abschnitt am Anfang offen ist, entscheidet die Maske.
 - Nicht für Navigation (dafür die Navigationsliste) und nicht für einzelne Zeilen einer Checklist (dort `erledigteZusammenfassen`).

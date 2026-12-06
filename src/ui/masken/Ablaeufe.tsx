@@ -2,7 +2,7 @@
 // Nachmessung eine Zeile mit «Fortsetzen» bzw. «Messen». Quelle: Speicher «ablaeufe» und das Bündel (Gerätewechsel).
 // Wechselblock (R5.6, Plan 139): bilden 2 oder 3 laufende oder fällige Ansätze einer Anlage einen Block, stehen ihre
 // Zeilen im Abschnitt «Wechselblock» mit «Nächster Schritt» oben; laufende behalten ihre Zeile «Wechsel läuft» (A9).
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { ablaufLoeschen, offeneAblaeufe, type AblaufEintrag } from '../../ablauf/speicher.ts';
 import {
   blockText,
@@ -49,7 +49,8 @@ function wasAktiv(s: AblaufStand, nr: number | undefined): string {
 
 /** meldet Heute, ob ein Wechselblock offen ist: dann steht «Rundgang starten» direkt darunter (Plan 334, UH-AK4) */
 function BlockMelder({ melden }: { melden: (offen: boolean) => void }) {
-  useEffect(() => {
+  // vor dem Zeichnen: kein Zwischenbild mit dem Fuss am Seitenende (Prüfer Runde 1 H1)
+  useLayoutEffect(() => {
     melden(true);
     return () => melden(false);
   }, [melden]);

@@ -223,12 +223,16 @@ export function DichteZeile({
         aria-expanded={offen}
         aria-controls={offen && neben ? id : undefined}
         aria-label={`${titel} ${offen ? 'Weniger' : 'Mehr'}`}
+        aria-describedby={`${id}-unter`}
         disabled={gesperrt}
         onClick={() => setOffen(!offen)}
       >
         <span className="hv-aufgabe-titel">{titel}</span>
         <span className="hv-aufgabe-unterzeile">
-          <small className={unterGanz ? 'hv-aufgabe-unter hv-aufgabe-unter-ganz' : 'hv-aufgabe-unter'}>
+          <small
+            id={`${id}-unter`}
+            className={unterGanz ? 'hv-aufgabe-unter hv-aufgabe-unter-ganz' : 'hv-aufgabe-unter'}
+          >
             {unter}
           </small>
           <span className="hv-aufklapp-aktion">{offen ? 'Weniger' : 'Mehr'}</span>

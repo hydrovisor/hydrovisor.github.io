@@ -263,6 +263,7 @@ export function Phasenkarten({ jetzt }: { jetzt: Date }) {
                 className="hv-aufgabe-mehr"
                 aria-expanded={istOffen}
                 aria-label="Einzeln beantworten"
+                aria-controls={`${frageId}-gruppen`}
                 aria-describedby={kopf ? frageId : undefined}
                 onClick={() => setOffen((alt) => ({ ...alt, [karte.titel]: !istOffen }))}
               >
@@ -274,14 +275,14 @@ export function Phasenkarten({ jetzt }: { jetzt: Date }) {
                 <span className="hv-aufklapp-aktion">Einzeln beantworten</span>
               </button>
             ) : (
-              <p className="hv-phasen-frage">{kopf}</p>
+              <p className="hv-phasen-frage">{kopf ?? ''}</p>
             )}
             <span className="hv-phasen-haupt">
               <Button disabled={sendet} onClick={() => alleJa(karte, gruppen)}>
                 Alle Ja
               </Button>
             </span>
-            <div className="hv-phasen-gruppen">
+            <div className="hv-phasen-gruppen" id={`${frageId}-gruppen`}>
               {gruppen.map((g) => {
                 const antworten = g.zeilen.map((z) => w.satz[z.satzId] ?? w.gruppe[g.schluessel] ?? 'ja');
                 const haeufig = w.gruppe[g.schluessel] ?? 'ja';
