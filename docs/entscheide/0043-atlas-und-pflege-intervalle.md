@@ -33,9 +33,10 @@ Der Lead hat das gegen Konzept v1.14 (5.1, 5.3, 5.4, 5.7, 5.8, R2.2, R5.2, 8.2, 
 9. **Direktsaat je Loch:** Jede Aussaat geschieht im Topf im Loch; die Pflanzung bleibt dort von der Saat bis zur Ernte. Keine Anzuchtbox, keine Station, kein Umsetzen.
 10. (A) **Zielbereich ohne Keimlinge:** Pflanzungen in der Keimung zählen nicht zum Zielbereich des Gefässes; stehen nur Keimlinge darin, gilt die Phase Anzucht der gesäten Sorten.
 11. **Alle Sorten** aus dem Saatgut sind wählbar. Die Passung warnt, sie sperrt nicht.
-12. (A) **Die Projektauswertung zählt nur die Anlage R.** Atlas ist echt, erhält Aufgaben und Push, fliesst aber nicht in die Erfolgskriterien, die Pflegezeit und die Termintreue ein.
+12. (A) **Anlagenauswahl:** Sie erscheint mit der zweiten echten Anlage (Konzept 5.1); Heute, Rundgang, Säen, Ernte und Push nennen dann die Anlage.
+13. (A) **Die Projektauswertung zählt nur die Anlage R.** Atlas ist echt, erhält Aufgaben und Push, fliesst aber nicht in die Erfolgskriterien, die Pflegezeit und die Termintreue ein.
 
-Die Annahmen (A) standen im Vorschlag, den Tim mit «Ja, anlegen» beantwortet hat. Zu Punkt 12 hat er sich nicht eigens geäussert.
+Die Annahmen (A) standen im Vorschlag, den Tim mit «Ja, anlegen» beantwortet hat. Zu Punkt 13 hat er sich nicht eigens geäussert.
 
 ## Folgen
 
