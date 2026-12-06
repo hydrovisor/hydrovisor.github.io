@@ -804,6 +804,11 @@ html:has(.hv-rahmen-leiste .hv-heute-fuss):not(:has(.hv-block)) {
   list-style: none;
 }
 
+/* #332: «Anlage anlegen» unter der Liste */
+.hv-anlagen-liste + .hv-btn {
+  margin-top: var(--space-3);
+}
+
 /* Plan 249: eigene wiederkehrende Aufgaben in der Maske Anlage */
 .hv-eigene-aufgaben,
 .hv-pflege-intervalle {
