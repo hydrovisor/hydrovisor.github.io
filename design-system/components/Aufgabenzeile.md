@@ -18,7 +18,8 @@ und in der Maske Gefäss unter «Offene Aufgaben»; keine Aufgabe steht ohne Tas
   Aufgabe; hat sie keine, «Öffnen» (`tastenTeilen()`). Während der Sperre nach einem Tipp ist auch die Aufklapptaste
   gesperrt. Die Zeilen eines Orts bilden eine Karte (`hv-ortskarten` > `hv-ortskarte`: ein Rand, Kopf mit der Kennung,
   Trennlinien zwischen den Zeilen); die Liste «Aufgaben» ohne Ort ebenso (`hv-aufgaben-karte`). Dieselbe Zeile trägt
-  «Ernte möglich» (Link zur Pflanze mit dem Ort darunter, rechts «Alle n abernten»).
+  «Ernte möglich» (Link zur Pflanze mit dem Ort darunter, rechts «Alle n abernten»). Die Fragen der Kurzprüfung
+  werden nie gekürzt (`hv-aufgabe-unter-ganz`). Der Titel steht in `text-heading` (19 sp).
 - **Tasten**: Die erste Taste ist die Aktion der Aufgabe und als einzige betont (`secondary`); alle weiteren sind
   `ghost`. `primary` bleibt der einen Hauptaktion des Screens vorbehalten. In Regal-Masken 68 dp hoch. Reihenfolge:
   Aktion, Zweitaktion, «Morgen», «Überspringen», «Pegel ok», zuletzt «Öffnen».
