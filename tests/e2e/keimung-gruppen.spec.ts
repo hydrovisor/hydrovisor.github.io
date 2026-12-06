@@ -1,6 +1,6 @@
 // Keimung je Box: Sätze nach Sorte gruppiert, Stationshinweis einmal (Issue #336, Plan 336; UK-AK1 bis UK-AK3).
 // - UK-AK1 und UK-AK3 gegen die lokale Datenbank mit dem Testkonto (konto.ts) und den Demo-Daten: Z-A1 aus S9 mit
-//   14 Sätzen à 1 Schwamm (5 Lollo Rossa, 5 Genoveser, 4 Petersilie; je Sorte ein Saatdatum). Die Daten stehen relativ
+//   14 Sätzen à 1 Schwamm (5 Lollo Rossa Loka, 5 Genoveser, 4 Petersilie; je Sorte ein Saatdatum). Die Daten stehen relativ
 //   zum Ladezeitpunkt, deshalb ohne injizierte Uhr; nur lesend. 360 × 780 (Honor-Viewport, Konzept 17).
 // - UK-AK2 mit nachgebildetem REST wie tests/e2e/keimung-box.spec.ts: keimBoxTeile(14) (5 Lollo Rossa vom 7.1.,
 //   5 Rucola vom 8.1., 4 Eichblatt vom 7.1., je 1 Schwamm à 2 Samen), feste Uhr 2027-01-11T08:00:00Z.
@@ -37,7 +37,7 @@ test.describe('Z-A1 der Demo-Daten bei 360 × 780', () => {
     await expect(gruppen(page)).toHaveCount(3);
     await expect(region(page, 'Genoveser × 5')).toContainText(/Genoveser × 5 · Schnitt · gesät \d+\.\d+\./);
     await expect(region(page, 'Genoveser × 5')).toContainText('5 Schwämme');
-    await expect(region(page, 'Lollo Rossa × 5')).toHaveCount(1);
+    await expect(region(page, 'Lollo Rossa Loka × 5')).toHaveCount(1);
     const anzahl = await gruppen(page).evaluateAll((e) =>
       e.map((x) => Number(/ × (\d+)$/.exec(x.getAttribute('aria-label') ?? '')?.[1])),
     );
