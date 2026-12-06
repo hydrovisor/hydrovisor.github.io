@@ -121,6 +121,8 @@ test('UC1-AK2 Offene Aufgaben in der Maske Gefäss mit ihren Tasten, Hauptknopf 
       ),
   );
   await mitDaten(page, t);
+  // seit #343 (VG-AK4) gilt «ohne Scrollen» in der Maske Gefäss für den Honor-Viewport 360 × 780
+  await page.setViewportSize({ width: 360, height: 780 });
   await oeffnen(page, '/#/gefaess/R-1.1');
 
   const offen = page.getByRole('region', { name: 'Offene Aufgaben' });
@@ -142,7 +144,7 @@ test('UC1-AK2 Offene Aufgaben in der Maske Gefäss mit ihren Tasten, Hauptknopf 
   ).toBeVisible();
   await expect(offen.getByRole('link', { name: 'Öffnen' })).toHaveCount(0);
 
-  // Kopf, Zustand und Hauptknopf ohne Scrollen auf 360 × 640; der Hauptknopf «… Messen» ist das einzige primary
+  // Kopf, Zustand und Hauptknopf ohne Scrollen auf 360 × 780 (VG-AK4); der Hauptknopf «… Messen» ist das einzige primary
   const haupt = page.locator('main .hv-btn-primary');
   await expect(haupt).toHaveText(/Messen$/);
   await expect(haupt).toHaveCount(1);

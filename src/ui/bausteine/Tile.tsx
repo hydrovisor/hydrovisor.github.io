@@ -21,6 +21,10 @@ interface MesswertProps {
   ersetzen?: boolean;
   /** ohne reservierten Platz für das Statussymbol (Tile.md) */
   kompakt?: boolean;
+  /** Messanzeige (Tile.md, #343): Statuswort unter der Spur («Im grünen Bereich», «nicht bewertet») */
+  status?: string;
+  /** Messanzeige: die Kachel ist ein Bild mit diesem Namen («pH 6.00, Zielbereich 5.6–6.0, Im grünen Bereich») */
+  name?: string;
   onClick?: () => void;
 }
 
@@ -34,6 +38,8 @@ export function MesswertKachel({
   aktiv,
   ersetzen,
   kompakt,
+  status,
+  name,
   onClick,
 }: MesswertProps) {
   const klassen = [
@@ -42,6 +48,7 @@ export function MesswertKachel({
     aktiv && 'hv-tile-aktiv',
     ersetzen && 'hv-tile-ersetzen',
     kompakt && 'hv-tile-kompakt',
+    name !== undefined && 'hv-tile-anzeige',
   ]
     .filter(Boolean)
     .join(' ');
@@ -81,8 +88,15 @@ export function MesswertKachel({
           ) : null}
         </span>
       ) : null}
+      {status ? <span className="hv-tile-status">{status}</span> : null}
     </>
   );
+  if (name !== undefined)
+    return (
+      <div className={klassen} role="img" aria-label={name}>
+        {inhalt}
+      </div>
+    );
   return onClick ? (
     <button type="button" className={klassen} aria-pressed={aktiv} onClick={onClick}>
       {inhalt}
