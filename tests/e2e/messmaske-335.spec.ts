@@ -27,7 +27,8 @@ async function mitDaten(page: Page, start: Teile, code: string): Promise<void> {
 
 const kachel = (page: Page, bezeichnung: 'pH' | 'EC' | '°C') =>
   page.getByRole('button', { name: new RegExp(`^${bezeichnung}( |$)`) });
-const wert = (page: Page, bezeichnung: 'pH' | 'EC' | '°C') => kachel(page, bezeichnung).locator('.hv-tile-value');
+const wert = (page: Page, bezeichnung: 'pH' | 'EC' | '°C') =>
+  kachel(page, bezeichnung).locator('.hv-tile-value');
 const taste = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const ziffernblock = (page: Page) => page.getByRole('group', { name: 'Ziffernblock' });
 const zone = (page: Page) => page.locator('.hv-ergebniszone');

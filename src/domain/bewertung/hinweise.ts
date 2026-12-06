@@ -193,7 +193,8 @@ export function hinweise(
         {
           ausloeser: 'temp_tief',
           text: `Gemessen ${alsText('temperatur', t)} °C.`,
-          folge: 'zu kalt für Tomate und Chili',
+          // ohne Kultur: der Hinweis erscheint bei jeder Belegung (Entscheid 0044, Issue #335)
+          folge: 'zu kalt für die Wurzeln',
           massnahme: 'Raum heizen, Nachfüllwasser temperieren',
           ton: ton(e.bewertungen.temperatur),
         },

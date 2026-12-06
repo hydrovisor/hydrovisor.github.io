@@ -16,7 +16,12 @@ import {
 import { Checklist } from '../bausteine/Checklist.tsx';
 import { neueClientId, schreiben, type Schreibergebnis } from '../../daten/schreiben.ts';
 import type { Schritt } from '../../domain/datenpfad/erfassung.ts';
-import { istUnsicher, kalibrierStand } from '../../domain/kalibrierung/stand.ts';
+import {
+  kalibrierStand,
+  unsicherGrund,
+  unsicherText,
+  type UnsicherGrund,
+} from '../../domain/kalibrierung/stand.ts';
 import { RANG, TON, alsText, type Bewertung } from '../../domain/bewertung/bewertung.ts';
 import {
   eingabeAbgeschlossen,
@@ -168,6 +173,8 @@ type Zone = 'eingabe' | 'ergebnis' | 'rueckfrage';
 
 /** Uhr der Oberfläche (Date.now nur in der Oberfläche, CLAUDE.md) */
 const uhrJetzt = () => new Date(Date.now());
+/** monotone Uhr der Oberfläche für Abstände zwischen zwei Tippern (unabhängig von der Systemzeit) */
+const taktJetzt = () => performance.now();
 
 /** Text einer Kachel-Trendzeile: «vorher 1.30 ↗» */
 function trendText(t: { text: string; pfeil?: string } | undefined): string | undefined {
@@ -178,6 +185,9 @@ function trendText(t: { text: string; pfeil?: string } | undefined): string | un
 function schlechteste(b: Partial<Record<Groesse, Bewertung>>): Bewertung | undefined {
   return (Object.values(b) as Bewertung[]).sort((x, y) => RANG[x] - RANG[y])[0];
 }
+
+/** «weiter» ohne Wirkung auf dem leeren Feld, das eben automatisch aktiv wurde (Issue #335, UM-AK2; Plan 335 A4) */
+const WEITER_SPERRE_MS = 600;
 
 const PH_ARTEN: readonly string[] = ['dwc', 'konstantpegel', 'kratky', 'kratky_belueftet', 'station'];
 
@@ -225,6 +235,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
     zeit: string;
     clientId: string;
     unsicher: boolean;
+    grund?: UnsicherGrund;
     bewertung?: Bewertung;
   }>();
   const [rueckgaengig, setRueckgaengig] = useState(false);
@@ -235,6 +246,8 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
   const ersterTipp = useRef<number | undefined>(undefined);
   // Rundgang: «Speichern» (Pegel auf der Marke) oder «Nachfüllen» (nach dem Speichern), auch über die Rückfrage
   const nachfuellenGewaehlt = useRef(false);
+  // automatischer Feldwechsel nach der letzten Ziffer: Feld und Zeitpunkt (Uhr der Oberfläche, performance.now)
+  const autoWechsel = useRef<{ feld: Groesse; zeit: number } | undefined>(undefined);
 
   const daten = kalibrierdaten(buendel);
   const [geoeffnet] = useState(() => Date.now());
@@ -249,9 +262,17 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
   const auswertung = kontext ? messergebnis(werteH, kontext, jetzt, ZEITZONE) : undefined;
   const mitBewertung = kontext?.sollband !== undefined;
 
-  const unsicher = geraet
-    ? istUnsicher({ messgeraetId: geraet.id, datenart: ort.datenart, giltAb: jetzt }, daten, ZEITZONE)
-    : true;
+  /** Grund der Marke «unsicher» zum Zeitpunkt `giltAb`; ohne Messgerät wie nie kalibriert */
+  const grundAm = (giltAb: Date): UnsicherGrund | undefined =>
+    geraet
+      ? unsicherGrund({ messgeraetId: geraet.id, datenart: ort.datenart, giltAb }, daten, ZEITZONE)
+      : 'nie_kalibriert';
+  const grundJetzt = grundAm(jetzt);
+  const unsicher = grundJetzt !== undefined;
+  const unsicherAm = (giltAb: Date): { unsicher: boolean; grund?: UnsicherGrund } => {
+    const grund = grundAm(giltAb);
+    return grund ? { unsicher: true, grund } : { unsicher: false };
+  };
   const nieKalibriert =
     geraet !== undefined &&
     kalibrierStand(daten, { messgeraetId: geraet.id, datenart: ort.datenart }, jetzt, ZEITZONE).art ===
@@ -269,9 +290,21 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
     : undefined;
 
   function tippen(t: Taste) {
-    ersterTipp.current ??= uhrJetzt().getTime();
     const vorher = aktuell.current;
+    const auto = autoWechsel.current;
+    if (
+      t === 'weiter' &&
+      auto?.feld === vorher.aktiv &&
+      vorher.text[vorher.aktiv] === '' &&
+      taktJetzt() - auto.zeit < WEITER_SPERRE_MS
+    )
+      return;
+    ersterTipp.current ??= uhrJetzt().getTime();
     const nachher = eingabeTippen(vorher, t);
+    autoWechsel.current =
+      t !== 'weiter' && nachher.aktiv !== vorher.aktiv
+        ? { feld: nachher.aktiv, zeit: taktJetzt() }
+        : undefined;
     aktuell.current = nachher;
     setEingabe(nachher);
     setBestaetigt(false);
@@ -432,9 +465,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
         zeit: uhrzeit(giltAb, ZEITZONE),
         clientId: bindung.current.clientId,
         // «unsicher» zum Zeitpunkt der Messung (gilt_ab), nicht des Öffnens (Runde 1 Befund 2)
-        unsicher: geraet
-          ? istUnsicher({ messgeraetId: geraet.id, datenart: ort.datenart, giltAb }, daten, ZEITZONE)
-          : true,
+        ...unsicherAm(giltAb),
         ...(schlecht ? { bewertung: schlecht } : {}),
       });
       return true;
@@ -518,13 +549,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
       setGespeichert({
         zeit: uhrzeit(new Date(modus.korrektur.giltAb), ZEITZONE),
         clientId: modus.korrektur.messungId,
-        unsicher: geraet
-          ? istUnsicher(
-              { messgeraetId: geraet.id, datenart: ort.datenart, giltAb: new Date(modus.korrektur.giltAb) },
-              daten,
-              ZEITZONE,
-            )
-          : true,
+        ...unsicherAm(new Date(modus.korrektur.giltAb)),
         ...(schlecht ? { bewertung: schlecht } : {}),
       });
     }
@@ -542,7 +567,10 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
 
   const fehler = ergebnis?.status === 'nicht_gespeichert' ? ergebnis.fehler : undefined;
   const w = messwerte(eingabe);
-  const badgeUnsicher = unsicher ? <StatusBadge tone="uncertain" /> : undefined;
+  // die Marke nennt ihren Grund: «unsicher: Kalibrierung überfällig» (Issue #335, UM-AK4)
+  const marke = (grund: UnsicherGrund | undefined) =>
+    grund ? <StatusBadge tone="uncertain" grund={unsicherText(grund)} /> : undefined;
+  const badgeUnsicher = marke(grundJetzt);
   const kopfzeilen = [kontext?.kopfzeile, kontext?.kratkyZeile].filter((z): z is string => Boolean(z));
 
   if (gespeichert) {
@@ -553,7 +581,11 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
     ].filter(Boolean);
     return (
       <main className="hv-seite hv-messen" data-density="regal">
-        <Kopf titel={ort.code} badge={gespeichert.unsicher ? badgeUnsicher : undefined} zuHeute={false} />
+        <Kopf
+          titel={ort.code}
+          badge={gespeichert.unsicher ? marke(gespeichert.grund ?? 'nie_kalibriert') : undefined}
+          zuHeute={false}
+        />
         <p className="hv-messen-bestaetigung hv-num">
           {rueckgaengig ? 'Rückgängig gemacht' : `Gespeichert ${gespeichert.zeit} · ${werte.join(' · ')}`}
         </p>
@@ -665,7 +697,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
   else if (kontext?.letzteVeraltet)
     banner = (
       <Notice kompakt tone="info">
-        Letzte Messung veraltet, neu messen
+        Veraltet seit Nachfüllen oder Wechsel: neu messen
       </Notice>
     );
 
@@ -772,6 +804,9 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
               {...(kontext?.vorher[g]?.veraltet ? { veraltet: true } : {})}
               {...(spur ? { spur } : {})}
               aktiv={zone === 'eingabe' && eingabe.aktiv === g}
+              {...(zone === 'eingabe' && eingabe.aktiv === g && eingabe.ersetzen === g
+                ? { ersetzen: true }
+                : {})}
               onClick={() => waehlen(g)}
             />
           );

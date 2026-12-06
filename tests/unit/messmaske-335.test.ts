@@ -131,6 +131,8 @@ describe('UM-AK3 Temperaturhinweis ohne Kultur', () => {
       { ph: 600, ec: 120, temperatur: 1590 },
       { ph: 610, ec: 150, temperatur: 2410 },
       { ph: 540, ec: 100 },
+      { ph: 675 },
+      { temperatur: 2500 },
     ];
     const gesehen = new Set<string>();
     for (const art of ARTEN)
@@ -216,6 +218,8 @@ describe('UM-AK4 Grund der Marke «unsicher»', () => {
     expect(unsicherText('markiert')).toBe('als unsicher markiert');
     for (const d of [daten({}), gereinigt, markiert])
       expect(istUnsicher(messung('2027-01-12T17:00:00.000Z'), d, ZEITZONE)).toBe(true);
-    expect(istUnsicher(messung('2027-01-10T12:00:00.000Z'), daten({ kalibrierungen: [k] }), ZEITZONE)).toBe(false);
+    expect(istUnsicher(messung('2027-01-10T12:00:00.000Z'), daten({ kalibrierungen: [k] }), ZEITZONE)).toBe(
+      false,
+    );
   });
 });
