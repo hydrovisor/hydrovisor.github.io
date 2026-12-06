@@ -16,7 +16,7 @@
 //     gewählt, mit abwesend «… auf 4.2.1».
 //   src/domain/anlage/gefaess.ts: Gefaessansicht erhält
 //     deckel: DeckelLoch[] (= deckelBelegung), zielbereichPflanzen?: string
-//       «Zielbereich aus Pflanzen: pH 5.8–6.3 · EC 1.0–1.4 · 2 Pflanzen» aus v_zielbereich (eine Nachkommastelle),
+//       «pH 5.8–6.3 · EC 1.0–1.4 · 2 Pflanzen» aus v_zielbereich (seit #337 ohne Vorsatz) (eine Nachkommastelle),
 //     pflanzen[].umsetzen?: true je Satzzeile auf einer Station,
 //     verlauf[].marker mit «Tausch 2.3.1 ↔ 2.3.4», «Umgesetzt aus 4.4: 5», «Verschoben 2.3.1 auf 2.1.5».
 import { describe, expect, it } from 'vitest';

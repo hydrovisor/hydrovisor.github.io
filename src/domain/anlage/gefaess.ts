@@ -2,6 +2,7 @@
 // Verlauf aus dem Bündel, ohne neu zu rechnen (R2.5, Plan 20 A3, A4). Rein: jetzt und Zeitzone als Parameter.
 import { laufendeAnsaetze } from '../abhakliste/folgen.ts';
 import type { SchrittZeile } from '../abhakliste/stand.ts';
+import { bewertungsband } from '../bewertung/sollband.ts';
 import type { AnsatzZeile } from '../bewertung/verlauf.ts';
 import { deckelBelegung, type DeckelLoch } from '../pflanzung/topf.ts';
 import { messFaelligkeit } from '../messung/faelligkeit.ts';
@@ -45,9 +46,13 @@ export interface Gefaessansicht {
   }[];
   /** Plan 33: Deckel mit Töpfen, Belegung, fremden und abwesenden Töpfen */
   deckel: DeckelLoch[];
-  /** Plan 33 (R2.2), Plan 337: «pH 5.8–6.3 · EC 1.0–1.4 · 18–22 °C · 2 Pflanzen» aus v_zielbereich; steht im Kopf
-   * als «Zielbereich» und geht dort dem Schnappschuss vor. Fehlt, solange die Pflanzen kein pH- oder EC-Band haben. */
+  /** Plan 33 (R2.2), Plan 337: «pH 5.8–6.3 · EC 1.0–1.4 · 18–22 °C · 2 Pflanzen» aus v_zielbereich. Fehlt, solange
+   * die Pflanzen kein pH- oder EC-Band haben oder die Schnittmenge leer ist (min > max). */
   zielbereichPflanzen?: string;
+  /** Plan 337 A4: die eine Zeile «Zielbereich» im Kopf. Folgt dem Band der Bewertung (bewertungsband(), R2.2, R2.4,
+   * R2.5): aus den Pflanzen, wenn die Messung dagegen bewertet wird, sonst der Schnappschuss (Mischentscheid, Lösung
+   * ohne zählende, Station), ohne Schnappschuss die Pflanzen; fehlt ohne beides («noch kein Zielbereich»). */
+  zielbereichKopf?: string;
   dosis: { komponente: string; mlProL: string }[];
   hauptknopf?: { text: string; code: string };
   /** Plan 21: Nebenknöpfe «Prüfen», «Ändern», «Leeren» (nur bei Lösung), «Wiederherstellen» (bis 7 Tage) */
@@ -321,13 +326,28 @@ export function gefaessAnsicht(
   }>(teile, 'v_zielbereich').find((r) => r.platz_id === ort.platzId);
   const zaehlend = Number(zp?.zaehlende_pflanzungen ?? 0);
   const da = (...w: unknown[]) => w.every((x) => x !== undefined && x !== null);
-  if (zp && zaehlend > 0 && da(zp.ph_min, zp.ph_max, zp.ec_min, zp.ec_max))
+  const geordnet = (min: unknown, max: unknown) => Number(min) <= Number(max);
+  if (
+    zp &&
+    zaehlend > 0 &&
+    da(zp.ph_min, zp.ph_max, zp.ec_min, zp.ec_max) &&
+    geordnet(zp.ph_min, zp.ph_max) &&
+    geordnet(zp.ec_min, zp.ec_max)
+  )
     ansicht.zielbereichPflanzen = [
       `pH ${band(zp.ph_min, zp.ph_max, 1)}`,
       `EC ${band(zp.ec_min, zp.ec_max, 1)}`,
       ...(da(zp.temp_min, zp.temp_max) ? [`${band(zp.temp_min, zp.temp_max, 0)} °C`] : []),
       `${String(zaehlend)} ${zaehlend === 1 ? 'Pflanze' : 'Pflanzen'}`,
     ].join(' · ');
+  const schnappschuss = ansicht.zielbereich
+    ? `pH ${ansicht.zielbereich.ph} · EC ${ansicht.zielbereich.ec} · ${ansicht.zielbereich.temp} °C`
+    : undefined;
+  const kopf =
+    bewertungsband(teile ?? {}, ort.platzId, jetzt)?.herkunft === 'pflanzungen'
+      ? (ansicht.zielbereichPflanzen ?? schnappschuss)
+      : (schnappschuss ?? ansicht.zielbereichPflanzen);
+  if (kopf) ansicht.zielbereichKopf = kopf;
 
   const letzte = messungen[0];
   if (letzte) {

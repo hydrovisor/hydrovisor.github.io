@@ -68,11 +68,8 @@ export function Gefaess({ code }: { code: string }) {
           <dl className="hv-angaben hv-gefaess-angaben">
             <dt>Zielbereich</dt>
             <dd className="hv-num">
-              {/* einmal: aus den Pflanzen (R2.2), sonst der Schnappschuss des letzten Ansatzes (R2.5; Plan 337 A4) */}
-              {a.zielbereichPflanzen ??
-                (a.zielbereich
-                  ? `pH ${a.zielbereich.ph} · EC ${a.zielbereich.ec} · ${a.zielbereich.temp} °C`
-                  : 'noch kein Zielbereich')}
+              {/* genau einmal, nach dem Band der Bewertung (Plan 337 A4) */}
+              {a.zielbereichKopf ?? 'noch kein Zielbereich'}
             </dd>
             <dt>Letzte Messung</dt>
             <dd>
@@ -160,10 +157,6 @@ export function Gefaess({ code }: { code: string }) {
           </ul>
         ) : a.rolle === 'gefaess' || a.rolle === 'anzuchtort' ? (
           <p className="hv-gefaess-zeile">Keine Pflanzen</p>
-        ) : null}
-        {/* ohne Kopfzeile «Zielbereich» (Station) bleibt die Zeile unter den Pflanzen */}
-        {a.rolle !== 'gefaess' && a.zielbereichPflanzen ? (
-          <p className="hv-gefaess-zeile hv-num">{`Zielbereich: ${a.zielbereichPflanzen}`}</p>
         ) : null}
       </section>
       {a.hauptknopf && !a.entfernt ? (

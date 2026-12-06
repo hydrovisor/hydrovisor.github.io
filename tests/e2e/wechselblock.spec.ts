@@ -132,8 +132,8 @@ test('WB-AK4 Heute zeigt Wechselblock mit allen Gliedern', async ({ page }) => {
   await expect(b.getByRole('link', { name: /^Wechseln 2\.1\s*noch nicht begonnen$/ })).toHaveCount(1);
   await expect(b.getByText(ZEILE_23)).toHaveCount(1);
   // jede Zeile genau einmal auf der ganzen Seite, die laufende nur innerhalb des Abschnitts (A9)
-  await expect(page.getByText('Wechseln 1.1')).toHaveCount(1);
-  await expect(page.getByText('Wechseln 2.1')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /^Wechseln 1\.1/ })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /^Wechseln 2\.1/ })).toHaveCount(1);
   await expect(page.getByText(/2\.3 Wechsel läuft/)).toHaveCount(1);
 
   await expect(knopfIn(b, /^Wechseln 1\.1/)).toHaveAttribute('href', /#\/ansatz\/R-1\.1$/);
@@ -155,7 +155,7 @@ test('WB-AK4 abgelaufener Timer wird nächster Schritt', async ({ page }) => {
   await mitDaten(page, wechselblockTeile(), '/#/heute', um('19:03'));
   const b = block(page);
   await expect(b).toBeVisible({ timeout: 15_000 });
-  await expect(b).toContainText(/Lösung wechseln 2\.3: /);
+  await expect(b).toContainText('Lösung wechseln 2.3: Wartezeit vorbei');
   await knopfIn(b, 'Weiter').click();
   await expect(page).toHaveURL(/#\/ansatz\/R-2\.3$/);
 });

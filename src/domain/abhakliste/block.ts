@@ -286,9 +286,10 @@ export function blockText(g: BlockGlied, zeitzone: Zeitzone): string {
   return `${g.kennung} · Zeile ${String(g.zeile)}${g.zeilenText ? ` ${g.zeilenText}` : ''}`;
 }
 
-/** «1.1: Kalibrierung prüfen», «1.2: Absaugen»; ohne Schritttext «2.3: Schritt 11» (Plan 337 A1) */
+/** «1.1: Kalibrierung prüfen», «1.2: Absaugen»; ohne Schritttext «2.3: Schritt 12»; eine Timerzeile ist nur nächster
+ * Schritt, wenn ihr Timer nicht mehr läuft: «2.3: Wartezeit vorbei» (Plan 337 A1) */
 export function schrittText(n: { kennung: string; zeile: number; zeilenText?: string }): string {
-  const t = n.zeilenText;
+  const t = TIMER_ZEILEN.has(n.zeile) ? 'Wartezeit vorbei' : n.zeilenText;
   return `${n.kennung}: ${t ? t.charAt(0).toUpperCase() + t.slice(1) : `Schritt ${String(n.zeile)}`}`;
 }
 

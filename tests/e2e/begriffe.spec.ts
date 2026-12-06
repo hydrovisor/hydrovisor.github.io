@@ -64,8 +64,14 @@ test('UB-AK2 Ansatz eines Gefässes ohne Pflanzen sagt «ohne Pflanzen», nicht 
   await page.goto('/#/ansatz/Z-2.1');
   const maske = page.locator('main[data-density="regal"]');
   await expect(maske.locator('ol.hv-checklist li.hv-check-row').first()).toBeVisible({ timeout: 15_000 });
-  await expect(maske.locator('header')).toContainText('ohne Pflanzen: Ziel-EC und Stadium von Hand');
-  await expect(maske.getByText('Ohne Pflanzen: Ziel-EC und Stadium von Hand')).toHaveCount(1);
+  await expect(maske.locator('header.hv-messen-kopf')).toContainText(
+    'ohne Pflanzen: Ziel-EC und Stadium von Hand',
+  );
+  await expect(
+    maske
+      .locator('ol.hv-checklist')
+      .getByText('Ohne Pflanzen: Ziel-EC und Stadium von Hand', { exact: true }),
+  ).toHaveCount(1);
   const text = await sichtbarerText(page);
   expect(text).not.toContain('niemand');
   expect(text).not.toContain('Gerechnet für');
