@@ -2,7 +2,8 @@
 // mit Ja (vorgewählt), Noch nicht, Problem und [Alle Ja]; Karte «Phasen nachführen» mit Stepper je Wechsel,
 // «Ohne letzten Wechsel» und [Alle übernehmen]. Seit UX4 (Plan 226): gleiche Sätze einer Karte als eine Zeile
 // «Sorte × n» mit den drei Antworten als Segmente; «Einzeln beantworten» klappt die Sätze auf. Jede Wahl ist nur
-// vorgemerkt, geschrieben wird mit [Alle Ja] (ein Vorgang je Karte, Antworten am Satz).
+// vorgemerkt, geschrieben wird mit [Alle Ja] (ein Vorgang je Karte, Antworten am Satz). Seit Plan 334 dicht: Frage und
+// [Alle Ja] in einer Zeile; «Einzeln beantworten» ist die Frage als Aufklapptaste.
 import { useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import type { Vorgang } from '../../domain/datenpfad/erfassung.ts';
@@ -248,29 +249,40 @@ export function Phasenkarten({ jetzt }: { jetzt: Date }) {
         const ziel = gemeinsam && gruppen[0] ? PHASE_NAME[gruppen[0].nach] : undefined;
         const kopf = frage ? (ziel ? `${ziel}: ${frage}` : frage) : gemeinsam;
         const setzen = (neu: GruppenWahl) => setWahl((alt) => ({ ...alt, [karte.titel]: neu }));
+        const frageId = `phasen-frage-${karte.zeilen[0]?.satzId ?? karte.titel}`;
         return (
-          <Card
-            key={karte.titel}
-            title={karte.titel}
-            footer={
-              <span className="hv-phasen-fuss">
-                {mehrfach ? (
-                  <Button
-                    variant="secondary"
-                    aria-expanded={istOffen}
-                    onClick={() => setOffen((alt) => ({ ...alt, [karte.titel]: !istOffen }))}
-                  >
-                    Einzeln beantworten
-                  </Button>
+          // Plan 334: Frage und [Alle Ja] in einer Zeile, darunter die Antworten je Sorte (UC6-AK6: weiter höchstens
+          // 2 Berührungen); «Einzeln beantworten» ist der Text der Frage als Aufklapptaste
+          <section key={karte.titel} className="hv-card hv-phasen-karte">
+            <header className="hv-card-head">
+              <h3 className="hv-card-title">{karte.titel}</h3>
+            </header>
+            {mehrfach ? (
+              <button
+                type="button"
+                className="hv-aufgabe-mehr"
+                aria-expanded={istOffen}
+                aria-label="Einzeln beantworten"
+                aria-controls={`${frageId}-gruppen`}
+                aria-describedby={kopf ? frageId : undefined}
+                onClick={() => setOffen((alt) => ({ ...alt, [karte.titel]: !istOffen }))}
+              >
+                {kopf ? (
+                  <span className="hv-phasen-frage" id={frageId}>
+                    {kopf}
+                  </span>
                 ) : null}
-                <Button disabled={sendet} onClick={() => alleJa(karte, gruppen)}>
-                  Alle Ja
-                </Button>
-              </span>
-            }
-          >
-            <div className="hv-phasen-gruppen">
-              {kopf ? <p className="hv-phasen-frage">{kopf}</p> : null}
+                <span className="hv-aufklapp-aktion">Einzeln beantworten</span>
+              </button>
+            ) : (
+              <p className="hv-phasen-frage">{kopf ?? ''}</p>
+            )}
+            <span className="hv-phasen-haupt">
+              <Button disabled={sendet} onClick={() => alleJa(karte, gruppen)}>
+                Alle Ja
+              </Button>
+            </span>
+            <div className="hv-phasen-gruppen" id={`${frageId}-gruppen`}>
               {gruppen.map((g) => {
                 const antworten = g.zeilen.map((z) => w.satz[z.satzId] ?? w.gruppe[g.schluessel] ?? 'ja');
                 const haeufig = w.gruppe[g.schluessel] ?? 'ja';
@@ -338,7 +350,7 @@ export function Phasenkarten({ jetzt }: { jetzt: Date }) {
                 );
               })}
             </div>
-          </Card>
+          </section>
         );
       })}
     </div>

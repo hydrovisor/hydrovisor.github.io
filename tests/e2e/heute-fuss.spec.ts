@@ -5,6 +5,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { Teile } from '../fixtures/regal.ts';
 import { JETZT, rundgangTeile } from '../fixtures/rundgang.ts';
 import { um, wechselblockTeile } from '../fixtures/wechselblock.ts';
+import { alleOrteZeigen } from './heute-orte.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
 
@@ -103,6 +104,9 @@ test('HF-AK2 am Seitenende verdeckt der Fuss kein bedienbares Element; der Tipp 
   page,
 }) => {
   await heute(page, rundgangTeile(), JETZT);
+  // Plan 334 (Stufe 2c): das Orte-Raster ist mit fälligen Aufgaben eingeklappt; aufklappen, damit die Kacheln am
+  // Seitenende stehen
+  await alleOrteZeigen(page);
   // erst wenn die Übersicht geladen ist, steht das Seitenende fest (sonst scrollt der Test auf 640 dp, und die
   // Einrichtung liegt beim Prüfen kurz unter dem Fuss; seit #162 wackelig)
   await expect(page.locator('main .hv-tile').last()).toBeVisible({ timeout: 15_000 });
@@ -137,7 +141,24 @@ test('HF-AK2 mit offenem Wechselblock bleibt der Fuss im Fluss und verdeckt kein
     });
     expect(verdeckt, `«${(await k.textContent()) ?? ''}» verdeckt`).toBe(false);
   }
-  const fuss = page.locator('.hv-heute-fuss');
-  if ((await fuss.count()) > 0)
-    expect(await fuss.evaluate((e) => getComputedStyle(e).position), 'Fuss im Fluss').toBe('static');
+  // Plan 334 (Entscheid 1 des Leads): mit offenem Wechselblock steht der Fuss im Fluss direkt nach dem Block und vor
+  // den Aufgaben, nicht mehr am Seitenende (Reihenfolge und erster Bildschirm prüft auch heute-dicht.spec.ts UH-AK4)
+  const fuss = page.locator('main nav.hv-heute-fuss');
+  await expect(fuss).toHaveCount(1);
+  expect(await fuss.evaluate((e) => getComputedStyle(e).position), 'Fuss im Fluss').toBe('static');
+  const lage = await fuss.evaluate((f) => {
+    const nach = (a: Node, b: Node) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const block = document.querySelector('main section.hv-block');
+    const ende = document.querySelector('main .hv-heute-ende');
+    const aufgaben = [...document.querySelectorAll('main li.hv-aufgabe, main section.hv-ortskarte')];
+    return {
+      nachBlock: block !== null && nach(block, f),
+      vorEnde: ende !== null && nach(f, ende),
+      vorAufgaben: aufgaben.every((a) => nach(f, a)),
+    };
+  });
+  expect(lage.nachBlock, 'Fuss nach dem Wechselblock').toBe(true);
+  expect(lage.vorAufgaben, 'Fuss vor den Aufgaben').toBe(true);
+  expect(lage.vorEnde, '«Stromausfall erfassen» bleibt am Seitenende').toBe(true);
 });

@@ -11,7 +11,8 @@
 // - Gruppenzeile mit Text «Lollo Rossa × 5» (bei einer Pflanzung ohne «× 1»), darunter eine Choice (role group) mit
 //   Namen «<Sorte> · <Übergang>» und den Knöpfen «Ja», «Noch nicht», «Problem» (aria-pressed) als Segmente in einer
 //   Zeile. Weicht ein Satz ab, nennt die Gruppenzeile «1 abweichend».
-// - Fusszeile: «Einzeln beantworten» (aria-expanded, nur wenn eine Gruppe mehr als einen Satz hat) und «Alle Ja».
+// - Seit Plan 334 ohne Fusszeile: «Alle Ja» rechts neben der Frage unter dem Titel; «Einzeln beantworten» (aria-expanded,
+//   nur wenn eine Gruppe mehr als einen Satz hat) ist die Frage als Taste (geprüft in heute-dicht.spec.ts).
 //   Einzelzeilen: Choice mit Namen «<Sorte> <i> · <Übergang>», i ab 1 in der Reihenfolge der Karte.
 // - «Phasen nachführen» hat genau eine Taste «Alle übernehmen».
 // - Meldung in der Meldezeile (.hv-meldezeile, role status) «Gespeichert: <Kartentitel>» mit «Rückgängig machen».

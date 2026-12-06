@@ -1,11 +1,12 @@
 // Aufgabenzeile für Heute und die Maske Gefäss (Plan 225 Entscheid 6; design-system/components/Aufgabenzeile.md): Titel,
-// Grund bzw. Fragen der Kurzprüfung und die Tasten aus aufgabenTasten(). Der Hook hält den Zustand der Liste: gedrückte
+// Grund bzw. Fragen der Kurzprüfung und die Tasten aus aufgabenTasten(); in Heute dicht (Plan 334): eine Haupttaste in
+// der Zeile, die übrigen hinter «Mehr». Der Hook hält den Zustand der Liste: gedrückte
 // Zeilen bis zum neuen Bündel ausgeblendet, Sperre während des Sendens und 400 ms danach (U13), Meldung mit «Rückgängig
 // machen» über die Meldezeile (Plan 224). Geschrieben wird nur über schreiben() (11.4).
-import { useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { neueClientId, schreiben } from '../daten/schreiben.ts';
 import { aufschubVorgang, deckelVorgang, erledigtVorgang } from '../domain/aufgaben-aufschub.ts';
-import { aufgabenTasten, type Aktion } from '../domain/aufgaben-tasten.ts';
+import { aufgabenTasten, tastenTeilen, type Aktion, type AufgabenTaste } from '../domain/aufgaben-tasten.ts';
 import type { Aufgabe } from '../domain/aufgaben.ts';
 import { rueckgaengigVorgang, type Vorgang } from '../domain/datenpfad/erfassung.ts';
 import type { KeimBox } from '../domain/pflanzung/keimbox.ts';
@@ -189,6 +190,64 @@ export function useAufgabenAktionen(faellig: readonly Aufgabe[], jetzt: Date): A
   };
 }
 
+/**
+ * Dichte Zeile in Heute (Plan 334; Aufgabenzeile.md «dicht»): links der Text als Aufklapptaste mit «Mehr» bzw.
+ * «Weniger», rechts genau eine Haupttaste; die Nebentasten stehen aufgeklappt unter der Zeile im selben Eintrag.
+ */
+export function DichteZeile({
+  titel,
+  unter,
+  haupt,
+  neben,
+  gesperrt,
+  gewicht,
+  unterGanz,
+}: {
+  titel: string;
+  unter: ReactNode;
+  /** Untertext nie kürzen: die Fragen der Kurzprüfung sagen, was «Alles ok» bestätigt */
+  unterGanz?: boolean;
+  haupt: ReactNode;
+  /** Nebentasten; ohne sie zeigt «Mehr» nur den ganzen Untertext */
+  neben?: ReactNode;
+  gesperrt: boolean;
+  gewicht?: string | undefined;
+}) {
+  const [offen, setOffen] = useState(false);
+  const id = useId();
+  return (
+    <li className="hv-aufgabe hv-aufgabe-dicht" data-gewicht={gewicht} data-offen={offen ? '' : undefined}>
+      <button
+        type="button"
+        className="hv-aufgabe-mehr"
+        aria-expanded={offen}
+        aria-controls={offen && neben ? id : undefined}
+        aria-label={`${titel} ${offen ? 'Weniger' : 'Mehr'}`}
+        aria-describedby={`${id}-unter`}
+        disabled={gesperrt}
+        onClick={() => setOffen(!offen)}
+      >
+        <span className="hv-aufgabe-titel">{titel}</span>
+        <span className="hv-aufgabe-unterzeile">
+          <small
+            id={`${id}-unter`}
+            className={unterGanz ? 'hv-aufgabe-unter hv-aufgabe-unter-ganz' : 'hv-aufgabe-unter'}
+          >
+            {unter}
+          </small>
+          <span className="hv-aufklapp-aktion">{offen ? 'Weniger' : 'Mehr'}</span>
+        </span>
+      </button>
+      <span className="hv-aufgabe-knoepfe">{haupt}</span>
+      {offen && neben ? (
+        <div className="hv-aufgabe-neben" id={id}>
+          {neben}
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
 export function Aufgabenzeile({
   a,
   wo,
@@ -209,55 +268,68 @@ export function Aufgabenzeile({
     ? { 'aria-disabled': true, onClick: (e: MouseEvent<HTMLAnchorElement>) => e.preventDefault() }
     : {};
   const unter = aktionen.fragen.get(a.schluessel) ?? `${a.grund}${hinweis ? ` · ${hinweis}` : ''}`;
+  const titel = anlage ? `${a.titel} · ${anlage}` : a.titel;
+  const tasten = aufgabenTasten(a, wo, aktionen.pegel.has(a.schluessel));
+  const taste = (t: AufgabenTaste) =>
+    t.art === 'schreiben' ? (
+      <Button
+        key={t.text}
+        variant={t.betont ? 'secondary' : 'ghost'}
+        disabled={sendet}
+        onClick={() => aktionen.ausfuehren(a, t.aktion)}
+      >
+        {t.text}
+      </Button>
+    ) : (
+      <a
+        key={t.text}
+        className={`hv-btn ${t.betont ? 'hv-btn-secondary' : 'hv-btn-ghost'}`}
+        href={hashZu(t.ziel)}
+        {...linkSperre}
+      >
+        {t.text}
+      </a>
+    );
+  if (wo === 'heute') {
+    const { haupt, neben } = tastenTeilen(tasten);
+    return (
+      <DichteZeile
+        titel={titel}
+        unter={unter}
+        haupt={haupt ? taste(haupt) : null}
+        neben={neben.length > 0 ? neben.map(taste) : undefined}
+        gesperrt={sendet}
+        gewicht={a.gewicht}
+        unterGanz={aktionen.fragen.has(a.schluessel)}
+      />
+    );
+  }
   return (
     <li className="hv-aufgabe hv-aufgabe-umbruch" data-gewicht={a.gewicht}>
       {/* in Heute steht der Ort im Kopf der Ortskarte, in der Maske Gefäss im Kopf der Maske */}
       <span className="hv-aufgabe-text">
-        {anlage ? `${a.titel} · ${anlage}` : a.titel}
+        {titel}
         <br />
         <small>{unter}</small>
       </span>
-      <span className="hv-aufgabe-knoepfe">
-        {aufgabenTasten(a, wo, aktionen.pegel.has(a.schluessel)).map((t) =>
-          t.art === 'schreiben' ? (
-            <Button
-              key={t.text}
-              variant={t.betont ? 'secondary' : 'ghost'}
-              disabled={sendet}
-              onClick={() => aktionen.ausfuehren(a, t.aktion)}
-            >
-              {t.text}
-            </Button>
-          ) : (
-            <a
-              key={t.text}
-              className={`hv-btn ${t.betont ? 'hv-btn-secondary' : 'hv-btn-ghost'}`}
-              href={hashZu(t.ziel)}
-              {...linkSperre}
-            >
-              {t.text}
-            </a>
-          ),
-        )}
-      </span>
+      <span className="hv-aufgabe-knoepfe">{tasten.map(taste)}</span>
     </li>
   );
 }
 
-/** Sammelzeile «Keimung prüfen · n Sätze» einer Anzuchtbox (Plan 227; Aufgabenzeile.md «Sammelzeile») */
+/** Sammelzeile «Keimung prüfen · n Sätze» einer Anzuchtbox (Plan 227; Aufgabenzeile.md «Sammelzeile»), dicht (Plan 334) */
 export function KeimBoxZeile({ box, aktionen }: { box: KeimBox; aktionen: AufgabenAktionen }) {
   const { sendet } = aktionen;
   const linkSperre = sendet
     ? { 'aria-disabled': true, onClick: (e: MouseEvent<HTMLAnchorElement>) => e.preventDefault() }
     : {};
   return (
-    <li className="hv-aufgabe hv-aufgabe-umbruch" data-gewicht={box.aufgaben[0]?.gewicht}>
-      <span className="hv-aufgabe-text">
-        {box.titel}
-        <br />
-        <small>{box.grund}</small>
-      </span>
-      <span className="hv-aufgabe-knoepfe">
+    <DichteZeile
+      titel={box.titel}
+      unter={box.grund}
+      gesperrt={sendet}
+      gewicht={box.aufgaben[0]?.gewicht}
+      haupt={
         <a
           className="hv-btn hv-btn-secondary"
           href={hashZu({ name: 'keimung-box', code: box.code })}
@@ -265,12 +337,14 @@ export function KeimBoxZeile({ box, aktionen }: { box: KeimBox; aktionen: Aufgab
         >
           Prüfen
         </a>
-        {box.morgenErlaubt ? (
+      }
+      neben={
+        box.morgenErlaubt ? (
           <Button variant="ghost" disabled={sendet} onClick={() => aktionen.ausfuehrenBox(box, 'morgen')}>
             Morgen
           </Button>
-        ) : null}
-      </span>
-    </li>
+        ) : undefined
+      }
+    />
   );
 }
