@@ -1,12 +1,48 @@
 {
   "kommentar": "S8 Keimung: Satz mit 6 Schwämmen (Chili Sweet Pickle, Dunkelkeimer) in A3, Saat vor 7 Tagen nach Entscheid 0020 (UC6-AK2)",
   "zeilen": [
-    {"tabelle":"satz","ref":"X-s8-satz","felder":{"sorte_id":"?sorte_schluessel.sorte_key=sorte-chili-sweet-pickle","kulturform":"dauerkultur_frucht","anzuchtort_platz_id":"@X-A3","anzahl_schwaemme":6,"samen_je_schwamm":1,"saatdatum":"heute-7","gilt_ab":"jetzt-7d 19:00"}},
-    {"tabelle":"pflanzung","ref":"X-s8-p1","felder":{"wuerfel_nr":1,"satz_id":"@X-s8-satz","gilt_ab":"jetzt-7d 19:00"}},
-    {"tabelle":"pflanzung","ref":"X-s8-p2","felder":{"wuerfel_nr":2,"satz_id":"@X-s8-satz","gilt_ab":"jetzt-7d 19:00"}},
-    {"tabelle":"pflanzung","ref":"X-s8-p3","felder":{"wuerfel_nr":3,"satz_id":"@X-s8-satz","gilt_ab":"jetzt-7d 19:00"}},
-    {"tabelle":"pflanzung","ref":"X-s8-p4","felder":{"wuerfel_nr":4,"satz_id":"@X-s8-satz","gilt_ab":"jetzt-7d 19:00"}},
-    {"tabelle":"pflanzung","ref":"X-s8-p5","felder":{"wuerfel_nr":5,"satz_id":"@X-s8-satz","gilt_ab":"jetzt-7d 19:00"}},
-    {"tabelle":"pflanzung","ref":"X-s8-p6","felder":{"wuerfel_nr":6,"satz_id":"@X-s8-satz","gilt_ab":"jetzt-7d 19:00"}}
+    {
+      "tabelle": "satz",
+      "ref": "X-s8-satz",
+      "felder": {
+        "sorte_id": "?sorte_schluessel.sorte_key=sorte-chili-sweet-pickle",
+        "kulturform": "dauerkultur_frucht",
+        "anzuchtort_platz_id": "@X-A3",
+        "anzahl_schwaemme": 6,
+        "samen_je_schwamm": 1,
+        "saatdatum": "heute-7",
+        "gilt_ab": "jetzt-7d 19:00"
+      }
+    },
+    {
+      "tabelle": "pflanzung",
+      "ref": "X-s8-p1",
+      "felder": { "wuerfel_nr": 1, "satz_id": "@X-s8-satz", "gilt_ab": "jetzt-7d 19:00" }
+    },
+    {
+      "tabelle": "pflanzung",
+      "ref": "X-s8-p2",
+      "felder": { "wuerfel_nr": 2, "satz_id": "@X-s8-satz", "gilt_ab": "jetzt-7d 19:00" }
+    },
+    {
+      "tabelle": "pflanzung",
+      "ref": "X-s8-p3",
+      "felder": { "wuerfel_nr": 3, "satz_id": "@X-s8-satz", "gilt_ab": "jetzt-7d 19:00" }
+    },
+    {
+      "tabelle": "pflanzung",
+      "ref": "X-s8-p4",
+      "felder": { "wuerfel_nr": 4, "satz_id": "@X-s8-satz", "gilt_ab": "jetzt-7d 19:00" }
+    },
+    {
+      "tabelle": "pflanzung",
+      "ref": "X-s8-p5",
+      "felder": { "wuerfel_nr": 5, "satz_id": "@X-s8-satz", "gilt_ab": "jetzt-7d 19:00" }
+    },
+    {
+      "tabelle": "pflanzung",
+      "ref": "X-s8-p6",
+      "felder": { "wuerfel_nr": 6, "satz_id": "@X-s8-satz", "gilt_ab": "jetzt-7d 19:00" }
+    }
   ]
 }

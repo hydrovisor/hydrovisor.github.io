@@ -600,6 +600,11 @@ html:has(.hv-rahmen-leiste .hv-heute-fuss):not(:has(.hv-block)) {
   border-top: 1px solid var(--line);
 }
 
+/* Gruppe «Sorte × n» (Plan 336): aufgeklappt stehen ihre Sätze eingerückt unter der Gruppenzeile */
+.hv-keimbox-gruppe > .hv-keimbox-satz {
+  padding-left: var(--space-3);
+}
+
 .hv-keimbox-station {
   font-size: var(--text-caption-size);
   color: var(--ink-muted);

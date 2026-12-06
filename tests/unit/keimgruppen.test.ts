@@ -34,7 +34,7 @@ describe('keimGruppen', () => {
       satz('b', { saatdatum: '2026-11-28' }),
       satz('c', { keimtemp: '15–20 °C' }),
       satz('d', { sorte: 'Lollo Rossa' }),
-      satz('e', { keimtemp: undefined }),
+      { satzId: 'e', sorte: 'Genoveser', kulturform: 'schnitt', saatdatum: '2026-11-27', hinweise: [] },
       satz('f'),
     ]);
     expect(ids(gruppen)).toEqual([['a', 'f'], ['b'], ['c'], ['d'], ['e']]);

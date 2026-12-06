@@ -2,7 +2,8 @@
 // untereinander, je Satz «Alle gekeimt» vorgewählt, Abweichung je Schwamm wie in der Maske je Satz; die Keimtemperatur
 // einmal je Box. Die Stationsplätze stehen als Text (ohne eigenen Schritt, Plan 227 A4). Ein Tipp auf «Keimung
 // speichern» schreibt alle Sätze in einem Vorgang über schreiben(); «Rückgängig machen» storniert ihn. Regal-Dichte,
-// keine Systemtastatur.
+// keine Systemtastatur. Sätze derselben Sorte mit gleichem Saatdatum stehen als eine Zeile «Sorte × n»; «Abweichung»
+// der Gruppe klappt ihre Sätze einzeln auf. «Station voll» steht einmal für die Box (Plan 336, UK-AK1 bis UK-AK3).
 import { useLayoutEffect, useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { zeilen, type Teile } from '../../domain/anlage/teile.ts';
@@ -13,7 +14,10 @@ import { ortAufloesen } from '../../domain/ort.ts';
 import {
   keimBoxSaetze,
   keimBoxVorgang,
+  keimGruppen,
+  stationVollText,
   type KeimBoxErgebnis,
+  type KeimGruppe,
   type KeimBoxWahl,
 } from '../../domain/pflanzung/keimbox.ts';
 import {
@@ -91,24 +95,28 @@ function lochText(loecher: readonly number[]): string {
   return teile.join(', ');
 }
 
-/** Zeilen zur Station eines Satzes aus der Vorschau («Station 4.4: Loch 1–6») */
-function stationsZeilen(teile: Teile, vorschlag: KeimBoxErgebnis['je'][number]['vorschlag']): string[] {
-  if (!vorschlag) return [];
+/**
+ * Zeilen zur Station aus der Vorschau, über die Sätze zusammengefasst («Station 4.4: Loch 1–6»). «Station voll» steht
+ * einmal für die Box (stationVollText(), Plan 336).
+ */
+function stationsZeilen(
+  teile: Teile,
+  vorschlaege: readonly KeimBoxErgebnis['je'][number]['vorschlag'][],
+): string[] {
   const kennung = (platzId: string) =>
     zeilen<{ id: string; kennung: string }>(teile, 'platz').find((p) => p.id === platzId)?.kennung ?? '';
   const jeStation = new Map<string, number[]>();
-  for (const z of vorschlag.zuweisung)
-    jeStation.set(z.platzId, [...(jeStation.get(z.platzId) ?? []), z.lochNr]);
-  const text = [...jeStation].map(([id, loecher]) => `Station ${kennung(id)}: Loch ${lochText(loecher)}`);
-  if (vorschlag.inBoxBis && vorschlag.ohnePlatz.length > 0)
-    text.push(
-      `Station voll: ${vorschlag.ohnePlatz.length} ${vorschlag.ohnePlatz.length === 1 ? 'Schwamm bleibt' : 'Schwämme bleiben'} bis ${tagKurz(vorschlag.inBoxBis)} in der Box`,
-    );
-  if (vorschlag.reserveBis && vorschlag.reserve.length > 0)
-    text.push(
-      `${schwaemmeText(vorschlag.reserve.length)} Reserve in der Box bis ${tagKurz(vorschlag.reserveBis)}`,
-    );
-  return text;
+  const reserve = new Map<string, number>();
+  for (const v of vorschlaege) {
+    if (!v) continue;
+    for (const z of v.zuweisung) jeStation.set(z.platzId, [...(jeStation.get(z.platzId) ?? []), z.lochNr]);
+    if (v.reserveBis && v.reserve.length > 0)
+      reserve.set(v.reserveBis, (reserve.get(v.reserveBis) ?? 0) + v.reserve.length);
+  }
+  return [
+    ...[...jeStation].map(([id, loecher]) => `Station ${kennung(id)}: Loch ${lochText(loecher)}`),
+    ...[...reserve].map(([bis, n]) => `${schwaemmeText(n)} Reserve in der Box bis ${tagKurz(bis)}`),
+  ];
 }
 
 /** Namen der Sätze: die Sorte, bei mehreren Sätzen derselben Sorte mit laufender Nummer */
@@ -179,6 +187,8 @@ export function KeimungBox({ code }: { code: string }) {
   const teile = buendel?.teile;
   const [saetze, setSaetze] = useState<readonly string[]>();
   const [abweichung, setAbweichung] = useState<Abweichung>({});
+  // aufgeklappte Gruppen «Sorte × n» (Schlüssel aus keimGruppen())
+  const [einzeln, setEinzeln] = useState<ReadonlySet<string>>(new Set());
   const [keimtemp, setKeimtemp] = useState<boolean>();
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<string[]>([]);
@@ -318,6 +328,7 @@ export function KeimungBox({ code }: { code: string }) {
     ZEITZONE,
   );
   const jeSatz = new Map(vorschau.je.map((j) => [j.satzId, j]));
+  const stationVoll = stationVollText(vorschau.je.map((j) => j.vorschlag));
   const gesamt = summe(
     teile,
     vorschau.je.map((j) => j.eingabe),
@@ -386,7 +397,29 @@ export function KeimungBox({ code }: { code: string }) {
       setFehler([antwort.status === 'nicht_gespeichert' ? antwort.fehler.text : 'Nicht rückgängig gemacht']);
   }
 
-  function satzAbschnitt(a: KeimAnsicht) {
+  /** Kopf eines Satzes oder einer Gruppe: Sorte, Kulturform, Saatdatum, Tag, Schwämme; Keimtemperatur und Hinweise */
+  function kopfzeilen(a: KeimAnsicht, titel: string, schwaemme: number) {
+    return (
+      <>
+        <p className="hv-keimung-satz">
+          {`${titel} · ${KULTURFORM_NAME[a.kulturform] ?? a.kulturform} · gesät ${tagKurz(a.saatdatum)} · Tag ${a.tagSeitSaat} · ${schwaemmeText(schwaemme)}`}
+        </p>
+        {gemeinsam === undefined && a.keimtemp ? (
+          <p className="hv-keimung-zeile">Keimtemperatur {a.keimtemp}</p>
+        ) : null}
+        {/* «Keimrate zählt nur in echten Anlagen» steht einmal im Kopf der Maske */}
+        {a.hinweise
+          .filter((h) => h !== HINWEIS_NICHT_ECHT)
+          .map((h) => (
+            <p key={h} className="hv-keimung-zeile">
+              {h}
+            </p>
+          ))}
+      </>
+    );
+  }
+
+  function satzAbschnitt(a: KeimAnsicht, inGruppe = false) {
     const name = namen.get(a.satzId) ?? a.sorte;
     const offene = a.schwaemme.filter((s) => s.zustand === 'offen');
     const mitZiel = a.schwaemme.some((s) => s.zieltopf);
@@ -402,20 +435,12 @@ export function KeimungBox({ code }: { code: string }) {
     };
     return (
       <section key={a.satzId} className="hv-keimbox-satz" aria-label={name}>
-        <p className="hv-keimung-satz">
-          {`${a.sorte} · ${KULTURFORM_NAME[a.kulturform] ?? a.kulturform} · gesät ${tagKurz(a.saatdatum)} · Tag ${a.tagSeitSaat} · ${schwaemmeText(offene.length)}`}
-        </p>
-        {gemeinsam === undefined && a.keimtemp ? (
-          <p className="hv-keimung-zeile">Keimtemperatur {a.keimtemp}</p>
-        ) : null}
-        {/* «Keimrate zählt nur in echten Anlagen» steht einmal im Kopf der Maske */}
-        {a.hinweise
-          .filter((h) => h !== HINWEIS_NICHT_ECHT)
-          .map((h) => (
-            <p key={h} className="hv-keimung-zeile">
-              {h}
-            </p>
-          ))}
+        {inGruppe ? (
+          // Sorte, Saatdatum, Keimtemperatur und Hinweise stehen in der Zeile der Gruppe
+          <p className="hv-keimung-satz">{`${name} · ${schwaemmeText(offene.length)}`}</p>
+        ) : (
+          kopfzeilen(a, a.sorte, offene.length)
+        )}
         <Choice
           einzeln
           zeile
@@ -476,11 +501,63 @@ export function KeimungBox({ code }: { code: string }) {
               ))}
           </>
         ) : null}
-        {stationsZeilen(teile, jeSatz.get(a.satzId)?.vorschlag).map((z) => (
+        {stationsZeilen(teile, [jeSatz.get(a.satzId)?.vorschlag]).map((z) => (
           <p key={z} className="hv-keimbox-station">
             {z}
           </p>
         ))}
+      </section>
+    );
+  }
+
+  /** Zeile «Sorte × n» mit «Alle gekeimt» und «Abweichung»; aufgeklappt die Sätze einzeln (Plan 336 A2, A3) */
+  function gruppenAbschnitt(g: KeimGruppe) {
+    const [erster] = g.saetze;
+    if (!erster) return null;
+    if (g.saetze.length === 1) return satzAbschnitt(erster);
+    const name = `${erster.sorte} × ${g.saetze.length}`;
+    const auf = einzeln.has(g.schluessel);
+    const offene = g.saetze.reduce((n, a) => n + a.schwaemme.filter((s) => s.zustand === 'offen').length, 0);
+    return (
+      <section key={g.schluessel} className="hv-keimbox-satz hv-keimbox-gruppe" aria-label={name}>
+        {kopfzeilen(erster, name, offene)}
+        <Choice
+          einzeln
+          zeile
+          segmente
+          label={name}
+          optionen={[
+            { wert: 'alle', titel: 'Alle gekeimt' },
+            { wert: 'abweichung', titel: 'Abweichung' },
+          ]}
+          gewaehlt={[auf ? 'abweichung' : 'alle']}
+          onWahl={(x) => {
+            if (teilweise) return;
+            const oeffnen = x === 'abweichung';
+            setEinzeln((alt) => {
+              const neu = new Set(alt);
+              if (oeffnen) neu.add(g.schluessel);
+              else neu.delete(g.schluessel);
+              return neu;
+            });
+            // zurück auf «Alle gekeimt» verwirft die Abweichungen aller Sätze der Gruppe (A3)
+            if (!oeffnen)
+              setAbweichung((alt) => {
+                const weg = new Set(g.saetze.map((a) => a.satzId));
+                return Object.fromEntries(Object.entries(alt).filter(([satzId]) => !weg.has(satzId)));
+              });
+          }}
+        />
+        {auf
+          ? g.saetze.map((a) => satzAbschnitt(a, true))
+          : stationsZeilen(
+              teile,
+              g.saetze.map((a) => jeSatz.get(a.satzId)?.vorschlag),
+            ).map((z) => (
+              <p key={z} className="hv-keimbox-station">
+                {z}
+              </p>
+            ))}
       </section>
     );
   }
@@ -502,7 +579,8 @@ export function KeimungBox({ code }: { code: string }) {
         gewaehlt={keimtemp === undefined ? [] : [keimtemp ? 'ja' : 'nein']}
         onWahl={(x) => (teilweise ? undefined : setKeimtemp(x === 'ja'))}
       />
-      {gezeigt.map(satzAbschnitt)}
+      {stationVoll ? <p className="hv-keimbox-station">{stationVoll}</p> : null}
+      {keimGruppen(gezeigt).map(gruppenAbschnitt)}
       {fehler.length > 0 ? <Notice kompakt tone="danger" title={fehler.join(' · ')} /> : null}
       {teilweise ? (
         <Notice
