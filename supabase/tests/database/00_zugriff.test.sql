@@ -226,6 +226,10 @@ insert into public.vorrat_ereignis (client_id, sorte_id, typ, gilt_ab, app_versi
           '2027-01-10 10:00 Europe/Zurich', 'pgtap');
 insert into public.eigene_aufgabe (anlage_id, name, intervall_d, app_version)
   values ('f0000000-0000-4000-8000-000000000301', 'Filter reinigen', 30, 'pgtap');
+-- #326 PI-AK4: eine Zeile anlage_intervall (Standard der Pflege-Intervalle), damit «0 Zeilen» etwas aussagt
+insert into public.anlage_intervall (client_id, anlage_id, betriebsart, intervall_messen_d, intervall_nachfuellen_d,
+                                     intervall_wechseln_d, app_version)
+  values ('f0000000-0000-4000-8000-0000000003e1', 'f0000000-0000-4000-8000-000000000301', 'dwc', 4, 4, 25, 'pgtap');
 
 -- ---------------------------------------------------------------------
 -- Prüftor-Regeln über den Katalog (smoke3 C11, 04 Abschnitt 11)
