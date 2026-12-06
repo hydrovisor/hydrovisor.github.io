@@ -115,7 +115,8 @@ export function Aufgabenliste({ jetzt, faellig }: { jetzt: Date; faellig: readon
       {karten.map((k, i) => {
         const aufgaben = k.aufgaben.filter((a) => !weg.has(a.schluessel));
         if (aufgaben.length === 0) return null;
-        // Plan 327 (Konzept 5.1): ab zwei echten Anlagen eine Überschrift vor der ersten Karte jeder Anlage
+        // Plan 327 (Konzept 5.1): ab zwei echten Anlagen nennt eine Zeile vor der ersten Karte die Anlage; die
+        // Überschrift h2 je Anlage trägt die Übersicht darunter (UC1-AK5), die Ortskarten sind selbst h2
         const anlage =
           mehrere && karten.findIndex((x) => x.anlageId === k.anlageId && sichtbar(x)) === i
             ? anlagenAus(teile).find((a) => a.id === k.anlageId)
@@ -123,9 +124,9 @@ export function Aufgabenliste({ jetzt, faellig }: { jetzt: Date; faellig: readon
         return (
           <Fragment key={k.platzId}>
             {anlage ? (
-              <h2 className="hv-heute-anlage">
+              <p className="hv-heute-anlage">
                 Anlage {anlage.kuerzel} · {anlage.name}
-              </h2>
+              </p>
             ) : null}
             <section className="hv-ortskarte" aria-label={k.code}>
               <h2 className="hv-ortskarte-kopf">
