@@ -73,3 +73,29 @@ export function aufgabenTasten(a: Aufgabe, wo: 'heute' | 'gefaess', pegelGesetzt
     tasten.push({ art: 'link', ziel: { name: 'gefaess', code: a.ort.code }, text: 'Öffnen' });
   return tasten.map((t, i) => ({ ...t, betont: i === 0 }));
 }
+
+/** Nebenaktionen der dichten Zeile in Heute: stehen hinter «Mehr» (Plan 334 A7) */
+function istNeben(t: AufgabenTaste): boolean {
+  return t.art === 'schreiben'
+    ? t.aktion === 'morgen' || t.aktion === 'ueberspringen' || t.aktion === 'pegel_ok'
+    : t.ziel.name === 'gefaess';
+}
+
+/**
+ * Anordnung für die dichte Zeile in Heute (Plan 334, UH-AK1, UH-AK2): eine Haupttaste in der Zeile, alle übrigen
+ * hinter «Mehr». Haupttaste ist die erste Taste, die weder «Morgen», «Überspringen», «Pegel ok» noch «Öffnen» ist;
+ * fehlt sie, «Öffnen», sonst die erste. Reine Anordnung: Tasten und Reihenfolge kommen aus aufgabenTasten().
+ */
+export function tastenTeilen(tasten: readonly AufgabenTaste[]): {
+  haupt: AufgabenTaste | undefined;
+  neben: AufgabenTaste[];
+} {
+  const wahl =
+    tasten.find((t) => !istNeben(t)) ??
+    tasten.find((t) => t.art === 'link' && t.ziel.name === 'gefaess') ??
+    tasten[0];
+  return {
+    haupt: wahl ? { ...wahl, betont: true } : undefined,
+    neben: tasten.filter((t) => t !== wahl).map((t) => ({ ...t, betont: false })),
+  };
+}

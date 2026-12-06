@@ -15,6 +15,14 @@ export function einrichtungOffenMerken(offen: boolean): void {
   einrichtungOffen = offen;
 }
 
+let orteOffen = false;
+
+/** ein in dieser Sitzung geöffnetes Orte-Raster bleibt offen (Plan 334, wie die Einrichtung) */
+export const orteOffenGemerkt = () => orteOffen;
+export function orteOffenMerken(offen: boolean): void {
+  orteOffen = offen;
+}
+
 /** stellt die gemerkte Position her, sobald der Inhalt steht (`bereit`), und merkt danach jede neue */
 export function useHeutePosition(bereit: boolean): void {
   useLayoutEffect(() => {

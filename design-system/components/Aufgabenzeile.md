@@ -8,6 +8,18 @@ und in der Maske Gefäss unter «Offene Aufgaben»; keine Aufgabe steht ohne Tas
   2 Tagen überfällig») mit allfälligem Hinweis. Rechts bzw. darunter die Tastenreihe (`hv-aufgabe-knoepfe`); sie
   bricht unter den Text um, nichts ragt über 360 dp hinaus. Der Ort steht nicht in der Zeile, sondern im Kopf der
   Ortskarte bzw. der Maske.
+- **Variante «dicht»** (`li.hv-aufgabe.hv-aufgabe-dicht`, Heute seit Plan 334; die Maske Gefäss behält die Tastenreihe):
+  eine Zeile je Aufgabe. Links der Text als Aufklapptaste (`button.hv-aufgabe-mehr`, mindestens 68 dp, `aria-expanded`,
+  Name «<Titel> Mehr» bzw. «<Titel> Weniger»): Titel (`hv-aufgabe-titel`, bricht um, nie gekürzt), darunter einzeilig
+  der Grund (`hv-aufgabe-unter`, gekürzt mit Auslassung) und rechts das Wort «Mehr» (`hv-aufklapp-aktion`). Rechts in
+  derselben Zeile genau eine Haupttaste (`secondary`, ohne Umbruch). Aufgeklappt bricht der Grund ganz um, und unter
+  der Zeile stehen im selben Eintrag die Nebentasten (`hv-aufgabe-neben`, `ghost`, 68 dp): die Zweitaktion, «Morgen»,
+  «Überspringen», «Pegel ok», «Öffnen»; eingeklappt stehen sie nicht im Dokument. Haupttaste ist die Aktion der
+  Aufgabe; hat sie keine, «Öffnen» (`tastenTeilen()`). Während der Sperre nach einem Tipp ist auch die Aufklapptaste
+  gesperrt. Die Zeilen eines Orts bilden eine Karte (`hv-ortskarten` > `hv-ortskarte`: ein Rand, Kopf mit der Kennung,
+  Trennlinien zwischen den Zeilen); die Liste «Aufgaben» ohne Ort ebenso (`hv-aufgaben-karte`). Dieselbe Zeile trägt
+  «Ernte möglich» (Link zur Pflanze mit dem Ort darunter, rechts «Alle n abernten»). Die Fragen der Kurzprüfung
+  werden nie gekürzt (`hv-aufgabe-unter-ganz`). Der Titel steht in `text-heading` (19 sp).
 - **Tasten**: Die erste Taste ist die Aktion der Aufgabe und als einzige betont (`secondary`); alle weiteren sind
   `ghost`. `primary` bleibt der einen Hauptaktion des Screens vorbehalten. In Regal-Masken 68 dp hoch. Reihenfolge:
   Aktion, Zweitaktion, «Morgen», «Überspringen», «Pegel ok», zuletzt «Öffnen».

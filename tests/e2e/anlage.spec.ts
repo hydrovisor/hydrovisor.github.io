@@ -2,6 +2,7 @@
 // Regal R aus tests/fixtures/regal.ts; 360 × 640 aus der Konfiguration.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { regalTeile, vereinen, weitereAnlage, type Teile } from '../fixtures/regal.ts';
+import { alleOrteZeigen } from './heute-orte.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
 
@@ -142,6 +143,8 @@ test('UC1-AK5 zweite echte Anlage T anlegen: R unverändert, Heute gruppiert ers
   const start = vereinen(regalTeile(JETZT), weitereAnlage('X', 'demo'), weitereAnlage('Y', 'test'));
   const { geschrieben } = await mitDaten(page, start, '/#/heute');
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+  // Plan 334 (Stufe 2c): das Orte-Raster ist mit fälligen Aufgaben eingeklappt
+  await alleOrteZeigen(page);
   await expect(page.getByRole('button', { name: /^X-2\.3/ })).toBeVisible();
   // eine echte Anlage mit Demo X und Test Y: keine Gruppen
   await expect(page.getByRole('heading', { level: 2, name: /^Anlage / })).toHaveCount(0);
@@ -184,6 +187,7 @@ test('UC1-AK5 zweite echte Anlage T anlegen: R unverändert, Heute gruppiert ers
 
   // Heute gruppiert jetzt nach Anlage: R zuerst, Demo X und Test Y je in ihrer Gruppe
   await page.goto('/#/heute');
+  await alleOrteZeigen(page);
   await expect(page.getByRole('heading', { level: 2, name: 'Anlage R · Indoor-Regal' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Anlage X · Anlage X' })).toBeVisible();
   await expect(

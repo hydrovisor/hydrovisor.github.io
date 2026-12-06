@@ -3,12 +3,14 @@
 // - rueckdatiertTeile() (tests/fixtures/phasen.ts, 12.1.2027): Einrichtung 4 von 9, Push nicht eingerichtet, Karte
 //   «Phasen nachführen», Ortskarte R-A1 mit «Würfel feucht» und «Keimung prüfen · 2 Sätze» (Boxzeile, Plan 227).
 // - grundstand() (tests/unit/aufgaben-fixture.ts, 12.1.2027): alle Aufgabentypen der Aufgaben-Rechnung.
-// - rundgangTeile() (tests/fixtures/rundgang.ts, 12.1.2027): drei Ortskarten, R-3.1 unter dem ersten Bildschirm.
 // - einrichtungsTeile(0): nichts erfasst, keine fällige Aufgabe.
+// Seit Plan 334 (Heute verdichten) ist jede Aufgabe eine dichte Zeile: Titel in `.hv-aufgabe-titel`, genau eine
+// Haupttaste in `.hv-aufgabe-knoepfe`, die Nebentasten («Öffnen», «Morgen» …) erst nach «Mehr» der Zeile
+// (`button.hv-aufgabe-mehr`) in `.hv-aufgabe-neben`. UX1-AK4 nutzt darum den Grundstand (R-3.1 weiter unten) statt
+// rundgangTeile().
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { einrichtungsTeile } from '../fixtures/einrichtung.ts';
 import { RUECK_JETZT, rueckdatiertTeile } from '../fixtures/phasen.ts';
-import { JETZT as RUNDGANG_JETZT, rundgangTeile } from '../fixtures/rundgang.ts';
 import { grundstand, JETZT as GRUND_JETZT } from '../unit/aufgaben-fixture.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
@@ -129,24 +131,40 @@ test('UX1-AK3 die Aktion der Aufgabe ist die Haupttaste der Zeile, «Öffnen» n
     const zeile = page
       .getByRole('region', { name: code, exact: true })
       .getByRole('listitem')
-      .filter({ has: page.locator('.hv-aufgabe-text', { hasText: new RegExp(`^${aufgabe}`) }) })
+      .filter({ has: page.locator('.hv-aufgabe-titel', { hasText: new RegExp(`^${aufgabe}`) }) })
       .first();
     const tasten = zeile.locator('.hv-aufgabe-knoepfe > *');
     await expect(tasten.first(), `${code} ${aufgabe}`).toHaveText(aktion);
     await expect(tasten.first(), `${code} ${aufgabe}`).toHaveClass(/hv-btn-secondary/);
   }
 
-  // jede Zeile mit eigener Aktion: genau eine betonte Taste, sie steht zuerst; «Öffnen» ist nie betont und nie zuerst
+  // Plan 334: alle Zeilen aufklappen, damit die Nebentasten im Dokument stehen
+  const mehr = page.locator('main .hv-aufgabe button.hv-aufgabe-mehr');
+  const anzahl = await mehr.count();
+  expect(anzahl, 'Zeilen mit «Mehr»').toBeGreaterThan(10);
+  for (let i = 0; i < anzahl; i += 1) await mehr.nth(i).click();
+  await expect(page.locator('main .hv-aufgabe button.hv-aufgabe-mehr[aria-expanded="false"]')).toHaveCount(0);
+
+  // jede Zeile mit eigener Aktion: genau eine betonte Taste in der Zeile, sie steht zuerst; die Nebentasten im
+  // aufgeklappten Teil sind nachrangig; «Öffnen» ist nie betont und nie die Haupttaste
   const zeilen = await page.locator('main .hv-aufgabe:has(.hv-aufgabe-knoepfe)').evaluateAll((li) =>
-    li.map((e) => ({
-      text: e.querySelector('.hv-aufgabe-text')?.textContent ?? '',
-      ort: e.closest('.hv-ortskarte')?.getAttribute('aria-label') ?? '',
-      tasten: [...e.querySelectorAll('.hv-aufgabe-knoepfe > *')].map((t) => ({
+    li.map((e) => {
+      const taste = (t: Element) => ({
         text: (t.textContent ?? '').trim(),
         betont: t.classList.contains('hv-btn-secondary'),
         nachrangig: t.classList.contains('hv-btn-ghost'),
-      })),
-    })),
+      });
+      return {
+        text: [...e.querySelectorAll('.hv-aufgabe-titel, .hv-aufgabe-unter')]
+          .map((t) => t.textContent ?? '')
+          .join(' '),
+        ort: e.closest('.hv-ortskarte')?.getAttribute('aria-label') ?? '',
+        tasten: [
+          ...[...e.querySelectorAll('.hv-aufgabe-knoepfe > *')].map(taste),
+          ...[...e.querySelectorAll('.hv-aufgabe-neben > *')].map(taste),
+        ],
+      };
+    }),
   );
   expect(zeilen.length).toBeGreaterThan(10);
   const AKTIONEN = ['Erledigt', 'Deckel geöffnet', 'Messen', 'Prüfen', 'Ansetzen'];
@@ -182,7 +200,8 @@ test('UX1-AK3 die Aktion der Aufgabe ist die Haupttaste der Zeile, «Öffnen» n
 test('UX1-AK4 von einer Aufgabe weiter unten in die Messmaske und zurück: die Aufgabe ist ohne Scrollen wieder sichtbar', async ({
   page,
 }) => {
-  await heute(page, rundgangTeile(), RUNDGANG_JETZT);
+  // Plan 334: Heute ist dicht; im Grundstand liegt R-3.1 «Messen» (Kratky belüftet) weiter unten
+  await heute(page, grundstand(), GRUND_JETZT);
   const zeile = page
     .getByRole('region', { name: 'R-3.1', exact: true })
     .getByRole('listitem')

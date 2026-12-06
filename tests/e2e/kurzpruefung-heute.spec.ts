@@ -340,10 +340,10 @@ test('UX3-AK3 «Etwas stimmt nicht» öffnet #/kurzpruefung/R-1.1 mit den Punkte
   page,
 }) => {
   const m = await heute(page, rundgangTeile());
-  await tipp(
-    m,
-    zeileIn(page, 'R-1.1', 'Kurzprüfung').getByRole('link', { name: 'Etwas stimmt nicht', exact: true }),
-  );
+  // Plan 334: «Etwas stimmt nicht» steht hinter «Mehr» der Zeile (ein Tipper mehr)
+  const kurzZeile = zeileIn(page, 'R-1.1', 'Kurzprüfung');
+  await tipp(m, kurzZeile.locator('button.hv-aufgabe-mehr'));
+  await tipp(m, kurzZeile.getByRole('link', { name: 'Etwas stimmt nicht', exact: true }));
   await expect.poll(() => hash(page)).toBe('#/kurzpruefung/R-1.1');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('R-1.1');
   await expect(page.locator('main')).toHaveAttribute('data-density', 'regal');
@@ -380,7 +380,7 @@ test('UX3-AK3 «Etwas stimmt nicht» öffnet #/kurzpruefung/R-1.1 mit den Punkte
   await aktiv(zurueck);
   await tipp(m, zurueck);
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
-  expect(m.tipper, 'Etwas stimmt nicht, Punkt, Speichern, Zu Heute').toBe(4);
+  expect(m.tipper, 'Mehr, Etwas stimmt nicht, Punkt, Speichern, Zu Heute').toBe(5);
   await expect(zeileIn(page, 'R-1.1', 'Kurzprüfung')).toHaveCount(0);
   await expect(zeileIn(page, 'R-1.1', 'Belüftung prüfen')).toHaveCount(1);
 });

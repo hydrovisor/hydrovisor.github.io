@@ -19,6 +19,7 @@ import { platzId, uid, vereinen, weitereAnlage, type Teile } from '../fixtures/r
 import { saatTeile } from '../fixtures/saeen.ts';
 import { zeileAufnehmen } from '../fixtures/sichten.ts';
 import { atlasSaatTeile, PLATZ_AT, SORTE_GENOVESER, topfAt } from '../unit/atlas-fixture.ts';
+import { alleOrteZeigen } from './heute-orte.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
 import { sorteOeffnen } from './sortenwahl-hilfe.ts';
@@ -95,6 +96,8 @@ test('AT-AK7 zwei echte Anlagen bei 360 × 640: Anlagenauswahl sichtbar, Heute n
 }) => {
   const m = await oeffnen(page, zweiAnlagen(), '/#/heute');
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible({ timeout: 15_000 });
+  // Plan 334 (Stufe 2c): das Orte-Raster ist mit fälligen Aufgaben eingeklappt
+  await alleOrteZeigen(page);
 
   // Anlagenauswahl in Heute: R (Hauptanlage) vorgewählt, AT wählbar
   await expect(anlagenwahl(page)).toBeVisible();
@@ -175,6 +178,8 @@ test('AT-AK8 eine echte Anlage: keine Anlagenauswahl in Heute und Säen', async 
   );
   await oeffnen(page, start, '/#/heute');
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible({ timeout: 15_000 });
+  // Plan 334 (Stufe 2c): das Orte-Raster ist mit fälligen Aufgaben eingeklappt
+  await alleOrteZeigen(page);
   await expect(page.getByRole('button', { name: /^X-2\.3/ }).first()).toBeVisible();
   await expect(anlagenwahl(page)).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 2, name: /^Anlage / })).toHaveCount(0);
