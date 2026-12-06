@@ -1,9 +1,12 @@
 // Keimung je Box: Sätze nach Sorte gruppiert, Stationshinweis einmal (Issue #336, Plan 336; UK-AK1 bis UK-AK3).
-// - UK-AK1 und UK-AK3 gegen die lokale Datenbank mit dem Testkonto (konto.ts) und den Demo-Daten: Z-A1 aus S9 mit
+// - UK-AK3 gegen die lokale Datenbank mit dem Testkonto (konto.ts) und den Demo-Daten: Z-A1 aus S9 mit
 //   14 Sätzen à 1 Schwamm (5 Lollo Rossa Loka, 5 Genoveser, 4 Petersilie; je Sorte ein Saatdatum). Die Daten stehen relativ
-//   zum Ladezeitpunkt, deshalb ohne injizierte Uhr; nur lesend. 360 × 780 (Honor-Viewport, Konzept 17).
-// - UK-AK2 mit nachgebildetem REST wie tests/e2e/keimung-box.spec.ts: keimBoxTeile(14) (5 Lollo Rossa vom 7.1.,
-//   5 Rucola vom 8.1., 4 Eichblatt vom 7.1., je 1 Schwamm à 2 Samen), feste Uhr 2027-01-11T08:00:00Z.
+//   zum Ladezeitpunkt, deshalb ohne injizierte Uhr; nur lesend. 360 × 780 (Honor-Viewport, Konzept 17). Seit Plan 344
+//   zeigt Z-A1 das Würfelraster (alle Sätze mit Würfelplatz); UK-AK3 tippt einen Würfel statt eine Gruppe aufzuklappen.
+// - UK-AK1 und UK-AK2 mit nachgebildetem REST wie tests/e2e/keimung-box.spec.ts: keimBoxTeile(14) (5 Lollo Rossa vom
+//   7.1., 5 Rucola vom 8.1., 4 Eichblatt vom 7.1., je 1 Schwamm à 2 Samen, ohne Würfelplatz → Liste wie #336), feste Uhr
+//   2027-01-11T08:00:00Z. UK-AK1 lief bis Plan 344 auf Z-A1; die Höhe von Z-A1 prüft seither VK-AK1
+//   (tests/e2e/keimung-raster.spec.ts).
 //
 // Erwartete Oberfläche (Plan 336): je Gruppe eine Section (role region) mit aria-label «Sorte × n», darin «Alle
 // gekeimt» (vorgewählt) und «Abweichung»; «Abweichung» zeigt die Sätze der Gruppe als Regionen «Sorte 1» … «Sorte n»
@@ -25,32 +28,6 @@ const hoehe = (page: Page) => page.evaluate(() => document.documentElement.scrol
 test.describe('Z-A1 der Demo-Daten bei 360 × 780', () => {
   test.use({ viewport: { width: 360, height: 780 } });
 
-  test('UK-AK1 Z-A1 der Demo-Daten zeigt je Sorte und Saatdatum eine Zeile mit «× n»; höchstens 1 600 px bei 360 × 780', async ({
-    page,
-    konto,
-  }) => {
-    await konto.anmelden(page);
-    await page.goto('/#/keimung/box/Z-A1');
-    await expect(page.getByRole('heading', { name: 'Keimung prüfen', level: 1 })).toBeVisible();
-    await expect(page.getByText('Z-A1 · 14 Sätze')).toBeVisible({ timeout: 15_000 });
-    // 14 Sätze in 3 Zeilen: je Sorte (mit ihrem Saatdatum) eine
-    await expect(gruppen(page)).toHaveCount(3);
-    await expect(region(page, 'Genoveser × 5')).toContainText(/Genoveser × 5 · Schnitt · gesät \d+\.\d+\./);
-    await expect(region(page, 'Genoveser × 5')).toContainText('5 Schwämme');
-    await expect(region(page, 'Lollo Rossa Loka × 5')).toHaveCount(1);
-    const anzahl = await gruppen(page).evaluateAll((e) =>
-      e.map((x) => Number(/ × (\d+)$/.exec(x.getAttribute('aria-label') ?? '')?.[1])),
-    );
-    expect(anzahl.reduce((a, n) => a + n, 0)).toBe(14);
-    // kein Satz einzeln, solange keine Gruppe aufgeklappt ist
-    await expect(region(page, 'Genoveser 1')).toHaveCount(0);
-    await expect(page.locator('main').getByRole('button', { name: 'Alle gekeimt', exact: true })).toHaveCount(
-      3,
-    );
-    expect(await hoehe(page)).toBeLessThanOrEqual(1600);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-  });
-
   test('UK-AK3 «Station voll» steht höchstens einmal, mit der Summe der Schwämme', async ({
     page,
     konto,
@@ -61,11 +38,55 @@ test.describe('Z-A1 der Demo-Daten bei 360 × 780', () => {
     const hinweis = page.getByText(/Station voll/);
     await expect(hinweis).toHaveCount(1);
     await expect(hinweis).toHaveText(/^Station voll: \d+ Schwämme bleiben bis \d+\.\d+\. in der Box$/);
-    // auch aufgeklappt bleibt es bei einem Hinweis
-    await region(page, 'Genoveser × 5').getByRole('button', { name: 'Abweichung', exact: true }).click();
-    await expect(region(page, 'Genoveser 5')).toBeVisible();
+    // auch nach einem Tipp auf einen Würfel bleibt es bei einem Hinweis (Rasterzweig, Plan 344 A8)
+    await page
+      .locator('main')
+      .getByRole('button', { name: 'Würfel 2.3, Genoveser, gekeimt', exact: true })
+      .click();
+    await expect(
+      page.locator('main').getByRole('button', { name: 'Würfel 2.3, Genoveser, nicht gekeimt', exact: true }),
+    ).toBeVisible();
     await expect(hinweis).toHaveCount(1);
   });
+});
+
+basis.describe('Box ohne Würfelplatz bei 360 × 780', () => {
+  basis.use({ viewport: { width: 360, height: 780 } });
+
+  basis(
+    'UK-AK1 Box ohne Würfelplatz zeigt je Sorte und Saatdatum eine Zeile mit «× n»; höchstens 1 600 px bei 360 × 780',
+    async ({ page }) => {
+      const nachrechnen = (t: Teile) => pflanzSichtenNachrechnen(sichtenNachrechnen(t));
+      const daten = nachrechnen(structuredClone(keimBoxTeile(14)));
+      await sitzungSpeichern(page);
+      await authNachbilden(page);
+      await restNachbilden(page, () => daten);
+      await page.clock.setFixedTime(KEIM_JETZT);
+      await page.goto('/#/keimung/box/R-A1');
+      await page.reload();
+      await erwarte(page.getByRole('heading', { name: 'Keimung prüfen', level: 1 })).toBeVisible();
+      await erwarte(page.getByText('R-A1 · 14 Sätze')).toBeVisible({ timeout: 15_000 });
+      // kein Würfelraster ohne Würfelplatz (Plan 344 A7)
+      await erwarte(page.getByRole('group', { name: 'Anzuchtbox R-A1', exact: true })).toHaveCount(0);
+      // 14 Sätze in 3 Zeilen: je Sorte (mit ihrem Saatdatum) eine
+      await erwarte(gruppen(page)).toHaveCount(3);
+      await erwarte(region(page, 'Rucola × 5')).toContainText(/Rucola × 5 · \S.* · gesät 8\.1\./);
+      await erwarte(region(page, 'Rucola × 5')).toContainText('5 Schwämme');
+      await erwarte(region(page, 'Lollo Rossa × 5')).toHaveCount(1);
+      await erwarte(region(page, 'Eichblatt × 4')).toHaveCount(1);
+      const anzahl = await gruppen(page).evaluateAll((e) =>
+        e.map((x) => Number(/ × (\d+)$/.exec(x.getAttribute('aria-label') ?? '')?.[1])),
+      );
+      erwarte(anzahl.reduce((a, n) => a + n, 0)).toBe(14);
+      // kein Satz einzeln, solange keine Gruppe aufgeklappt ist
+      await erwarte(region(page, 'Rucola 1')).toHaveCount(0);
+      await erwarte(
+        page.locator('main').getByRole('button', { name: 'Alle gekeimt', exact: true }),
+      ).toHaveCount(3);
+      erwarte(await hoehe(page)).toBeLessThanOrEqual(1600);
+      erwarte(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    },
+  );
 });
 
 basis(

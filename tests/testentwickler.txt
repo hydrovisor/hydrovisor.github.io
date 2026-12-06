@@ -412,3 +412,7 @@ tests/e2e/atlas.spec.ts
 tests/unit/aufgaben-tasten-dicht.test.ts
 tests/e2e/heute-dicht.spec.ts
 tests/e2e/heute-orte.ts
+# #344 Keimung am Würfelraster
+tests/fixtures/keimraster.ts
+tests/unit/keimraster.test.ts
+tests/e2e/keimung-raster.spec.ts
