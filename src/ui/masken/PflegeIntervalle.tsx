@@ -107,6 +107,12 @@ function Betriebsartkarte({
   const [meldung, setMeldung] = useState<string>();
   // Wiederholung nach einem Fehler sendet dieselben Client-UUIDs (TO2, 8.1 Regel 3)
   const [entwurf, setEntwurf] = useState<{ schluessel: string; vorgang: Vorgang; anzahl: number }>();
+  // Teilerfolg: Eingabe fest, bis «Erneut senden» gelingt; ein neuer Vorgang baute sonst auf dem alten Stand und
+  // scheiterte am Teilindex (Prüfer Runde 1, Befund 1; Stepper.md «gesperrt»)
+  const [teilweise, setTeilweise] = useState(false);
+  // nach dem Speichern gesperrt bis zum neuen Bündel, sonst baute ein zweiter Tipp auf dem alten Stand
+  const [gespeichertBei, setGespeichertBei] = useState<Teile>();
+  const fest = sendet || teilweise || (gespeichertBei !== undefined && gespeichertBei === teile);
 
   const kratky = istKratky(betriebsart);
   const neu: Intervalle = {
@@ -124,6 +130,7 @@ function Betriebsartkarte({
   function setzen(feld: Feld, wert: number) {
     setEingabe((e) => ({ ...e, [feld]: wert }));
     setMeldung(undefined);
+    setFehler(undefined);
   }
 
   async function speichern() {
@@ -140,16 +147,18 @@ function Betriebsartkarte({
       gebunden = { schluessel, vorgang, anzahl: betroffen.length };
       setEntwurf(gebunden);
     }
-    const fertig = (anzahl: number) => {
+    const fertig = (anzahl: number, geschrieben: boolean) => {
       setFehler(undefined);
       setEntwurf(undefined);
-      setEingabe({});
+      setTeilweise(false);
+      // die Eingabe bleibt stehen, bis das neue Bündel den Standard liefert (kein Rücksprung der Stepper)
+      if (geschrieben) setGespeichertBei(teile);
       setAnwenden(false);
       setUeberschreiben(false);
       setMeldung(anzahl > 0 ? `Gespeichert, ${gefaesse(anzahl)} angepasst` : 'Gespeichert');
     };
     if (gebunden.vorgang.length === 0) {
-      fertig(0);
+      fertig(0, false);
       return;
     }
     setSendet(true);
@@ -158,13 +167,14 @@ function Betriebsartkarte({
       const r = await schreiben(gebunden.vorgang, { jetzt: jetzt(), zeitzone: ZEITZONE });
       if (r.status === 'nicht_gespeichert') {
         setFehler(r.fehler.text);
+        if (r.bestaetigt > 0) setTeilweise(true);
         return;
       }
       if (r.status === 'abweichend') {
         setFehler('Nicht gespeichert: Der Eintrag besteht schon mit anderen Werten.');
         return;
       }
-      fertig(gebunden.anzahl);
+      fertig(gebunden.anzahl, true);
     } finally {
       setSendet(false);
     }
@@ -184,7 +194,7 @@ function Betriebsartkarte({
             min={1}
             max={60}
             anzeige={tage}
-            gesperrt={sendet}
+            gesperrt={fest}
             {...(neu[feld] !== standard[feld] ? { hinweis: `bisher ${standard[feld] ?? '–'}` } : {})}
             onWert={(wert) => setzen(feld, wert)}
           />
@@ -195,13 +205,14 @@ function Betriebsartkarte({
             {
               wert: 'anwenden',
               titel: 'Auf bestehende Gefässe anwenden',
-              deaktiviert: sendet,
+              deaktiviert: fest,
             },
           ]}
           gewaehlt={anwenden ? ['anwenden'] : []}
           onWahl={() => {
             setAnwenden((a) => !a);
             setMeldung(undefined);
+            setFehler(undefined);
           }}
         />
         {anwenden ? (
@@ -210,15 +221,18 @@ function Betriebsartkarte({
         {anwenden && mitEigenem ? (
           <Choice
             label="Eigene Werte"
-            optionen={[{ wert: 'ueberschreiben', titel: 'Eigene Werte überschreiben', deaktiviert: sendet }]}
+            optionen={[{ wert: 'ueberschreiben', titel: 'Eigene Werte überschreiben', deaktiviert: fest }]}
             gewaehlt={ueberschreiben ? ['ueberschreiben'] : []}
-            onWahl={() => setUeberschreiben((u) => !u)}
+            onWahl={() => {
+              setUeberschreiben((u) => !u);
+              setFehler(undefined);
+            }}
           />
         ) : null}
         <Button
           variant="primary"
           block
-          disabled={sendet || ungueltig || (!geaendert && betroffen.length === 0 && !fehler)}
+          disabled={sendet || ungueltig || (!fehler && (fest || (!geaendert && betroffen.length === 0)))}
           onClick={() => void speichern()}
         >
           {fehler
@@ -237,7 +251,7 @@ function Betriebsartkarte({
 export function PflegeIntervalle({ teile, anlageId }: { teile: Teile; anlageId: string }) {
   const betriebsarten = betriebsartenDerAnlage(teile, anlageId);
   return (
-    <section className="hv-eigene-aufgaben" aria-labelledby="pflege-intervalle-titel">
+    <section className="hv-pflege-intervalle" aria-labelledby="pflege-intervalle-titel">
       <h2 id="pflege-intervalle-titel" className="hv-gefaess-h2">
         Pflege-Intervalle
       </h2>
