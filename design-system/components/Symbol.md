@@ -8,7 +8,7 @@ immer neben einem Wort oder trägt einen zugänglichen Namen; es ersetzt nie den
   Stil von Lucide (README «Symbole»). Mindestens 2 Einheiten Rand, keine Einzelheit kleiner als 2 Einheiten, damit das
   Symbol bei 20 dp noch lesbar ist.
 - **Grösse**: `size-icon` (24 dp); über `--symbol-groesse` am Symbol oder an der Umgebung anders (20 dp in einer
-  Textzeile, 32 dp in Feldern und Kacheln). Klasse `hv-symbol`.
+  Textzeile, 32 dp in Kacheln; 24 dp in den Feldern der Kurzprüfung). Klasse `hv-symbol`.
 - **Farbe**: `ink-muted` neben Text, `ink` in Feldern, die Statusfarbe nur zusammen mit Statussymbol und Wort.
 - **Zugänglichkeit**: neben seinem Wort ist das Symbol Schmuck (`aria-hidden`); steht es für sich (Aufgabenart in der
   Aufgabenzeile), trägt es `role="img"` und `aria-label` mit dem Namen. Jedes Symbol trägt `data-symbol="<name>"`.

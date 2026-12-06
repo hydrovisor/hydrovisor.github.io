@@ -277,12 +277,16 @@ function Kurzfelder({
       else neu.add(schluessel);
       return neu;
     });
-  const taste = pruefTaste(felder, abw);
+  // nur Felder, die es noch gibt: entfallen Licht und Lüfter mit einem neuen Bündel, zählt ihr Tipp nicht mehr
+  const gedrueckt: ReadonlySet<string> = new Set(
+    felder.filter((f) => abw.has(f.schluessel)).map((f) => f.schluessel),
+  );
+  const taste = pruefTaste(felder, gedrueckt);
   return (
     <>
       <div className="hv-kurzfelder" role="group" aria-label="Etwas stimmt nicht? Feld antippen">
         {felder.map((f) => {
-          const ab = abw.has(f.schluessel);
+          const ab = gedrueckt.has(f.schluessel);
           return (
             <button
               key={f.schluessel}
@@ -304,7 +308,9 @@ function Kurzfelder({
           variant="secondary"
           aria-label={taste}
           disabled={aktionen.sendet}
-          onClick={() => aktionen.ausfuehren(a, abw.size === 0 ? 'pruefung_ok' : 'pruefung_melden', abw)}
+          onClick={() =>
+            aktionen.ausfuehren(a, gedrueckt.size === 0 ? 'pruefung_ok' : 'pruefung_melden', gedrueckt)
+          }
         >
           {getrennt(taste)}
         </Button>
