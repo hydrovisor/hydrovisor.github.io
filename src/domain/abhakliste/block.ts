@@ -277,17 +277,24 @@ export function wechselblock(
   return bloecke;
 }
 
-/** «1.2 · Zeile 1 absaugen», «2.3 · Zeile 11 · weiter ab 19:02», «2.1 · noch nicht begonnen» */
+/** «1.2 · Zeile 1 absaugen», «2.3 · Zeile 11 · weiter ab 19:02»; nicht begonnen nur «noch nicht begonnen», die
+ * Kennung steht dort im Knopf «Wechseln 2.1» (Plan 337 A2) */
 export function blockText(g: BlockGlied, zeitzone: Zeitzone): string {
-  if (g.quelle === 'aufgabe') return `${g.kennung} · noch nicht begonnen`;
+  if (g.quelle === 'aufgabe') return 'noch nicht begonnen';
   if (g.timerEnde !== undefined)
     return `${g.kennung} · Zeile ${String(g.zeile)} · weiter ab ${uhrzeit(new Date(g.timerEnde), zeitzone)}`;
   return `${g.kennung} · Zeile ${String(g.zeile)}${g.zeilenText ? ` ${g.zeilenText}` : ''}`;
 }
 
-/** Kopfzeile «Nächster Schritt: 1.2 · Zeile 1 absaugen» bzw. «Alle Timer laufen · weiter ab 19:02» */
+/** «1.1: Kalibrierung prüfen», «1.2: Absaugen»; ohne Schritttext «2.3: Schritt 11» (Plan 337 A1) */
+export function schrittText(n: { kennung: string; zeile: number; zeilenText?: string }): string {
+  const t = n.zeilenText;
+  return `${n.kennung}: ${t ? t.charAt(0).toUpperCase() + t.slice(1) : `Schritt ${String(n.zeile)}`}`;
+}
+
+/** Kopfzeile «Lösung wechseln 1.2: Absaugen» bzw. «Alle Timer laufen · weiter ab 19:02» */
 export function naechsterText(n: NaechsterSchritt, zeitzone: Zeitzone): string | undefined {
   if (n.art === 'fertig') return undefined;
   if (n.art === 'warten') return `Alle Timer laufen · weiter ab ${uhrzeit(new Date(n.bis), zeitzone)}`;
-  return `Nächster Schritt: ${n.kennung} · Zeile ${String(n.zeile)}${n.zeilenText ? ` ${n.zeilenText}` : ''}`;
+  return `Lösung wechseln ${schrittText(n)}`;
 }

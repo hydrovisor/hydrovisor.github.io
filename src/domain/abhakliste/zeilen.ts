@@ -6,6 +6,7 @@ import type { RestdosisErgebnis } from '../rechner-korrektur.ts';
 import { messmittel, type Messmittel } from '../rechner-zahlen.ts';
 import type { Komponente } from '../einstellungen/einstellungen.ts';
 import { kalendertag, tageZwischen, type Zeitzone } from '../zeit.ts';
+import { OHNE_PFLANZEN } from '../zielbereich.ts';
 
 /** gleich dem Enum `ansatz_schritt_typ` der Datenbank */
 export type SchrittTyp =
@@ -181,7 +182,13 @@ export function zeilenAus(
     {
       nr: 4,
       schritt: 'gerechnet_fuer',
-      titel: e.gerechnetFuer ? `Gerechnet für: ${e.gerechnetFuer}` : 'Gerechnet für: prüfen',
+      // ohne zählende Pflanzung steht der Satz allein, mit grossem Anfang (Plan 337 A3)
+      titel:
+        e.gerechnetFuer === OHNE_PFLANZEN
+          ? `O${OHNE_PFLANZEN.slice(1)}`
+          : e.gerechnetFuer
+            ? `Gerechnet für: ${e.gerechnetFuer}`
+            : 'Gerechnet für: prüfen',
       aufzuege: 1,
     },
     { ...zugabe(micro), hinweis: SPUELHINWEIS },

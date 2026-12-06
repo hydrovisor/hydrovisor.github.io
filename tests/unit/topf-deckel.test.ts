@@ -172,9 +172,9 @@ describe('R2.2 und R6.2 Maske «Gefäss»', () => {
   it('R2.2 gefaessAnsicht zeigt «Zielbereich aus Pflanzen» aus v_zielbereich', () => {
     const t = umsetzTeile({ bestand23: true });
     const a = gefaessAnsicht(t, 'R-2.3', J, Z);
-    expect(a?.zielbereichPflanzen).toBe('Zielbereich aus Pflanzen: pH 5.8–6.3 · EC 1.0–1.4 · 2 Pflanzen');
+    expect(a?.zielbereichPflanzen).toBe('pH 5.8–6.3 · EC 1.0–1.4 · 2 Pflanzen');
     expect(gefaessAnsicht(t, 'R-4.4', J, Z)?.zielbereichPflanzen).toBe(
-      'Zielbereich aus Pflanzen: pH 6.0–6.2 · EC 0.8–1.2 · 11 Pflanzen',
+      'pH 6.0–6.2 · EC 0.8–1.2 · 11 Pflanzen',
     );
     // ohne Pflanzen keine Zeile; der Schnappschuss (R2.5) bleibt daneben
     expect(gefaessAnsicht(t, 'R-1.1', J, Z)?.zielbereichPflanzen).toBeUndefined();

@@ -4,11 +4,11 @@
 // 2.3 läuft aus dem Bündel bis Zeile 10 (Timer bis 19:02), «Lösung wechseln» fällig in 1.1 und 2.1.
 //
 // Erwartete Oberfläche (Plan 139 Lösungsweg 5, A9):
-// - Heute: <section aria-label="Wechselblock"> mit der Kopfzeile «Nächster Schritt: <Kennung> · Zeile n …» und Knopf
-//   «Weiter» (Link oder Button zu #/ansatz/<Code>); danach je Glied eine Zeile: nicht begonnen «1.1 · noch nicht
-//   begonnen» mit «Beginnen», laufend die bestehende Zeile «2.3 Wechsel läuft · Zeile 11 · weiter ab 19:02» mit
+// - Heute: <section aria-label="Wechselblock"> mit der Kopfzeile «Lösung wechseln <Kennung>: <Schritt>» (seit #337) und Knopf
+//   «Weiter» (Link oder Button zu #/ansatz/<Code>); danach je Glied eine Zeile: nicht begonnen «Wechseln 1.1» mit
+//   «noch nicht begonnen» (seit #337), laufend die bestehende Zeile «2.3 Wechsel läuft · Zeile 11 · weiter ab 19:02» mit
 //   «Fortsetzen» – nur innerhalb des Abschnitts, jede genau einmal.
-// - Maske Ansatz: Block-Leiste «Weiter im Block: 2.1 · Zeile 0» (Link oder Button), wenn der nächste Schritt in einem
+// - Maske Ansatz: Block-Leiste «Weiter mit 2.1: Kalibrierung prüfen» (seit #337) (Link oder Button), wenn der nächste Schritt in einem
 //   anderen Gefäss liegt.
 // - Bis Zeile 3 sendet die App nichts (Plan 29); die Stände liegen in IndexedDB «hydrovisor», Speicher «ablaeufe»,
 //   Schlüssel abhakliste:<platzId>.
@@ -81,7 +81,7 @@ async function zweiSchritte(page: Page): Promise<void> {
   await abhaken(page, 0).click();
   await expect(zeilen(page).nth(0)).toHaveAttribute('data-zustand', 'erledigt');
 
-  const leiste = knopfIn(page.locator('main'), /Weiter im Block: 2\.1 · Zeile 0/);
+  const leiste = knopfIn(page.locator('main'), /Weiter mit 2\.1: Kalibrierung prüfen/);
   await expect(leiste).toBeVisible();
   await leiste.click();
   await expect(page).toHaveURL(/#\/ansatz\/R-2\.1$/);
@@ -94,7 +94,7 @@ async function zweiSchritte(page: Page): Promise<void> {
 async function heuteNachZweiSchritten(page: Page): Promise<void> {
   const b = block(page);
   await expect(b).toBeVisible({ timeout: 15_000 });
-  await expect(b).toContainText('Nächster Schritt: 1.1 · Zeile 1 absaugen');
+  await expect(b).toContainText('Lösung wechseln 1.1: Absaugen');
   await expect(b.getByText(/1\.1 Wechsel läuft · Zeile 1(?!\d)/)).toHaveCount(1);
   await expect(b.getByText(/2\.1 Wechsel läuft · Zeile 1(?!\d)/)).toHaveCount(1);
   await expect(b.getByText(ZEILE_23)).toHaveCount(1);
@@ -125,24 +125,24 @@ test('WB-AK4 Heute zeigt Wechselblock mit allen Gliedern', async ({ page }) => {
   await mitDaten(page, wechselblockTeile(), '/#/heute', um('18:50'));
   const b = block(page);
   await expect(b).toBeVisible({ timeout: 15_000 });
-  await expect(b).toContainText(/Nächster Schritt: 1\.1 · Zeile 0/);
+  await expect(b).toContainText('Lösung wechseln 1.1: Kalibrierung prüfen');
   await expect(knopfIn(b, 'Weiter')).toBeVisible();
 
-  await expect(b.getByText('1.1 · noch nicht begonnen')).toHaveCount(1);
-  await expect(b.getByText('2.1 · noch nicht begonnen')).toHaveCount(1);
+  await expect(b.getByRole('link', { name: /^Wechseln 1\.1\s*noch nicht begonnen$/ })).toHaveCount(1);
+  await expect(b.getByRole('link', { name: /^Wechseln 2\.1\s*noch nicht begonnen$/ })).toHaveCount(1);
   await expect(b.getByText(ZEILE_23)).toHaveCount(1);
   // jede Zeile genau einmal auf der ganzen Seite, die laufende nur innerhalb des Abschnitts (A9)
-  await expect(page.getByText('1.1 · noch nicht begonnen')).toHaveCount(1);
-  await expect(page.getByText('2.1 · noch nicht begonnen')).toHaveCount(1);
+  await expect(page.getByText('Wechseln 1.1')).toHaveCount(1);
+  await expect(page.getByText('Wechseln 2.1')).toHaveCount(1);
   await expect(page.getByText(/2\.3 Wechsel läuft/)).toHaveCount(1);
 
-  await expect(zeileMitKnopf(b, /1\.1 · noch nicht begonnen/, 'Beginnen')).toBeVisible();
-  await expect(zeileMitKnopf(b, /2\.1 · noch nicht begonnen/, 'Beginnen')).toBeVisible();
+  await expect(knopfIn(b, /^Wechseln 1\.1/)).toHaveAttribute('href', /#\/ansatz\/R-1\.1$/);
+  await expect(knopfIn(b, /^Wechseln 2\.1/)).toHaveAttribute('href', /#\/ansatz\/R-2\.1$/);
   await expect(zeileMitKnopf(b, ZEILE_23, 'Fortsetzen')).toBeVisible();
 
   // Reihenfolge nach Code: 1.1, 2.1, 2.3
   const text = (await b.innerText()).replace(/\s+/g, ' ');
-  const pos = ['1.1 · noch nicht begonnen', '2.1 · noch nicht begonnen', '2.3 Wechsel läuft'].map((x) =>
+  const pos = ['Wechseln 1.1', 'Wechseln 2.1', '2.3 Wechsel läuft'].map((x) =>
     text.indexOf(x),
   );
   expect(pos.every((p) => p >= 0)).toBe(true);
@@ -157,7 +157,7 @@ test('WB-AK4 abgelaufener Timer wird nächster Schritt', async ({ page }) => {
   await mitDaten(page, wechselblockTeile(), '/#/heute', um('19:03'));
   const b = block(page);
   await expect(b).toBeVisible({ timeout: 15_000 });
-  await expect(b).toContainText(/Nächster Schritt: 2\.3 · Zeile 11/);
+  await expect(b).toContainText(/Lösung wechseln 2\.3: /);
   await knopfIn(b, 'Weiter').click();
   await expect(page).toHaveURL(/#\/ansatz\/R-2\.3$/);
 });
@@ -180,7 +180,7 @@ test('WB-AK4 Regal-Masse 360 × 640', async ({ page }) => {
   expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(hoehe);
   const knoepfe = b.locator('a, button');
   const zahl = await knoepfe.count();
-  expect(zahl, 'Weiter, 2 × Beginnen, Fortsetzen').toBeGreaterThanOrEqual(4);
+  expect(zahl, 'Weiter, 2 × Wechseln, Fortsetzen').toBeGreaterThanOrEqual(4);
   for (let i = 0; i < zahl; i += 1) {
     const k = await knoepfe.nth(i).boundingBox();
     expect(k?.height ?? 0, `Knopf ${String(i)}`).toBeGreaterThanOrEqual(67.5);
@@ -191,7 +191,7 @@ test('WB-AK5 Schritt je Gefäss abhaken und weiter im Block', async ({ page }) =
   const m = await mitDaten(page, wechselblockTeile(), '/#/heute', um('18:50'));
   await zweiSchritte(page);
   // in 2.1 führt die Leiste zurück zu 1.1, Zeile 1
-  await expect(knopfIn(page.locator('main'), /Weiter im Block: 1\.1 · Zeile 1/)).toBeVisible();
+  await expect(knopfIn(page.locator('main'), /Weiter mit 1\.1: Absaugen/)).toBeVisible();
 
   await hash(page, '#/heute');
   await heuteNachZweiSchritten(page);

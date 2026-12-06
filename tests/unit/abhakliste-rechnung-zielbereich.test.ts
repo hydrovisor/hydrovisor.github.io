@@ -158,7 +158,7 @@ describe('R2.2 Zielbereich nach Zweck in rechnungEingaben', () => {
     expect(r.eingabe.zielbereich).toBeUndefined();
     expect(r.stadiumVorschlag).toBeUndefined();
     expect(r.pflanzungIds).toEqual([]);
-    expect(r.gerechnetFuer).toBe('niemand, Ziel-EC und Stadium von Hand');
+    expect(r.gerechnetFuer).toBe('ohne Pflanzen: Ziel-EC und Stadium von Hand');
     expect(neuansatz(r.eingabe).art).toBe('eingabe_noetig');
     const vonHand = rechnungEingaben(t, P21, J, Z, { stadiumGewaehlt: 'wachstum', zielEcGewaehlt: 120 });
     expect(rechnen(vonHand)).toBeDefined();

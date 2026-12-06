@@ -547,7 +547,7 @@ describe('R4.3 Eingaben für herstellerstadium()', () => {
     expect(g.stadiumVorschlag).toBeUndefined();
     expect(g.pflanzungIds).toEqual([]);
     expect(g.leitkultur).toEqual({ art: 'keine' });
-    expect(g.gerechnetFuer).toBe('niemand, Ziel-EC und Stadium von Hand');
+    expect(g.gerechnetFuer).toBe('ohne Pflanzen: Ziel-EC und Stadium von Hand');
   });
 });
 

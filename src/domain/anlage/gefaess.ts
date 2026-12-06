@@ -45,7 +45,8 @@ export interface Gefaessansicht {
   }[];
   /** Plan 33: Deckel mit Töpfen, Belegung, fremden und abwesenden Töpfen */
   deckel: DeckelLoch[];
-  /** Plan 33 (R2.2): «Zielbereich aus Pflanzen: pH 5.8–6.3 · EC 1.0–1.4 · 2 Pflanzen» aus v_zielbereich */
+  /** Plan 33 (R2.2), Plan 337: «pH 5.8–6.3 · EC 1.0–1.4 · 18–22 °C · 2 Pflanzen» aus v_zielbereich; steht im Kopf
+   * als «Zielbereich» und geht dort dem Schnappschuss vor. Fehlt, solange die Pflanzen kein pH- oder EC-Band haben. */
   zielbereichPflanzen?: string;
   dosis: { komponente: string; mlProL: string }[];
   hauptknopf?: { text: string; code: string };
@@ -314,11 +315,19 @@ export function gefaessAnsicht(
     ph_max: unknown;
     ec_min: unknown;
     ec_max: unknown;
+    temp_min?: unknown;
+    temp_max?: unknown;
     zaehlende_pflanzungen: number | string;
   }>(teile, 'v_zielbereich').find((r) => r.platz_id === ort.platzId);
   const zaehlend = Number(zp?.zaehlende_pflanzungen ?? 0);
-  if (zp && zaehlend > 0)
-    ansicht.zielbereichPflanzen = `Zielbereich aus Pflanzen: pH ${band(zp.ph_min, zp.ph_max, 1)} · EC ${band(zp.ec_min, zp.ec_max, 1)} · ${zaehlend} ${zaehlend === 1 ? 'Pflanze' : 'Pflanzen'}`;
+  const da = (...w: unknown[]) => w.every((x) => x !== undefined && x !== null);
+  if (zp && zaehlend > 0 && da(zp.ph_min, zp.ph_max, zp.ec_min, zp.ec_max))
+    ansicht.zielbereichPflanzen = [
+      `pH ${band(zp.ph_min, zp.ph_max, 1)}`,
+      `EC ${band(zp.ec_min, zp.ec_max, 1)}`,
+      ...(da(zp.temp_min, zp.temp_max) ? [`${band(zp.temp_min, zp.temp_max, 0)} °C`] : []),
+      `${String(zaehlend)} ${zaehlend === 1 ? 'Pflanze' : 'Pflanzen'}`,
+    ].join(' · ');
 
   const letzte = messungen[0];
   if (letzte) {
