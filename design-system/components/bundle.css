@@ -244,7 +244,7 @@ button.hv-tile { cursor: pointer; touch-action: manipulation; }
 .hv-tile-kennung { font-size: var(--text-status-regal-size); line-height: var(--text-status-regal-line); font-weight: 700; font-variant-numeric: tabular-nums; }
 .hv-tile-zeile { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 600; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Ort in Heute (Tile.md, Plan 334): drei Spalten, Kennung ohne Umbruch (schrumpft mit der Kachel), Zeile ungekürzt */
-.hv-orte-heute { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hv-orte.hv-orte-heute { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .hv-orte-heute .hv-tile { min-width: 0; container-type: inline-size; }
 .hv-orte-heute .hv-tile-kennung { white-space: nowrap; font-size: min(var(--text-status-regal-size), 24cqi); }
 .hv-orte-heute .hv-tile-zeile { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; hyphens: auto; }
