@@ -1,5 +1,5 @@
 // Heute (Kontext Regal, docs/spec/05_masken.md 3.1): Kopf, Hinweise, Ortskarten aus der Aufgaben-Rechnung (Plan 27,
-// Plan 30), darunter Phasenkarten, Einrichtungs-Checkliste (Plan 18) und Push-Hinweis (UX1, Plan 223), unten im Daumenbereich «Rundgang starten (n Orte)» und «Stromausfall
+// Plan 30; seit Plan 334 dicht: eine Zeile je Aufgabe), darunter Phasenkarten, Einrichtungs-Checkliste (Plan 18) und Push-Hinweis (UX1, Plan 223), unten im Daumenbereich «Rundgang starten (n Orte)» und «Stromausfall
 // erfassen» (Plan 30).
 import { useState } from 'react';
 import { useAblaufOffen } from '../../ablauf/offen.ts';
@@ -24,7 +24,8 @@ import { OrtKachel } from '../bausteine/Tile.tsx';
 import { kalibrierdaten, messgeraet, messungenIm, zustandVon } from '../bundeldaten.ts';
 import { Notice } from '../bausteine/Notice.tsx';
 import { Einrichtung } from './Einrichtung.tsx';
-import { Anlagenauswahl, useAnlagenwahl } from '../anlagenwahl.tsx';
+import { Anlagenauswahl, useAnlagenwahl, type Anlagenwahl } from '../anlagenwahl.tsx';
+import { Aufklappzeile } from '../bausteine/Aufklappzeile.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { Logo } from '../bausteine/Logo.tsx';
 import { useNeueVersion } from '../dienst.tsx';
@@ -32,7 +33,7 @@ import { hinweisNeueVersionZeigen } from '../neueVersion.ts';
 import { NeueVersionHinweis } from '../NeueVersion.tsx';
 import { usePushStand } from '../pushZustand.ts';
 import { hashZu } from '../router.ts';
-import { useHeutePosition } from '../heutePosition.ts';
+import { orteOffenGemerkt, orteOffenMerken, useHeutePosition } from '../heutePosition.ts';
 import { useMelden } from '../meldung.tsx';
 import { rueckgaengigVorgang } from '../../domain/datenpfad/erfassung.ts';
 
@@ -71,11 +72,16 @@ export function Heute() {
   // R5.6 vorgezogenen Ansätzen (Plan 113); der Rundgang führt keine Ansätze und bleibt davon unberührt (A6)
   const teile = buendel?.teile;
   useHeutePosition(teile !== undefined);
+  // Plan 327 (Konzept 5.1): ab zwei echten Anlagen wählt Tim die Anlage des Rundgangs; sonst wie bisher
+  const wahl = useAnlagenwahl(teile);
+  // Plan 334 (UH-AK4): mit offenem Wechselblock haftet der Fuss nicht; «Rundgang starten» steht dann direkt unter dem
+  // Block vor den Aufgaben statt am Seitenende
+  const [blockOffen, setBlockOffen] = useState(false);
   const faellig = teile
     ? aufgabenSicher(() => verteilteAufgaben(teile, einstellungenAus(teile), new Date(jetzt), ZEITZONE), [])
     : [];
   return (
-    <main className="hv-seite" data-density="regal" data-ablauf={ablauf}>
+    <main className="hv-seite hv-heute" data-density="regal" data-ablauf={ablauf}>
       {/* Kopf nur mit Logo: Anlagen, Säen, Saatgut und Mehr stehen in der Leiste unten (Entscheid 0025) */}
       <header className="hv-seite-kopf hv-heute-kopf">
         <Logo height={32} />
@@ -93,7 +99,12 @@ export function Heute() {
         </Notice>
       ) : null}
       {keinZugang ? <Notice tone="warn" title="Kein Zugang für dieses Konto" /> : null}
-      {buendel && !keinZugang ? <Ablaeufe jetzt={new Date(jetzt)} faellig={faellig} /> : null}
+      {buendel && !keinZugang ? (
+        <Ablaeufe jetzt={new Date(jetzt)} faellig={faellig} onBlock={setBlockOffen} />
+      ) : null}
+      {buendel && !keinZugang && blockOffen ? (
+        <RundgangFuss jetzt={new Date(jetzt)} faellig={faellig} wahl={wahl} />
+      ) : null}
       {!keinZugang && anzeige.hinweis ? <Notice title={anzeige.hinweis} /> : null}
       {zeigen ? <NeueVersionHinweis /> : null}
       {/* UX1 (Plan 223): zuerst, was heute zu tun ist; Phasenkarten, Einrichtung und Push-Hinweis darunter */}
@@ -107,40 +118,57 @@ export function Heute() {
       ) : null}
       {buendel && !keinZugang ? <PushHinweis /> : null}
       {buendel ? <Uebersicht jetzt={new Date(jetzt)} faellig={faellig} /> : null}
-      {buendel && !keinZugang ? <RundgangFuss jetzt={new Date(jetzt)} faellig={faellig} /> : null}
+      {buendel && !keinZugang ? <HeuteEnde wahl={wahl} /> : null}
+      {buendel && !keinZugang && !blockOffen ? (
+        <RundgangFuss jetzt={new Date(jetzt)} faellig={faellig} wahl={wahl} />
+      ) : null}
     </main>
   );
 }
 
-/** Seitenende (Plan 30, #151): «Stromausfall erfassen» im Fluss, «Rundgang starten» fest im Daumenbereich (A1: echte Anlage) */
-function RundgangFuss({ jetzt, faellig }: { jetzt: Date; faellig: readonly Aufgabe[] }) {
+/** Seitenende (Plan 30, #151): Anlagenauswahl und «Stromausfall erfassen» im Fluss (A1: echte Anlage) */
+function HeuteEnde({ wahl }: { wahl: Anlagenwahl }) {
+  const { buendel } = useBuendel();
+  const anlage = rundgangAnlage(buendel?.teile, wahl.zeigen ? wahl.anlage?.kuerzel : undefined);
+  if (!anlage) return null;
+  return (
+    <div className="hv-heute-ende">
+      <Anlagenauswahl wahl={wahl} />
+      <a className="hv-btn hv-btn-secondary hv-btn-block" href={hashZu({ name: 'stromausfall' })}>
+        {wahl.zeigen ? `Stromausfall erfassen · ${anlage.kuerzel}` : 'Stromausfall erfassen'}
+      </a>
+    </div>
+  );
+}
+
+/**
+ * «Rundgang starten»: fest im Daumenbereich über der Leiste (Konzept 6.3, E11; #151); mit offenem Wechselblock im
+ * Fluss direkt unter dem Block (Plan 334). Direktes Kind von main: sticky haftet nur innerhalb des Elternblocks.
+ */
+function RundgangFuss({
+  jetzt,
+  faellig,
+  wahl,
+}: {
+  jetzt: Date;
+  faellig: readonly Aufgabe[];
+  wahl: Anlagenwahl;
+}) {
   const { buendel } = useBuendel();
   const teile = buendel?.teile;
-  // Plan 327 (Konzept 5.1): ab zwei echten Anlagen wählt Tim die Anlage des Rundgangs; sonst wie bisher
-  const wahl = useAnlagenwahl(teile);
   const anlage = rundgangAnlage(teile, wahl.zeigen ? wahl.anlage?.kuerzel : undefined);
   if (!teile || !anlage) return null;
   const n = aufgabenSicher(() => rundgangPlan(teile, faellig, anlage.id, jetzt, ZEITZONE).orteZahl, 0);
+  if (n === 0) return null;
   return (
-    <>
-      {/* direkte Kinder von main: sticky haftet nur innerhalb des Elternblocks */}
-      <div className="hv-heute-ende">
-        <Anlagenauswahl wahl={wahl} />
-        <a className="hv-btn hv-btn-secondary hv-btn-block" href={hashZu({ name: 'stromausfall' })}>
-          {wahl.zeigen ? `Stromausfall erfassen · ${anlage.kuerzel}` : 'Stromausfall erfassen'}
-        </a>
-      </div>
-      {n > 0 ? (
-        <nav className="hv-heute-fuss" aria-label="Rundgang">
-          <a
-            className="hv-btn hv-btn-primary hv-btn-block"
-            href={hashZu({ name: 'rundgang', kuerzel: anlage.kuerzel })}
-          >
-            {`Rundgang starten${wahl.zeigen ? ` · ${anlage.kuerzel}` : ''} (${String(n)} ${n === 1 ? 'Ort' : 'Orte'})`}
-          </a>
-        </nav>
-      ) : null}
-    </>
+    <nav className="hv-heute-fuss" aria-label="Rundgang">
+      <a
+        className="hv-btn hv-btn-primary hv-btn-block"
+        href={hashZu({ name: 'rundgang', kuerzel: anlage.kuerzel })}
+      >
+        {`Rundgang starten${wahl.zeigen ? ` · ${anlage.kuerzel}` : ''} (${String(n)} ${n === 1 ? 'Ort' : 'Orte'})`}
+      </a>
+    </nav>
   );
 }
 
@@ -209,6 +237,11 @@ function Uebersicht({ jetzt, faellig }: { jetzt: Date; faellig: readonly Aufgabe
     }
   }
   // erste fällige Aufgabe je Ort aus der Aufgaben-Rechnung (Plan 27), sonst die Messfälligkeit
+  // Plan 334 (Stufe 2c): solange Aufgaben fällig sind, steht das Raster eingeklappt hinter «Alle Orte · n» (wie die
+  // Einrichtung, UX1); die Ortskarten und die Seite «Anlagen» führen weiter zu jedem Ort
+  const eingeklappt = faellig.some((a) => a.typ !== 'kalibrieren');
+  const [geoeffnet, setGeoeffnet] = useState(orteOffenGemerkt);
+  const orteOffen = !eingeklappt || geoeffnet;
   const ersteAufgabe = new Map<string, string>();
   for (const a of faellig)
     if (a.ort && !ersteAufgabe.has(a.ort.platzId)) ersteAufgabe.set(a.ort.platzId, a.titel);
@@ -237,9 +270,21 @@ function Uebersicht({ jetzt, faellig }: { jetzt: Date; faellig: readonly Aufgabe
         </section>
       ) : null}
       {fehler ? <Notice tone="warn" title={fehler} /> : null}
+      {orte.length > 0 && eingeklappt ? (
+        <h2 className="hv-heute-orte-titel">
+          <Aufklappzeile
+            titel={`Alle Orte · ${String(orte.length)}`}
+            offen={orteOffen}
+            onWechsel={(offen) => {
+              orteOffenMerken(offen);
+              setGeoeffnet(offen);
+            }}
+          />
+        </h2>
+      ) : null}
       {orte.length === 0 ? (
         <p>Noch keine Orte erfasst</p>
-      ) : (
+      ) : !orteOffen ? null : (
         // ab zwei echten Anlagen je Anlage eine Gruppe, vorher eine Liste (UC1-AK5, Plan 20)
         (heuteGruppiert(teile) ? nachAnlage(teile, orte) : [{ anlage: undefined, orte }]).map((g) => (
           <section
@@ -252,7 +297,7 @@ function Uebersicht({ jetzt, faellig }: { jetzt: Date; faellig: readonly Aufgabe
                 Anlage {g.anlage.kuerzel} · {g.anlage.name}
               </h2>
             ) : null}
-            <div className="hv-orte" aria-label="Orte">
+            <div className="hv-orte hv-orte-heute" aria-label="Orte">
               {g.orte.map((o) => (
                 <OrtKachel
                   key={o.platzId}

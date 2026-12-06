@@ -119,3 +119,78 @@
   text-align: left;
   justify-content: flex-start;
 }
+
+/* «Ernte möglich» als dichte Zeile (Plan 334, Stufe 2b): Link 68 dp hoch, der Ort liegt in derselben Zelle darunter */
+.hv-ernte-dicht .hv-ernte-link {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  min-height: var(--size-touch-regal);
+  padding: var(--space-2) 0 calc(var(--text-small-line) + var(--space-2));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hv-ernte-dicht .hv-ernte-ort {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  padding-bottom: var(--space-2);
+  pointer-events: none;
+}
+
+.hv-ernte-dicht .hv-aufgabe-knoepfe {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* Phasenkarte dicht (Plan 334, Stufe 2d): Titel und Frage links, [Alle Ja] rechts; die Antworten folgen nach «Mehr» */
+.hv-phasen-karte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-3);
+}
+
+.hv-phasen-karte > .hv-card-head {
+  grid-column: 1 / -1;
+}
+
+.hv-phasen-karte > .hv-aufgabe-mehr {
+  grid-column: 1;
+  min-height: 0;
+}
+
+.hv-phasen-karte > .hv-phasen-haupt {
+  grid-column: 2;
+}
+
+.hv-phasen-karte > .hv-phasen-gruppen {
+  grid-column: 1 / -1;
+  padding-top: var(--space-2);
+}
+
+.hv-phasen-karte .hv-phasen-frage {
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line);
+}
+
+/* «Ernte möglich» in der Karte ohne eigenen Rahmen: mehr Breite für den Sortennamen */
+.hv-ernte-dicht {
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.hv-ernte-dicht + .hv-aufgabe {
+  border-top: 1px solid var(--line);
+}
+
+.hv-ernte-dicht .hv-ernte-link {
+  hyphens: none;
+  overflow-wrap: break-word;
+}

@@ -47,7 +47,25 @@ function wasAktiv(s: AblaufStand, nr: number | undefined): string {
   return z?.zugabe ? `Zeile ${String(nr)} ${z.zugabe}` : `Zeile ${String(nr)}`;
 }
 
-export function Ablaeufe({ jetzt, faellig = [] }: { jetzt: Date; faellig?: readonly Aufgabe[] }) {
+/** meldet Heute, ob ein Wechselblock offen ist: dann steht «Rundgang starten» direkt darunter (Plan 334, UH-AK4) */
+function BlockMelder({ melden }: { melden: (offen: boolean) => void }) {
+  useEffect(() => {
+    melden(true);
+    return () => melden(false);
+  }, [melden]);
+  return null;
+}
+
+export function Ablaeufe({
+  jetzt,
+  faellig = [],
+  onBlock,
+}: {
+  jetzt: Date;
+  faellig?: readonly Aufgabe[];
+  /** stabil (setState): wird mit true gerufen, solange ein Wechselblock steht */
+  onBlock?: (offen: boolean) => void;
+}) {
   const { buendel } = useBuendel();
   const [lokal, setLokal] = useState<AblaufEintrag[]>([]);
   const [stand, setStand] = useState(0);
@@ -190,6 +208,7 @@ export function Ablaeufe({ jetzt, faellig = [] }: { jetzt: Date; faellig?: reado
   if (uebrige.length === 0 && bloecke.length === 0) return null;
   return (
     <>
+      {bloecke.length > 0 && onBlock ? <BlockMelder melden={onBlock} /> : null}
       {bloecke.map((b) => {
         const kopf = naechsterText(b.naechster, ZEITZONE);
         return (
