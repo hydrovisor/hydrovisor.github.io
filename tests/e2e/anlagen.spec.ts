@@ -134,6 +134,7 @@ test('AA-AK1 mit bestehender Anlage steht unter der Liste «Anlage anlegen» und
   // erst die Karte abwarten: die Liste zeichnet nach dem Laden des Bündels neu
   await expect(page.getByRole('link', { name: 'Anlage R öffnen', exact: true })).toBeVisible();
   await expect(taste).toHaveCount(1);
+  await expect(page.locator('.hv-anlagen-liste + a.hv-btn')).toHaveText('Anlage anlegen');
   const breite = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
   expect(breite[0]).toBeLessThanOrEqual(breite[1] as number);
   await taste.click();
