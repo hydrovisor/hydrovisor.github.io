@@ -107,7 +107,9 @@ test('VG-AK4 Kopf bis und mit Haupttaste bei 360 × 780 ohne Scrollen; kein waag
   await konto.anmelden(page);
   await page.setViewportSize({ width: 360, height: 780 });
   await oeffnen(page, 'X-2.3');
-  const haupt = page.getByRole('link', { name: /^(Jetzt: )?Messen$/ });
+  // die Haupttaste, nicht die gleichnamige Taste einer offenen Aufgabe
+  const haupt = page.locator('main a.hv-gefaess-haupt');
+  await expect(haupt).toHaveText(/^(Jetzt: )?Messen$/);
   await expect(haupt).toBeVisible();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   const box = await haupt.boundingBox();
