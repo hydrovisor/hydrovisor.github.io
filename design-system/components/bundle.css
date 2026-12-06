@@ -347,6 +347,11 @@ button.hv-tile { cursor: pointer; touch-action: manipulation; }
 [data-density="regal"] .hv-deckel-reihenkopf { width: var(--size-touch-regal); height: var(--size-touch-regal); min-width: var(--size-touch-regal); }
 .hv-loch-marke { font-size: var(--text-text-regal-size); }
 .hv-loch[aria-disabled="true"] { cursor: not-allowed; }
+/* Breiter Deckel (Deckel.md, Plan 327): Reihen mit mehr als 4 Löchern passen ohne waagrechtes Scrollen auf 360 dp
+   (6 × 48 + 5 × 4 + 2 × 8 + 2 = 326 dp); Löcher bleiben size-loch, auch in Regal-Masken */
+.hv-deckel-breit { gap: var(--space-1); padding: var(--space-2); }
+.hv-deckel-breit .hv-deckel-reihe { gap: var(--space-1); }
+[data-density="regal"] .hv-deckel-breit .hv-loch { width: var(--size-loch); height: var(--size-loch); min-width: var(--size-loch); }
 
 /* Wahlliste: Optionen als Knöpfe mit aria-pressed und Häkchen, Zustand nie nur über Farbe (Plan 23) */
 .hv-choice { display: flex; flex-direction: column; gap: var(--space-2); }
