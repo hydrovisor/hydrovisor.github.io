@@ -22,7 +22,7 @@
 // - Fehler beim Speichern: role="alert" mit «nicht gespeichert», Eingaben und Hauptknopf bleiben.
 // - Heute: Listeneintrag mit «Umsetzen» und dem Sortennamen, Knopf «Wie geplant umsetzen» (Link oder Button) →
 //   #/umsetzen/<satz>?wie=geplant.
-// - Maske «Gefäss»: Zeile «Zielbereich aus Pflanzen: pH a–b · EC c–d · n Pflanzen»; Deckel mit «Loch n, …», im Namen
+// - Maske «Gefäss»: Zielbereich aus den Pflanzen «pH a–b · EC c–d · n Pflanzen» (seit #337 im Kopf als «Zielbereich», ohne Vorsatz); Deckel mit «Loch n, …», im Namen
 //   die Kennung des Topfs, «ausser Heimplatz» für einen Topf ausserhalb seines Heimplatzes; auf der Station 4.2
 //   Loch 1 «2.1.2» und «→ 2.1».
 // - Kein Eingabefeld, das die Systemtastatur öffnet.
@@ -156,11 +156,9 @@ test('UC5-AK3 «Wie geplant umsetzen» setzt 5 Sämlinge mit 1 Berührung plus B
 
   // beide Zielbereiche neu: 2.3 zählt 5 Pflanzen, 4.4 noch die Reserve und Rucola (6)
   await gefaess(page, 'R-2.3');
-  await expect(
-    page.getByText('Zielbereich aus Pflanzen: pH 5.8–6.2 · EC 0.8–1.2 · 5 Pflanzen'),
-  ).toBeVisible();
+  await expect(page.getByText(/^pH 5\.8–6\.2 · EC 0\.8–1\.2 · (\d+–\d+ °C · )?5 Pflanzen$/)).toBeVisible();
   await gefaess(page, 'R-4.4');
-  await expect(page.getByText(/Zielbereich aus Pflanzen: .* · 6 Pflanzen/)).toBeVisible();
+  await expect(page.getByText(/pH .* · EC .* · 6 Pflanzen$/)).toBeVisible();
 });
 
 test('UC5-AK3 Rückgängig nach dem Umsetzen storniert alle Ereignisse; Reservierungen wieder aktiv', async ({
