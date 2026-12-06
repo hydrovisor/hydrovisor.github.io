@@ -22,6 +22,8 @@ export interface AnlageEingabe {
   lichtBis: string;
   luefter: string;
   karbonathaerte?: number;
+  /** Konzept 5.8, E46 (Plan 327 A2): «Direkt ins Loch» statt «In Anzuchtboxen»; fehlt = false */
+  direktsaatJeLoch?: boolean;
   bereiche: BereichEingabe[];
 }
 
@@ -103,6 +105,7 @@ export function anlageVorgang(e: AnlageEingabe, ids: () => string): Schritt[] {
       licht_bis: `${e.lichtBis}:00`,
       luefter_einstellung: e.luefter.trim() === '' ? null : e.luefter.trim(),
       karbonathaerte_dh: e.karbonathaerte ?? null,
+      direktsaat_je_loch: e.direktsaatJeLoch === true,
     },
   };
   const bereiche: Schritt[] = e.bereiche.map((b, i) => ({

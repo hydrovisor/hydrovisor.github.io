@@ -175,13 +175,16 @@ create table public.anlage (
   luefter_einstellung text,
   licht_von time,
   licht_bis time,
+  direktsaat_je_loch boolean default false,
   erfasst_am timestamptz not null default now(),
   app_version text not null,
   storniert_am timestamptz
 );
 create unique index anlage_kuerzel_aktiv on public.anlage (kuerzel) where storniert_am is null;
 comment on table public.anlage is
-  'Oberste Ebene (5.1): R (echt), T (später), X (demo), Y (test). Leitungswasser-Annahme gilt bis zur ersten W-Messung; Laufweg als Liste der Kennungen; Kürzel nach dem ersten Etikettendruck fest (Trigger anlage_kuerzel_fest).';
+  'Oberste Ebene (5.1): R (echt), AT (Atlas, echt, Direktsaat je Loch), T (später), X (demo), Y (test). Hauptanlage der Auswertung ist die echte Anlage R, sonst die älteste echte (8.6, Plan 327 A7). Leitungswasser-Annahme gilt bis zur ersten W-Messung; Laufweg als Liste der Kennungen; Kürzel nach dem ersten Etikettendruck fest (Trigger anlage_kuerzel_fest).';
+comment on column public.anlage.direktsaat_je_loch is
+  'Konzept 5.8, E46: jede Aussaat in Gefässe dieser Anlage (ohne feste Dosis, jede Betriebsart) ist Direktsaat je Loch, ohne Anzuchtbox, Station und Umsetzen; der Startplatz ist ein Ortsereignis verschieben, keine Reservierung (Plan 327 A2, A3). Im Zielbereich zählen Keimlinge dort nicht neben älteren Pflanzungen (R2.2, v_zielbereich). Vorgabe false; leer gilt wie false.';
 
 create table public.bereich (
   id uuid primary key default gen_random_uuid(),
@@ -254,7 +257,7 @@ create table public.deckeltyp (
   id uuid primary key default gen_random_uuid(),
   client_id uuid unique,
   name text not null,
-  topfdurchmesser_mm smallint not null check (topfdurchmesser_mm in (50, 80)),
+  topfdurchmesser_mm smallint not null check (topfdurchmesser_mm in (40, 50, 80)),
   loecher_je_reihe smallint[] not null check (array_length(loecher_je_reihe, 1) between 1 and 20 and 0 < all (loecher_je_reihe)),
   service_oeffnung boolean not null default true,
   erfasst_am timestamptz not null default now(),
@@ -262,7 +265,7 @@ create table public.deckeltyp (
   storniert_am timestamptz
 );
 comment on table public.deckeltyp is
-  'Vorlage Deckel oder Pflanzplatte: Löcher je Reihe von vorne nach hinten; Loch 1 vorne links, spaltenweise nummeriert (Konzept v1.4, E9); Randlöcher abgeleitet (8.1 Regel 9). D1, D2, D3, D4, D6, S8, S5.';
+  'Vorlage Deckel oder Pflanzplatte: Löcher je Reihe von vorne nach hinten; Loch 1 vorne links, spaltenweise nummeriert (Konzept v1.4, E9); Randlöcher abgeleitet (8.1 Regel 9). Topfgrösse 50 oder 80 mm, im Atlas 40 mm (R9.3, E46; die Domäne erlaubt 40 nur in einer Anlage mit Direktsaat je Loch). D1, D2, D3, D4, D6, S8, S5.';
 
 create table public.gefaess (
   id uuid primary key default gen_random_uuid(),
@@ -316,7 +319,7 @@ create table public.netztopf (
   client_id uuid unique,
   anlage_id uuid not null references public.anlage (id) on delete cascade,
   kennung text not null,
-  groesse_mm smallint not null check (groesse_mm in (50, 80)),
+  groesse_mm smallint not null check (groesse_mm in (40, 50, 80)),
   heim_platz_id uuid not null references public.platz (id) on delete cascade,
   heim_loch_nr smallint not null check (heim_loch_nr > 0),
   aktiv boolean not null default true,
@@ -327,7 +330,7 @@ create table public.netztopf (
     where (aktiv and storniert_am is null) deferrable initially deferred
 );
 comment on table public.netztopf is
-  'Topf mit Kennung des Heimplatzes (2.3.4); aktueller Platz ist v_netztopf_platz. Ausschlussregel aufschiebbar für topf_neu_beschriften() (8.2). (A2) Heim über heim_platz_id.';
+  'Topf mit Kennung des Heimplatzes (2.3.4); aktueller Platz ist v_netztopf_platz. Grösse 50 oder 80 mm, im Atlas 40 mm (R9.3, E46). Ausschlussregel aufschiebbar für topf_neu_beschriften() (8.2). (A2) Heim über heim_platz_id.';
 
 create table public.messgeraet (
   id uuid primary key default gen_random_uuid(),
@@ -1017,12 +1020,15 @@ create table public.aufgabe_tagesliste (
   aufgabe_schluessel text not null,
   typ text not null,
   platz_id uuid references public.platz (id) on delete cascade,
+  anlage_id uuid references public.anlage (id) on delete cascade,
   faellig_am date not null,
   erfasst_am timestamptz not null default now(),
   app_version text not null,
   unique (tag, aufgabe_schluessel)
 );
 comment on table public.aufgabe_tagesliste is 'Protokoll der Push-Funktion, Nenner der Termintreue; die App liest sie nie (R5.1).';
+comment on column public.aufgabe_tagesliste.anlage_id is
+  'Anlage der Aufgabe (Platz, Satz, Stromausfall, eigene Aufgabe), geschrieben von push-taeglich; leer bei Aufgaben am Messgerät (geräteweit), solange es nur eine echte Anlage gibt, und in Zeilen vor Plan 327. v_termintreue zählt Zeilen mit Anlage nur bei der Hauptanlage, Zeilen ohne Anlage nach der bisherigen Regel (Plan 327 A8). on delete cascade, damit datenart_loeschen() die Zeilen mit der Anlage entfernt.';
 
 create table public.push_abo (
   id uuid primary key default gen_random_uuid(),
@@ -1871,24 +1877,44 @@ select an.id as anlage_id,
  where an.datenart = 'echt' and an.storniert_am is null;
 comment on view public.v_saeurebedarf is 'Mittel der ml pH-Minus je Liter Frischwasser aus den letzten fünf Ersteinstellungen (R4.13); null = «Nachfüllwasser noch nicht ansäuern».';
 
+-- R2.2-Zeile «Gefäss mit Direktsaat je Loch» (E46, Plan 327 A4): je_loch = Anlage mit direktsaat_je_loch und aktives
+-- Gefäss ohne feste Dosis; dort zählt Keimung nicht neben einer späteren Phase, nur Keimlinge zählen als anzucht.
 create view public.v_zielbereich with (security_invoker = true) as
-select p.id as platz_id,
+with stehend as (
+  select p.id as platz_id, p.anlage_id, s.sorte_id, z.phase,
+         coalesce(a.direktsaat_je_loch, false)
+           and exists (select 1 from public.gefaess g
+                        where g.platz_id = p.id and g.gueltig_bis is null and g.storniert_am is null
+                          and not g.feste_dosis) as je_loch
+    from public.v_pflanzung_zustand z
+    join public.pflanzung pf on pf.id = z.pflanzung_id
+    join public.satz s on s.id = pf.satz_id
+    join public.platz p on p.id = coalesce(z.platz_id, s.direktsaat_platz_id)
+    join public.anlage a on a.id = p.anlage_id
+   where z.status = 'aktiv' and p.rolle = 'gefaess'
+),
+zaehlend as (
+  select st.platz_id, st.anlage_id, st.sorte_id,
+         case when st.je_loch and st.phase = 'keimung'
+              then case when bool_or(st.phase <> 'keimung') over (partition by st.platz_id) then null
+                        else 'anzucht'::public.phase end
+              else st.phase end as phase
+    from stehend st
+)
+select z.platz_id,
        max(v_ph.wert_min) as ph_min, min(v_ph.wert_max) as ph_max,
        max(public.ec_gesamt(v_ec.wert_min, v_ec.ec_basis_quelle, w.ec)) as ec_min,
        min(public.ec_gesamt(v_ec.wert_max, v_ec.ec_basis_quelle, w.ec)) as ec_max,
        max(v_t.wert_min) as temp_min, min(v_t.wert_max) as temp_max,
        count(*) as zaehlende_pflanzungen
-  from public.v_pflanzung_zustand z
-  join public.pflanzung pf on pf.id = z.pflanzung_id
-  join public.satz s on s.id = pf.satz_id
-  join public.platz p on p.id = coalesce(z.platz_id, s.direktsaat_platz_id)
-  join public.v_ec_wasser w on w.anlage_id = p.anlage_id
-  left join public.v_sollwert v_ph on v_ph.sorte_id = s.sorte_id and v_ph.phase = z.phase and v_ph.groesse = 'ph'
-  left join public.v_sollwert v_ec on v_ec.sorte_id = s.sorte_id and v_ec.phase = z.phase and v_ec.groesse = 'ec'
-  left join public.v_sollwert v_t on v_t.sorte_id = s.sorte_id and v_t.phase = z.phase and v_t.groesse = 'wassertemp'
- where z.status = 'aktiv' and p.rolle = 'gefaess'
- group by p.id;
-comment on view public.v_zielbereich is '(A5) Zweck «Bewertung heute» aus R2.2: Schnittmenge der Pflanzungen mit aktuellem Platz in ihrer bestätigten Phase. Leere Schnittmenge erkennbar an min > max; Mischentscheid, Stationen und die übrigen Zwecke in src/domain.';
+  from zaehlend z
+  join public.v_ec_wasser w on w.anlage_id = z.anlage_id
+  left join public.v_sollwert v_ph on v_ph.sorte_id = z.sorte_id and v_ph.phase = z.phase and v_ph.groesse = 'ph'
+  left join public.v_sollwert v_ec on v_ec.sorte_id = z.sorte_id and v_ec.phase = z.phase and v_ec.groesse = 'ec'
+  left join public.v_sollwert v_t on v_t.sorte_id = z.sorte_id and v_t.phase = z.phase and v_t.groesse = 'wassertemp'
+ where z.phase is not null
+ group by z.platz_id;
+comment on view public.v_zielbereich is '(A5) Zweck «Bewertung heute» aus R2.2: Schnittmenge der Pflanzungen mit aktuellem Platz in ihrer bestätigten Phase. Gefäss mit Direktsaat je Loch (E46, anlage.direktsaat_je_loch, aktives Gefäss ohne feste Dosis): Keimlinge zählen nicht, solange eine Pflanzung in einer späteren Phase dort steht; stehen nur Keimlinge dort, zählen sie mit der Phase anzucht (Plan 327 A4; Spiegel zielbereichZeile()). Leere Schnittmenge erkennbar an min > max; Mischentscheid, Stationen und die übrigen Zwecke in src/domain.';
 
 create view public.v_station_frei with (security_invoker = true) as
 select g.platz_id, d.topfdurchmesser_mm as groesse_mm,
@@ -1901,10 +1927,35 @@ comment on view public.v_station_frei is 'Freie Stationsplätze heute; die Vorsc
 
 -- Auswertungssichten (8.3, 8.6): nur Datenart echt im Fenster testbetrieb, halboffen
 -- [von, bis): bis = 1.4.2027 00:00 gehört nicht mehr dazu, bei Tagen t.tag < kalendertag(bis).
+-- Hauptanlage (8.6 «nur Anlage R», Plan 327 A7): echte Anlage, aktive und nicht stornierte zuerst, darunter Kürzel R,
+-- sonst die älteste (erfasst_am, Kürzel, id); steht als Unterabfrage in v_auswertung_platz, v_termintreue,
+-- v_pflegezeit und v_etikett_scans. Mit genau einer echten Anlage ist sie es immer, die Ergebnisse bleiben wie zuvor.
 create view public.v_auswertung_platz with (security_invoker = true) as
-select p.id as platz_id from public.platz p join public.anlage a on a.id = p.anlage_id where a.datenart = 'echt';
+select p.id as platz_id
+  from public.platz p
+  join public.anlage a on a.id = p.anlage_id
+ where a.datenart = 'echt'
+   and a.id = (select h.id from public.anlage h
+                where h.datenart = 'echt'
+                order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
+                limit 1);
+comment on view public.v_auswertung_platz is 'Hilfssicht der Auswertungssichten: Plätze der Hauptanlage (8.6 «nur Anlage R», Plan 327 A7), also der echten Anlage mit Kürzel R, sonst der ältesten echten (erfasst_am, dann Kürzel); R bleibt es auch inaktiv, sonst aktive, nicht stornierte zuerst. Mit nur einer echten Anlage alle ihre Plätze wie bisher. Beantwortet selbst keine Frage des Messplans.';
 
+-- Termintreue je Schlüssel einmal am frühesten Tag im Fenster (Migration 20261110120000_termintreue_einmal.sql);
+-- Zeilen mit anlage_id nur der Hauptanlage, Zeilen ohne anlage_id ohne Platz oder mit Platz der Hauptanlage (Plan 327 A8).
 create view public.v_termintreue with (security_invoker = true) as
+with im_fenster as (
+  select distinct on (t.aufgabe_schluessel) t.tag, t.aufgabe_schluessel, t.faellig_am
+    from public.aufgabe_tagesliste t
+    join public.auswertung_fenster f on f.name = 'testbetrieb' and t.tag >= public.kalendertag(f.von) and t.tag < public.kalendertag(f.bis)
+    left join public.v_auswertung_platz ap on ap.platz_id = t.platz_id
+   where (t.anlage_id is null and (t.platz_id is null or ap.platz_id is not null))
+      or t.anlage_id = (select h.id from public.anlage h
+                         where h.datenart = 'echt'
+                         order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
+                         limit 1)
+   order by t.aufgabe_schluessel, t.tag
+)
 select t.tag, count(*) as faellig,
        count(*) filter (where exists (
          select 1 from public.ereignis e where e.aufgabe_schluessel = t.aufgabe_schluessel and e.storniert_am is null
@@ -1918,11 +1969,9 @@ select t.tag, count(*) as faellig,
          union all
          select 1 from public.kalibrierung k where k.aufgabe_schluessel = t.aufgabe_schluessel and k.storniert_am is null
             and not k.nacherfasst and public.kalendertag(k.gilt_ab) <= t.faellig_am + 1)) as erledigt_bis_folgetag
-  from public.aufgabe_tagesliste t
-  join public.auswertung_fenster f on f.name = 'testbetrieb' and t.tag >= public.kalendertag(f.von) and t.tag < public.kalendertag(f.bis)
-  left join public.v_auswertung_platz ap on ap.platz_id = t.platz_id
- where t.platz_id is null or ap.platz_id is not null
+  from im_fenster t
  group by t.tag;
+comment on view public.v_termintreue is 'Messplan Termintreue: Anteil der Aufgaben aus aufgabe_tagesliste, erledigt bis fällig + 1 Tag, ohne nacherfasste; je Schlüssel einmal, am frühesten Tag der Tagesliste im Fenster; nur die Hauptanlage (Zeilen mit anlage_id nur dieser Anlage, Zeilen ohne anlage_id ohne Platz oder mit Platz der Hauptanlage, Plan 327 A8) im Fenster testbetrieb.';
 
 create view public.v_ek6_messdauer with (security_invoker = true) as
 select date_trunc('week', public.kalendertag(m.gilt_ab)) as woche,
@@ -2008,8 +2057,13 @@ create view public.v_etikett_scans with (security_invoker = true) as
 select date_trunc('week', public.kalendertag(ea.aufgerufen_am)) as woche, ea.ergebnis, count(*) as anzahl
   from public.etikett_aufruf ea
   join public.anlage a on a.kuerzel = split_part(ea.code, '-', 1) and a.datenart = 'echt' and a.storniert_am is null
+   and a.id = (select h.id from public.anlage h
+                where h.datenart = 'echt'
+                order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
+                limit 1)
   join public.auswertung_fenster f on f.name = 'testbetrieb' and ea.aufgerufen_am >= f.von and ea.aufgerufen_am < f.bis
  group by 1, 2;
+comment on view public.v_etikett_scans is 'Messplan Etiketten: Scans je Woche und Ergebnis (gefunden, unbekannt, entfernt) für Codes der Hauptanlage (Plan 327 A7); nur im Fenster testbetrieb.';
 
 create view public.v_klima with (security_invoker = true) as
 select distinct on (m.platz_id, public.kalendertag(m.gilt_ab))
@@ -2038,7 +2092,12 @@ select date_trunc('week', public.kalendertag(x.zeit)) as woche, sum(x.sekunden) 
           left join public.satz s on s.id = coalesce(e.satz_id, (select pf.satz_id from public.pflanzung pf where pf.id = e.pflanzung_id))
           left join public.platz sp on sp.id = coalesce(s.anzuchtort_platz_id, s.direktsaat_platz_id)
           left join public.anlage an on an.id = coalesce(e.anlage_id, p.anlage_id, b.anlage_id, t.anlage_id, sp.anlage_id)
-         where e.storniert_am is null and coalesce(an.datenart::text, e.daten ->> 'datenart') = 'echt'
+         where e.storniert_am is null
+           and ((an.id is null and e.daten ->> 'datenart' = 'echt')
+                or an.id = (select h.id from public.anlage h
+                             where h.datenart = 'echt'
+                             order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
+                             limit 1))
         union all
         select k.gilt_ab, k.dauer_s from public.kalibrierung k where k.storniert_am is null and k.datenart = 'echt'
         union all
@@ -2049,7 +2108,7 @@ select date_trunc('week', public.kalendertag(x.zeit)) as woche, sum(x.sekunden) 
                 where pf.pflanzvorgang_id = pv.id)) x, f
  where x.sekunden is not null and x.zeit >= f.von and x.zeit < f.bis
  group by 1;
-comment on view public.v_pflegezeit is 'Ist-Stunden am Regal je Woche aus Erfassungs- und Arbeitsdauern (14.5); nur echt im Fenster. Die Anlage eines Ereignisses folgt aus Anlage, Platz, Bereich, Netztopf oder Satz (auch über die Pflanzung), sonst aus daten.datenart (Messgerät-Ereignisse); Ereignisse nur mit Art oder Sorte zählen nicht (A).';
+comment on view public.v_pflegezeit is 'Messplan Pflegezeit: Ist-Stunden am Regal je Woche aus Erfassungs- und Arbeitsdauern (14.5); nur die Hauptanlage (Plan 327 A7) im Fenster. Die Anlage eines Ereignisses folgt aus Anlage, Platz, Bereich, Netztopf oder Satz (auch über die Pflanzung) und muss die Hauptanlage sein; ohne Anlage zählt daten.datenart echt (Messgerät-Ereignisse); Kalibrierungen mit Datenart echt geräteweit; Ereignisse nur mit Art oder Sorte zählen nicht (A).';
 
 -- ---------------------------------------------------------------------
 -- 8 Zugriff: RLS auf jeder Tabelle (8.1 Regel 6, 11.6)

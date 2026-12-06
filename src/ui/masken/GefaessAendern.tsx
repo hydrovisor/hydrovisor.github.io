@@ -65,6 +65,10 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
     );
   const platzId = ort.platzId;
   const anlageId = ort.anlageId;
+  const jeLochAnlage =
+    zeilen<{ id: string; direktsaat_je_loch?: boolean | null }>(teile, 'anlage').find(
+      (a) => a.id === anlageId,
+    )?.direktsaat_je_loch === true;
   const alt = g;
   const modelle = zeilen<GefaessmodellZeile>(teile, 'gefaessmodell').filter((m) => m.storniert_am === null);
   const deckel = zeilen<DeckeltypZeile>(teile, 'deckeltyp').filter((d) => d.storniert_am === null);
@@ -264,7 +268,8 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
         <DeckelWahl
           deckel={deckel}
           box={modelle.find((m) => m.id === wert('modell', alt.gefaessmodell_id))}
-          kennung={ort.kennung}
+          // Plan 327 A12: in einer Anlage mit Direktsaat je Loch gilt «vorgesehen» der Regal-Deckel nicht
+          kennung={jeLochAnlage ? undefined : ort.kennung}
           wert={wert('deckel', alt.deckeltyp_id ?? '')}
           setzen={(id) => setzen('deckel', id)}
           kopf={{
@@ -273,7 +278,12 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
               if (el && teil === 'deckel') el.scrollIntoView();
             },
           }}
-          nachher={fehlerZu('deckel') ? <Notice tone="danger" title={fehlerZu('deckel') ?? ''} /> : null}
+          nachher={
+            // topfgroesse: 40-mm-Deckel ausserhalb des Atlas (R9.3, Plan 327)
+            (fehlerZu('deckel') ?? fehlerZu('topfgroesse')) ? (
+              <Notice tone="danger" title={fehlerZu('deckel') ?? fehlerZu('topfgroesse') ?? ''} />
+            ) : null
+          }
         />
       </form>
       {schreibfehler ? (

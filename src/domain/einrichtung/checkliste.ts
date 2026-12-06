@@ -2,6 +2,8 @@
 // erfassten Daten selbst ab. Rein: liest nur Teile des Bündels in der Form von PostgREST, jetzt als Parameter.
 // Nur Daten der Datenart echt zählen (Plan 18 A1).
 
+import { hauptanlage } from '../anlage/teile.ts';
+
 export type Punktziel =
   | { art: 'kalibrieren' }
   | { art: 'anlage-neu' }
@@ -154,7 +156,8 @@ export function einrichtungsStand(teile: Teile, jetzt: Date, einweichenEnde?: nu
     })
     .filter((c) => c !== '')
     .sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))[0];
-  const ersteKuerzel = anlagen.map((a) => a.kuerzel).sort()[0];
+  // Hauptanlage statt des ersten Kürzels (Plan 327 A7): «AT» stünde sonst vor «R»
+  const ersteKuerzel = hauptanlage(teile)?.kuerzel ?? anlagen.map((a) => a.kuerzel).sort()[0];
   const w = messstellen[0];
   const wCode = w ? `${kuerzel.get(w.anlage_id) ?? ''}-${w.kennung}` : undefined;
 

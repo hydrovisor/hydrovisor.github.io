@@ -179,7 +179,14 @@ export function umsetzAnsicht(
         kennung: kennungVon(teile, ortId),
         ...(aufStation && z.loch_nr !== null ? { lochNr: Number(z.loch_nr) } : {}),
       },
-      groesse: aufStation ? (lochGroesse(teile, ortId) ?? 50) : artId ? stationsGroesse(artId) : 50,
+      // nur Stationen (50 oder 80); 40 gibt es nur im Atlas ohne Station (Plan 327)
+      groesse: aufStation
+        ? lochGroesse(teile, ortId) === 80
+          ? 80
+          : 50
+        : artId
+          ? stationsGroesse(artId)
+          : 50,
     };
     const r = aktiveReservierung(teile, id);
     const ziel = r ? zielOrt(teile, r.netztopf_id) : undefined;

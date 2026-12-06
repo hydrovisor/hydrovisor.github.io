@@ -398,3 +398,13 @@ tests/unit/pflege-intervalle.test.ts
 tests/unit/pflege-intervalle-aufgaben.test.ts
 supabase/tests/database/25_anlage_intervall.test.sql
 tests/e2e/pflege-intervalle.spec.ts
+# Anlage Atlas (#327)
+tests/unit/atlas-fixture.ts
+tests/unit/atlas-deckel.test.ts
+tests/unit/atlas-saeen.test.ts
+tests/unit/atlas-zielbereich.test.ts
+tests/unit/atlas-aufgaben.test.ts
+tests/unit/atlas-runde1.test.ts
+supabase/tests/database/26_atlas.test.sql
+supabase/functions/push-taeglich/atlas_test.ts
+tests/e2e/atlas.spec.ts

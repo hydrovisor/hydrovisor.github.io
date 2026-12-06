@@ -168,7 +168,7 @@ export function DeckelFormular({
     ersetzt
       ? {
           name: ersetzt.name,
-          topfdurchmesserCm: ersetzt.topfdurchmesser_mm === 80 ? 8 : 5,
+          topfdurchmesserCm: (ersetzt.topfdurchmesser_mm / 10) as 4 | 5 | 8,
           loecherJeReihe: lochbildText(ersetzt.loecher_je_reihe),
           serviceOeffnung: ersetzt.service_oeffnung,
         }
@@ -225,6 +225,7 @@ export function DeckelFormular({
         legende="Topfgrösse"
         name="topf"
         werte={[
+          { wert: 4, text: '4 cm (Atlas)' },
           { wert: 5, text: '5 cm' },
           { wert: 8, text: '8 cm' },
         ]}

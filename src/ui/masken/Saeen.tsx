@@ -1,5 +1,5 @@
 // Säen #/saeen?box=…&ziel=…&von=gefaess (UC5, Konzept 6.1, 05 3.6; Plan 23, Plan 323, Entscheid 0042): zwei Schritte
-// am Regal – (1) «Was säst du?» Sorten mit Kulturform und Keimart, (2) «In die Box» mit Box nach Keimart,
+// am Regal (Anlage mit Direktsaat je Loch: Schritt 2 «Ins Loch» ohne Box, Plan 327) – (1) «Was säst du?» Sorten mit Kulturform und Keimart, (2) «In die Box» mit Box nach Keimart,
 // Würfelraster, Mengen, Stationsvorschau und aufklappbar «Ziel jetzt reservieren» (Zieltöpfe im Malmodus), sonst
 // «Ziel später». Ein Tipp auf «Säen speichern» schreibt den ganzen Vorgang über schreiben(); «Rückgängig machen»
 // storniert ihn. Regal-Dichte, keine Systemtastatur. Der Scan einer Anzuchtbox (Box ohne von) zählt als Einstieg
@@ -52,6 +52,7 @@ import { Deckel, type Loch } from '../bausteine/Deckel.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
 import { Stepper } from '../bausteine/Stepper.tsx';
 import { Wuerfelraster } from '../bausteine/Wuerfelraster.tsx';
+import { Anlagenauswahl, useAnlagenwahl } from '../anlagenwahl.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { useLeisteAus } from '../leisteKontext.tsx';
@@ -133,14 +134,20 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
     boxOrt?.rolle === 'anzuchtort' ? boxOrt : zielOrtRoh?.rolle === 'anzuchtort' ? zielOrtRoh : undefined;
   const zielOrt = zielOrtRoh?.rolle === 'anzuchtort' ? undefined : zielOrtRoh;
   const scanTyp = scanBox ? anzuchtortAm(teile, scanBox.platzId)?.typ : undefined;
-  const zielOffen = zielOffenWahl ?? zielOrt !== undefined;
   const ortPlatzId = scanBox?.platzId ?? zielOrt?.platzId;
   // ohne useMemo: billig, und der React Compiler memoisiert selbst (Plan 323)
-  const anlageId = (
+  // Plan 327 (Konzept 5.1): ein Ort aus der Adresse bestimmt die Anlage, sonst die Anlagenauswahl (Vorgabe Hauptanlage)
+  const wahl = useAnlagenwahl(teile);
+  const anlage =
     (ortPlatzId
       ? anlagenAus(teile).find((a) => plaetzeAus(teile, a.id).some((p) => p.id === ortPlatzId))
-      : undefined) ?? anlagenAus(teile)[0]
-  )?.id;
+      : undefined) ??
+    wahl.anlage ??
+    anlagenAus(teile)[0];
+  const anlageId = anlage?.id;
+  // Direktsaat je Loch (Konzept 5.8, E46): ohne Box, Schritt 2 ist «Ins Loch», das Ziel ist immer offen
+  const jeLochAnlage = anlage?.direktsaat_je_loch === true;
+  const zielOffen = jeLochAnlage || (zielOffenWahl ?? zielOrt !== undefined);
 
   // Plan 215: nur vorrätige Sorten; aufgebrauchte holt «Wieder vorrätig» unter Saatgut zurück
   const sorten = useMemo(() => (teile ? sortenAuswahl(teile, jetzt()) : []), [teile]);
@@ -149,7 +156,11 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
     ((teile?.['sorte'] ?? []) as { gueltig_bis?: string | null }[]).some((z) => !z.gueltig_bis);
   const ziele = useMemo(() => (teile && anlageId ? zielgefaesse(teile, anlageId) : []), [teile, anlageId]);
   // gewählt oder aus der Adresse; Schritt 1 rechnet die Passung nur damit, nicht mit der Vorwahl (Plan 228 R2)
-  const zielBasis = zielWahl ?? ziele.find((z) => z.platzId === zielOrt?.platzId)?.platzId;
+  const zielBasis =
+    zielWahl ??
+    ziele.find((z) => z.platzId === zielOrt?.platzId)?.platzId ??
+    // Plan 327: das einzige Gefäss einer Anlage mit Direktsaat je Loch ist vorgewählt
+    (jeLochAnlage && ziele.length === 1 ? ziele[0]?.platzId : undefined);
   // Plan 323 (A11): Einklappen behält gewählte Töpfe; die Vorwahl gilt, sobald der Teil offen war
   const zielPlatzId = zielBasis ?? (schritt > 1 && (zielOffen || toepfe.size > 0) ? vorwahl : undefined);
   const zielG = ziele.find((z) => z.platzId === zielPlatzId);
@@ -229,7 +240,7 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
         begonnenAm: begonnen,
         saatdatum,
         // Plan 323 A12: ein Ziel ohne gewählte Töpfe gilt als «Ziel später»
-        ...(zielPlatzId && toepfe.size > 0 ? { zielPlatzId } : {}),
+        ...(zielPlatzId && (toepfe.size > 0 || jeLochAnlage) ? { zielPlatzId } : {}),
         saetze: gewaehlt.map((id, i) => {
           const s = sorten.find((x) => x.sorteId === id);
           const m = mengen[id] ?? {};
@@ -257,7 +268,7 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
   const kopf = (
     <>
       <header className="hv-seite-kopf">
-        <h1 className="hv-seite-titel">Säen</h1>
+        <h1 className="hv-seite-titel">{wahl.zeigen && anlage ? `Säen · ${anlage.kuerzel}` : 'Säen'}</h1>
         <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
           Zu Heute
         </a>
@@ -504,6 +515,20 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
     return (
       <main className="hv-seite hv-saeen" data-density="regal">
         {kopf}
+        {/* Plan 327: Anlagenauswahl ab zwei echten Anlagen; ein Ort aus der Adresse geht vor */}
+        {ortPlatzId ? null : (
+          <Anlagenauswahl
+            wahl={{
+              ...wahl,
+              waehlen: (k) => {
+                wahl.waehlen(k);
+                setZielWahl(undefined);
+                setVorwahl(undefined);
+                setToepfe(new Map());
+              },
+            }}
+          />
+        )}
         {schrittText}
         {passungen && zielG ? (
           <p className="hv-saeen-zeile">Für {zielG.kennung} · gerechnet am Umsetztag der Sorte</p>
@@ -694,95 +719,42 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
         ? `Ziel jetzt reservieren · ${zielG.kennung}, ${toepfe.size} ${toepfe.size === 1 ? 'Zieltopf' : 'Zieltöpfe'}`
         : 'Ziel jetzt reservieren';
 
-    return (
-      <main className="hv-seite hv-saeen" data-density="regal">
-        {kopf}
-        {schrittText}
-        {kopieHinweise}
-        <h2 className="hv-saeen-wohin">In die Box</h2>
-        {saetze.map((s) => {
-          const r = s.box && ersteKarte.has(s.sorteId) ? rasterJeBox.get(s.box.platzId) : undefined;
-          const statt =
-            scanBox && s.box && s.box.platzId !== scanBox.platzId && !boxen[s.sorteId]
-              ? `Box ${s.box.kennung} statt ${scanBox.kennung}: ${BOXTYP[s.box.typ] ?? ''}`
-              : undefined;
-          return (
-            <SatzKarte
-              key={s.sorteId}
-              s={s}
-              spaeter={(eingabe?.saetze.find((x) => x.sorteId === s.sorteId)?.zieltopfIds.length ?? 0) === 0}
-              boxListe={boxListe}
-              onBox={(id) => (teilweise ? undefined : setBoxen((alt) => ({ ...alt, [s.sorteId]: id })))}
-              zielKennung={zielG?.kennung ?? ''}
-              gesperrt={teilweise}
-              onMenge={(m) => menge(s.sorteId, m)}
-              {...(statt ? { statt } : {})}
-              {...(r ? { raster: r } : {})}
-            />
-          );
-        })}
-        <Stepper
-          label="Gesät"
-          wert={-rueck}
-          min={-30}
-          max={0}
-          gesperrt={teilweise}
-          onWert={(w) => (teilweise ? undefined : setRueck(-w))}
-          // Plan 304 (A1): Wert nur das Datum, damit er bei 360 dp zwischen «−» und «+» passt; Zusatz darunter
-          anzeige={(w) => tagKurz(tagPlus(heute, w))}
-          hinweis={rueck === 0 ? 'Heute' : rueck === 1 ? 'vor 1 Tag' : `vor ${rueck} Tagen`}
-        />
-        {vorschlag?.vorschau.zeilen.map((z) => (
-          <p key={z.tag} className="hv-saeen-station">
-            {z.text}
-          </p>
-        ))}
-        {vorschlag?.vorschau.warnungen.map((w) => (
-          <Notice key={w.text} kompakt tone="warn" title={w.text} />
-        ))}
-        {boxVoll.map((t) => (
-          <Notice key={t} kompakt tone="warn" title={t} />
-        ))}
-        {vorschlag?.hinweise.map((h) => (
-          <Notice key={h} kompakt tone="info" title={h} />
-        ))}
-        <h2 className="hv-saeen-wohin">
-          <Aufklappzeile
-            titel={zielTitel}
-            offen={zielOffen}
-            onWechsel={(o) => (teilweise ? undefined : zielTeil(o))}
-          />
-        </h2>
+    const zielBlock = (
+      <>
         {/* Prüfer #324 Befund 2: nach einem Teilerfolg bleibt die Zielwahl fest wie die übrigen Eingaben */}
         {zielOffen && teilweise ? <p className="hv-saeen-zeile">{zielTitel}</p> : null}
         {zielOffen && !teilweise ? (
           <>
-            <p className="hv-saeen-zeile">Anlage {anlageKuerzel}</p>
-            <Choice
-              einzeln
-              label="Zielgefäss"
-              raster
-              // Plan 323 (BZ-AK4): Ziele ohne freies Loch unten und nicht wählbar
-              optionen={mitFreiemLochZuerst(zielUrteile).map((u) => ({
-                wert: u.ziel.platzId,
-                titel: u.ziel.kennung,
-                ...(u.freieLoecher > 0 ? {} : { deaktiviert: true }),
-                ...(u.einstufung ? { stufe: u.einstufung } : {}),
-                // Plan 228 A12: «Direktsaat» steht beim Deckel des gewählten Ziels, damit die Kacheln kurz bleiben
-                zusatz: [u.einstufung ? '' : u.wort, u.freiText, u.ziel.hinweis ?? '']
-                  .filter(Boolean)
-                  .join(' · '),
-              }))}
-              gewaehlt={zielPlatzId ? [zielPlatzId] : []}
-              onWahl={(id) => {
-                setZielWahl(id);
-                setToepfe(new Map());
-              }}
-            />
+            {jeLochAnlage ? null : <p className="hv-saeen-zeile">Anlage {anlageKuerzel}</p>}
+            {jeLochAnlage && ziele.length === 1 ? null : (
+              <Choice
+                einzeln
+                label="Zielgefäss"
+                raster
+                // Plan 323 (BZ-AK4): Ziele ohne freies Loch unten und nicht wählbar
+                optionen={mitFreiemLochZuerst(zielUrteile).map((u) => ({
+                  wert: u.ziel.platzId,
+                  titel: u.ziel.kennung,
+                  ...(u.freieLoecher > 0 ? {} : { deaktiviert: true }),
+                  ...(u.einstufung ? { stufe: u.einstufung } : {}),
+                  // Plan 228 A12: «Direktsaat» steht beim Deckel des gewählten Ziels, damit die Kacheln kurz bleiben
+                  zusatz: [u.einstufung ? '' : u.wort, u.freiText, u.ziel.hinweis ?? '']
+                    .filter(Boolean)
+                    .join(' · '),
+                }))}
+                gewaehlt={zielPlatzId ? [zielPlatzId] : []}
+                onWahl={(id) => {
+                  setZielWahl(id);
+                  setToepfe(new Map());
+                }}
+              />
+            )}
             {zielG ? (
               <>
                 {zielG.hinweis ? <Notice kompakt tone="warn" title={zielG.hinweis} /> : null}
-                {zielG.direktsaat ? <p className="hv-saeen-zeile">{zielG.kennung} · Direktsaat</p> : null}
+                {zielG.direktsaat && !jeLochAnlage ? (
+                  <p className="hv-saeen-zeile">{zielG.kennung} · Direktsaat</p>
+                ) : null}
                 {hinweisUmsetzen.length > 0 ? (
                   <Notice
                     kompakt
@@ -852,6 +824,75 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
             ) : null}
           </>
         ) : null}
+      </>
+    );
+
+    return (
+      <main className="hv-seite hv-saeen" data-density="regal">
+        {kopf}
+        {schrittText}
+        {kopieHinweise}
+        <h2 className="hv-saeen-wohin">
+          {jeLochAnlage ? `Ins Loch${zielG ? ` · ${zielG.code}` : ''}` : 'In die Box'}
+        </h2>
+        {jeLochAnlage ? zielBlock : null}
+        {saetze.map((s) => {
+          const r = s.box && ersteKarte.has(s.sorteId) ? rasterJeBox.get(s.box.platzId) : undefined;
+          const statt =
+            scanBox && s.box && s.box.platzId !== scanBox.platzId && !boxen[s.sorteId]
+              ? `Box ${s.box.kennung} statt ${scanBox.kennung}: ${BOXTYP[s.box.typ] ?? ''}`
+              : undefined;
+          return (
+            <SatzKarte
+              key={s.sorteId}
+              s={s}
+              spaeter={(eingabe?.saetze.find((x) => x.sorteId === s.sorteId)?.zieltopfIds.length ?? 0) === 0}
+              boxListe={boxListe}
+              onBox={(id) => (teilweise ? undefined : setBoxen((alt) => ({ ...alt, [s.sorteId]: id })))}
+              zielKennung={zielG?.kennung ?? ''}
+              jeLoch={jeLochAnlage}
+              gesperrt={teilweise}
+              onMenge={(m) => menge(s.sorteId, m)}
+              {...(statt ? { statt } : {})}
+              {...(r ? { raster: r } : {})}
+            />
+          );
+        })}
+        <Stepper
+          label="Gesät"
+          wert={-rueck}
+          min={-30}
+          max={0}
+          gesperrt={teilweise}
+          onWert={(w) => (teilweise ? undefined : setRueck(-w))}
+          // Plan 304 (A1): Wert nur das Datum, damit er bei 360 dp zwischen «−» und «+» passt; Zusatz darunter
+          anzeige={(w) => tagKurz(tagPlus(heute, w))}
+          hinweis={rueck === 0 ? 'Heute' : rueck === 1 ? 'vor 1 Tag' : `vor ${rueck} Tagen`}
+        />
+        {vorschlag?.vorschau.zeilen.map((z) => (
+          <p key={z.tag} className="hv-saeen-station">
+            {z.text}
+          </p>
+        ))}
+        {vorschlag?.vorschau.warnungen.map((w) => (
+          <Notice key={w.text} kompakt tone="warn" title={w.text} />
+        ))}
+        {boxVoll.map((t) => (
+          <Notice key={t} kompakt tone="warn" title={t} />
+        ))}
+        {vorschlag?.hinweise.map((h) => (
+          <Notice key={h} kompakt tone="info" title={h} />
+        ))}
+        {jeLochAnlage ? null : (
+          <h2 className="hv-saeen-wohin">
+            <Aufklappzeile
+              titel={zielTitel}
+              offen={zielOffen}
+              onWechsel={(o) => (teilweise ? undefined : zielTeil(o))}
+            />
+          </h2>
+        )}
+        {jeLochAnlage ? null : zielBlock}
         {fehler.length > 0 ? <Notice kompakt tone="danger" title={fehler.join(' · ')} /> : null}
         {teilweise ? (
           <Notice
@@ -939,8 +980,9 @@ function umsetzenBekannt(teile: Teile, artId: string | undefined): boolean {
 }
 
 function SatzKarte({
-  s,
-  spaeter,
+  s: roh,
+  spaeter: ohneTopf,
+  jeLoch,
   zielKennung,
   gesperrt,
   boxListe,
@@ -956,13 +998,24 @@ function SatzKarte({
   /** Plan 323 A7: Würfelraster der Box mit den neuen Würfeln (erste Karte je Box) */
   raster?: KartenRaster;
   zielKennung: string;
+  /** Plan 327: Direktsaat je Loch, ohne Box, Schwämme und «Ziel später» */
+  jeLoch?: boolean;
   gesperrt: boolean;
   boxListe: ReturnType<typeof boxenAus>;
   onBox: (platzId: string) => void;
   onMenge: (m: Menge) => void;
 }) {
   const [boxOffen, setBoxOffen] = useState(false);
-  const ziel = spaeter ? 'Ziel später' : `${s.zieltoepfe} ${s.zieltoepfe === 1 ? 'Zieltopf' : 'Zieltöpfe'}`;
+  // je Loch gibt es weder Box noch «Ziel später»: ohne gewähltes Loch zeigt die Karte «Loch wählen»
+  const s = jeLoch ? { ...roh, direktsaat: true } : roh;
+  const spaeter = ohneTopf && !jeLoch;
+  const ziel = jeLoch
+    ? ohneTopf
+      ? 'Loch wählen'
+      : `${s.zieltoepfe} ${s.zieltoepfe === 1 ? 'Loch' : 'Löcher'}`
+    : spaeter
+      ? 'Ziel später'
+      : `${s.zieltoepfe} ${s.zieltoepfe === 1 ? 'Zieltopf' : 'Zieltöpfe'}`;
   const keimrate = s.keimrate
     ? `Keimrate ${zahl2(s.keimrate.p)} (${s.keimrate.herkunft === 'beobachtet' ? 'beobachtet' : s.keimrate.herkunft === 'packung' ? 'Packung' : 'Art'})${
         s.vorschlag.schwammKeimrate !== undefined
@@ -981,7 +1034,7 @@ function SatzKarte({
         {s.name} · {KULTURFORM_NAME[s.kulturform] ?? s.kulturform} · {ziel}
       </p>
       {s.direktsaat ? (
-        <p>Direktsaat in {zielKennung}</p>
+        <p>{jeLoch ? `Direkt ins Loch · ${zielKennung}` : `Direktsaat in ${zielKennung}`}</p>
       ) : (
         <div className="hv-saeen-box">
           <div className="hv-saeen-boxtext">

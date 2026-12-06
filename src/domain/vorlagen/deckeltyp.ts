@@ -1,5 +1,5 @@
 // Vorlage Deckel oder Platte erfassen (Plan 19; UC2 «Ablauf Deckel oder Platte»; Konzept 5.4; R9.3 Topf 50 oder
-// 80 mm). Rein, ohne Zeitbezug.
+// 80 mm, in der Anlage Atlas 40 mm, Plan 327). Rein, ohne Zeitbezug.
 import type { Schritt, Verstoss } from '../datenpfad/erfassung.ts';
 import type { DeckeltypZeile } from './bestand.ts';
 import { loecherJeReiheLesen } from './lochbild.ts';
@@ -7,8 +7,8 @@ import { nameDoppelt, nameLeer } from './name.ts';
 
 export interface DeckeltypEingabe {
   name: string;
-  /** Eingabe in cm, gespeichert in mm (50 oder 80) */
-  topfdurchmesserCm: 5 | 8 | null;
+  /** Eingabe in cm, gespeichert in mm (40, 50 oder 80) */
+  topfdurchmesserCm: 4 | 5 | 8 | null;
   /** «Löcher je Reihe» von vorne nach hinten, z. B. «2, 2, 2» */
   loecherJeReihe: string;
   serviceOeffnung: boolean;
@@ -23,8 +23,8 @@ export function deckeltypPruefen(
   if (nameLeer(eingabe.name)) verstoesse.push({ feld: 'name', grund: 'Gib einen Namen ein, z. B. «D6»' });
   else if (nameDoppelt(eingabe.name, bestand))
     verstoesse.push({ feld: 'name', grund: `Einen Deckel «${eingabe.name.trim()}» gibt es schon` });
-  if (eingabe.topfdurchmesserCm !== 5 && eingabe.topfdurchmesserCm !== 8)
-    verstoesse.push({ feld: 'topfdurchmesser_mm', grund: 'Wähle die Topfgrösse 5 oder 8 cm' });
+  if (![4, 5, 8].includes(eingabe.topfdurchmesserCm as number))
+    verstoesse.push({ feld: 'topfdurchmesser_mm', grund: 'Wähle die Topfgrösse 4, 5 oder 8 cm' });
   const lochbild = loecherJeReiheLesen(eingabe.loecherJeReihe);
   if (!lochbild.ok) verstoesse.push(...lochbild.verstoesse);
   return verstoesse;

@@ -55,7 +55,7 @@ export interface PassungKontext {
     platzId: string;
     kennung: string;
     betriebsart: Betriebsart;
-    lochGroesseMm: 50 | 80;
+    lochGroesseMm: 40 | 50 | 80;
     betriebsvolumenL: number;
     lochzahl: number;
     freieLoecher: number[];

@@ -1,13 +1,16 @@
 // Zielbereich für den Zweck «Passung» (Konzept R2.2 Zeile Passung, R3.1, R3.2; Plan 36) und Band-Hilfen in Hundertsteln
 // (R10.1). Rein: Teile des Bündels, «jetzt» und die Zeitzone als Parameter. Zählend sind die stehenden und alle
 // reservierten Pflanzungen mit ihrer Phase am Stichtag (phaseAm); Direktsaat rechnet in Wachstum (A1).
+import { jeLoch } from './anlage/teile.ts';
 import { inHundertstel, type Band } from './bewertung/bewertung.ts';
 import { phaseAm } from './phasen/prognose.ts';
 import type { Teile } from './teile.ts';
 import type { Zeitzone } from './zeit.ts';
 import {
+  ohneKeimlinge,
   reservierteImGefaess,
   schnittmenge,
+  stehendeAlle,
   zaehlendePflanzungen,
   type Schnittmenge,
   type ZaehlendePflanzung,
@@ -69,12 +72,16 @@ export function zaehlendeFuerPassung(
 ): ZaehlendePflanzung[] {
   const platz = teil(teile, 'platz').find((p) => p['id'] === platzId);
   if (platz?.['rolle'] !== 'gefaess') return [];
-  const da = zaehlendePflanzungen(teile, platzId, 'bewertung', jetzt, zeitzone);
+  // Gefäss je Loch (R2.2 Atlas, Plan 327): alle stehenden, die Keimlings-Regel gilt nach der Phase am Stichtag
+  const loch = jeLoch(teile, platzId);
+  const da = loch
+    ? stehendeAlle(teile, platzId)
+    : zaehlendePflanzungen(teile, platzId, 'bewertung', jetzt, zeitzone);
   const ids = new Set(da.map((p) => p.pflanzungId));
   const alle = [...da, ...reservierteImGefaess(teile, platzId).filter((p) => !ids.has(p.pflanzungId))];
   const saetze = new Map(teil(teile, 'satz').map((s) => [text(s['id']), s]));
   const raus = new Set(ohne);
-  return alle
+  const amStichtag = alle
     .filter((p) => !raus.has(p.pflanzungId))
     .map((p) => {
       if (p.rolle === 'gesaet') return { ...p, phase: 'wachstum' as const };
@@ -94,6 +101,7 @@ export function zaehlendeFuerPassung(
       );
       return { ...p, phase };
     });
+  return ohneKeimlinge(teile, platzId, amStichtag);
 }
 
 /** Zielbereich des Gefässes am Stichtag: Schnittmenge der zählenden (R2.1) */

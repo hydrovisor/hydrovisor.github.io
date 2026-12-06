@@ -165,7 +165,9 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
   // Entscheid 0021: nur Deckel, die zur Box passen; ohne Tipp gewählt ist der einzige passende oder der für die
   // Kennung vorgesehene (Konzept 5.4). Die Kennung hängt nicht vom Deckel ab, nur die Töpfe.
   const ohneDeckel = anlage ? erfassenVorschlag(teile, anlage.id, teil) : undefined;
-  const kennung = rolle === 'gefaess' ? ohneDeckel?.kennung : undefined;
+  // Plan 327 A12: in einer Anlage mit Direktsaat je Loch gilt «vorgesehen für 1.1» der Regal-Deckel nicht
+  const kennung =
+    rolle === 'gefaess' && anlage?.direktsaat_je_loch !== true ? ohneDeckel?.kennung : undefined;
   const deckelId = deckelWahl ?? deckelVorwahl(deckelAuswahl(deckel, box, kennung));
   const vorschlag =
     anlage && deckelId ? erfassenVorschlag(teile, anlage.id, { ...teil, deckeltypId: deckelId }) : ohneDeckel;

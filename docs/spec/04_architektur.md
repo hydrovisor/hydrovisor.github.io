@@ -97,6 +97,7 @@ Rundgang, Abhakliste, Gefässprüfung und Timer speichern nach jedem Tipp ihren 
 - Wake Lock in Rundgang, Rechner, Abhakliste, Gefässprüfung und Timer; bei `visibilitychange` zu sichtbar neu anfordern; beim Timer bis Ende plus 2 Minuten (A, E-F4-6).
 - `data-theme` auf `<html>` aus `einstellung.thema` (Standard `hell`; `system` folgt `prefers-color-scheme`); vor der Anmeldung `hell` (E6).
 - `data-density="regal"` auf den Masken des Kontexts Regal (Konzept 6.3), Standarddichte auf den Schreibtisch-Masken.
+- Anlagenauswahl (Konzept 5.1, Plan 327): gerätelokal in `localStorage` unter `hv-anlage` (Kürzel, keine Personendaten), Vorgabe Hauptanlage; `useAnlagenwahl()` in `src/ui/anlagenwahl.tsx`. Sie wirkt erst ab zwei echten Anlagen.
 
 ## 5 Push-Kette
 
@@ -104,7 +105,7 @@ Rundgang, Abhakliste, Gefässprüfung und Timer speichern nach jedem Tipp ihren 
 |---|---|
 | Abo | Client abonniert mit dem VAPID-Public-Key, speichert in `push_abo` (Upsert auf `endpoint`); bei jedem Start Vergleich `pushManager.getSubscription()` mit gespeichertem Abo, bei Abweichung neu speichern. Test-Push aus den Einstellungen (`art = test`). |
 | Auslösung | pg_cron `*/5 * * * *` ruft per pg_net `push-taeglich` mit Header `x-cron-geheimnis` (Wert aus Vault, nie Literal in einer Migration). Zusätzlich `* * * * *` mit `?nur=timer` für Timer-Push (Annahme 9 in `00_rueckfragen.md`). |
-| Sammel-Push | Die Function rechnet `jetzt` in Europe/Zurich; wenn `jetzt ≥ push_zeit` und für (Abo, Tag, `sammel`) keine Zeile in `push_versand` besteht: Aufgaben mit `faelligeAufgaben()` aus den Daten der Datenart echt, Titel nach Gewicht (R5.5), Tagesliste nach `aufgabe_tagesliste`, Versand mit TTL 14400 s, Urgency high, Notification-Tag `heute`, `renotify: false`. Die Zeile in `push_versand` wird vor dem Senden angelegt (Unique-Index), damit ein paralleler Lauf nicht doppelt sendet (TP1). |
+| Sammel-Push | Die Function rechnet `jetzt` in Europe/Zurich; wenn `jetzt ≥ push_zeit` und für (Abo, Tag, `sammel`) keine Zeile in `push_versand` besteht: Aufgaben mit `faelligeAufgaben()` aus den Daten der Datenart echt, Titel nach Gewicht (R5.5), Tagesliste nach `aufgabe_tagesliste`, Versand mit TTL 14400 s, Urgency high, Notification-Tag `heute`, `renotify: false`. Die Zeile in `push_versand` wird vor dem Senden angelegt (Unique-Index), damit ein paralleler Lauf nicht doppelt sendet (TP1). Seit Plan 327 schreibt die Tagesliste ab zwei echten Anlagen `aufgabe_tagesliste.anlage_id` (Aufgaben am Messgerät ohne; mit einer echten Anlage bleibt die Zeile wie bisher), damit `v_termintreue` nur die Hauptanlage zählt; ab zwei echten Anlagen nennen Zeilen ohne Ort das Kürzel. |
 | Kurzprüfung 20:00 | Um 20:00 eine Push `kurzpruefung_20`, solange in `nurEcht(faelligeAufgaben())` mindestens eine Aufgabe `kurzpruefung` des Tages offen ist (Plan 31: eine Quelle nach R5.1; ein halber Rundgang löst sie aus, alle Gefässe leer nicht). Wiederholung nach Fehler bis 21:59. |
 | Timer | Je laufendem Ansatz mit `timer_ende ≤ jetzt` eine Push `timer`, sofern für (Abo, Ansatz, `timer_ende`) noch keine Zeile in `push_versand` besteht (Teil-Unique-Index); jeder neue Timer der Abhakliste setzt ein neues `timer_ende` und erhält damit seine eigene Push (TP5). |
 | Fehler | Antwort 404 oder 410 → `push_abo.aktiv = false`, Versandstatus `abgemeldet` (TP2); Heute zeigt «Push nicht eingerichtet». |

@@ -43,10 +43,12 @@ export function Deckel({
   serviceOeffnung?: boolean;
 }) {
   const alle = lochbild(reihen);
+  // breiter Deckel (Deckel.md, Plan 327): mehr als 4 Löcher in einer Reihe → 48 dp, ohne Reihenköpfe
+  const breit = Math.max(0, ...reihen) > 4;
   return (
     <div className="hv-deckel-rahmen">
       {/* column-reverse: das erste Kind liegt unten (vorne) */}
-      <div className="hv-deckel" role="group" aria-label="Deckel">
+      <div className={breit ? 'hv-deckel hv-deckel-breit' : 'hv-deckel'} role="group" aria-label="Deckel">
         {kanten || serviceOeffnung ? (
           <div className="hv-deckel-reihe">
             {serviceOeffnung ? <span className="hv-deckel-service">Service-Öffnung</span> : null}
@@ -55,7 +57,7 @@ export function Deckel({
         ) : null}
         {reihen.map((_, i) => (
           <div key={i} className="hv-deckel-reihe">
-            {onReihe ? (
+            {onReihe && !breit ? (
               <button
                 type="button"
                 className="hv-deckel-reihenkopf"

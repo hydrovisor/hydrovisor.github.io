@@ -5,7 +5,7 @@
 // zielbereichZeile() ist ein Spiegel der Sicht v_zielbereich (Zweck «Bewertung»), damit der Zielbereich nach dem
 // Speichern ohne neues Bündel stimmt (A1); bleibt Spiegel der Sicht; `zielbereich*.ts` rechnet die Zwecke in Hundertsteln (Plan 36).
 import { wiederherstellbar } from '../anlage/entfernen.ts';
-import { kuerzelVon, ms, zeilen, type Teile } from '../anlage/teile.ts';
+import { jeLoch, kuerzelVon, ms, zeilen, type Teile } from '../anlage/teile.ts';
 import type { Schritt, Vorgang } from '../datenpfad/erfassung.ts';
 import { kulturEntscheide } from '../pflanzung/belegung.ts';
 import { reservierungVergeben, wiederherstellenVorgang } from '../pflanzung/keimung.ts';
@@ -389,12 +389,20 @@ export function zielbereichZeile(teile: Teile, platzId: string): ZielbereichZeil
       s,
     ]),
   );
-  const pflanzen = zeilen<Zustand>(teile, 'v_pflanzung_zustand').flatMap((z) => {
+  const alle = zeilen<Zustand>(teile, 'v_pflanzung_zustand').flatMap((z) => {
     const satz = saetze.get(z.satz_id);
     if (z.status !== 'aktiv' || !satz) return [];
     return (z.platz_id ?? satz.direktsaat_platz_id) === platzId ? [{ ...z, sorteId: satz.sorte_id }] : [];
   });
-  if (pflanzen.length === 0) return undefined;
+  if (alle.length === 0) return undefined;
+  // R2.2 Zeile «Gefäss mit Direktsaat je Loch» (E46, Plan 327 A4) wie v_zielbereich: Keimlinge zählen nicht; stehen
+  // nur Keimlinge im Gefäss, zählen sie mit der Phase Anzucht
+  const gekeimt = alle.filter((z) => (z.phase ?? 'keimung') !== 'keimung');
+  const pflanzen = !jeLoch(teile, platzId)
+    ? alle
+    : gekeimt.length > 0
+      ? gekeimt
+      : alle.map((z) => ({ ...z, phase: 'anzucht' }));
   const messung = zeilen<{ anlage_id: string; ec: number | string | null }>(teile, 'v_ec_wasser').find(
     (w) => w.anlage_id === platz.anlage_id,
   );
@@ -495,7 +503,12 @@ export function pflanzenVerlauf(
     } else if (e.typ === 'wiederherstellen') text = 'Wiederhergestellt';
     else if (e.typ === 'schossen_handlung') text = SCHOSSEN_TEXT[String(d['handlung'])] ?? 'Blüte gemeldet';
     else if (e.typ === 'umsetzen') text = 'Umgesetzt';
-    else if (e.typ === 'verschieben') text = 'Verschoben';
+    // Plan 327: Ortsereignis ohne Herkunft ist der Startplatz der Direktsaat je Loch
+    else if (e.typ === 'verschieben')
+      text =
+        d['von_platz_id'] == null && d['nach_loch_nr'] != null
+          ? `Gesät in Loch ${String(d['nach_loch_nr'])}`
+          : 'Verschoben';
     else if (e.typ === 'tausch') text = 'Getauscht';
     if (!text) continue;
     zeilenListe.push({

@@ -11,6 +11,9 @@ export interface AnlageZeile {
   storniert_am: string | null;
   /** Konzept 8.2; fehlt in älteren Bündeln und Fixtures, dann gilt die Vorgabe 'indoor' (Plan 212) */
   standort?: 'indoor' | 'outdoor';
+  /** Konzept 5.8, E46 (Plan 327): jede Aussaat in Gefässe dieser Anlage ist Direktsaat je Loch; fehlt = false */
+  direktsaat_je_loch?: boolean | null;
+  erfasst_am?: string;
 }
 export interface BereichZeile {
   id: string;
@@ -69,12 +72,32 @@ export const zeilen = <T>(teile: Teile, name: string) => (teile?.[name] ?? []) a
 const offen = <T extends { storniert_am: string | null }>(l: readonly T[]) =>
   l.filter((z) => z.storniert_am === null);
 
-/** aktive, nicht stornierte Anlagen: echte zuerst, dann nach Kürzel */
+const aktiveAnlagen = (teile: Teile) => offen(zeilen<AnlageZeile>(teile, 'anlage')).filter((a) => a.aktiv);
+
+/**
+ * Hauptanlage (Plan 327 A7; Konzept 5.1, 8.6): die echte Anlage mit Kürzel R, sonst die älteste echte (erfasst_am,
+ * dann Kürzel). Sie führt die Reihenfolge der Anlagen und zählt allein in der Projektauswertung (v_auswertung_platz).
+ */
+export function hauptanlage(teile: Teile): AnlageZeile | undefined {
+  const echte = aktiveAnlagen(teile).filter((a) => a.datenart === 'echt');
+  return (
+    echte.find((a) => a.kuerzel === 'R') ??
+    [...echte].sort(
+      (a, b) => (a.erfasst_am ?? '').localeCompare(b.erfasst_am ?? '') || a.kuerzel.localeCompare(b.kuerzel),
+    )[0]
+  );
+}
+
+/** aktive, nicht stornierte Anlagen: echte zuerst (Hauptanlage an der Spitze), dann nach Kürzel */
 export function anlagenAus(teile: Teile): AnlageZeile[] {
   const rang = { echt: 0, demo: 1, test: 2 } as const;
-  return offen(zeilen<AnlageZeile>(teile, 'anlage'))
-    .filter((a) => a.aktiv)
-    .sort((a, b) => rang[a.datenart] - rang[b.datenart] || a.kuerzel.localeCompare(b.kuerzel));
+  const haupt = hauptanlage(teile)?.id;
+  return aktiveAnlagen(teile).sort(
+    (a, b) =>
+      rang[a.datenart] - rang[b.datenart] ||
+      Number(b.id === haupt) - Number(a.id === haupt) ||
+      a.kuerzel.localeCompare(b.kuerzel),
+  );
 }
 
 export function plaetzeAus(teile: Teile, anlageId: string): PlatzZeile[] {
@@ -90,6 +113,19 @@ export function gefaessAm(teile: Teile, platzId: string): GefaessZeile | undefin
   return offen(zeilen<GefaessZeile>(teile, 'gefaess')).find(
     (g) => g.platz_id === platzId && g.gueltig_bis === null,
   );
+}
+
+/**
+ * Direktsaat je Loch (Konzept 5.8, E46; Plan 327 A2): Gefäss ohne feste Dosis in einer Anlage mit
+ * direktsaat_je_loch, jede Betriebsart. Jede Aussaat geschieht im Topf im Loch und bleibt dort bis zur Ernte.
+ */
+export function jeLoch(teile: Teile, platzId: string): boolean {
+  const platz = zeilen<PlatzZeile>(teile, 'platz').find((p) => p.id === platzId);
+  if (!platz) return false;
+  const anlage = zeilen<AnlageZeile>(teile, 'anlage').find((a) => a.id === platz.anlage_id);
+  if (anlage?.direktsaat_je_loch !== true) return false;
+  const g = gefaessAm(teile, platzId);
+  return !!g && g.feste_dosis !== true;
 }
 
 export function anzuchtortAm(teile: Teile, platzId: string): AnzuchtortZeile | undefined {

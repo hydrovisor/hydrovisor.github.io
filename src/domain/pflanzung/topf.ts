@@ -109,12 +109,21 @@ export function pflanzungenImTopf(teile: Teile, netztopfId: string): string[] {
   return ergebnis;
 }
 
-/** Topfdurchmesser des Deckels am Platz (50 oder 80), ohne Gefäss undefined */
-export function lochGroesse(teile: Teile, platzId: string): 50 | 80 | undefined {
+/** Topfgrösse in mm (R9.3): 50 oder 80, in einer Anlage mit Direktsaat je Loch 40 (Plan 327) */
+export type Topfgroesse = 40 | 50 | 80;
+
+/** echter Wert aus der Datenbank; unbekannte Werte gelten wie bisher als 50 */
+export function topfgroesse(mm: unknown): Topfgroesse {
+  const n = Number(mm);
+  return n === 80 ? 80 : n === 40 ? 40 : 50;
+}
+
+/** Topfdurchmesser des Deckels am Platz (40, 50 oder 80), ohne Gefäss undefined */
+export function lochGroesse(teile: Teile, platzId: string): Topfgroesse | undefined {
   const g = gefaessAm(teile, platzId);
   const d = g?.deckeltyp_id ? deckeltyp(teile, g.deckeltyp_id) : undefined;
   if (!d) return undefined;
-  return Number(d.topfdurchmesser_mm) === 80 ? 80 : 50;
+  return topfgroesse(d.topfdurchmesser_mm);
 }
 
 /** gleiche Topfgrösse wie das Lochbild des Ziels (R8.3, UC6-AK4) */

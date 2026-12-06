@@ -3,6 +3,7 @@
 import { gefaessAm, nachKennung, plaetzeAus, zeilen, type Teile } from '../anlage/teile.ts';
 import { tagKurz, tagPlus, tageZwischen } from '../zeit.ts';
 
+/** nur Stationen (50 oder 80); 40 gibt es nur im Atlas ohne Station (Plan 327) */
 export type Groesse = 50 | 80;
 type ProGroesse = { 50: number; 80: number };
 

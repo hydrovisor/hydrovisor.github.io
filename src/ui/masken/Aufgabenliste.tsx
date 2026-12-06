@@ -4,6 +4,9 @@
 // Tasten kommen aus dem Baustein Aufgabenzeile (Plan 225), derselbe wie in der Maske Gefäss: Tasten nach
 // aufgabenTasten(), Schreiben über schreiben() (11.4), Meldung mit «Rückgängig machen» (Plan 224), Sperre 400 ms nach
 // einer Aktion (U13). Umsetzen bleibt in der eigenen Liste aus Plan 33, das Messgerät im Kopf der Übersicht.
+import { Fragment } from 'react';
+import { anlagenwahlZeigen } from '../../domain/anlage/gruppen.ts';
+import { anlagenAus } from '../../domain/anlage/teile.ts';
 import { einstellungenAus, fehlendeTeile, naechsteAufgabe, type Aufgabe } from '../../domain/aufgaben.ts';
 import { ANDERSWO } from '../../domain/aufgaben-folge.ts';
 import { heuteZeilen } from '../../domain/pflanzung/keimbox.ts';
@@ -59,11 +62,13 @@ export function Aufgabenliste({ jetzt, faellig }: { jetzt: Date; faellig: readon
     return (
       <p className="hv-aufgaben-leer">
         {n
-          ? `Heute nichts zu tun · nächste: ${wochentag(n.anzeigeAb)}, ${n.titel}${n.ort ? ` ${n.ort.kennung}` : ''}`
+          ? `Heute nichts zu tun · nächste: ${wochentag(n.anzeigeAb)}, ${n.titel}${n.ort ? ` ${anlagenwahlZeigen(teile) ? n.ort.code : n.ort.kennung}` : ''}`
           : 'Heute nichts zu tun'}
       </p>
     );
   }
+  const mehrere = anlagenwahlZeigen(teile);
+  const sichtbar = (k: { aufgaben: readonly Aufgabe[] }) => k.aufgaben.some((a) => !weg.has(a.schluessel));
   const zeile = (a: Aufgabe) => <Aufgabenzeile key={a.schluessel} a={a} wo="heute" aktionen={aktionen} />;
 
   return (
@@ -92,29 +97,54 @@ export function Aufgabenliste({ jetzt, faellig }: { jetzt: Date; faellig: readon
       ) : null}
       {ohneOrt.length > 0 ? (
         <ul className="hv-aufgaben" aria-label="Aufgaben">
-          {ohneOrt.map(zeile)}
+          {ohneOrt.map((a) => (
+            <Aufgabenzeile
+              key={a.schluessel}
+              a={a}
+              wo="heute"
+              aktionen={aktionen}
+              anlage={
+                mehrere && a.bezugArt !== 'messgeraet'
+                  ? anlagenAus(teile).find((x) => x.id === a.anlageId)?.kuerzel
+                  : undefined
+              }
+            />
+          ))}
         </ul>
       ) : null}
-      {karten.map((k) => {
+      {karten.map((k, i) => {
         const aufgaben = k.aufgaben.filter((a) => !weg.has(a.schluessel));
         if (aufgaben.length === 0) return null;
+        // Plan 327 (Konzept 5.1): ab zwei echten Anlagen nennt eine Zeile vor der ersten Karte die Anlage; die
+        // Überschrift h2 je Anlage trägt die Übersicht darunter (UC1-AK5), die Ortskarten sind selbst h2
+        const anlage =
+          mehrere && karten.findIndex((x) => x.anlageId === k.anlageId && sichtbar(x)) === i
+            ? anlagenAus(teile).find((a) => a.id === k.anlageId)
+            : undefined;
         return (
-          <section key={k.platzId} className="hv-ortskarte" aria-label={k.code}>
-            <h2 className="hv-ortskarte-kopf">
-              {k.code}
-              {k.ausserhalb ? <StatusBadge tone="danger" /> : null}
-            </h2>
-            <ul className="hv-aufgaben">
-              {/* fällige «Keimung prüfen» einer Anzuchtbox als eine Zeile (Plan 227); die Rechnung bleibt je Satz */}
-              {heuteZeilen(aufgaben).map((z) =>
-                z.art === 'keimbox' ? (
-                  <KeimBoxZeile key={z.box.schluessel} box={z.box} aktionen={aktionen} />
-                ) : (
-                  zeile(z.aufgabe)
-                ),
-              )}
-            </ul>
-          </section>
+          <Fragment key={k.platzId}>
+            {anlage ? (
+              <p className="hv-heute-anlage">
+                Anlage {anlage.kuerzel} · {anlage.name}
+              </p>
+            ) : null}
+            <section className="hv-ortskarte" aria-label={k.code}>
+              <h2 className="hv-ortskarte-kopf">
+                {k.code}
+                {k.ausserhalb ? <StatusBadge tone="danger" /> : null}
+              </h2>
+              <ul className="hv-aufgaben">
+                {/* fällige «Keimung prüfen» einer Anzuchtbox als eine Zeile (Plan 227); die Rechnung bleibt je Satz */}
+                {heuteZeilen(aufgaben).map((z) =>
+                  z.art === 'keimbox' ? (
+                    <KeimBoxZeile key={z.box.schluessel} box={z.box} aktionen={aktionen} />
+                  ) : (
+                    zeile(z.aufgabe)
+                  ),
+                )}
+              </ul>
+            </section>
+          </Fragment>
         );
       })}
     </>

@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "anlage": {
                   Row: {
-                    "aktiv": boolean,"app_version": string,"client_id": string | null,"datenart": Database["public"]['Enums']["datenart"],"ec_wasser_annahme": number,"erfasst_am": string,"id": string,"karbonathaerte_dh": number | null,"kuerzel": string,"laufweg": (string)[],"licht_bis": string | null,"licht_von": string | null,"luefter_einstellung": string | null,"name": string,"standort": Database["public"]['Enums']["standort"],"storniert_am": string | null
+                    "aktiv": boolean,"app_version": string,"client_id": string | null,"datenart": Database["public"]['Enums']["datenart"],"direktsaat_je_loch": boolean | null,"ec_wasser_annahme": number,"erfasst_am": string,"id": string,"karbonathaerte_dh": number | null,"kuerzel": string,"laufweg": (string)[],"licht_bis": string | null,"licht_von": string | null,"luefter_einstellung": string | null,"name": string,"standort": Database["public"]['Enums']["standort"],"storniert_am": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "aktiv"?: boolean,"app_version": string,"client_id"?: string | null,"datenart"?: Database["public"]['Enums']["datenart"],"ec_wasser_annahme"?: number,"erfasst_am"?: string,"id"?: string,"karbonathaerte_dh"?: number | null,"kuerzel": string,"laufweg"?: (string)[],"licht_bis"?: string | null,"licht_von"?: string | null,"luefter_einstellung"?: string | null,"name": string,"standort"?: Database["public"]['Enums']["standort"],"storniert_am"?: string | null
+                    "aktiv"?: boolean,"app_version": string,"client_id"?: string | null,"datenart"?: Database["public"]['Enums']["datenart"],"direktsaat_je_loch"?: boolean | null,"ec_wasser_annahme"?: number,"erfasst_am"?: string,"id"?: string,"karbonathaerte_dh"?: number | null,"kuerzel": string,"laufweg"?: (string)[],"licht_bis"?: string | null,"licht_von"?: string | null,"luefter_einstellung"?: string | null,"name": string,"standort"?: Database["public"]['Enums']["standort"],"storniert_am"?: string | null
                   }
                   Update: {
-                    "aktiv"?: boolean,"app_version"?: string,"client_id"?: string | null,"datenart"?: Database["public"]['Enums']["datenart"],"ec_wasser_annahme"?: number,"erfasst_am"?: string,"id"?: string,"karbonathaerte_dh"?: number | null,"kuerzel"?: string,"laufweg"?: (string)[],"licht_bis"?: string | null,"licht_von"?: string | null,"luefter_einstellung"?: string | null,"name"?: string,"standort"?: Database["public"]['Enums']["standort"],"storniert_am"?: string | null
+                    "aktiv"?: boolean,"app_version"?: string,"client_id"?: string | null,"datenart"?: Database["public"]['Enums']["datenart"],"direktsaat_je_loch"?: boolean | null,"ec_wasser_annahme"?: number,"erfasst_am"?: string,"id"?: string,"karbonathaerte_dh"?: number | null,"kuerzel"?: string,"laufweg"?: (string)[],"licht_bis"?: string | null,"licht_von"?: string | null,"luefter_einstellung"?: string | null,"name"?: string,"standort"?: Database["public"]['Enums']["standort"],"storniert_am"?: string | null
                   }
                   Relationships: [
                     
@@ -221,17 +221,35 @@ isOneToOne: false
                   ]
                 },"aufgabe_tagesliste": {
                   Row: {
-                    "app_version": string,"aufgabe_schluessel": string,"erfasst_am": string,"faellig_am": string,"id": string,"platz_id": string | null,"tag": string,"typ": string
+                    "anlage_id": string | null,"app_version": string,"aufgabe_schluessel": string,"erfasst_am": string,"faellig_am": string,"id": string,"platz_id": string | null,"tag": string,"typ": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "app_version": string,"aufgabe_schluessel": string,"erfasst_am"?: string,"faellig_am": string,"id"?: string,"platz_id"?: string | null,"tag": string,"typ": string
+                    "anlage_id"?: string | null,"app_version": string,"aufgabe_schluessel": string,"erfasst_am"?: string,"faellig_am": string,"id"?: string,"platz_id"?: string | null,"tag": string,"typ": string
                   }
                   Update: {
-                    "app_version"?: string,"aufgabe_schluessel"?: string,"erfasst_am"?: string,"faellig_am"?: string,"id"?: string,"platz_id"?: string | null,"tag"?: string,"typ"?: string
+                    "anlage_id"?: string | null,"app_version"?: string,"aufgabe_schluessel"?: string,"erfasst_am"?: string,"faellig_am"?: string,"id"?: string,"platz_id"?: string | null,"tag"?: string,"typ"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "aufgabe_tagesliste_anlage_id_fkey"
+      columns: ["anlage_id"]
+isOneToOne: false
+      referencedRelation: "anlage"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "aufgabe_tagesliste_anlage_id_fkey"
+      columns: ["anlage_id"]
+isOneToOne: false
+      referencedRelation: "v_ec_wasser"
+      referencedColumns: ["anlage_id"]
+    },{
+      foreignKeyName: "aufgabe_tagesliste_anlage_id_fkey"
+      columns: ["anlage_id"]
+isOneToOne: false
+      referencedRelation: "v_saeurebedarf"
+      referencedColumns: ["anlage_id"]
+    },{
       foreignKeyName: "aufgabe_tagesliste_platz_id_fkey"
       columns: ["platz_id"]
 isOneToOne: false

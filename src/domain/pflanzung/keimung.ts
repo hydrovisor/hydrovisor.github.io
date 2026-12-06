@@ -4,7 +4,7 @@
 // Bündelteil ereignis_pflanzung und filtert selbst nach typ und Storno; frühere Reservierungen (auch beendete) aus dem
 // Bündelteil reservierung, aktive aus v_reservierung_aktiv.
 import { wiederherstellbar } from '../anlage/entfernen.ts';
-import { kuerzelVon, ms, nachKennung, zeilen, type Teile } from '../anlage/teile.ts';
+import { jeLoch, kuerzelVon, ms, nachKennung, zeilen, type Teile } from '../anlage/teile.ts';
 import {
   stationenAus,
   stationsGroesse,
@@ -227,8 +227,13 @@ function lageVon(teile: Teile, satzId: string, jetzt: Date, zeitzone: Zeitzone):
       z?.platz_id && stationen.has(z.platz_id)
         ? { platzId: z.platz_id, kennung: kennungen.get(z.platz_id) ?? '', lochNr: Number(z.loch_nr) }
         : undefined;
-    const aktiv = topf(aktiveRes.get(id));
-    const frueher = topf(reservierungVon.get(id));
+    // Direktsaat je Loch (Plan 327 A19): ohne Reservierung steht der Topf im Ortsereignis der Pflanzung
+    const imLoch =
+      satz.direktsaat_platz_id && z?.netztopf_id
+        ? { netztopfId: z.netztopf_id, kennung: toepfe.get(z.netztopf_id) ?? '' }
+        : undefined;
+    const aktiv = topf(aktiveRes.get(id)) ?? imLoch;
+    const frueher = topf(reservierungVon.get(id)) ?? imLoch;
     const s: Omit<Schwamm, 'nr'> & { ordnung?: string } = {
       pflanzungId: id,
       samen: Number(satz.samen_je_schwamm),
@@ -647,6 +652,24 @@ export function wiederherstellenVorgang(
   const lage = satzId ? lageVon(teile, satzId, jetzt, zeitzone) : undefined;
   const s = lage?.schwaemme.find((x) => x.pflanzungId === pflanzungId);
   if (!lage || !s || s.zustand !== 'keimt_nicht' || !s.abschluss?.wiederherstellbar) return { vorgang: [] };
+  // Direktsaat je Loch (Plan 327, Prüfer Runde 1 Befund 2): ohne Reservierung schützt das Loch selbst. Steht dort
+  // inzwischen eine andere aktive Pflanzung, gibt es keinen Vorgang (R8.2: nie zwei Pflanzungen in einem Topf)
+  const zustand = zeilen<ZustandZeile>(teile, 'v_pflanzung_zustand');
+  const z = zustand.find((x) => x.pflanzung_id === pflanzungId);
+  if (z?.platz_id && z.loch_nr !== null && z.loch_nr !== undefined && jeLoch(teile, z.platz_id)) {
+    const belegt = zustand.some(
+      (x) =>
+        x.pflanzung_id !== pflanzungId &&
+        x.status === 'aktiv' &&
+        ((x.platz_id === z.platz_id && Number(x.loch_nr) === Number(z.loch_nr)) ||
+          (z.netztopf_id !== null && x.netztopf_id === z.netztopf_id)),
+    );
+    if (belegt)
+      return {
+        vorgang: [],
+        hinweis: `Loch ${String(z.loch_nr)} in ${lage.ort.kennung} inzwischen belegt: Schwamm ${s.nr} bleibt beendet`,
+      };
+  }
   const schritte: Schritt[] = [];
   let hinweis: string | undefined;
   const res = lage.reservierungVon.get(pflanzungId);
