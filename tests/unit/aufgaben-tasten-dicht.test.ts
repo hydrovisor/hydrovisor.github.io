@@ -103,7 +103,10 @@ describe('UH-AK2 tastenTeilen()', () => {
   });
 
   it('UH-AK2 tastenTeilen: Kurzprüfung hat «Alles ok» als Haupttaste und in neben nur «Öffnen» (Plan 342: kein «Etwas stimmt nicht»); Wurzeln «Wurzeln ok» und «Auffällig» ebenso', () => {
-    const kurz = tastenTeilen(aufgabenTasten(mit('kurzpruefung', 'R-1.1'), 'heute', false));
+    // Kurzprüfung ohne «Morgen» (R5.2 Spalte Morgen «nein»)
+    const kurz = tastenTeilen(
+      aufgabenTasten(mit('kurzpruefung', 'R-1.1', { morgen: false }), 'heute', false),
+    );
     expect(kurz.haupt).toMatchObject({ art: 'schreiben', aktion: 'pruefung_ok', text: 'Alles ok' });
     expect(texte(kurz.neben)).toEqual(['Öffnen']);
     expect(texte(kurz.neben)).not.toContain('Alles ok');
