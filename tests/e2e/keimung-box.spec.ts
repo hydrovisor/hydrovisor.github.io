@@ -188,7 +188,7 @@ test('UX5-AK3 Box mit 3 fälligen Sätzen ohne Abweichung: von Heute aus mit hö
   // Saatdatum) stehen seit Plan 336 als eine Gruppe «Lollo Rossa × 2»
   for (const name of ['Lollo Rossa × 2', 'Eichblatt'])
     await expect(knopf(satz(page, name), 'Alle gekeimt'), name).toHaveAttribute('aria-pressed', 'true');
-  await expect(satz(page, 'Lollo Rossa × 2')).toContainText(/Station 4\.4: Loch 1–\d+/);
+  await expect(satz(page, 'Lollo Rossa × 2')).toContainText('Station 4.4: Loch 1–12');
   expect(m.geschrieben).toEqual([]);
 
   // Tipper 2 und 3

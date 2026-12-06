@@ -516,7 +516,9 @@ export function KeimungBox({ code }: { code: string }) {
     if (!erster) return null;
     if (g.saetze.length === 1) return satzAbschnitt(erster);
     const name = `${erster.sorte} × ${g.saetze.length}`;
-    const auf = einzeln.has(g.schluessel);
+    // auch offen, solange ein Satz eine Abweichung trägt: der Schlüssel kann sich mit den Hinweisen ändern (Mitternacht),
+    // eine Abweichung bleibt dann sichtbar statt verdeckt gespeichert zu werden
+    const auf = einzeln.has(g.schluessel) || g.saetze.some((a) => abweichung[a.satzId] !== undefined);
     const offene = g.saetze.reduce((n, a) => n + a.schwaemme.filter((s) => s.zustand === 'offen').length, 0);
     return (
       <section key={g.schluessel} className="hv-keimbox-satz hv-keimbox-gruppe" aria-label={name}>
