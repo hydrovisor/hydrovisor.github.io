@@ -123,6 +123,13 @@ const taste = (page: Page, name: string) => page.getByRole('button', { name, exa
 const region = (page: Page, code: string) => page.getByRole('region', { name: code, exact: true });
 const zeileIn = (page: Page, code: string, text: string) =>
   region(page, code).getByRole('listitem').filter({ hasText: text });
+/** Aufklapptaste «Mehr» der dichten Zeile in Heute (Plan 334): Nebentasten erst nach dem Tipp */
+const mehr = (zeile: Locator) => zeile.locator('button.hv-aufgabe-mehr');
+/** Nebentasten der Zeile zeigen; ist sie schon offen, kein Tipp */
+async function nebenZeigen(m: Mitschnitt, zeile: Locator): Promise<void> {
+  if ((await mehr(zeile).getAttribute('aria-expanded')) !== 'true') await tipp(m, mehr(zeile));
+  await expect(mehr(zeile)).toHaveAttribute('aria-expanded', 'true');
+}
 const meldezeile = (page: Page) => page.locator('.hv-meldezeile[role="status"]');
 const rueckgaengig = (page: Page) =>
   meldezeile(page).getByRole('button', { name: 'Rückgängig machen', exact: true });
@@ -275,6 +282,8 @@ test('UX2-AK2 «Morgen»: Meldung, Rückgängig storniert die Zeile in aufschub,
   const m = await heute(page, grundstand(), GRUND_JETZT);
   const zeile = zeileIn(page, 'R-2.1', 'Lösung wechseln');
   await expect(zeile).toHaveCount(1);
+  // Plan 334: «Morgen» steht hinter «Mehr» der Zeile
+  await nebenZeigen(m, zeile);
   await tipp(m, zeile.getByRole('button', { name: 'Morgen', exact: true }));
   await expect(zeile).toHaveCount(0);
   await expect(meldezeile(page)).toContainText('Auf morgen verschoben: Lösung wechseln R-2.1');
@@ -288,6 +297,7 @@ test('UX2-AK2 «Morgen»: Meldung, Rückgängig storniert die Zeile in aufschub,
   await storniert(m, 'aufschub', aufschub?.['client_id']);
   await expect(meldezeile(page)).toContainText('Rückgängig gemacht');
   await expect(zeile).toHaveCount(1);
+  await nebenZeigen(m, zeile);
   await expect(zeile.getByRole('button', { name: 'Morgen', exact: true })).toBeVisible();
 });
 
@@ -297,6 +307,7 @@ test('UX2-AK2 «Überspringen» (Messen Kratky belüftet): Meldung, Rückgängig
   const m = await heute(page, grundstand(), GRUND_JETZT);
   const zeile = zeileIn(page, 'R-3.1', 'Messen');
   await expect(zeile).toHaveCount(1);
+  await nebenZeigen(m, zeile);
   await tipp(m, zeile.getByRole('button', { name: 'Überspringen', exact: true }));
   await expect(zeile).toHaveCount(0);
   await expect(meldezeile(page)).toContainText('Übersprungen: Messen R-3.1');
@@ -318,6 +329,8 @@ test('UX2-AK2 «Pegel ok»: Zeile bleibt, Taste weg, Meldung; Rückgängig storn
   const m = await heute(page, grundstand(), GRUND_JETZT);
   const zeile = zeileIn(page, 'R-1.1', 'Messen und nachfüllen');
   const pegel = zeile.getByRole('button', { name: 'Pegel ok', exact: true });
+  // Plan 334: «Pegel ok» steht hinter «Mehr» der Zeile; nach dem Tipp bleibt die Zeile offen (A2)
+  await nebenZeigen(m, zeile);
   await expect(pegel).toBeVisible();
   await tipp(m, pegel);
   await expect(pegel).toHaveCount(0);
@@ -412,6 +425,7 @@ test('UX2-AK2 U4 die Meldung bleibt beim Nachladen des Bündels und beim Scrolle
   await expect(meldezeile(page)).toBeInViewport({ ratio: 1 });
 
   // nächste Aktion: die neue Meldung ersetzt die alte
+  await nebenZeigen(m, zeileIn(page, 'R-3.1', 'Messen'));
   await tipp(m, zeileIn(page, 'R-3.1', 'Messen').getByRole('button', { name: 'Überspringen', exact: true }));
   await expect(meldezeile(page)).toContainText('Übersprungen: Messen R-3.1');
   await expect(meldezeile(page)).not.toContainText('Erledigt: Würfel feucht R-A1');
