@@ -8,12 +8,13 @@ import type { AufgabenZiel, Folgeaufgabe } from '../aufgaben-folge.ts';
 import type { Aufgabe } from '../aufgaben.ts';
 import type { Vorgang } from '../datenpfad/erfassung.ts';
 import { teileNach } from '../phasen/ende.ts';
-import type { Zeitzone } from '../zeit.ts';
+import { tagKurz, type Zeitzone } from '../zeit.ts';
 import {
   keimAnsicht,
   keimEingabePruefen,
   keimStationsvorschlag,
   keimVorgang,
+  type KeimAnsicht,
   type KeimEingabe,
 } from './keimung.ts';
 
@@ -200,4 +201,50 @@ export function folgeAnzeige(
         return { titel: z.box.titel, ort: z.box.code, ziel: { name: 'keimung-box', code: z.box.code } };
   }
   return { titel: folge.titel, ...(folge.ort ? { ort: folge.ort } : {}), ziel: folge.ziel };
+}
+
+/** Felder eines Satzes, nach denen die Maske je Box gruppiert (Plan 336) */
+export type KeimGruppenSatz = Pick<
+  KeimAnsicht,
+  'satzId' | 'sorte' | 'kulturform' | 'saatdatum' | 'keimtemp' | 'hinweise'
+>;
+
+/** Zeile «Sorte × n» der Maske je Box: Sätze, die sich nur im Satz unterscheiden */
+export interface KeimGruppe<T extends KeimGruppenSatz = KeimAnsicht> {
+  schluessel: string;
+  saetze: T[];
+}
+
+/**
+ * Gruppen für die Maske je Box (UK-AK4): Sätze mit gleicher Sorte, Kulturform, gleichem Saatdatum, gleicher
+ * Keimtemperatur und gleichen Hinweisen (Plan 336 A1). Gruppen in der Reihenfolge ihres ersten Satzes, Sätze in ihrer
+ * Reihenfolge; jeder Satz steht genau einmal. Nur Anzeige: gerechnet und gespeichert wird weiter je Satz.
+ */
+export function keimGruppen<T extends KeimGruppenSatz>(ansichten: readonly T[]): KeimGruppe<T>[] {
+  const jeSchluessel = new Map<string, KeimGruppe<T>>();
+  for (const a of ansichten) {
+    const schluessel = JSON.stringify([a.sorte, a.kulturform, a.saatdatum, a.keimtemp ?? null, a.hinweise]);
+    const gruppe = jeSchluessel.get(schluessel);
+    if (gruppe) gruppe.saetze.push(a);
+    else jeSchluessel.set(schluessel, { schluessel, saetze: [a] });
+  }
+  return [...jeSchluessel.values()];
+}
+
+/**
+ * Ein Hinweis zur vollen Station für die ganze Box (UK-AK3): Summe der Schwämme ohne Stationsplatz über alle Sätze,
+ * mit dem spätesten Tag; undefined, wenn jeder Schwamm einen Platz hat.
+ */
+export function stationVollText(
+  vorschlaege: readonly ({ ohnePlatz: readonly string[]; inBoxBis?: string } | undefined)[],
+): string | undefined {
+  let n = 0;
+  let bis: string | undefined;
+  for (const v of vorschlaege) {
+    if (!v?.inBoxBis || v.ohnePlatz.length === 0) continue;
+    n += v.ohnePlatz.length;
+    if (bis === undefined || v.inBoxBis > bis) bis = v.inBoxBis;
+  }
+  if (n === 0 || bis === undefined) return undefined;
+  return `Station voll: ${n} ${n === 1 ? 'Schwamm bleibt' : 'Schwämme bleiben'} bis ${tagKurz(bis)} in der Box`;
 }
