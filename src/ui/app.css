@@ -495,7 +495,7 @@ html:has(.hv-rahmen-leiste .hv-heute-fuss):not(:has(.hv-block)) {
 }
 
 .hv-messen-kopf.hv-heute-geraet .hv-messen-titel {
-  flex: 1 1 12rem;
+  flex: 1 1 9rem;
   min-width: 0;
 }
 

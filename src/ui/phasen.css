@@ -146,7 +146,7 @@
   grid-row: 1;
 }
 
-/* Phasenkarte dicht (Plan 334, Stufe 2d): Titel und Frage links, [Alle Ja] rechts; die Antworten folgen nach «Mehr» */
+/* Phasenkarte dicht (Plan 334, Stufe 2d): Titel, darunter Frage links und [Alle Ja] rechts, dann die Antworten */
 .hv-phasen-karte {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -159,9 +159,9 @@
   grid-column: 1 / -1;
 }
 
-.hv-phasen-karte > .hv-aufgabe-mehr {
+.hv-phasen-karte > .hv-aufgabe-mehr,
+.hv-phasen-karte > .hv-phasen-frage {
   grid-column: 1;
-  min-height: 0;
 }
 
 .hv-phasen-karte > .hv-phasen-haupt {
@@ -170,7 +170,6 @@
 
 .hv-phasen-karte > .hv-phasen-gruppen {
   grid-column: 1 / -1;
-  padding-top: var(--space-2);
 }
 
 .hv-phasen-karte .hv-phasen-frage {

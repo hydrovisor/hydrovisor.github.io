@@ -543,11 +543,11 @@ a.hv-sortenzeile, a.hv-sortenzeile:hover { color: var(--ink); text-decoration: n
 .hv-aufgabe-umbruch { flex-wrap: wrap; }
 .hv-aufgabe-knoepfe { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 /* Variante «dicht» (Aufgabenzeile.md, Heute seit Plan 334): Text als Aufklapptaste links, eine Haupttaste rechts, Nebentasten aufgeklappt darunter */
-.hv-aufgabe-dicht { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3); }
+.hv-aufgabe-dicht { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); padding: var(--space-1) var(--space-2) 3px var(--space-3); }
 .hv-aufgabe-mehr { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; min-height: var(--size-touch); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 [data-density="regal"] .hv-aufgabe-mehr { min-height: var(--size-touch-regal); }
 .hv-aufgabe-mehr:disabled { cursor: not-allowed; }
-.hv-aufgabe-titel { font-weight: 600; overflow-wrap: anywhere; hyphens: auto; }
+.hv-aufgabe-titel { font-size: var(--text-heading-size); line-height: 24px; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; }
 .hv-aufgabe-unterzeile { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); min-width: 0; }
 .hv-aufgabe-unter { flex: 1 1 auto; min-width: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hv-aufgabe-dicht[data-offen] .hv-aufgabe-unter, .hv-aufgabe-unter-ganz { white-space: normal; overflow: visible; }
@@ -555,9 +555,9 @@ a.hv-sortenzeile, a.hv-sortenzeile:hover { color: var(--ink); text-decoration: n
 .hv-aufgabe-dicht .hv-aufgabe-knoepfe .hv-btn { padding: 0 var(--space-3); }
 .hv-aufgabe-neben { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-1) 0; }
 /* Karte mit Zeilen (Ortskarte in Heute, Liste «Aufgaben»): ein Rand um die Karte, Trennlinien zwischen den Zeilen */
-.hv-ortskarten { display: flex; flex-direction: column; gap: var(--space-3); }
+.hv-ortskarten { display: flex; flex-direction: column; gap: var(--space-2); }
 .hv-ortskarten .hv-ortskarte, .hv-aufgaben-karte { gap: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); overflow: hidden; }
-.hv-ortskarten .hv-ortskarte-kopf { padding: var(--space-2) var(--space-3); }
+.hv-ortskarten .hv-ortskarte-kopf { padding: var(--space-2) var(--space-3) var(--space-1); }
 .hv-ortskarten .hv-aufgaben { gap: 0; }
 .hv-ortskarten .hv-aufgabe { border: 0; border-radius: 0; background: none; }
 .hv-ortskarten .hv-ortskarte .hv-aufgabe, .hv-aufgaben-karte .hv-aufgabe + .hv-aufgabe { border-top: 1px solid var(--line); }

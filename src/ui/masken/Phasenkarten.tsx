@@ -3,7 +3,7 @@
 // «Ohne letzten Wechsel» und [Alle übernehmen]. Seit UX4 (Plan 226): gleiche Sätze einer Karte als eine Zeile
 // «Sorte × n» mit den drei Antworten als Segmente; «Einzeln beantworten» klappt die Sätze auf. Jede Wahl ist nur
 // vorgemerkt, geschrieben wird mit [Alle Ja] (ein Vorgang je Karte, Antworten am Satz). Seit Plan 334 dicht: Frage und
-// [Alle Ja] in einer Zeile, die Antworten je Sorte und «Einzeln beantworten» nach «Mehr».
+// [Alle Ja] in einer Zeile; «Einzeln beantworten» ist die Frage als Aufklapptaste.
 import { useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import type { Vorgang } from '../../domain/datenpfad/erfassung.ts';
@@ -53,8 +53,6 @@ export function Phasenkarten({ jetzt }: { jetzt: Date }) {
   // vorgemerkte Antworten und «Einzeln beantworten» je Karte (Titel)
   const [wahl, setWahl] = useState<Record<string, GruppenWahl>>({});
   const [offen, setOffen] = useState<Record<string, boolean>>({});
-  // Plan 334 (Stufe 2d): die Karte zeigt eingeklappt Frage und [Alle Ja]; «Mehr» zeigt die Antworten je Sorte
-  const [mehr, setMehr] = useState<Record<string, boolean>>({});
   // Nachführen: Versatz je Wechsel in Tagen gegen den vorbelegten Tag, «Ohne letzten Wechsel» je Satz
   const [versatz, setVersatz] = useState<Record<string, number[]>>({});
   const [ohneLetzten, setOhneLetzten] = useState<Record<string, boolean>>({});
@@ -251,125 +249,106 @@ export function Phasenkarten({ jetzt }: { jetzt: Date }) {
         const ziel = gemeinsam && gruppen[0] ? PHASE_NAME[gruppen[0].nach] : undefined;
         const kopf = frage ? (ziel ? `${ziel}: ${frage}` : frage) : gemeinsam;
         const setzen = (neu: GruppenWahl) => setWahl((alt) => ({ ...alt, [karte.titel]: neu }));
-        // eine vorgemerkte Ausnahme oder offene Einzelzeilen halten die Karte offen: [Alle Ja] schreibt nie eine
-        // Wahl, die nicht zu sehen ist
-        const abweichendeWahl =
-          Object.values(w.gruppe).some((x) => x !== 'ja') || Object.values(w.satz).some((x) => x !== 'ja');
-        const zeigt = mehr[karte.titel] === true || istOffen || abweichendeWahl;
-        const kurz = gruppen
-          .map(
-            (g) =>
-              `${g.sorte}${g.pflanzungen > 1 ? ` × ${String(g.pflanzungen)}` : ''}${g.pruefen ? ' · prüfen' : ''}`,
-          )
-          .join(', ');
-        const koerper = `phasen-${karte.zeilen[0]?.satzId ?? karte.titel}`;
+        const frageId = `phasen-frage-${karte.zeilen[0]?.satzId ?? karte.titel}`;
         return (
-          <section key={karte.titel} className="hv-card hv-phasen-karte" data-offen={zeigt ? '' : undefined}>
+          // Plan 334: Frage und [Alle Ja] in einer Zeile, darunter die Antworten je Sorte (UC6-AK6: weiter höchstens
+          // 2 Berührungen); «Einzeln beantworten» ist der Text der Frage als Aufklapptaste
+          <section key={karte.titel} className="hv-card hv-phasen-karte">
             <header className="hv-card-head">
               <h3 className="hv-card-title">{karte.titel}</h3>
             </header>
-            <button
-              type="button"
-              className="hv-aufgabe-mehr"
-              aria-expanded={zeigt}
-              aria-controls={zeigt ? koerper : undefined}
-              aria-label={`${karte.titel} ${zeigt ? 'Weniger' : 'Mehr'}`}
-              disabled={sendet || istOffen || abweichendeWahl}
-              onClick={() => setMehr((alt) => ({ ...alt, [karte.titel]: !zeigt }))}
-            >
-              {kopf ? <span className="hv-phasen-frage">{kopf}</span> : null}
-              <span className="hv-aufgabe-unterzeile">
-                <small className="hv-aufgabe-unter">{kurz}</small>
-                <span className="hv-aufklapp-aktion">{zeigt ? 'Weniger' : 'Mehr'}</span>
-              </span>
-            </button>
+            {mehrfach ? (
+              <button
+                type="button"
+                className="hv-aufgabe-mehr"
+                aria-expanded={istOffen}
+                aria-label="Einzeln beantworten"
+                aria-describedby={kopf ? frageId : undefined}
+                onClick={() => setOffen((alt) => ({ ...alt, [karte.titel]: !istOffen }))}
+              >
+                {kopf ? (
+                  <span className="hv-phasen-frage" id={frageId}>
+                    {kopf}
+                  </span>
+                ) : null}
+                <span className="hv-aufklapp-aktion">Einzeln beantworten</span>
+              </button>
+            ) : (
+              <p className="hv-phasen-frage">{kopf}</p>
+            )}
             <span className="hv-phasen-haupt">
               <Button disabled={sendet} onClick={() => alleJa(karte, gruppen)}>
                 Alle Ja
               </Button>
             </span>
-            {zeigt ? (
-              <div className="hv-phasen-gruppen" id={koerper}>
-                {gruppen.map((g) => {
-                  const antworten = g.zeilen.map((z) => w.satz[z.satzId] ?? w.gruppe[g.schluessel] ?? 'ja');
-                  const haeufig = w.gruppe[g.schluessel] ?? 'ja';
-                  const abweichend = antworten.filter((x) => x !== haeufig).length;
-                  // gleiche Sorte mit gleichem Übergang zweimal in der Karte: die Kulturform unterscheidet
-                  const doppelt = gruppen.some(
-                    (x) => x !== g && x.sorte === g.sorte && x.uebergang === g.uebergang,
-                  );
-                  const form = KULTURFORM_NAME[g.kulturform] ?? g.kulturform;
-                  const name = `${g.sorte} · ${g.uebergang}${doppelt ? ` · ${form}` : ''}`;
-                  return (
-                    <div key={g.schluessel} className="hv-phasen-gruppe">
-                      <span className="hv-phasen-kopfzeile">
-                        <span>
-                          {sorteLink(g.zeilen[0]?.satzId ?? '', g.sorte)}
-                          {g.pflanzungen > 1 ? ` × ${String(g.pflanzungen)}` : ''}
-                          {doppelt ? ` · ${form}` : ''}
-                        </span>
-                        <span className="hv-phasen-neben">
-                          {[
-                            gemeinsam ? undefined : g.uebergang,
-                            g.text,
-                            karte.frage ? undefined : g.frage,
-                            abweichend > 0 ? `${String(abweichend)} abweichend` : undefined,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </span>
-                        {g.pruefen ? <StatusBadge tone="info">prüfen</StatusBadge> : null}
+            <div className="hv-phasen-gruppen">
+              {gruppen.map((g) => {
+                const antworten = g.zeilen.map((z) => w.satz[z.satzId] ?? w.gruppe[g.schluessel] ?? 'ja');
+                const haeufig = w.gruppe[g.schluessel] ?? 'ja';
+                const abweichend = antworten.filter((x) => x !== haeufig).length;
+                // gleiche Sorte mit gleichem Übergang zweimal in der Karte: die Kulturform unterscheidet
+                const doppelt = gruppen.some(
+                  (x) => x !== g && x.sorte === g.sorte && x.uebergang === g.uebergang,
+                );
+                const form = KULTURFORM_NAME[g.kulturform] ?? g.kulturform;
+                const name = `${g.sorte} · ${g.uebergang}${doppelt ? ` · ${form}` : ''}`;
+                return (
+                  <div key={g.schluessel} className="hv-phasen-gruppe">
+                    <span className="hv-phasen-kopfzeile">
+                      <span>
+                        {sorteLink(g.zeilen[0]?.satzId ?? '', g.sorte)}
+                        {g.pflanzungen > 1 ? ` × ${String(g.pflanzungen)}` : ''}
+                        {doppelt ? ` · ${form}` : ''}
                       </span>
-                      <Choice
-                        einzeln
-                        segmente
-                        label={name}
-                        optionen={ANTWORTEN}
-                        gewaehlt={abweichend > 0 ? [] : [haeufig]}
-                        onWahl={(x) => {
-                          // die Gruppenwahl gilt für alle Sätze der Gruppe: Einzelwahlen der Gruppe entfallen
-                          const eigene = new Set(g.zeilen.map((z) => z.satzId));
-                          const satz = Object.fromEntries(
-                            Object.entries(w.satz).filter(([id]) => !eigene.has(id)),
-                          );
-                          setzen({ gruppe: { ...w.gruppe, [g.schluessel]: x as Antwort }, satz });
-                        }}
-                      />
-                      {istOffen && g.zeilen.length > 1
-                        ? g.zeilen.map((z, i) => (
-                            <div key={z.satzId} className="hv-phasen-einzeln">
-                              <span className="hv-phasen-kopfzeile">
-                                <span>{sorteLink(z.satzId, `${z.sorte} ${String(i + 1)}`)}</span>
-                                <span className="hv-phasen-neben">{z.text}</span>
-                              </span>
-                              <Choice
-                                einzeln
-                                segmente
-                                label={`${z.sorte} ${String(i + 1)} · ${z.uebergang}`}
-                                optionen={ANTWORTEN}
-                                gewaehlt={[antworten[i] ?? 'ja']}
-                                onWahl={(x) =>
-                                  setzen({ ...w, satz: { ...w.satz, [z.satzId]: x as Antwort } })
-                                }
-                              />
-                            </div>
-                          ))
-                        : null}
-                    </div>
-                  );
-                })}
-                {mehrfach ? (
-                  <Button
-                    variant="secondary"
-                    block
-                    aria-expanded={istOffen}
-                    onClick={() => setOffen((alt) => ({ ...alt, [karte.titel]: !istOffen }))}
-                  >
-                    Einzeln beantworten
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
+                      <span className="hv-phasen-neben">
+                        {[
+                          gemeinsam ? undefined : g.uebergang,
+                          g.text,
+                          karte.frage ? undefined : g.frage,
+                          abweichend > 0 ? `${String(abweichend)} abweichend` : undefined,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                      {g.pruefen ? <StatusBadge tone="info">prüfen</StatusBadge> : null}
+                    </span>
+                    <Choice
+                      einzeln
+                      segmente
+                      label={name}
+                      optionen={ANTWORTEN}
+                      gewaehlt={abweichend > 0 ? [] : [haeufig]}
+                      onWahl={(x) => {
+                        // die Gruppenwahl gilt für alle Sätze der Gruppe: Einzelwahlen der Gruppe entfallen
+                        const eigene = new Set(g.zeilen.map((z) => z.satzId));
+                        const satz = Object.fromEntries(
+                          Object.entries(w.satz).filter(([id]) => !eigene.has(id)),
+                        );
+                        setzen({ gruppe: { ...w.gruppe, [g.schluessel]: x as Antwort }, satz });
+                      }}
+                    />
+                    {istOffen && g.zeilen.length > 1
+                      ? g.zeilen.map((z, i) => (
+                          <div key={z.satzId} className="hv-phasen-einzeln">
+                            <span className="hv-phasen-kopfzeile">
+                              <span>{sorteLink(z.satzId, `${z.sorte} ${String(i + 1)}`)}</span>
+                              <span className="hv-phasen-neben">{z.text}</span>
+                            </span>
+                            <Choice
+                              einzeln
+                              segmente
+                              label={`${z.sorte} ${String(i + 1)} · ${z.uebergang}`}
+                              optionen={ANTWORTEN}
+                              gewaehlt={[antworten[i] ?? 'ja']}
+                              onWahl={(x) => setzen({ ...w, satz: { ...w.satz, [z.satzId]: x as Antwort } })}
+                            />
+                          </div>
+                        ))
+                      : null}
+                  </div>
+                );
+              })}
+            </div>
           </section>
         );
       })}

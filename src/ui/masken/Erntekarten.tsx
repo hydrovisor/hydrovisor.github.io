@@ -129,12 +129,15 @@ export function Erntekarten({ jetzt }: { jetzt: Date }) {
               // Plan 334 (Stufe 2b): eine Zeile, links der Link zur Pflanze, darunter der Ort, rechts «Alle n abernten»
               <li key={a.schluessel} className="hv-aufgabe hv-aufgabe-dicht hv-ernte-dicht">
                 {/* sichtbar die Sorte, darunter der Ort; «Ernte» nennen Karte und Taste, der Name des Links bleibt ganz */}
-                <a
-                  className="hv-ernte-link"
-                  aria-label={a.text}
-                  href={hashZu({ name: 'pflanze', pflanzung: a.pflanzungId })}
-                >
-                  {sorte || a.text}
+                <a className="hv-ernte-link" href={hashZu({ name: 'pflanze', pflanzung: a.pflanzungId })}>
+                  {sorte ? (
+                    <>
+                      <span className="hv-visually-hidden">Ernte möglich · </span>
+                      {sorte}
+                    </>
+                  ) : (
+                    a.text
+                  )}
                 </a>
                 <small className="hv-aufgabe-unter hv-ernte-ort">{a.ort}</small>
                 <span className="hv-aufgabe-knoepfe">
