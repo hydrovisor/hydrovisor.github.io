@@ -263,9 +263,12 @@ export function schnittmenge(
   };
 }
 
+/** Ansatz ohne zählende Pflanzung (R2.2, RF7); steht ohne den Vorsatz «Gerechnet für» (Plan 337 A3) */
+export const OHNE_PFLANZEN = 'ohne Pflanzen: Ziel-EC und Stadium von Hand';
+
 /** «Gerechnet für» (R2.2, A8) ohne den Vorsatz: «4 × Tomate Blüte, 2 reserviert Basilikum Anzucht» */
 export function gerechnetFuerText(teile: Teile, zaehlendeListe: readonly ZaehlendePflanzung[]): string {
-  if (zaehlendeListe.length === 0) return 'niemand, Ziel-EC und Stadium von Hand';
+  if (zaehlendeListe.length === 0) return OHNE_PFLANZEN;
   const namen = new Map(
     teil(teile, 'art')
       .filter(aktuell)

@@ -1,10 +1,10 @@
 // Block-Leiste in der Maske Ansatz (R5.6, Plan 139): Ist das Gefäss Glied eines Wechselblocks und liegt der nächste
-// Schritt in einem anderen Gefäss, führt «Weiter im Block: 2.1 · Zeile 0» dorthin. Nur ein Vorschlag, keine Sperre (A1).
+// Schritt in einem anderen Gefäss, führt «Weiter mit 2.1: Kalibrierung prüfen» dorthin. Nur ein Vorschlag, keine Sperre (A1).
 // Läuft in einem anderen Glied ein Timer ab, während die Maske offen ist, gibt die Leiste einmal das Signal (A6).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { timerSignal } from '../../ablauf/wachhalten.ts';
 import { offeneAblaeufe, type AblaufEintrag } from '../../ablauf/speicher.ts';
-import { wechselblock } from '../../domain/abhakliste/block.ts';
+import { schrittText, wechselblock } from '../../domain/abhakliste/block.ts';
 import type { AblaufStand } from '../../domain/abhakliste/stand.ts';
 import { einstellungenAus, type Aufgabe } from '../../domain/aufgaben.ts';
 import { verteilteAufgaben } from '../../domain/aufgaben-verteilung.ts';
@@ -81,7 +81,7 @@ export function BlockLeiste({
   if (n?.art !== 'schritt' || n.platzId === platzId) return null;
   return (
     <a className="hv-btn hv-btn-primary hv-block-leiste" href={hashZu({ name: 'ansatz', code: n.code })}>
-      {`Weiter im Block: ${n.kennung} · Zeile ${String(n.zeile)}${n.zeilenText ? ` ${n.zeilenText}` : ''}`}
+      {`Weiter mit ${schrittText(n)}`}
     </a>
   );
 }

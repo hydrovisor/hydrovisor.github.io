@@ -367,7 +367,7 @@ describe('R2.2 Zweck und Direktsaat', () => {
     const z = zaehlendePflanzungen(t, P21, 'ohne', J, Z);
     expect(z).toEqual([]);
     expect(schnittmenge(t, P21, z).art).toBe('ohne_band');
-    expect(gerechnetFuerText(t, z)).toBe('niemand, Ziel-EC und Stadium von Hand');
+    expect(gerechnetFuerText(t, z)).toBe('ohne Pflanzen: Ziel-EC und Stadium von Hand');
   });
 });
 
@@ -490,7 +490,7 @@ describe('R2.2 Gerechnet für', () => {
     expect(gerechnetFuerText(t, zp('ochsenherz', 'fruchtbildung_reife'))).toBe(
       '1 × Tomate Fruchtbildung und Reife',
     );
-    expect(gerechnetFuerText(t, [])).toBe('niemand, Ziel-EC und Stadium von Hand');
+    expect(gerechnetFuerText(t, [])).toBe('ohne Pflanzen: Ziel-EC und Stadium von Hand');
   });
 });
 

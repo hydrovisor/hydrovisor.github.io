@@ -476,6 +476,6 @@ describe('WB-AK4 Texte des Blocks', () => {
     ).toBe('2.3 · Zeile 11 · weiter ab 19:02');
     expect(
       blockText(g({ kennung: '2.1', quelle: 'aufgabe', aufgabe: 'loesung_wechseln|x|2027-01-12' }), ZEITZONE),
-    ).toBe('2.1 · noch nicht begonnen');
+    ).toBe('noch nicht begonnen');
   });
 });
