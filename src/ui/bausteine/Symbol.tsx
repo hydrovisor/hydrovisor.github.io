@@ -1,0 +1,133 @@
+// Linien-Symbole des Design Systems (design-system/components/Symbol.md, Plan 342): Raster 24, Linie 2, runde Enden,
+// `currentColor`. Die Namen stehen in src/domain/symbole.ts; `Record<SymbolName, …>` erzwingt je Namen eine Zeichnung.
+import type { ReactNode } from 'react';
+import type { SymbolName } from '../../domain/symbole.ts';
+
+const p = (...d: string[]) => d.map((x) => <path key={x} d={x} />);
+const k = (cx: number, cy: number, r: number) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />;
+const WELLE = 'c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0 3-1.2 4.5 0 3 1.2 4.5 0';
+
+const ZEICHNUNG: Readonly<Record<SymbolName, ReactNode>> = {
+  gefaess: p('M3 8h18', 'M5 8l1.5 12h11L19 8', 'M8.5 14c1.2-1 2.3 1 3.5 0s2.3 1 3.5 0'),
+  messen: p('M4 16a8 8 0 0 1 16 0', 'M12 16l4-5', 'M4 20h16'),
+  messen_nachfuellen: p(
+    'M3 13a7 7 0 0 1 14 0',
+    'M10 13l3-4',
+    'M3 17h8',
+    'M18 13c1.6 2 2.8 3.4 2.8 5a2.8 2.8 0 0 1-5.6 0c0-1.6 1.2-3 2.8-5z',
+  ),
+  nachfuellen: p('M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z', 'M12 11v6', 'M9 14h6'),
+  loesung_wechseln: p(
+    'M20 4v5h-5',
+    'M4 20v-5h5',
+    'M5.5 9A7.5 7.5 0 0 1 20 9',
+    'M18.5 15A7.5 7.5 0 0 1 4 15',
+    'M12 9c1.3 1.7 2 2.6 2 3.6a2 2 0 0 1-4 0c0-1 .7-1.9 2-3.6z',
+  ),
+  ansatz: p('M5 4h14l-1.2 16H6.5z', 'M13.5 9H18', 'M13.5 13h4.2', 'M13.5 17h3.9'),
+  kontrolle: [k(11, 11, 6.5), ...p('M20.5 20.5l-4.8-4.8', 'M8.3 11.2l1.9 1.9 3.3-3.8')],
+  kurzpruefung: [
+    <rect key="blatt" x={5} y={5} width={14} height={16} rx={2} />,
+    <rect key="klemme" x={9} y={3} width={6} height={4} rx={1} />,
+    ...p('M9 14l2.2 2.2 4-4.7'),
+  ],
+  belueftung: [
+    <rect key="stein" x={7} y={17} width={10} height={4} rx={1} />,
+    ...p('M12 17v-2.5'),
+    k(12, 10.5, 1.8),
+    k(7.5, 6.5, 1.4),
+    k(16, 4.5, 1.6),
+  ],
+  wurzeln: p(
+    'M12 3v8',
+    'M12 11c0 4-4 4-5 9',
+    'M12 11c0 4 4 4 5 9',
+    'M12 12v9',
+    'M7 5c2 0 4 1 5 3 1-2 3-3 5-3',
+  ),
+  temperatur: p('M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z', 'M12 9v8'),
+  kalibrieren: [k(12, 12, 7), ...p('M12 2v4', 'M12 18v4', 'M2 12h4', 'M18 12h4', 'M12 12v.01')],
+  ph: p(
+    'M9 3h6',
+    'M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3',
+    'M7.5 15h9',
+  ),
+  wuerfel: p('M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M4 7.5l8 4.5 8-4.5', 'M12 12v9'),
+  deckel: [
+    <rect key="box" x={5} y={14} width={14} height={7} rx={1} />,
+    ...p('M3 10h18', 'M10 10V7h4v3'),
+  ],
+  abdeckung: p('M5 19a7 7 0 0 1 14 0', 'M3 19h18', 'M12 8V3', 'M9.5 5.5L12 3l2.5 2.5'),
+  keimung: p(
+    'M12 21v-9',
+    'M12 12c0-4-3-6-7-6 0 4 3 6 7 6z',
+    'M12 14c0-3 2-5 6-5 0 3-2 5-6 5z',
+  ),
+  umsetzen: p(
+    'M3 14h9l-1 7H4z',
+    'M7.5 14V9',
+    'M7.5 9c0-2.5-1.8-4-4.5-4 0 2.5 1.8 4 4.5 4z',
+    'M14 9h7',
+    'M18 6l3 3-3 3',
+  ),
+  blaetter: p('M5 19c0-8 5-14 14-14 0 9-6 14-14 14z', 'M5 19l9-9'),
+  reservierung: p('M7 3h10v18l-5-4-5 4z'),
+  reinigen: p('M20 3l-7 7', 'M10 8l6 6c-2 4-6 6-13 7 1-7 3-11 7-13z', 'M9 15l-2.5 2.5'),
+  eigene: p(
+    'M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z',
+  ),
+  ernte: p('M4 10h16l-2 10H6z', 'M8 10l4-6 4 6'),
+  pumpe: [k(8, 17, 3), k(15, 11, 2.2), k(10, 6, 1.6), k(18, 18, 1.4)],
+  licht: p(
+    'M9 18h6',
+    'M10 21h4',
+    'M8 14a6 6 0 1 1 8 0c-.7.7-1 1.5-1 2.5H9c0-1-.3-1.8-1-2.5z',
+  ),
+  luefter: [
+    k(12, 12, 2),
+    ...p(
+      'M12 10c-1-4 1-7 4-7 1 3-1 6-4 7z',
+      'M14 12c4-1 7 1 7 4-3 1-6-1-7-4z',
+      'M12 14c1 4-1 7-4 7-1-3 1-6 4-7z',
+      'M10 12c-4 1-7-1-7-4 3-1 6 1 7 4z',
+    ),
+  ],
+  topfboden: p('M7 4h10l-2 10H9z', `M3 16${WELLE}`, `M3 20${WELLE}`),
+  luftzone: p(
+    'M7 3h10l-1.2 5.5H8.2z',
+    'M12 11v4.5',
+    'M10.6 12.4L12 11l1.4 1.4',
+    'M10.6 14.1L12 15.5l1.4-1.4',
+    `M3 19.5${WELLE}`,
+  ),
+};
+
+/**
+ * Symbol aus dem Satz. Mit `titel` ist es ein Bild mit zugänglichem Namen (`role="img"`), ohne `titel` Schmuck neben
+ * einem Wort (`aria-hidden`). Grösse über die Schrift bzw. `--symbol-groesse` (Standard `size-icon`, 24 dp).
+ */
+export function Symbol({
+  name,
+  titel,
+  className,
+}: {
+  name: SymbolName;
+  titel?: string | undefined;
+  className?: string | undefined;
+}) {
+  return (
+    <svg
+      className={className ? `hv-symbol ${className}` : 'hv-symbol'}
+      data-symbol={name}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...(titel ? { role: 'img', 'aria-label': titel } : { 'aria-hidden': true })}
+    >
+      {ZEICHNUNG[name]}
+    </svg>
+  );
+}

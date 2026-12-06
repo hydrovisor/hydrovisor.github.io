@@ -550,7 +550,7 @@ a.hv-sortenzeile, a.hv-sortenzeile:hover { color: var(--ink); text-decoration: n
 [data-density="regal"] .hv-aufgabe-mehr { min-height: var(--size-touch-regal); }
 .hv-aufgabe-mehr:disabled { cursor: not-allowed; }
 .hv-aufgabe-titel { font-size: var(--text-heading-size); line-height: 24px; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; }
-.hv-aufgabe-unterzeile { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.hv-aufgabe-unterzeile { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); min-width: 0; line-height: var(--text-small-line); }
 .hv-aufgabe-unter { flex: 1 1 auto; min-width: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hv-aufgabe-dicht[data-offen] .hv-aufgabe-unter, .hv-aufgabe-unter-ganz { white-space: normal; overflow: visible; }
 .hv-aufgabe-dicht .hv-aufgabe-knoepfe { flex-wrap: nowrap; }
@@ -670,3 +670,31 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 /* Die Trefferfläche wächst über Innenabstand und gleich grossen negativen Aussenabstand: die Zeile wird nicht höher. */
 [data-density="regal"] a:not([class]) { --link-polster: max(0px, calc((var(--size-link-regal) - 1lh) / 2)); display: inline-block; padding-block: var(--link-polster); margin-block: calc(-1 * var(--link-polster)); }
 [data-density="regal"] .hv-badge, [data-density="regal"] .hv-card-meta { font-size: var(--text-small-size); line-height: var(--text-small-line); }
+
+/* Symbol (components/Symbol.md, Plan 342): Linien-Symbol im Raster 24, Farbe der Schrift */
+.hv-symbol { width: var(--symbol-groesse, var(--size-icon)); height: var(--symbol-groesse, var(--size-icon)); flex: none; }
+/* Aufgabenzeile mit Symbol und Marke (Aufgabenzeile.md, Plan 342): Symbol der Aufgabenart links, Fälligkeit als Marke */
+.hv-aufgabe > .hv-symbol { color: var(--ink-muted); }
+.hv-aufgabe-dicht.hv-aufgabe-symbol { grid-template-columns: auto minmax(0, 1fr) auto; padding-left: var(--space-2); }
+.hv-aufgabe-umbruch.hv-aufgabe-symbol { justify-content: flex-start; }
+.hv-aufgabe-umbruch.hv-aufgabe-symbol > .hv-aufgabe-text { flex: 1 1 0; }
+.hv-aufgabe-umbruch.hv-aufgabe-symbol > .hv-aufgabe-knoepfe { flex: 0 0 100%; }
+.hv-marke { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 6px; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink-muted); font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; white-space: nowrap; vertical-align: bottom; }
+.hv-marke-warn { background: var(--status-warn-soft); color: var(--status-warn); }
+.hv-marke .hv-status-icon { width: 14px; height: 14px; }
+/* Kurzprüfung als Felder (Aufgabenzeile.md «Kurzprüfung», Plan 342): je Frage ein Feld, gedrückt = stimmt nicht */
+.hv-kurzfelder { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(var(--size-touch), 1fr); gap: var(--space-1); min-width: 0; }
+[data-density="regal"] .hv-kurzfelder { grid-auto-columns: minmax(var(--size-touch-regal), 1fr); }
+.hv-kurzfeld { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: var(--size-touch); min-height: var(--size-touch); padding: 2px; border: 1px solid var(--line-control); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: var(--text-small-size); line-height: 18px; font-weight: 600; text-align: center; hyphens: manual; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+[data-density="regal"] .hv-kurzfeld { min-width: var(--size-touch-regal); min-height: var(--size-touch-regal); }
+.hv-kurzfeld:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hv-kurzfeld:disabled { cursor: not-allowed; color: var(--ink-muted); }
+.hv-kurzfeld .hv-symbol, .hv-kurzfeld .hv-status-icon { width: var(--size-icon); height: var(--size-icon); flex: none; }
+.hv-kurzfeld[aria-pressed="true"] { border-color: var(--status-danger); background: var(--status-danger-soft); color: var(--status-danger); }
+/* Zeile «Kurzprüfung» in Heute: schmale Titelzeile, darunter Felder und Haupttaste in einer Zeile */
+.hv-aufgabe-kurz { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; column-gap: var(--space-2); row-gap: 2px; padding: var(--space-1) var(--space-2); }
+.hv-aufgabe-kurz-kopf { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.hv-aufgabe-kurz-kopf .hv-symbol { --symbol-groesse: 20px; color: var(--ink-muted); }
+.hv-aufgabe-kurz-kopf small { flex: 1 1 auto; min-width: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-aufgabe-kurz .hv-aufgabe-knoepfe { flex-wrap: nowrap; }
+.hv-aufgabe-kurz .hv-aufgabe-knoepfe .hv-btn { width: 90px; padding: 0 var(--space-1); white-space: normal; text-align: center; hyphens: manual; }

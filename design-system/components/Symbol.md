@@ -1,0 +1,55 @@
+# Symbol
+
+Linien-Symbole für Aufgabenarten, die Punkte der Kurzprüfung und die Bilder von Anzucht und Regal. Ein Symbol steht
+immer neben einem Wort oder trägt einen zugänglichen Namen; es ersetzt nie den Text und trägt nie allein einen Status
+(dafür `StatusBadge` und die drei Statussymbole).
+
+- **Zeichnung**: Raster 24 × 24, Linie 2, runde Enden und Ecken, keine Füllung, Farbe der Schrift (`currentColor`), im
+  Stil von Lucide (README «Symbole»). Mindestens 2 Einheiten Rand, keine Einzelheit kleiner als 2 Einheiten, damit das
+  Symbol bei 20 dp noch lesbar ist.
+- **Grösse**: `size-icon` (24 dp); über `--symbol-groesse` am Symbol oder an der Umgebung anders (20 dp in einer
+  Textzeile, 32 dp in Feldern und Kacheln). Klasse `hv-symbol`.
+- **Farbe**: `ink-muted` neben Text, `ink` in Feldern, die Statusfarbe nur zusammen mit Statussymbol und Wort.
+- **Zugänglichkeit**: neben seinem Wort ist das Symbol Schmuck (`aria-hidden`); steht es für sich (Aufgabenart in der
+  Aufgabenzeile), trägt es `role="img"` und `aria-label` mit dem Namen. Jedes Symbol trägt `data-symbol="<name>"`.
+- **Namen** (deutsch ohne Umlaute, Liste `SYMBOLE` in `src/domain/symbole.ts`):
+
+| Name | Bild | Verwendung |
+|---|---|---|
+| `gefaess` | Wanne mit Wasserlinie | Gefäss prüfen, Gefäss im Regalbild |
+| `messen` | Messskala mit Zeiger | Messen |
+| `messen_nachfuellen` | Messskala mit Tropfen | Messen und nachfüllen |
+| `nachfuellen` | Tropfen mit Plus | Nachfüllen Kratky |
+| `loesung_wechseln` | Tropfen zwischen zwei Pfeilen | Lösung wechseln |
+| `ansatz` | Messbecher | Ansatz |
+| `kontrolle` | Lupe mit Haken | Kontrolle am Folgetag |
+| `kurzpruefung` | Klemmbrett mit Haken | Kurzprüfung |
+| `belueftung` | Luftstein mit Blasen | Belüftung prüfen |
+| `wurzeln` | Spross mit Wurzeln | Wurzeln prüfen |
+| `temperatur` | Thermometer | Wärme prüfen, Wassertemperatur |
+| `kalibrieren` | Fadenkreuz | Kalibrieren |
+| `ph` | Kolben | pH-Kontrolle |
+| `wuerfel` | Würfel | Würfel feucht, Würfelplatz |
+| `deckel` | Box mit Deckel | Deckel öffnen |
+| `abdeckung` | Haube mit Pfeil nach oben | Abdeckung entfernen |
+| `keimung` | Keimling | Keimung prüfen |
+| `umsetzen` | Topf mit Pfeil | Umsetzen |
+| `blaetter` | Blatt | Station auf echte Blätter |
+| `reservierung` | Lesezeichen | Reservierung prüfen |
+| `reinigen` | Besen | Reinigen |
+| `eigene` | Stern | eigene Aufgabe |
+| `ernte` | Korb | Ernte |
+| `pumpe` | Luftblasen | Kurzprüfung «Pumpe», Pumpen prüfen |
+| `licht` | Glühlampe | Kurzprüfung «Licht» |
+| `luefter` | Lüfterrad | Kurzprüfung «Lüfter» |
+| `topfboden` | Topf im Wasser | Kurzprüfung «Topfboden» (Pegel berührt den Topfboden) |
+| `luftzone` | Topf über dem Wasser | Kurzprüfung «Luftzone» |
+
+- Welche Aufgabenart welches Symbol trägt, steht in der Tabelle `AUFGABEN_SYMBOL` (`src/domain/symbole.ts`); die 21
+  Aufgabenarten der Tabelle R5.2 haben je ein eigenes Symbol, die Aufgaben nach Stromausfall das der gleichen
+  Tätigkeit.
+- Ein neues Symbol kommt zuerst hier in die Tabelle, dann in `SYMBOLE` und in die Zeichnungen von
+  `src/ui/bausteine/Symbol.tsx`; die Musterseite `#/muster` zeigt alle mit Namen.
+- Nachbau: `Symbol` mit `name` und optional `titel` (zugänglicher Name).
+- Nicht für Status (Kreis mit Haken, Dreieck, Quadrat mit Kreuz bleiben `StatusIcon`) und nicht als einzige
+  Beschriftung einer Taste.
