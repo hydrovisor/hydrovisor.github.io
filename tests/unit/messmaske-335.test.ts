@@ -83,7 +83,7 @@ describe('UM-AK1 vollständiges Feld nach dem Antippen überschreiben', () => {
     expect(weiter.text.ph).toBe('5.9');
   });
 
-  it('UM-AK1 eine Ziffer über der Feldgrenze ersetzt nicht (pH höchstens 14: «9» geht, °C «6» nach «5» nicht)', () => {
+  it('UM-AK1 eine Ziffer über der Feldgrenze wird nach der ersetzenden nicht angenommen (°C «6» nach «5»)', () => {
     const e = tippe(feldWaehlen(voll(), 'temperatur'), '5', '6');
     expect(e.text.temperatur).toBe('5');
   });
