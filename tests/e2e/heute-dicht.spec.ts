@@ -968,9 +968,10 @@ test('UH-AK5 Orte-Raster: keine Kennung bricht um oder ragt hinaus, keine Status
     expect(k.umgebrochen, `${k.text}: Kennung auf einer Zeile`).toBe(false);
     expect(k.hinaus, `${k.text}: Kennung in der Kachel`).toBe(false);
   }
-  // ein langer Status ist dabei, sonst prüft der Test die Ellipse nicht
+  // ein langer Status ist dabei, sonst prüft der Test die Ellipse nicht («leer · bereit», 13 Zeichen, war am 6.12.
+  // als «leer · b…» gekürzt)
   expect(Math.max(...befund.zeilen.map((z) => z.text.length)), 'längste Statuszeile').toBeGreaterThanOrEqual(
-    14,
+    13,
   );
   for (const z of befund.zeilen) {
     expect(z.gekuerzt, `«${z.text}» nicht gekürzt`).toBe(false);
