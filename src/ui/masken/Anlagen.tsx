@@ -183,6 +183,12 @@ export function Anlagen({ standort = 'indoor' }: { standort?: Standort }) {
           ))}
         </ul>
       )}
+      {/* #332: auch mit bestehender Anlage erreichbar (zweite Anlage, etwa Atlas) */}
+      {anlagen.length > 0 ? (
+        <a className="hv-btn hv-btn-secondary hv-btn-block" href={hashZu({ name: 'anlage-neu' })}>
+          Anlage anlegen
+        </a>
+      ) : null}
     </main>
   );
 }

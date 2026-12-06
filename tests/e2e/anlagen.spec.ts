@@ -118,9 +118,24 @@ test('NV4-AK6 Outdoor ohne Anlage: leerer Zustand mit «Anlage anlegen» und Hin
   await expect(page).toHaveURL(/#\/anlage\/neu$/);
 });
 
-test('NV4-AK6 ohne Anlage zeigt Indoor «Noch keine Anlage» mit «Anlage anlegen»', async ({ page }) => {
+test('NV4-AK6 AA-AK2 ohne Anlage zeigt Indoor «Noch keine Anlage» mit «Anlage anlegen»', async ({ page }) => {
   await oeffnen(page, { ...leeresRegal(), anlage: [], bereich: [] }, '/#/anlagen');
   await expect(page.getByText('Noch keine Anlage', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Anlage anlegen', exact: true })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'Anlage anlegen', exact: true })).toBeVisible();
   await expect(page.locator('a.hv-belegung')).toHaveCount(0);
+});
+
+test('AA-AK1 mit bestehender Anlage steht unter der Liste «Anlage anlegen» und führt zu «Anlage anlegen»', async ({
+  page,
+}) => {
+  await oeffnen(page, belegtesRegal(), '/#/anlagen');
+  const taste = page.getByRole('link', { name: 'Anlage anlegen', exact: true });
+  // erst die Karte abwarten: die Liste zeichnet nach dem Laden des Bündels neu
+  await expect(page.getByRole('link', { name: 'Anlage R öffnen', exact: true })).toBeVisible();
+  await expect(taste).toHaveCount(1);
+  const breite = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+  expect(breite[0]).toBeLessThanOrEqual(breite[1] as number);
+  await taste.click();
+  await expect(page).toHaveURL(/#\/anlage\/neu$/);
 });
