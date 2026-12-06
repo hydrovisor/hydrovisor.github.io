@@ -37,6 +37,38 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"anlage_intervall": {
+                  Row: {
+                    "anlage_id": string,"app_version": string,"betriebsart": Database["public"]['Enums']["betriebsart"],"client_id": string,"erfasst_am": string,"id": string,"intervall_messen_d": number,"intervall_nachfuellen_d": number | null,"intervall_wechseln_d": number | null,"storniert_am": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anlage_id": string,"app_version": string,"betriebsart": Database["public"]['Enums']["betriebsart"],"client_id": string,"erfasst_am"?: string,"id"?: string,"intervall_messen_d": number,"intervall_nachfuellen_d"?: number | null,"intervall_wechseln_d"?: number | null,"storniert_am"?: string | null
+                  }
+                  Update: {
+                    "anlage_id"?: string,"app_version"?: string,"betriebsart"?: Database["public"]['Enums']["betriebsart"],"client_id"?: string,"erfasst_am"?: string,"id"?: string,"intervall_messen_d"?: number,"intervall_nachfuellen_d"?: number | null,"intervall_wechseln_d"?: number | null,"storniert_am"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "anlage_intervall_anlage_id_fkey"
+      columns: ["anlage_id"]
+isOneToOne: false
+      referencedRelation: "anlage"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "anlage_intervall_anlage_id_fkey"
+      columns: ["anlage_id"]
+isOneToOne: false
+      referencedRelation: "v_ec_wasser"
+      referencedColumns: ["anlage_id"]
+    },{
+      foreignKeyName: "anlage_intervall_anlage_id_fkey"
+      columns: ["anlage_id"]
+isOneToOne: false
+      referencedRelation: "v_saeurebedarf"
+      referencedColumns: ["anlage_id"]
+    }
+                  ]
                 },"ansatz_position": {
                   Row: {
                     "ansatz_id": string,"app_version": string,"bezugsvolumen_l": number,"client_id": string,"erfasst_am": string,"id": string,"ist_ml": number | null,"produkt_id": string,"soll_ml": number,"storniert_am": string | null

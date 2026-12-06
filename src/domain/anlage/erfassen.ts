@@ -13,6 +13,7 @@ import {
   plaetzeAus,
   toepfeAm,
   zeilen,
+  type AnlageIntervallZeile,
   type GefaessZeile,
   type PlatzZeile,
   type Teile,
@@ -24,13 +25,51 @@ export interface Intervalle {
   wechselnD: number | null;
 }
 
-/** Intervalle je Betriebsart (Konzept 5.3): DWC und Konstantpegel 2/2/14, Kratky 7 ohne Nachfüllen und Wechsel */
+/** Startwerte der Intervalle je Betriebsart (Konzept 5.3, seit v1.15 Startwerte des Standards je Anlage): DWC und Konstantpegel 2/2/14, Kratky 7 ohne Nachfüllen und Wechsel */
 export const INTERVALLE: Readonly<Record<Betriebsart, Intervalle>> = {
   dwc: { messenD: 2, nachfuellenD: 2, wechselnD: 14 },
   konstantpegel: { messenD: 2, nachfuellenD: 2, wechselnD: 14 },
   kratky_belueftet: { messenD: 7, nachfuellenD: null, wechselnD: null },
   kratky: { messenD: 7, nachfuellenD: null, wechselnD: null },
 };
+
+export const istKratky = (b: Betriebsart) => b === 'kratky' || b === 'kratky_belueftet';
+
+/** Kratky kennt nur Messen (Konzept 5.3) */
+export function fuerBetriebsart(betriebsart: Betriebsart, iv: Intervalle): Intervalle {
+  return istKratky(betriebsart)
+    ? { messenD: iv.messenD, nachfuellenD: null, wechselnD: null }
+    : { messenD: iv.messenD, nachfuellenD: iv.nachfuellenD, wechselnD: iv.wechselnD };
+}
+
+/** aktive Standardzeile der Anlage für die Betriebsart (anlage_intervall; Plan 326, R5.2a) */
+export function standardZeile(
+  teile: Teile,
+  anlageId: string,
+  betriebsart: Betriebsart,
+): AnlageIntervallZeile | undefined {
+  return zeilen<AnlageIntervallZeile>(teile, 'anlage_intervall').find(
+    (z) => z.anlage_id === anlageId && z.betriebsart === betriebsart && (z.storniert_am ?? null) === null,
+  );
+}
+
+/** Standard der Pflege-Intervalle der Anlage, ohne aktive Zeile die Startwerte (PI-AK1, R5.2a) */
+export function standardLesen(
+  teile: Teile,
+  anlageId: string,
+  betriebsart: Betriebsart,
+): Intervalle & { quelle: 'anlage' | 'startwert' } {
+  const z = standardZeile(teile, anlageId, betriebsart);
+  if (!z) return { ...INTERVALLE[betriebsart], quelle: 'startwert' };
+  return {
+    ...fuerBetriebsart(betriebsart, {
+      messenD: z.intervall_messen_d,
+      nachfuellenD: z.intervall_nachfuellen_d ?? null,
+      wechselnD: z.intervall_wechseln_d ?? null,
+    }),
+    quelle: 'anlage',
+  };
+}
 
 /** Positionen je Ebene (UC3, Konzept 5.4): 1: 2, 2 und 3: 3, 4: 5; andere Bereiche 1 bis 9 (Plan 21 A3) */
 export function positionen(bereichNummer: number): number[] {
@@ -188,7 +227,8 @@ export function erfassenVorschlag(
   const kennung = position === undefined ? undefined : `${bereich.nummer}.${position}`;
   const vorschlag: ErfassenVorschlag = {
     betriebsart,
-    intervalle: { ...INTERVALLE[betriebsart] },
+    // Standard der Anlage, ohne Einstellung die Startwerte (R5.2a, Plan 326)
+    intervalle: fuerBetriebsart(betriebsart, standardLesen(teile, anlageId, betriebsart)),
     bereichId: bereich.id,
     toepfe: kennung && deckel ? toepfe(kennung, deckel, teil.festeDosis ?? false) : [],
     hinweise: [],

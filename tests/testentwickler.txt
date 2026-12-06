@@ -393,3 +393,8 @@ tests/e2e/wuerfelplatz.spec.ts
 # 323 Säen Box zuerst
 tests/unit/saeen-box-zuerst.test.ts
 tests/e2e/saeen-box-zuerst.spec.ts
+# Pflege-Intervalle je Anlage (#326)
+tests/unit/pflege-intervalle.test.ts
+tests/unit/pflege-intervalle-aufgaben.test.ts
+supabase/tests/database/25_anlage_intervall.test.sql
+tests/e2e/pflege-intervalle.spec.ts
