@@ -416,7 +416,7 @@ test('UX3-AK4 Maske Gefäss R-1.1: jede Zeile unter «Offene Aufgaben» hat mind
   await expect(messen.getByRole('link', { name: 'Messen', exact: true })).toHaveCount(1);
   await expect(messen.getByRole('button', { name: 'Pegel ok', exact: true })).toHaveCount(1);
 
-  // Hauptknopf: einziges primary, Kopf, Zustand und Hauptknopf ohne Scrollen auf 360 × 640
+  // Hauptknopf: einziges primary, Kopf, Zustand und Hauptknopf ohne Scrollen auf 360 × 780 (VG-AK4)
   const haupt = page.locator('main .hv-gefaess-haupt');
   await expect(haupt).toHaveCount(1);
   await expect(page.locator('main .hv-btn-primary')).toHaveCount(1);

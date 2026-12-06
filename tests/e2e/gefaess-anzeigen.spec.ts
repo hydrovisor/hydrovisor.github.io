@@ -91,9 +91,13 @@ test('VG-AK3 Lochbild mit vier belegten Löchern und Kürzel; Tipp auf ein beleg
   // die Textliste «2 × … · seit 40 Tagen» entfällt
   expect((await zustand.innerText()).replace(/\s+/g, ' ')).not.toMatch(/\d × .* · seit \d+ Tagen/);
 
+  // das erste belegte Loch trägt eine Lollo Rossa Loka: die Pflanzenansicht nennt dieselbe Sorte
+  await expect(belegt.first()).toHaveAccessibleName(/Lollo Rossa Loka/);
   await belegt.first().click();
   await expect(page).toHaveURL(/#\/pflanze\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { name: 'Pflanze', level: 1 })).toBeVisible();
+  await expect(page.locator('main')).toContainText('Lollo Rossa Loka');
+  await expect(page.locator('main')).not.toContainText('Roxette');
 });
 
 test('VG-AK4 Kopf bis und mit Haupttaste bei 360 × 780 ohne Scrollen; kein waagrechtes Scrollen bei 360 × 640', async ({
