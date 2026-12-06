@@ -14,7 +14,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local timezone to 'UTC';
-select plan(17);
+select plan(16);
 
 -- ---------------------------------------------------------------------
 -- Hilfsfunktionen
