@@ -36,11 +36,11 @@ Der Lead hat das gegen Konzept v1.14 (5.1, 5.3, 5.4, 5.7, 5.8, R2.2, R5.2, 8.2, 
 12. (A) **Anlagenauswahl:** Sie erscheint mit der zweiten echten Anlage (Konzept 5.1); Heute, Rundgang, Säen, Ernte und Push nennen dann die Anlage.
 13. (A) **Die Projektauswertung zählt nur die Anlage R.** Atlas ist echt, erhält Aufgaben und Push, fliesst aber nicht in die Erfolgskriterien, die Pflegezeit und die Termintreue ein.
 
-Die Annahmen (A) standen im Vorschlag, den Tim mit «Ja, anlegen» beantwortet hat. Zu Punkt 13 hat er sich nicht eigens geäussert.
+Die Annahmen (A) standen im Vorschlag, den Tim mit «Ja, anlegen» beantwortet hat. Punkt 13 hat er mit der Fassung am 6.12.2026 bestätigt.
 
 ## Folgen
 
-- Konzept: Fassung 1.15 mit E45 (Pflege-Intervalle) und E46 (Atlas), dazu E43 und E44 aus den Entscheiden 0041 und 0042 (#325). Die Fassung bestätigt Tim.
+- Konzept: Fassung 1.15 mit E45 (Pflege-Intervalle) und E46 (Atlas), dazu E43 und E44 aus den Entscheiden 0041 und 0042 (#325). Tim hat die Fassung am 6.12.2026 im Chat bestätigt («Bestätigt»), samt den Annahmen.
 - Paket #326 Pflege-Intervalle: Fachlogik mit additiver Migration (`anlage_intervall`), 1.0 PT, Ziel 20.12.2026.
 - Paket #327 Atlas: Fachlogik mit Migration (Topfgrösse 40 mm in zwei Prüfungen, Sichten der Auswertung), 2.5 PT, Ziel 31.12.2026, nach #326 (`db-lock`). Der Planer meldet vor dem Code, falls Aufgaben-Rechnung oder Passungs-Empfehlung so betroffen sind, dass das Paket als Kern mit Tims Planfreigabe laufen muss.
 - Beide Pakete laufen ausserhalb der Summen des Paketplans.
