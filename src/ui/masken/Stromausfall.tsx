@@ -67,7 +67,9 @@ export function Stromausfall() {
   return (
     <main className="hv-seite hv-messen" data-density="regal">
       <header className="hv-messen-kopf">
-        <h1 className="hv-messen-titel">Stromausfall</h1>
+        <h1 className="hv-messen-titel">
+          {wahl.zeigen && anlage ? `Stromausfall · ${anlage.kuerzel}` : 'Stromausfall'}
+        </h1>
         <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
           Zu Heute
         </a>

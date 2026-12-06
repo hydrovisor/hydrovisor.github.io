@@ -65,6 +65,10 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
     );
   const platzId = ort.platzId;
   const anlageId = ort.anlageId;
+  const jeLochAnlage =
+    zeilen<{ id: string; direktsaat_je_loch?: boolean | null }>(teile, 'anlage').find(
+      (a) => a.id === anlageId,
+    )?.direktsaat_je_loch === true;
   const alt = g;
   const modelle = zeilen<GefaessmodellZeile>(teile, 'gefaessmodell').filter((m) => m.storniert_am === null);
   const deckel = zeilen<DeckeltypZeile>(teile, 'deckeltyp').filter((d) => d.storniert_am === null);
@@ -264,7 +268,8 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
         <DeckelWahl
           deckel={deckel}
           box={modelle.find((m) => m.id === wert('modell', alt.gefaessmodell_id))}
-          kennung={ort.kennung}
+          // Plan 327 A12: in einer Anlage mit Direktsaat je Loch gilt «vorgesehen» der Regal-Deckel nicht
+          kennung={jeLochAnlage ? undefined : ort.kennung}
           wert={wert('deckel', alt.deckeltyp_id ?? '')}
           setzen={(id) => setzen('deckel', id)}
           kopf={{

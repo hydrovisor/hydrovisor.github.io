@@ -816,7 +816,10 @@ function satzVorschlag(
   if (!sorte) return undefined;
   const wahl = sorteWahl(teile, sorte);
   const art = artZeile(teile, sorte.art_id);
-  const direktsaat = zielIstDirektsaat(teile, e) && s.zieltopfIds.length > 0;
+  // je Loch (Plan 327, Prüfer Runde 1 Befund 3): auch vor der Lochwahl Direktsaat, ohne Box, Station und Umsetzen
+  const direktsaat =
+    zielIstDirektsaat(teile, e) &&
+    (s.zieltopfIds.length > 0 || (!!e.zielPlatzId && jeLoch(teile, e.zielPlatzId)));
   const gefunden = direktsaat ? undefined : boxFuer(teile, e.anlageId, wahl.keimart, s.boxPlatzId);
   const box = gefunden?.platzId ? gefunden : undefined;
   const saatgutId = packungVon(teile, s.sorteId);

@@ -12,7 +12,9 @@
 --   3. aufgabe_tagesliste.anlage_id: Anlage der Aufgabe, damit die Termintreue nur die Hauptanlage zählt (A8).
 --   4. Auswertung nur für die Hauptanlage (8.6 «nur Anlage R», A7): v_auswertung_platz, v_termintreue, v_pflegezeit,
 --      v_etikett_scans. Hauptanlage = Anlage mit Datenart echt (dieselbe Bedingung wie bisher in v_auswertung_platz),
---      aktive und nicht stornierte zuerst, darunter Kürzel R, sonst die älteste (erfasst_am, dann Kürzel, dann id).
+--      zuerst die nicht stornierte Anlage mit Kürzel R (auch inaktiv: bleibt nach dem Abbau des Regals die Anlage
+--      der Auswertung, Entscheid 0040; Prüfer Runde 1 Befund 4), sonst aktive und nicht stornierte zuerst, darunter
+--      die älteste (erfasst_am, dann Kürzel, dann id).
 --      (A) Gibt es keine aktive, nicht stornierte echte Anlage, gilt die beste übrige echte Anlage; damit bleibt mit
 --      genau einer echten Anlage (gleich welches Kürzel, gleich ob aktiv) jedes Ergebnis wie bisher. Die Auswahl steht
 --      als unkorrelierte Unterabfrage in jeder der vier Sichten (keine neue Sicht, keine neue Funktion, Plan 327
@@ -123,9 +125,9 @@ select p.id as platz_id
  where a.datenart = 'echt'
    and a.id = (select h.id from public.anlage h
                 where h.datenart = 'echt'
-                order by (h.aktiv and h.storniert_am is null) desc, (h.kuerzel = 'R') desc, h.erfasst_am, h.kuerzel, h.id
+                order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
                 limit 1);
-comment on view public.v_auswertung_platz is 'Hilfssicht der Auswertungssichten: Plätze der Hauptanlage (8.6 «nur Anlage R», Plan 327 A7), also der echten Anlage mit Kürzel R, sonst der ältesten echten (erfasst_am, dann Kürzel); aktive, nicht stornierte zuerst. Mit nur einer echten Anlage alle ihre Plätze wie bisher. Beantwortet selbst keine Frage des Messplans.';
+comment on view public.v_auswertung_platz is 'Hilfssicht der Auswertungssichten: Plätze der Hauptanlage (8.6 «nur Anlage R», Plan 327 A7), also der echten Anlage mit Kürzel R, sonst der ältesten echten (erfasst_am, dann Kürzel); R bleibt es auch inaktiv, sonst aktive, nicht stornierte zuerst. Mit nur einer echten Anlage alle ihre Plätze wie bisher. Beantwortet selbst keine Frage des Messplans.';
 
 -- v_termintreue: Ausgang 20261110120000_termintreue_einmal.sql (jüngste Fassung). Neu: Zeilen mit anlage_id zählen nur
 -- bei der Hauptanlage; Zeilen ohne anlage_id nach der bisherigen Regel (ohne Platz oder Platz in v_auswertung_platz).
@@ -138,7 +140,7 @@ with im_fenster as (
    where (t.anlage_id is null and (t.platz_id is null or ap.platz_id is not null))
       or t.anlage_id = (select h.id from public.anlage h
                          where h.datenart = 'echt'
-                         order by (h.aktiv and h.storniert_am is null) desc, (h.kuerzel = 'R') desc, h.erfasst_am, h.kuerzel, h.id
+                         order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
                          limit 1)
    order by t.aufgabe_schluessel, t.tag
 )
@@ -182,7 +184,7 @@ select date_trunc('week', public.kalendertag(x.zeit)) as woche, sum(x.sekunden) 
            and ((an.id is null and e.daten ->> 'datenart' = 'echt')
                 or an.id = (select h.id from public.anlage h
                              where h.datenart = 'echt'
-                             order by (h.aktiv and h.storniert_am is null) desc, (h.kuerzel = 'R') desc, h.erfasst_am, h.kuerzel, h.id
+                             order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
                              limit 1))
         union all
         select k.gilt_ab, k.dauer_s from public.kalibrierung k where k.storniert_am is null and k.datenart = 'echt'
@@ -203,7 +205,7 @@ select date_trunc('week', public.kalendertag(ea.aufgerufen_am)) as woche, ea.erg
   join public.anlage a on a.kuerzel = split_part(ea.code, '-', 1) and a.datenart = 'echt' and a.storniert_am is null
    and a.id = (select h.id from public.anlage h
                 where h.datenart = 'echt'
-                order by (h.aktiv and h.storniert_am is null) desc, (h.kuerzel = 'R') desc, h.erfasst_am, h.kuerzel, h.id
+                order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
                 limit 1)
   join public.auswertung_fenster f on f.name = 'testbetrieb' and ea.aufgerufen_am >= f.von and ea.aufgerufen_am < f.bis
  group by 1, 2;

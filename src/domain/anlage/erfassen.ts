@@ -268,6 +268,25 @@ function kennungVon(teile: Teile, e: ErfassenEingabe): string | undefined {
   return bereich ? `${bereich.nummer}.${e.position}` : undefined;
 }
 
+export const TOPFGROESSE_GRUND = 'Topfgrösse 5 oder 8 cm, im Atlas 4 cm.';
+
+/**
+ * R9.3 (Plan 327 A6): 50 und 80 überall; 40 nur in einer Anlage mit Direktsaat je Loch (Atlas) und nur ohne feste
+ * Dosis, weil Stationen nur 50 und 80 kennen. Gilt beim Erfassen und beim Ändern des Deckels.
+ */
+export function topfgroesseErlaubt(
+  teile: Teile,
+  anlageId: string,
+  topfdurchmesserMm: unknown,
+  festeDosis: boolean,
+): boolean {
+  const mm = Number(topfdurchmesserMm);
+  if (mm === 50 || mm === 80) return true;
+  const jeLochAnlage =
+    zeilen<AnlageZeile>(teile, 'anlage').find((a) => a.id === anlageId)?.direktsaat_je_loch === true;
+  return mm === 40 && jeLochAnlage && !festeDosis;
+}
+
 export function erfassenPruefen(teile: Teile, e: ErfassenEingabe): Verstoss[] {
   const f: Verstoss[] = [];
   const kennung = kennungVon(teile, e);
@@ -296,12 +315,8 @@ export function erfassenPruefen(teile: Teile, e: ErfassenEingabe): Verstoss[] {
       grund: 'Betriebsvolumen muss kleiner sein als der Innenraum der Box.',
     });
   const deckel = deckeltyp(teile, e.deckeltypId);
-  // R9.3 (Plan 327 A6): 50 und 80 überall, 40 nur in einer Anlage mit Direktsaat je Loch (Atlas)
-  const jeLochAnlage =
-    zeilen<AnlageZeile>(teile, 'anlage').find((a) => a.id === e.anlageId)?.direktsaat_je_loch === true;
-  const mm = Number(deckel?.topfdurchmesser_mm);
-  if (!deckel || !(mm === 50 || mm === 80 || (mm === 40 && jeLochAnlage)))
-    f.push({ feld: 'topfgroesse', grund: 'Topfgrösse 5 oder 8 cm, im Atlas 4 cm.' });
+  if (!deckel || !topfgroesseErlaubt(teile, e.anlageId, deckel.topfdurchmesser_mm, e.festeDosis))
+    f.push({ feld: 'topfgroesse', grund: TOPFGROESSE_GRUND });
   if (e.festeDosis && e.betriebsart !== 'konstantpegel')
     f.push({ feld: 'feste_dosis', grund: 'Feste Dosis nur bei Konstantpegel.' });
   f.push(...intervallePruefen(e.betriebsart, e.intervalle));

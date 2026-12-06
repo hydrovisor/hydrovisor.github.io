@@ -1937,9 +1937,9 @@ select p.id as platz_id
  where a.datenart = 'echt'
    and a.id = (select h.id from public.anlage h
                 where h.datenart = 'echt'
-                order by (h.aktiv and h.storniert_am is null) desc, (h.kuerzel = 'R') desc, h.erfasst_am, h.kuerzel, h.id
+                order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
                 limit 1);
-comment on view public.v_auswertung_platz is 'Hilfssicht der Auswertungssichten: Plätze der Hauptanlage (8.6 «nur Anlage R», Plan 327 A7), also der echten Anlage mit Kürzel R, sonst der ältesten echten (erfasst_am, dann Kürzel); aktive, nicht stornierte zuerst. Mit nur einer echten Anlage alle ihre Plätze wie bisher. Beantwortet selbst keine Frage des Messplans.';
+comment on view public.v_auswertung_platz is 'Hilfssicht der Auswertungssichten: Plätze der Hauptanlage (8.6 «nur Anlage R», Plan 327 A7), also der echten Anlage mit Kürzel R, sonst der ältesten echten (erfasst_am, dann Kürzel); R bleibt es auch inaktiv, sonst aktive, nicht stornierte zuerst. Mit nur einer echten Anlage alle ihre Plätze wie bisher. Beantwortet selbst keine Frage des Messplans.';
 
 -- Termintreue je Schlüssel einmal am frühesten Tag im Fenster (Migration 20261110120000_termintreue_einmal.sql);
 -- Zeilen mit anlage_id nur der Hauptanlage, Zeilen ohne anlage_id ohne Platz oder mit Platz der Hauptanlage (Plan 327 A8).
@@ -1952,7 +1952,7 @@ with im_fenster as (
    where (t.anlage_id is null and (t.platz_id is null or ap.platz_id is not null))
       or t.anlage_id = (select h.id from public.anlage h
                          where h.datenart = 'echt'
-                         order by (h.aktiv and h.storniert_am is null) desc, (h.kuerzel = 'R') desc, h.erfasst_am, h.kuerzel, h.id
+                         order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
                          limit 1)
    order by t.aufgabe_schluessel, t.tag
 )
@@ -2059,7 +2059,7 @@ select date_trunc('week', public.kalendertag(ea.aufgerufen_am)) as woche, ea.erg
   join public.anlage a on a.kuerzel = split_part(ea.code, '-', 1) and a.datenart = 'echt' and a.storniert_am is null
    and a.id = (select h.id from public.anlage h
                 where h.datenart = 'echt'
-                order by (h.aktiv and h.storniert_am is null) desc, (h.kuerzel = 'R') desc, h.erfasst_am, h.kuerzel, h.id
+                order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
                 limit 1)
   join public.auswertung_fenster f on f.name = 'testbetrieb' and ea.aufgerufen_am >= f.von and ea.aufgerufen_am < f.bis
  group by 1, 2;
@@ -2096,7 +2096,7 @@ select date_trunc('week', public.kalendertag(x.zeit)) as woche, sum(x.sekunden) 
            and ((an.id is null and e.daten ->> 'datenart' = 'echt')
                 or an.id = (select h.id from public.anlage h
                              where h.datenart = 'echt'
-                             order by (h.aktiv and h.storniert_am is null) desc, (h.kuerzel = 'R') desc, h.erfasst_am, h.kuerzel, h.id
+                             order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
                              limit 1))
         union all
         select k.gilt_ab, k.dauer_s from public.kalibrierung k where k.storniert_am is null and k.datenart = 'echt'

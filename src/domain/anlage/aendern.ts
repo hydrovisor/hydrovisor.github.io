@@ -8,6 +8,8 @@ import {
   intervallePruefen,
   toepfe,
   toepfeAngleichen,
+  topfgroesseErlaubt,
+  TOPFGROESSE_GRUND,
   volumenPasst,
   type Intervalle,
 } from './erfassen.ts';
@@ -163,6 +165,11 @@ export function aenderungPruefen(teile: Teile, platzId: string, a: Aenderung): V
   const f: Verstoss[] = [];
   if (a.deckeltypId !== undefined && a.deckeltypId !== alt.deckeltyp_id)
     f.push(...deckeltauschPruefen(teile, platzId, a.deckeltypId));
+  // R9.3 wie beim Erfassen (Plan 327, Prüfer Runde 1 Befund 1): kein 40-mm-Deckel ausserhalb des Atlas
+  const deckel = b.deckeltyp_id ? deckeltyp(teile, b.deckeltyp_id) : undefined;
+  const anlageId = zeilen<PlatzZeile>(teile, 'platz').find((p) => p.id === platzId)?.anlage_id ?? '';
+  if (deckel && !topfgroesseErlaubt(teile, anlageId, deckel.topfdurchmesser_mm, b.feste_dosis === true))
+    f.push({ feld: 'topfgroesse', grund: TOPFGROESSE_GRUND });
   const modell = gefaessmodell(teile, b.gefaessmodell_id);
   if (!modell || !volumenPasst(b.betriebsvolumen_l, modell))
     f.push({
