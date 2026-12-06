@@ -31,8 +31,8 @@ nachgebildet(
     await erwarte(block).toBeVisible({ timeout: 15_000 });
     await erwarte(block).toContainText('Lösung wechseln 1.1: Kalibrierung prüfen');
     // die Kachel beginnt mit dem Verb und nennt das Gefäss; «Beginnen» allein gibt es nicht mehr
-    for (const kennung of ['1.1', '2.1']) {
-      const kachel = block.getByRole('link', { name: new RegExp(`^Wechseln ${kennung.replace('.', '\.')}`) });
+    for (const name of [/^Wechseln 1\.1/, /^Wechseln 2\.1/]) {
+      const kachel = block.getByRole('link', { name });
       await erwarte(kachel).toHaveCount(1);
       await erwarte(kachel).toContainText('noch nicht begonnen');
     }
@@ -56,7 +56,10 @@ nachgebildet(
   },
 );
 
-test('UB-AK2 Ansatz eines Gefässes ohne Pflanzen sagt «ohne Pflanzen», nicht «niemand»', async ({ page, konto }) => {
+test('UB-AK2 Ansatz eines Gefässes ohne Pflanzen sagt «ohne Pflanzen», nicht «niemand»', async ({
+  page,
+  konto,
+}) => {
   await konto.anmelden(page);
   await page.goto('/#/ansatz/Z-2.1');
   const maske = page.locator('main[data-density="regal"]');
@@ -68,7 +71,10 @@ test('UB-AK2 Ansatz eines Gefässes ohne Pflanzen sagt «ohne Pflanzen», nicht 
   expect(text).not.toContain('Gerechnet für');
 });
 
-test('UB-AK3 Gefäss X-2.3 zeigt den Zielbereich aus den Pflanzen genau einmal im Kopf', async ({ page, konto }) => {
+test('UB-AK3 Gefäss X-2.3 zeigt den Zielbereich aus den Pflanzen genau einmal im Kopf', async ({
+  page,
+  konto,
+}) => {
   await konto.anmelden(page);
   await page.goto('/#/gefaess/X-2.3');
   const zustand = page.locator('section[aria-label="Zustand"]');

@@ -69,10 +69,10 @@ export function Gefaess({ code }: { code: string }) {
             <dt>Zielbereich</dt>
             <dd className="hv-num">
               {/* einmal: aus den Pflanzen (R2.2), sonst der Schnappschuss des letzten Ansatzes (R2.5; Plan 337 A4) */}
-              {(a.zielbereichPflanzen ??
+              {a.zielbereichPflanzen ??
                 (a.zielbereich
                   ? `pH ${a.zielbereich.ph} · EC ${a.zielbereich.ec} · ${a.zielbereich.temp} °C`
-                  : 'noch kein Zielbereich'))}
+                  : 'noch kein Zielbereich')}
             </dd>
             <dt>Letzte Messung</dt>
             <dd>

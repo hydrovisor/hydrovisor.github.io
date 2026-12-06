@@ -142,9 +142,7 @@ test('WB-AK4 Heute zeigt Wechselblock mit allen Gliedern', async ({ page }) => {
 
   // Reihenfolge nach Code: 1.1, 2.1, 2.3
   const text = (await b.innerText()).replace(/\s+/g, ' ');
-  const pos = ['Wechseln 1.1', 'Wechseln 2.1', '2.3 Wechsel läuft'].map((x) =>
-    text.indexOf(x),
-  );
+  const pos = ['Wechseln 1.1', 'Wechseln 2.1', '2.3 Wechsel läuft'].map((x) => text.indexOf(x));
   expect(pos.every((p) => p >= 0)).toBe(true);
   expect([...pos].sort((x, y) => x - y)).toEqual(pos);
 

@@ -29,7 +29,8 @@ interface Eintrag {
   schluessel: string;
   text: string;
   ziel: string;
-  knopf: 'Fortsetzen' | 'Messen' | 'Beginnen';
+  /** «Fortsetzen», «Messen» oder im Wechselblock «Wechseln 1.1» (Plan 337 A2) */
+  knopf: string;
   lokalId?: string;
   alt: boolean;
   /** Platz eines Wechsels, für die Zuordnung zum Block */
@@ -182,7 +183,7 @@ export function Ablaeufe({ jetzt, faellig = [] }: { jetzt: Date; faellig?: reado
           schluessel: `block:${g.platzId}`,
           text: blockText(g, ZEITZONE),
           ziel: hashZu({ name: 'ansatz', code: g.code }),
-          knopf: 'Beginnen',
+          knopf: `Wechseln ${g.kennung}`,
           alt: false,
           platzId: g.platzId,
         },
