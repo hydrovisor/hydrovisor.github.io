@@ -126,15 +126,21 @@ export function Erntekarten({ jetzt }: { jetzt: Date }) {
           {aufgaben.map((a) => {
             const sorte = a.text.split(' · ').slice(1).join(' · ');
             return a.typ === 'ernte_moeglich' ? (
-              <li key={a.schluessel} className="hv-aufgabe hv-aufgabe-umbruch">
-                <a
-                  className="hv-btn hv-btn-secondary hv-btn-block hv-ernte-link"
-                  href={hashZu({ name: 'pflanze', pflanzung: a.pflanzungId })}
-                >
-                  {a.text}
+              // Plan 334 (Stufe 2b): eine Zeile, links der Link zur Pflanze, darunter der Ort, rechts «Alle n abernten»
+              <li key={a.schluessel} className="hv-aufgabe hv-aufgabe-dicht hv-ernte-dicht">
+                {/* sichtbar die Sorte, darunter der Ort; «Ernte» nennen Karte und Taste, der Name des Links bleibt ganz */}
+                <a className="hv-ernte-link" href={hashZu({ name: 'pflanze', pflanzung: a.pflanzungId })}>
+                  {sorte ? (
+                    <>
+                      <span className="hv-visually-hidden">Ernte möglich · </span>
+                      {sorte}
+                    </>
+                  ) : (
+                    a.text
+                  )}
                 </a>
-                <span className="hv-ernte-zeile">
-                  <span className="hv-aufgabe-text">{a.ort}</span>
+                <small className="hv-aufgabe-unter hv-ernte-ort">{a.ort}</small>
+                <span className="hv-aufgabe-knoepfe">
                   <AberntenTaste
                     n={ernteUmfang(sicht, a.pflanzungId).length}
                     mehrfach={ernteStand(sicht, a.pflanzungId, jetzt, ZEITZONE)?.teilernteErlaubt === true}

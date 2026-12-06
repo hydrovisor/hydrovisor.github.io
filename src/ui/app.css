@@ -19,6 +19,17 @@ body {
   gap: var(--space-6);
 }
 
+/* Heute dicht (Plan 334, Stufe 2a): kleinerer Abstand zwischen den Abschnitten */
+.hv-heute {
+  gap: var(--space-4);
+}
+
+.hv-heute-orte-titel {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
 /* Leiste unten (Tabbar, Entscheid 0025): Der Rahmen mit Leiste gibt der Seite unten Platz, feste Füsse stehen über der
    Leiste; der Sicherheitsabstand unten liegt in der Leiste, 1px ist ihre Linie oben */
 .hv-rahmen-leiste {
@@ -484,7 +495,7 @@ html:has(.hv-rahmen-leiste .hv-heute-fuss):not(:has(.hv-block)) {
 }
 
 .hv-messen-kopf.hv-heute-geraet .hv-messen-titel {
-  flex: 1 1 12rem;
+  flex: 1 1 9rem;
   min-width: 0;
 }
 

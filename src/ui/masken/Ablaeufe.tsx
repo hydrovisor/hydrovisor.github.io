@@ -2,7 +2,7 @@
 // Nachmessung eine Zeile mit «Fortsetzen» bzw. «Messen». Quelle: Speicher «ablaeufe» und das Bündel (Gerätewechsel).
 // Wechselblock (R5.6, Plan 139): bilden 2 oder 3 laufende oder fällige Ansätze einer Anlage einen Block, stehen ihre
 // Zeilen im Abschnitt «Wechselblock» mit «Nächster Schritt» oben; laufende behalten ihre Zeile «Wechsel läuft» (A9).
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { ablaufLoeschen, offeneAblaeufe, type AblaufEintrag } from '../../ablauf/speicher.ts';
 import {
   blockText,
@@ -48,7 +48,26 @@ function wasAktiv(s: AblaufStand, nr: number | undefined): string {
   return z?.zugabe ? `Zeile ${String(nr)} ${z.zugabe}` : `Zeile ${String(nr)}`;
 }
 
-export function Ablaeufe({ jetzt, faellig = [] }: { jetzt: Date; faellig?: readonly Aufgabe[] }) {
+/** meldet Heute, ob ein Wechselblock offen ist: dann steht «Rundgang starten» direkt darunter (Plan 334, UH-AK4) */
+function BlockMelder({ melden }: { melden: (offen: boolean) => void }) {
+  // vor dem Zeichnen: kein Zwischenbild mit dem Fuss am Seitenende (Prüfer Runde 1 H1)
+  useLayoutEffect(() => {
+    melden(true);
+    return () => melden(false);
+  }, [melden]);
+  return null;
+}
+
+export function Ablaeufe({
+  jetzt,
+  faellig = [],
+  onBlock,
+}: {
+  jetzt: Date;
+  faellig?: readonly Aufgabe[];
+  /** stabil (setState): wird mit true gerufen, solange ein Wechselblock steht */
+  onBlock?: (offen: boolean) => void;
+}) {
   const { buendel } = useBuendel();
   const [lokal, setLokal] = useState<AblaufEintrag[]>([]);
   const [stand, setStand] = useState(0);
@@ -191,6 +210,7 @@ export function Ablaeufe({ jetzt, faellig = [] }: { jetzt: Date; faellig?: reado
   if (uebrige.length === 0 && bloecke.length === 0) return null;
   return (
     <>
+      {bloecke.length > 0 && onBlock ? <BlockMelder melden={onBlock} /> : null}
       {bloecke.map((b) => {
         const kopf = naechsterText(b.naechster, ZEITZONE);
         return (
