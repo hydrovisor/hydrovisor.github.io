@@ -14,7 +14,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local timezone to 'UTC';
-select plan(16);
+select plan(18);
 
 -- ---------------------------------------------------------------------
 -- Hilfsfunktionen
@@ -418,6 +418,32 @@ select is(pg_temp.vergleich($b$
   $q$select string_agg(woche::date || ' ' || ergebnis || ' ' || anzahl, ', ' order by woche, ergebnis) from public.v_etikett_scans$q$),
   '2027-01-04 gefunden 1 | 2027-01-04 gefunden 1',
   'AT-AK6 v_etikett_scans zählt nur Codes der Hauptanlage');
+
+-- Hauptanlage nach Kürzel R, auch inaktiv (Entscheid 0040, Prüfer Runde 2 Befund 4): AT ist älter und aktiv, ohne die
+-- Regel «Kürzel R zuerst» wäre AT die Hauptanlage. Vorher R aktiv, nachher R inaktiv; beide Male die Plätze von R.
+select is(pg_temp.vergleich($b$
+  update public.anlage set erfasst_am = '2026-11-01 10:00 Europe/Zurich' where id = 'f3270000-0000-4000-8000-000000000302';
+  update public.anlage set erfasst_am = '2026-12-01 10:00 Europe/Zurich' where id = 'f3270000-0000-4000-8000-000000000301';
+  $b$, $d$
+  update public.anlage set aktiv = false where id = 'f3270000-0000-4000-8000-000000000301';
+  $d$,
+  $q$select string_agg(right(platz_id::text, 3), ',' order by platz_id::text) from public.v_auswertung_platz$q$),
+  '311,312 | 311,312',
+  'AT-AK6 R inaktiv, AT aktiv: v_auswertung_platz bleibt bei den Plätzen von R');
+
+-- Ohne R (R als Demo-Anlage, also keine echte Anlage mit Kürzel R): zwei echte Anlagen AT und ZZ; ZZ ist älter, aber
+-- im Kürzel später, damit erfasst_am entscheidet und nicht das Kürzel. Erwartet die Plätze von ZZ (…331).
+select is(pg_temp.isoliert($f$
+  update public.anlage set datenart = 'demo' where id = 'f3270000-0000-4000-8000-000000000301';
+  update public.anlage set erfasst_am = '2026-11-15 10:00 Europe/Zurich' where id = 'f3270000-0000-4000-8000-000000000302';
+  insert into public.anlage (id, name, kuerzel, datenart, erfasst_am, app_version)
+    values ('f3270000-0000-4000-8000-000000000303', 'Testanlage alt', 'ZZ', 'echt', '2026-11-01 10:00 Europe/Zurich', 'pgtap');
+  insert into public.platz (id, anlage_id, kennung, rolle, app_version)
+    values ('f3270000-0000-4000-8000-000000000331', 'f3270000-0000-4000-8000-000000000303', '1.1', 'gefaess', 'pgtap');
+  $f$,
+  $q$select string_agg(right(platz_id::text, 3), ',' order by platz_id::text) from public.v_auswertung_platz$q$),
+  '331',
+  'AT-AK6 ohne R: die älteste echte Anlage ist Hauptanlage');
 
 select ok(
   (select bool_and(coalesce('security_invoker=true' = any (c.reloptions), false))
