@@ -13,7 +13,8 @@ export const orteZeile = (page: Page) =>
  */
 export async function alleOrteZeigen(page: Page): Promise<void> {
   const zeile = page.getByRole('button', { name: /^Alle Orte · \d+ anzeigen$/ });
-  const kachel = page.locator('main .hv-orte .hv-tile').first();
+  // seit #345 Felder des Regalbilds statt Kacheln des Rasters
+  const kachel = page.locator('main .hv-orte .hv-tile, main a.hv-regalbild-feld').first();
   await expect(zeile.or(kachel).first()).toBeVisible({ timeout: 15_000 });
   if ((await zeile.count()) > 0) await zeile.click();
   await expect(kachel).toBeVisible();
