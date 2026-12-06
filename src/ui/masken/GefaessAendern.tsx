@@ -278,7 +278,12 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
               if (el && teil === 'deckel') el.scrollIntoView();
             },
           }}
-          nachher={fehlerZu('deckel') ? <Notice tone="danger" title={fehlerZu('deckel') ?? ''} /> : null}
+          nachher={
+            // topfgroesse: 40-mm-Deckel ausserhalb des Atlas (R9.3, Plan 327)
+            (fehlerZu('deckel') ?? fehlerZu('topfgroesse')) ? (
+              <Notice tone="danger" title={fehlerZu('deckel') ?? fehlerZu('topfgroesse') ?? ''} />
+            ) : null
+          }
         />
       </form>
       {schreibfehler ? (

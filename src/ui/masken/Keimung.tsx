@@ -236,7 +236,7 @@ export function Keimung({ satz }: { satz: string }) {
       ZEITZONE,
     );
     if (vorgang.length === 0) {
-      setFehler(['Wiederherstellen nicht mehr möglich']);
+      setFehler([hinweis ?? 'Wiederherstellen nicht mehr möglich']);
       return;
     }
     setSendet(true);
