@@ -1,9 +1,11 @@
-// Maske «Gefäss» (UC1, 05_masken.md 3.3; Plan 20): Kontext Regal. Ohne Scrollen sichtbar: Kopf, Zustand und
-// Hauptknopf; darunter der Verlauf als Zahlenreihe mit Ereignismarkern (ohne Diagramm).
+// Maske «Gefäss» (UC1, 05_masken.md 3.3; Plan 20, Plan 343): Kontext Regal. Ohne Scrollen sichtbar (360 × 780): Kopf,
+// Messanzeigen, Frist der Lösung, Lochbild mit Legende und Hauptknopf; darunter der Verlauf als Zahlenreihe mit
+// Ereignismarkern (ohne Diagramm).
 import { useMemo, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { leerenVorgang } from '../../domain/anlage/aendern.ts';
 import { gefaessAnsicht, type Gefaessansicht } from '../../domain/anlage/gefaess.ts';
+import { gefaessKopf, type Gefaesskopf } from '../../domain/anlage/gefaesskopf.ts';
 import { ereignisseAm, ms, type Teile } from '../../domain/anlage/teile.ts';
 import type { Vorgang } from '../../domain/datenpfad/erfassung.ts';
 import { ortAufloesen } from '../../domain/ort.ts';
@@ -19,6 +21,8 @@ import { deckelReihen, lochArt, lochName, lochText } from '../../domain/pflanzun
 import { wuerfelRaster } from '../../domain/anzucht/wuerfel.ts';
 import { Button } from '../bausteine/Button.tsx';
 import { Deckel } from '../bausteine/Deckel.tsx';
+import { Fristbalken } from '../bausteine/Fristbalken.tsx';
+import { MesswertKachel } from '../bausteine/Tile.tsx';
 import { Wuerfelraster } from '../bausteine/Wuerfelraster.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
 import { StatusBadge } from '../bausteine/StatusBadge.tsx';
@@ -26,12 +30,14 @@ import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { hashZu } from '../router.ts';
 
-function Kopf({ titel, unter }: { titel: string; unter?: string }) {
+function Kopf({ titel, unter, status }: { titel: string; unter?: string; status?: string | undefined }) {
   return (
     <header className="hv-gefaess-kopf">
       <div>
         <h1 className="hv-gefaess-kennung">{titel}</h1>
         {unter ? <p className="hv-gefaess-unter">{unter}</p> : null}
+        {/* Prüfstatus als Wort unter den Merkmalen (Plan 343 A7) */}
+        {status ? <p className="hv-gefaess-unter">{status}</p> : null}
       </div>
       <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
         Zu Heute
@@ -51,18 +57,60 @@ export function Gefaess({ code }: { code: string }) {
         <p>{liest ? 'Daten werden geladen' : `Ort ${code} nicht bekannt`}</p>
       </main>
     );
+  const kopf = gefaessKopf(buendel?.teile, a, zeitpunkt, ZEITZONE);
   // Füllstand nur, wo er gemessen wird (Kratky, R4.10)
   const mitFuellstand = a.verlauf.some((v) => v.fuellstand !== '–');
   return (
     <main className="hv-seite hv-gefaess" data-density="regal">
-      <Kopf titel={a.kennung} unter={`Anlage ${a.kuerzel} · ${a.merkmale}`} />
+      <Kopf titel={a.kennung} unter={`Anlage ${a.kuerzel} · ${a.merkmale}`} status={a.pruefstatus} />
       {a.entfernt ? <Notice tone="warn" title={a.entfernt} kompakt /> : null}
       <section className="hv-gefaess-zustand" aria-label="Zustand">
-        {a.pruefstatus || a.loesung ? (
-          <p className="hv-gefaess-zeile">
-            {a.pruefstatus ? <StatusBadge tone="neutral">{a.pruefstatus}</StatusBadge> : null}
-            {a.loesung ? <span>{a.loesung}</span> : null}
-          </p>
+        {a.rolle === 'gefaess' ? (
+          <>
+            {/* letzte Messung als drei Messanzeigen wie in der Messmaske (Plan 343, VG-AK1) */}
+            <div className="hv-gefaess-anzeigen">
+              {kopf.anzeigen.map((m) => (
+                <MesswertKachel
+                  key={m.groesse}
+                  bezeichnung={m.bezeichnung}
+                  {...(m.wert !== undefined ? { wert: m.wert } : {})}
+                  {...(m.ton ? { ton: m.ton } : { kompakt: true })}
+                  {...(m.spur ? { spur: m.spur } : {})}
+                  status={m.status}
+                  name={m.name}
+                />
+              ))}
+            </div>
+            {kopf.messung ? (
+              <p className="hv-gefaess-zeile hv-gefaess-messzeit">
+                <span>{kopf.messung.wann}</span>
+                {kopf.messung.unsicher ? (
+                  <StatusBadge
+                    tone="uncertain"
+                    {...(kopf.messung.grund ? { grund: kopf.messung.grund } : {})}
+                  />
+                ) : null}
+              </p>
+            ) : null}
+          </>
+        ) : null}
+        {kopf.frist ? (
+          <Fristbalken
+            titel={kopf.frist.titel}
+            tag={kopf.frist.tag}
+            von={kopf.frist.von}
+            warnAb={kopf.frist.warnAb}
+            marke={kopf.frist.marke}
+          />
+        ) : a.loesung ? (
+          <p className="hv-gefaess-zeile">{a.loesung}</p>
+        ) : null}
+        {a.deckel.length > 0 && buendel ? (
+          <DeckelAnsicht a={a} kopf={kopf} teile={buendel.teile} />
+        ) : a.pflanzen.length > 0 && buendel ? (
+          <Legende a={a} kopf={kopf} teile={buendel.teile} marken={false} />
+        ) : a.rolle === 'gefaess' || a.rolle === 'anzuchtort' ? (
+          <p className="hv-gefaess-zeile">Keine Pflanzen</p>
         ) : null}
         {a.rolle === 'gefaess' ? (
           <dl className="hv-angaben hv-gefaess-angaben">
@@ -71,24 +119,6 @@ export function Gefaess({ code }: { code: string }) {
               {/* genau einmal, nach dem Band der Bewertung (Plan 337 A4) */}
               {a.zielbereichKopf ?? 'noch kein Zielbereich'}
             </dd>
-            <dt>Letzte Messung</dt>
-            <dd>
-              {a.letzteMessung ? (
-                <>
-                  <span className="hv-num">{a.letzteMessung.werte}</span>
-                  <span className="hv-gefaess-badges">
-                    {a.letzteMessung.ton ? <StatusBadge tone={a.letzteMessung.ton} /> : null}
-                    {a.letzteMessung.unsicher ? <StatusBadge tone="uncertain" /> : null}
-                  </span>
-                  <span className="hv-gefaess-trend">
-                    {a.letzteMessung.wann}
-                    {a.letzteMessung.trend ? ` · ${a.letzteMessung.trend}` : ''}
-                  </span>
-                </>
-              ) : (
-                'noch keine Messung'
-              )}
-            </dd>
             <dt>Dosis</dt>
             <dd className="hv-num">
               {a.dosis.length > 0
@@ -96,67 +126,6 @@ export function Gefaess({ code }: { code: string }) {
                 : 'noch keine Dosis'}
             </dd>
           </dl>
-        ) : null}
-        {a.pflanzen.length > 0 ? (
-          <ul className="hv-gefaess-pflanzen" aria-label="Pflanzen">
-            {a.pflanzen.map((p) => (
-              <li key={p.satzId} className={p.keimung ? 'hv-gefaess-pflanze' : undefined}>
-                {buendel &&
-                pflanzungVonSatz(buendel.teile, p.satzId) &&
-                !phaseOffen(buendel.teile, p.satzId) ? (
-                  // am Profilende führt die Satzzeile selbst zur Pflanzenansicht (Ernte, Kulturfrage; Plan 38 A10),
-                  // ohne zusätzlichen Knopf, damit der Kopf ohne Scrollen bleibt (UC1-AK2)
-                  <a
-                    className="hv-gefaess-satzlink"
-                    href={hashZu({
-                      name: 'pflanze',
-                      pflanzung: pflanzungVonSatz(buendel.teile, p.satzId) ?? '',
-                    })}
-                  >
-                    {p.anzahl} × {p.sorte} · {p.phase} · seit {p.seitTagen}{' '}
-                    {p.seitTagen === 1 ? 'Tag' : 'Tagen'}
-                  </a>
-                ) : (
-                  <span>
-                    {p.anzahl} × {p.sorte} · {p.phase} · seit {p.seitTagen}{' '}
-                    {p.seitTagen === 1 ? 'Tag' : 'Tagen'}
-                  </span>
-                )}
-                {p.keimung ? (
-                  <a
-                    className="hv-btn hv-btn-secondary hv-btn-compact"
-                    href={hashZu({ name: 'keimung', satz: p.satzId })}
-                  >
-                    Keimung prüfen
-                  </a>
-                ) : null}
-                {/* nur solange ein Phasenwechsel möglich ist (A, Plan 35): am Profilende kein Knopf, Kopf bleibt ohne Scrollen */}
-                {buendel &&
-                pflanzungVonSatz(buendel.teile, p.satzId) &&
-                phaseOffen(buendel.teile, p.satzId) ? (
-                  <a
-                    className="hv-btn hv-btn-secondary hv-btn-compact"
-                    href={hashZu({
-                      name: 'pflanze',
-                      pflanzung: pflanzungVonSatz(buendel.teile, p.satzId) ?? '',
-                    })}
-                  >
-                    Phase
-                  </a>
-                ) : null}
-                {p.umsetzen ? (
-                  <a
-                    className="hv-btn hv-btn-secondary hv-btn-compact"
-                    href={hashZu({ name: 'umsetzen', satz: p.satzId })}
-                  >
-                    Umsetzen
-                  </a>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : a.rolle === 'gefaess' || a.rolle === 'anzuchtort' ? (
-          <p className="hv-gefaess-zeile">Keine Pflanzen</p>
         ) : null}
       </section>
       {a.hauptknopf && !a.entfernt ? (
@@ -169,9 +138,8 @@ export function Gefaess({ code }: { code: string }) {
       ) : null}
       {a.nebenknoepfe.length > 0 && buendel ? <Nebenknoepfe a={a} teile={buendel.teile} /> : null}
       {a.rolle === 'anzuchtort' && buendel ? <BoxAnsicht a={a} teile={buendel.teile} /> : null}
-      {/* Offene Aufgaben und Deckelgrafik dürfen scrollen; Kopf, Zustand und Hauptknopf bleiben oben (UC1-AK2) */}
+      {/* Offene Aufgaben dürfen scrollen; Kopf, Zustand mit Lochbild und Hauptknopf bleiben oben (UC1-AK2, VG-AK4) */}
       {buendel ? <OffeneAufgaben code={a.code} teile={buendel.teile} jetzt={zeitpunkt} /> : null}
-      {a.deckel.length > 0 && buendel ? <DeckelAnsicht a={a} teile={buendel.teile} /> : null}
       {buendel ? <KuerzlichBeendet code={a.code} teile={buendel.teile} jetzt={zeitpunkt} /> : null}
       {a.verlauf.length > 0 ? (
         <section aria-labelledby="verlauf-titel" className="hv-gefaess-verlauf">
@@ -390,27 +358,127 @@ function BoxAnsicht({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
   );
 }
 
-/** Deckel des Gefässes mit Töpfen (Plan 33): Tipp auf einen Topf zeigt «Topf 2.3.1 · Eichblatt» und «Verschieben» */
-function DeckelAnsicht({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
+/**
+ * Legende zum Lochbild je Satz (Plan 343 A6): Marke mit Kürzel, Phasenfarbe und Muster, Sorte, Phase und Tag; dazu die
+ * Tasten «Keimung prüfen», «Phase» und «Umsetzen». Ohne Deckel (Anzuchtbox, Plan 343 A9) ohne Marke, mit Anzahl.
+ */
+function Legende({
+  a,
+  kopf,
+  teile,
+  marken,
+}: {
+  a: Gefaessansicht;
+  kopf: Gefaesskopf;
+  teile: Teile;
+  marken: boolean;
+}) {
+  return (
+    <ul className="hv-legende" aria-label="Pflanzen">
+      {a.pflanzen.map((p, i) => {
+        const l = kopf.legende[i];
+        const pflanzung = pflanzungVonSatz(teile, p.satzId);
+        const offen = pflanzung ? phaseOffen(teile, p.satzId) : false;
+        const titel = marken ? p.sorte : `${String(p.anzahl)} × ${p.sorte}`;
+        return (
+          <li key={p.satzId} className="hv-legende-zeile">
+            {marken && l ? (
+              <span
+                className="hv-legende-marke hv-phasenfarbe"
+                data-phase={l.phase}
+                data-muster={l.muster}
+                aria-hidden="true"
+              >
+                {l.kuerzel}
+              </span>
+            ) : null}
+            <span className="hv-legende-text">
+              {pflanzung && !offen ? (
+                // am Profilende führt der Name zur Pflanzenansicht (Ernte, Kulturfrage; Plan 38 A10)
+                <a className="hv-gefaess-satzlink" href={hashZu({ name: 'pflanze', pflanzung })}>
+                  {titel}
+                </a>
+              ) : (
+                <span>{titel}</span>
+              )}
+              <small>{l?.text ?? p.phase}</small>
+            </span>
+            {p.keimung ? (
+              <a
+                className="hv-btn hv-btn-secondary hv-btn-compact"
+                href={hashZu({ name: 'keimung', satz: p.satzId })}
+              >
+                Keimung prüfen
+              </a>
+            ) : null}
+            {/* nur solange ein Phasenwechsel möglich ist (A, Plan 35) */}
+            {pflanzung && offen ? (
+              <a
+                className="hv-btn hv-btn-secondary hv-btn-compact"
+                href={hashZu({ name: 'pflanze', pflanzung })}
+              >
+                Phase
+              </a>
+            ) : null}
+            {p.umsetzen ? (
+              <a
+                className="hv-btn hv-btn-secondary hv-btn-compact"
+                href={hashZu({ name: 'umsetzen', satz: p.satzId })}
+              >
+                Umsetzen
+              </a>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * Lochbild des Gefässes mit Pflanzen und Legende (Plan 33, Plan 343): ein belegtes Loch zeigt das Kürzel der Sorte auf
+ * der Phasenfarbe und öffnet die Pflanze; ein Loch mit leerem Topf zeigt «Topf 2.1.5» und «Verschieben».
+ */
+function DeckelAnsicht({ a, kopf, teile }: { a: Gefaessansicht; kopf: Gefaesskopf; teile: Teile }) {
   const [gewaehlt, setGewaehlt] = useState<number>();
   const platzId = ortAufloesen(a.code, teile as Record<string, readonly unknown[]>)?.platzId;
   if (!platzId) return null;
   const loch = a.deckel.find((l) => l.lochNr === gewaehlt);
   const verschiebbar = loch?.kennung !== undefined && !loch.ziel;
+  const legende = new Map(kopf.legende.map((l) => [l.satzId, l]));
   return (
     <section className="hv-gefaess-deckel" aria-label="Deckel">
-      <Deckel
-        reihen={deckelReihen(teile, platzId)}
-        loecher={a.deckel.map((l) => ({
-          nr: l.lochNr,
-          zustand: l.zustand,
-          zustandName: lochName(l) || 'kein Topf',
-          ...(lochText(l) !== undefined ? { text: lochText(l) as string } : {}),
-          // gewählter Quelltopf umrandet (Runde 1 Befund 5)
-          ...(l.lochNr === gewaehlt ? { art: 'markiert' as const } : lochArt(l) ? { art: lochArt(l) } : {}),
-        }))}
-        onLoch={(nr) => setGewaehlt(nr === gewaehlt ? undefined : nr)}
-      />
+      {kopf.deckelTitel ? <p className="hv-frist-titel">{kopf.deckelTitel}</p> : null}
+      <div className="hv-gefaess-lochbild">
+        <Deckel
+          reihen={deckelReihen(teile, platzId)}
+          loecher={a.deckel.map((l) => {
+            const sorte = l.pflanzungId && l.satzId ? legende.get(l.satzId) : undefined;
+            const text = sorte ? `${l.fremd ? '↔' : ''}${sorte.kuerzel}` : lochText(l);
+            return {
+              nr: l.lochNr,
+              zustand: l.zustand,
+              zustandName: lochName(l) || 'kein Topf',
+              ...(text !== undefined ? { text } : {}),
+              ...(sorte ? { pflanze: { phase: sorte.phase, muster: sorte.muster } } : {}),
+              // gewählter Quelltopf umrandet (Runde 1 Befund 5)
+              ...(l.lochNr === gewaehlt
+                ? { art: 'markiert' as const }
+                : lochArt(l)
+                  ? { art: lochArt(l) }
+                  : {}),
+            };
+          })}
+          onLoch={(nr) => {
+            const ziel = a.deckel.find((l) => l.lochNr === nr);
+            // belegtes Loch: zur Pflanze wie bisher der Textlink (VG-AK3); dort steht «Verschieben»
+            if (ziel?.pflanzungId)
+              window.location.hash = hashZu({ name: 'pflanze', pflanzung: ziel.pflanzungId });
+            else setGewaehlt(nr === gewaehlt ? undefined : nr);
+          }}
+        />
+        {a.pflanzen.length > 0 ? <Legende a={a} kopf={kopf} teile={teile} marken /> : null}
+      </div>
       {loch && verschiebbar ? (
         <div className="hv-gefaess-topf">
           <span>{`Topf ${loch.kennung ?? ''}${loch.sorte ? ` · ${loch.sorte}` : ''}`}</span>
