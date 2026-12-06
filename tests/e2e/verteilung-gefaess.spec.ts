@@ -121,6 +121,8 @@ test('UC1-AK2 Offene Aufgaben in der Maske Gefäss mit ihren Tasten, Hauptknopf 
       ),
   );
   await mitDaten(page, t);
+  // seit #343 (VG-AK4) gilt «ohne Scrollen» in der Maske Gefäss für den Honor-Viewport 360 × 780
+  await page.setViewportSize({ width: 360, height: 780 });
   await oeffnen(page, '/#/gefaess/R-1.1');
 
   const offen = page.getByRole('region', { name: 'Offene Aufgaben' });

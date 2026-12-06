@@ -392,6 +392,8 @@ test('UX3-AK3 «Etwas stimmt nicht» öffnet #/kurzpruefung/R-1.1 mit den Punkte
 test('UX3-AK4 Maske Gefäss R-1.1: jede Zeile unter «Offene Aufgaben» hat mindestens eine Taste, keine «Öffnen»; Hauptknopf ohne Scrollen und einziges primary', async ({
   page,
 }) => {
+  // seit #343 (VG-AK4) gilt «ohne Scrollen» in der Maske Gefäss für den Honor-Viewport 360 × 780
+  await page.setViewportSize({ width: 360, height: 780 });
   await gefaess(page, mitWurzeln11(), 'R-1.1');
   await expect(offen(page)).toBeVisible({ timeout: 15_000 });
   const zeilen = offen(page).getByRole('listitem');
