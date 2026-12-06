@@ -72,7 +72,7 @@ comment on column public.anlage.direktsaat_je_loch is
 alter table public.aufgabe_tagesliste add column anlage_id uuid references public.anlage (id) on delete cascade;
 
 comment on column public.aufgabe_tagesliste.anlage_id is
-  'Anlage der Aufgabe (Platz, Satz, Stromausfall, eigene Aufgabe), geschrieben von push-taeglich; leer bei Aufgaben am Messgerät (geräteweit) und in Zeilen vor Plan 327. v_termintreue zählt Zeilen mit Anlage nur bei der Hauptanlage, Zeilen ohne Anlage nach der bisherigen Regel (Plan 327 A8). on delete cascade, damit datenart_loeschen() die Zeilen mit der Anlage entfernt.';
+  'Anlage der Aufgabe (Platz, Satz, Stromausfall, eigene Aufgabe), geschrieben von push-taeglich; leer bei Aufgaben am Messgerät (geräteweit), solange es nur eine echte Anlage gibt, und in Zeilen vor Plan 327. v_termintreue zählt Zeilen mit Anlage nur bei der Hauptanlage, Zeilen ohne Anlage nach der bisherigen Regel (Plan 327 A8). on delete cascade, damit datenart_loeschen() die Zeilen mit der Anlage entfernt.';
 
 -- ---------------------------------------------------------------------
 -- 5. Sichten (create or replace, gleiche Spalten, security_invoker)

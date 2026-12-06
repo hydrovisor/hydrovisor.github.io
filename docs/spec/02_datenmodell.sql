@@ -1028,7 +1028,7 @@ create table public.aufgabe_tagesliste (
 );
 comment on table public.aufgabe_tagesliste is 'Protokoll der Push-Funktion, Nenner der Termintreue; die App liest sie nie (R5.1).';
 comment on column public.aufgabe_tagesliste.anlage_id is
-  'Anlage der Aufgabe (Platz, Satz, Stromausfall, eigene Aufgabe), geschrieben von push-taeglich; leer bei Aufgaben am Messgerät (geräteweit) und in Zeilen vor Plan 327. v_termintreue zählt Zeilen mit Anlage nur bei der Hauptanlage, Zeilen ohne Anlage nach der bisherigen Regel (Plan 327 A8). on delete cascade, damit datenart_loeschen() die Zeilen mit der Anlage entfernt.';
+  'Anlage der Aufgabe (Platz, Satz, Stromausfall, eigene Aufgabe), geschrieben von push-taeglich; leer bei Aufgaben am Messgerät (geräteweit), solange es nur eine echte Anlage gibt, und in Zeilen vor Plan 327. v_termintreue zählt Zeilen mit Anlage nur bei der Hauptanlage, Zeilen ohne Anlage nach der bisherigen Regel (Plan 327 A8). on delete cascade, damit datenart_loeschen() die Zeilen mit der Anlage entfernt.';
 
 create table public.push_abo (
   id uuid primary key default gen_random_uuid(),

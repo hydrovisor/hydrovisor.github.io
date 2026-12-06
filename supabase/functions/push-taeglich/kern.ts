@@ -314,8 +314,9 @@ async function sammelLauf(
 
   if (sammel.faellig && (pushOffen.length > 0 || mailOffen || nurListe)) {
     // Plan 327: ab zwei echten Anlagen nennen Zeilen ohne Ort das Kürzel
-    const inhalt = sammelInhalt(liste, anlagenKuerzel(teile));
-    await abh.daten.tageslisteSchreiben(datum, tageslisteMitAnlage(liste, datum));
+    const kuerzel = anlagenKuerzel(teile);
+    const inhalt = sammelInhalt(liste, kuerzel);
+    await abh.daten.tageslisteSchreiben(datum, tageslisteMitAnlage(liste, datum, kuerzel));
     let aktivNachher = abos.length;
     for (const abo of pushOffen) {
       const v = await versandFuer(

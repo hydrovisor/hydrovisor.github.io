@@ -170,9 +170,17 @@ export function tageslisteZeilen(aufgaben: readonly Aufgabe[], tag: string): Tag
 /**
  * Tagesliste mit der Anlage je Aufgabe (Plan 327 A8, Konzept 8.6): schreibt die Edge Function, damit v_termintreue
  * nur die Hauptanlage zählt. Aufgaben am Messgerät bleiben ohne Anlage (geräteweit, bisherige Regel der Sicht).
+ * Mit nur einer echten Anlage schreibt sie die Zeilen wie bisher ohne anlage_id (bisherige Regel der Sicht).
  */
-export function tageslisteMitAnlage(aufgaben: readonly Aufgabe[], tag: string): TageslisteZeile[] {
-  return tageslisteZeilen(aufgaben, tag).map((z, i) => {
+export function tageslisteMitAnlage(
+  aufgaben: readonly Aufgabe[],
+  tag: string,
+  /** anlagenKuerzel(): nur ab zwei echten Anlagen; mit einer bleibt die Zeile wie bisher ohne anlage_id */
+  kuerzel: ReadonlyMap<string, string> | undefined,
+): TageslisteZeile[] {
+  const zeilen = tageslisteZeilen(aufgaben, tag);
+  if (!kuerzel) return zeilen;
+  return zeilen.map((z, i) => {
     const a = aufgaben[i] as Aufgabe;
     return { ...z, anlage_id: a.bezugArt === 'messgeraet' ? null : a.anlageId || null };
   });
