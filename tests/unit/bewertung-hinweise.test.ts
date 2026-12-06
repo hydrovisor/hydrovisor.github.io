@@ -216,13 +216,13 @@ describe('R10.5 Warnhinweise je Auslöser und Betriebsart', () => {
     expect(ausloeser(korrigiert)).not.toContain('ph_fall');
   });
 
-  it('R10.5 24.1 °C Pythium-Risiko, 24.0 °C nicht; 15.9 °C zu kalt für Tomate und Chili', () => {
+  it('R10.5 24.1 °C Pythium-Risiko, 24.0 °C nicht; 15.9 °C zu kalt für die Wurzeln', () => {
     const warm = rechne('dwc', { temperatur: 2410 });
     expect(von(warm, 'temp_hoch')?.folge).toContain('Pythium-Risiko');
     expect(ganz(von(warm, 'temp_hoch'))).toContain('Belüftung prüfen');
     expect(ausloeser(rechne('dwc', { temperatur: 2400 }))).not.toContain('temp_hoch');
     const kalt = rechne('dwc', { temperatur: 1590 });
-    expect(von(kalt, 'temp_tief')?.folge).toContain('zu kalt für Tomate und Chili');
+    expect(von(kalt, 'temp_tief')?.folge).toContain('zu kalt für die Wurzeln');
     expect(von(kalt, 'temp_tief')?.massnahme).toContain('Nachfüllwasser temperieren');
     expect(ausloeser(rechne('dwc', { temperatur: 1600 }))).not.toContain('temp_tief');
   });

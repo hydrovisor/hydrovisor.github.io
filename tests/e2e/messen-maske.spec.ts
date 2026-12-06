@@ -14,7 +14,7 @@
 // - «Speichern» (Button, exakt) unter Ziffernblock bzw. Ergebniszone; die Rückfrage `.hv-rueckfrage` erscheint erst
 //   nach «Speichern», mit dem Text «Richtiges Gefäss? Hier wächst: Salate» und den Buttons «Wert ändern» und
 //   «Ja, speichern»; solange sie steht, ist «Speichern» ausgeblendet.
-// - Banner «Noch nie kalibriert: Werte unsicher» ohne Kalibrierung, «Letzte Messung veraltet, neu messen» nach
+// - Banner «Noch nie kalibriert: Werte unsicher» ohne Kalibrierung, «Veraltet seit Nachfüllen oder Wechsel: neu messen» nach
 //   Nachfüllen; nach dem Speichern «Gespeichert hh:mm …».
 // - Gesendete Messung: bewertung_ph, bewertung_ec, bewertung_temp, schnappschuss.zielbereich in Einheiten,
 //   schnappschuss.sprung_bestaetigt = true nach «Ja, speichern».
@@ -26,7 +26,7 @@ import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
 
 const NIE_KALIBRIERT = 'Noch nie kalibriert: Werte unsicher';
-const VERALTET = 'Letzte Messung veraltet, neu messen';
+const VERALTET = 'Veraltet seit Nachfüllen oder Wechsel: neu messen';
 const GEFAESS = 'Richtiges Gefäss? Hier wächst: Salate';
 const STATUSWORT = /Im grünen Bereich|Knapp daneben|Ausserhalb/;
 const ZIELBEREICH_23 = { ph_min: 6, ph_max: 6.5, ec_min: 1, ec_max: 1.4, temp_min: 18, temp_max: 22 };
@@ -308,7 +308,7 @@ test('R10.3 Rückfrage bei EC-Sprung: «Wert ändern» behält die Eingabe; «Ja
   });
 });
 
-test('R10.3 nach Nachfüllen Banner «Letzte Messung veraltet, neu messen» und Kennzeichen in der Trendzeile', async ({
+test('R10.3 nach Nachfüllen Banner «Veraltet seit Nachfüllen oder Wechsel: neu messen» und Kennzeichen in der Trendzeile', async ({
   page,
 }) => {
   await mitDaten(page, mitNachfuellen23(mitKalibrierung(messTeile())), 'R-2.3');

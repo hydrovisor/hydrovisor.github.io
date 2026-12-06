@@ -154,6 +154,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0041 Würfelplätze der Anzuchtboxen: Reihen × Plätze, «Reihe.Platz»](docs/entscheide/0041-wuerfelplaetze-anzuchtbox.md)
 - [0042 Säen beginnt in der Anzucht: zwei Schritte, Ziel optional](docs/entscheide/0042-saeen-box-zuerst.md)
 - [0043 Anlage «Atlas» und Pflege-Intervalle je Anlage](docs/entscheide/0043-atlas-und-pflege-intervalle.md)
+- [0044 Temperaturhinweis unter 16 °C ohne Kultur](docs/entscheide/0044-temperaturhinweis-neutral.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung

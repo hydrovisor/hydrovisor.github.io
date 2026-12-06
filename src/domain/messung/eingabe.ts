@@ -42,6 +42,11 @@ export interface Messeingabe {
   text: Record<Groesse, string>;
   /** zuletzt geleertes Feld; die Rücktaste direkt danach stellt es wieder her */
   geleert?: { feld: Groesse; text: string };
+  /**
+   * eben angetipptes, vollständiges Feld (Issue #335, UM-AK1): die nächste Ziffer oder der Punkt beginnt den Wert neu;
+   * Rücktaste, ± und jeder Feldwechsel heben die Vormerkung auf
+   */
+  ersetzen?: Groesse;
 }
 
 interface Teile {
@@ -71,9 +76,15 @@ function hundertstel(text: string): number | null {
 }
 
 function ohne(e: Messeingabe): Messeingabe {
-  const { geleert: _weg, ...rest } = e;
+  const { geleert: _weg, ersetzen: _ersetzen, ...rest } = e;
   void _weg;
+  void _ersetzen;
   return rest;
+}
+
+/** das aktive Feld ist zum Ersetzen vorgemerkt: Ziffer und Punkt beginnen mit leerem Text (UM-AK1) */
+function neuBeginnen(e: Messeingabe): Messeingabe {
+  return e.ersetzen === e.aktiv ? { ...e, text: { ...e.text, [e.aktiv]: '' } } : e;
 }
 
 function naechstes(e: Messeingabe): Groesse {
@@ -97,25 +108,29 @@ export function eingabeAus(felder: readonly Groesse[], werte: Partial<Record<Gro
 }
 
 export function feldWaehlen(e: Messeingabe, feld: Groesse): Messeingabe {
-  return e.felder.includes(feld) ? { ...ohne(e), aktiv: feld } : e;
+  if (!e.felder.includes(feld)) return e;
+  const neu: Messeingabe = { ...ohne(e), aktiv: feld };
+  // nur ein vollständiges Feld wird ersetzt: ein unvollständiges nimmt Ziffern ohnehin an (Plan 335 A1)
+  return feldVollstaendig(e, feld) ? { ...neu, ersetzen: feld } : neu;
 }
 
 function mitText(e: Messeingabe, text: string): Messeingabe {
   return { ...ohne(e), text: { ...e.text, [e.aktiv]: text } };
 }
 
-function ziffer(e: Messeingabe, z: string): Messeingabe {
+function ziffer(alt: Messeingabe, z: string): Messeingabe {
+  const e = neuBeginnen(alt);
   const regel = FELDREGEL[e.aktiv];
   const t = zerlegen(e.text[e.aktiv]);
   const vorkommaVoll = t.punkt || t.vor.length >= regel.vorkomma;
   let neu: Teile;
   if (!vorkommaVoll) neu = { ...t, vor: t.vor + z };
   else if (t.nach.length < regel.dezimalen) neu = { vor: t.vor || '0', punkt: true, nach: t.nach + z };
-  else return e;
+  else return alt;
   const text = zusammen(neu, regel);
   const wert = hundertstel(text);
   // harte Grenze (U3): eine Ziffer, die sie überschritte, wird nicht angenommen
-  if (wert === null || wert > regel.max) return e;
+  if (wert === null || wert > regel.max) return alt;
   const weiter = mitText(e, text);
   return neu.nach.length >= regel.dezimalen ? { ...weiter, aktiv: naechstes(e) } : weiter;
 }
@@ -163,7 +178,11 @@ export function eingabeTippen(e: Messeingabe, taste: Taste): Messeingabe {
     case 'weiter':
       return { ...ohne(e), aktiv: naechstes(e) };
     case 'leeren':
-      return { ...e, text: { ...e.text, [e.aktiv]: '' }, geleert: { feld: e.aktiv, text: e.text[e.aktiv] } };
+      return {
+        ...ohne(e),
+        text: { ...e.text, [e.aktiv]: '' },
+        geleert: { feld: e.aktiv, text: e.text[e.aktiv] },
+      };
     case 'zurueck':
       return zurueck(e);
     case 'plus':
@@ -171,9 +190,10 @@ export function eingabeTippen(e: Messeingabe, taste: Taste): Messeingabe {
     case 'minus':
       return schritt(e, -1);
     case '.': {
-      const t = zerlegen(e.text[e.aktiv]);
-      if (t.punkt || t.vor.length >= FELDREGEL[e.aktiv].vorkomma) return e;
-      return mitText(e, `${t.vor || '0'}.`);
+      const neu = neuBeginnen(e);
+      const t = zerlegen(neu.text[neu.aktiv]);
+      if (t.punkt || t.vor.length >= FELDREGEL[neu.aktiv].vorkomma) return e;
+      return mitText(neu, `${t.vor || '0'}.`);
     }
     default:
       return ziffer(e, taste);

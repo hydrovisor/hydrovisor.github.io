@@ -17,6 +17,8 @@ interface MesswertProps {
   /** Lage auf der Spur in Prozent der Breite */
   spur?: { von: number; bis: number; vorher?: number; neu?: number };
   aktiv?: boolean;
+  /** der Wert ist vorgemerkt: die nächste Ziffer ersetzt ihn (Tile.md «wird ersetzt») */
+  ersetzen?: boolean;
   /** ohne reservierten Platz für das Statussymbol (Tile.md) */
   kompakt?: boolean;
   onClick?: () => void;
@@ -30,10 +32,17 @@ export function MesswertKachel({
   veraltet,
   spur,
   aktiv,
+  ersetzen,
   kompakt,
   onClick,
 }: MesswertProps) {
-  const klassen = ['hv-tile', ton && `hv-tile-${ton}`, aktiv && 'hv-tile-aktiv', kompakt && 'hv-tile-kompakt']
+  const klassen = [
+    'hv-tile',
+    ton && `hv-tile-${ton}`,
+    aktiv && 'hv-tile-aktiv',
+    ersetzen && 'hv-tile-ersetzen',
+    kompakt && 'hv-tile-kompakt',
+  ]
     .filter(Boolean)
     .join(' ');
   const inhalt = (
@@ -43,6 +52,7 @@ export function MesswertKachel({
         {ton ? <StatusIcon ton={ton} /> : null}
       </span>
       <span className={wert ? 'hv-tile-value' : 'hv-tile-value hv-tile-value-leer'}>{wert || '–'}</span>
+      {ersetzen ? <span className="hv-visually-hidden"> wird ersetzt</span> : null}
       {trend ? (
         <span className="hv-tile-trend">
           {veraltet ? (
