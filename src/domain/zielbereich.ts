@@ -1,6 +1,7 @@
 // Zielbereich nach Zweck (Konzept R2.1, R2.2; Plan 34; Fachregeln G1, G2, R10.1). Rein: Teile des Bündels, «jetzt» und
 // die Zeitzone als Parameter. Bänder in Hundertsteln wie die Bewertung (pH 6.0 = 600, EC 1.2 = 120, 18 °C = 1800).
 // Zwecke (R2.2, A4): Ansatz für Umsetzen vor Direktsaat vor Bewertung (auch Nachfüllen und Wechsel) vor «ohne».
+import { jeLoch } from './anlage/teile.ts';
 import type { Band } from './bewertung/bewertung.ts';
 import { TEMPERATUR_STANDARD } from './bewertung/sollband.ts';
 import { PHASE_NAME, PHASEN, type Phase } from './phasen/profil.ts';
@@ -88,8 +89,27 @@ function zaehlende(
   };
 }
 
-/** stehende am Platz, gesäte über den Direktsaat-Platz; bestätigte Phase heute (wie v_zielbereich) */
+/**
+ * R2.2 Zeile «Gefäss mit Direktsaat je Loch» (Konzept v1.15 E46; Plan 327 A4): Pflanzungen in der Keimung zählen
+ * nicht; stehen nur Keimlinge im Gefäss, zählen sie mit der Phase Anzucht. Andere Gefässe bleiben unverändert.
+ */
+export function ohneKeimlinge(
+  teile: Teile,
+  platzId: string,
+  liste: ZaehlendePflanzung[],
+): ZaehlendePflanzung[] {
+  if (!jeLoch(teile, platzId)) return liste;
+  const gekeimt = liste.filter((p) => p.phase !== 'keimung');
+  return gekeimt.length > 0 ? gekeimt : liste.map((p) => ({ ...p, phase: 'anzucht' as const }));
+}
+
+/** stehende am Platz mit der Regel für Gefässe je Loch (wie v_zielbereich) */
 function stehende(teile: Teile, platzId: string): ZaehlendePflanzung[] {
+  return ohneKeimlinge(teile, platzId, stehendeAlle(teile, platzId));
+}
+
+/** stehende am Platz, gesäte über den Direktsaat-Platz; bestätigte Phase heute, Keimlinge eingeschlossen */
+export function stehendeAlle(teile: Teile, platzId: string): ZaehlendePflanzung[] {
   const saetze = satzKarte(teile);
   return aktiveZustaende(teile).flatMap((z) => {
     const satz = saetze.get(text(z['satz_id']));
@@ -165,6 +185,8 @@ function direktsaatSaetze(teile: Teile, platzId: string, zeitzone: Zeitzone): Se
 }
 
 function gesaete(teile: Teile, platzId: string, zeitzone: Zeitzone): ZaehlendePflanzung[] {
+  // Gefäss je Loch: kein «Neuansatz Direktsaat», die Atlas-Zeile gilt (R2.2, Plan 327)
+  if (jeLoch(teile, platzId)) return [];
   const saetze = direktsaatSaetze(teile, platzId, zeitzone);
   const karte = satzKarte(teile);
   return aktiveZustaende(teile).flatMap((z) => {
@@ -174,6 +196,8 @@ function gesaete(teile: Teile, platzId: string, zeitzone: Zeitzone): ZaehlendePf
 }
 
 export function ansatzZweck(teile: Teile, platzId: string, jetzt: Date, zeitzone: Zeitzone): Zweck {
+  // Gefäss je Loch: die Atlas-Zeile geht «Umsetzen» und «Neuansatz bei Direktsaat» vor (R2.2, Plan 327)
+  if (jeLoch(teile, platzId)) return stehende(teile, platzId).length > 0 ? 'bewertung' : 'ohne';
   if (einziehende(teile, platzId, jetzt, zeitzone).length > 0) return 'umsetzen';
   if (gesaete(teile, platzId, zeitzone).length > 0) return 'direktsaat';
   if (stehende(teile, platzId).length > 0) return 'bewertung';

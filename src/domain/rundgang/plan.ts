@@ -74,9 +74,13 @@ const MESS_TYPEN: ReadonlySet<AufgabenArt> = new Set<AufgabenArt>([
 ]);
 const RANG_TYP = new Map(TYPEN.map((t, i) => [t, i]));
 
-/** Anlage des Rundgangs: die echte, ohne echte die erste nach echt vor demo vor test (A1) */
-export function rundgangAnlage(teile: Teile): AnlageZeile | undefined {
-  return anlagenAus(teile)[0];
+/**
+ * Anlage des Rundgangs: die gewählte (Anlagenauswahl, Plan 327), sonst die Hauptanlage, ohne echte die erste nach
+ * echt vor demo vor test (A1)
+ */
+export function rundgangAnlage(teile: Teile, kuerzel?: string): AnlageZeile | undefined {
+  const alle = anlagenAus(teile);
+  return (kuerzel ? alle.find((a) => a.kuerzel === kuerzel) : undefined) ?? alle[0];
 }
 
 /**

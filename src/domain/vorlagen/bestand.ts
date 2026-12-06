@@ -20,7 +20,7 @@ export interface DeckeltypZeile {
   id: string;
   client_id: string | null;
   name: string;
-  topfdurchmesser_mm: 50 | 80;
+  topfdurchmesser_mm: 40 | 50 | 80;
   loecher_je_reihe: number[];
   service_oeffnung: boolean;
 }
@@ -31,6 +31,9 @@ type Roh = Record<string, unknown>;
 function zeilen(teile: Teile, name: string): Roh[] {
   return ((teile?.[name] ?? []) as Roh[]).filter((z) => z && z['storniert_am'] == null);
 }
+
+/** echter Wert 40, 50 oder 80 (R9.3, Plan 327); Unbekanntes wie bisher 50 */
+const topfMm = (n: number): 40 | 50 | 80 => (n === 80 ? 80 : n === 40 ? 40 : 50);
 
 function zahl(wert: unknown): number {
   return typeof wert === 'number' ? wert : Number(wert);
@@ -62,7 +65,7 @@ export function vorlagenAusTeilen(teile: Teile): {
       id: String(z['id']),
       client_id: (z['client_id'] as string | null | undefined) ?? null,
       name: String(z['name']),
-      topfdurchmesser_mm: zahl(z['topfdurchmesser_mm']) === 80 ? 80 : 50,
+      topfdurchmesser_mm: topfMm(zahl(z['topfdurchmesser_mm'])),
       loecher_je_reihe: ((z['loecher_je_reihe'] as unknown[] | null) ?? []).map(zahl),
       service_oeffnung: z['service_oeffnung'] !== false,
     }))

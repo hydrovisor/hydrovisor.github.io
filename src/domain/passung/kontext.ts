@@ -1,11 +1,12 @@
 // Kontext der Passungs-Empfehlung aus den Teilen des Bündels (Konzept R2.2 Zweck Passung, R2.3, R3.1 bis R3.3; Plan 36).
 // Rein: `jetzt` und Zeitzone als Parameter, Kalendertage in Zürich (G2). Gerechnet wird am Umsetzdatum (UC5-AK11):
 // Sollbereich der Sorte in ihrer Phase an diesem Tag gegen den Zielbereich des Gefässes an diesem Tag.
-import { deckeltyp, gefaessAm, zeilen, type PlatzZeile } from '../anlage/teile.ts';
+import { deckeltyp, gefaessAm, jeLoch, zeilen, type PlatzZeile } from '../anlage/teile.ts';
 import type { Betriebsart } from '../anlage/anlegen.ts';
 import { inHundertstel, type Band } from '../bewertung/bewertung.ts';
 import { artDerSorte, umsetzenAbTage } from '../pflanzung/belegung.ts';
 import { zieltoepfe, type SorteWahl } from '../pflanzung/saeen.ts';
+import { topfgroesse } from '../pflanzung/topf.ts';
 import { phaseAm } from '../phasen/prognose.ts';
 import { phasenfolge, type Kulturform, type Phase } from '../phasen/profil.ts';
 import { sollbereich } from '../phasen/sollbereich.ts';
@@ -201,7 +202,8 @@ function gefaessTeil(
       platzId,
       kennung: platz.kennung,
       betriebsart: g.betriebsart as Betriebsart,
-      lochGroesseMm: Number(deckel?.topfdurchmesser_mm) === 50 ? 50 : 80,
+      // echter Wert (Plan 327): 40 im Atlas; ohne Deckel wie bisher 80
+      lochGroesseMm: deckel ? topfgroesse(deckel.topfdurchmesser_mm) : 80,
       betriebsvolumenL: Number(g.betriebsvolumen_l),
       lochzahl: reihen.reduce((a, b) => a + b, 0),
       freieLoecher: zieltoepfe(teile, platzId, new Map(), umsetzenAm, direktsaat)
@@ -227,7 +229,8 @@ function gefaessTeil(
 
 const istDirektsaat = (teile: Teile, platzId: string) => {
   const g = gefaessAm(teile, platzId);
-  return !!g && DIREKTSAAT.has(g.betriebsart) && !g.feste_dosis;
+  // Kratky (5.8) oder Gefäss mit Direktsaat je Loch (E46, Plan 327): das Umsetzdatum ist der Saattag (R3.1)
+  return !!g && !g.feste_dosis && (DIREKTSAAT.has(g.betriebsart) || jeLoch(teile, platzId));
 };
 
 /** Umsetzdatum eines neuen Satzes: Direktsaat der Saattag, sonst Saat + «Umsetzen ab»; fehlt es, das Saatdatum (A6) */

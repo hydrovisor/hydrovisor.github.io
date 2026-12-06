@@ -227,8 +227,13 @@ function lageVon(teile: Teile, satzId: string, jetzt: Date, zeitzone: Zeitzone):
       z?.platz_id && stationen.has(z.platz_id)
         ? { platzId: z.platz_id, kennung: kennungen.get(z.platz_id) ?? '', lochNr: Number(z.loch_nr) }
         : undefined;
-    const aktiv = topf(aktiveRes.get(id));
-    const frueher = topf(reservierungVon.get(id));
+    // Direktsaat je Loch (Plan 327 A19): ohne Reservierung steht der Topf im Ortsereignis der Pflanzung
+    const imLoch =
+      satz.direktsaat_platz_id && z?.netztopf_id
+        ? { netztopfId: z.netztopf_id, kennung: toepfe.get(z.netztopf_id) ?? '' }
+        : undefined;
+    const aktiv = topf(aktiveRes.get(id)) ?? imLoch;
+    const frueher = topf(reservierungVon.get(id)) ?? imLoch;
     const s: Omit<Schwamm, 'nr'> & { ordnung?: string } = {
       pflanzungId: id,
       samen: Number(satz.samen_je_schwamm),

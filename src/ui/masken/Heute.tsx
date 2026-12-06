@@ -24,6 +24,7 @@ import { OrtKachel } from '../bausteine/Tile.tsx';
 import { kalibrierdaten, messgeraet, messungenIm, zustandVon } from '../bundeldaten.ts';
 import { Notice } from '../bausteine/Notice.tsx';
 import { Einrichtung } from './Einrichtung.tsx';
+import { Anlagenauswahl, useAnlagenwahl } from '../anlagenwahl.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { Logo } from '../bausteine/Logo.tsx';
 import { useNeueVersion } from '../dienst.tsx';
@@ -115,15 +116,18 @@ export function Heute() {
 function RundgangFuss({ jetzt, faellig }: { jetzt: Date; faellig: readonly Aufgabe[] }) {
   const { buendel } = useBuendel();
   const teile = buendel?.teile;
-  const anlage = rundgangAnlage(teile);
+  // Plan 327 (Konzept 5.1): ab zwei echten Anlagen wählt Tim die Anlage des Rundgangs; sonst wie bisher
+  const wahl = useAnlagenwahl(teile);
+  const anlage = rundgangAnlage(teile, wahl.zeigen ? wahl.anlage?.kuerzel : undefined);
   if (!teile || !anlage) return null;
   const n = aufgabenSicher(() => rundgangPlan(teile, faellig, anlage.id, jetzt, ZEITZONE).orteZahl, 0);
   return (
     <>
       {/* direkte Kinder von main: sticky haftet nur innerhalb des Elternblocks */}
       <div className="hv-heute-ende">
+        <Anlagenauswahl wahl={wahl} />
         <a className="hv-btn hv-btn-secondary hv-btn-block" href={hashZu({ name: 'stromausfall' })}>
-          Stromausfall erfassen
+          {wahl.zeigen ? `Stromausfall erfassen · ${anlage.kuerzel}` : 'Stromausfall erfassen'}
         </a>
       </div>
       {n > 0 ? (
@@ -132,7 +136,7 @@ function RundgangFuss({ jetzt, faellig }: { jetzt: Date; faellig: readonly Aufga
             className="hv-btn hv-btn-primary hv-btn-block"
             href={hashZu({ name: 'rundgang', kuerzel: anlage.kuerzel })}
           >
-            {`Rundgang starten (${String(n)} ${n === 1 ? 'Ort' : 'Orte'})`}
+            {`Rundgang starten${wahl.zeigen ? ` · ${anlage.kuerzel}` : ''} (${String(n)} ${n === 1 ? 'Ort' : 'Orte'})`}
           </a>
         </nav>
       ) : null}

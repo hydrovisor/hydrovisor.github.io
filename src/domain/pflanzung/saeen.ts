@@ -5,6 +5,7 @@ import {
   anzuchtortAm,
   gefaessAm,
   gefaessStatus,
+  jeLoch,
   nachKennung,
   plaetzeAus,
   zeilen,
@@ -440,7 +441,7 @@ export function zielgefaesse(teile: Teile, anlageId: string): Zielgefaess[] {
       platzId: p.id,
       kennung: p.kennung,
       code: `${kuerzel}-${p.kennung}`,
-      direktsaat: DIREKTSAAT_BETRIEBSARTEN.has(g.betriebsart),
+      direktsaat: DIREKTSAAT_BETRIEBSARTEN.has(g.betriebsart) || jeLoch(teile, p.id),
       reihen: [...(deckel.find((d) => d.id === g.deckeltyp_id)?.loecher_je_reihe ?? [])],
       ...(hinweis ? { hinweis } : {}),
     });
@@ -800,7 +801,8 @@ const geplanterTag = (f: UmsetzFenster, wahl: string | undefined) =>
 
 const zielIstDirektsaat = (teile: Teile, e: SaatEingabe) =>
   !!e.zielPlatzId &&
-  DIREKTSAAT_BETRIEBSARTEN.has(gefaessAm(teile, e.zielPlatzId)?.betriebsart ?? '') &&
+  (DIREKTSAAT_BETRIEBSARTEN.has(gefaessAm(teile, e.zielPlatzId)?.betriebsart ?? '') ||
+    jeLoch(teile, e.zielPlatzId)) &&
   !gefaessAm(teile, e.zielPlatzId)?.feste_dosis;
 
 function satzVorschlag(
@@ -1126,6 +1128,30 @@ export function saatVorgang(
         }),
       ),
     );
+    // Direktsaat je Loch (Konzept 5.8, E46; Plan 327 A3): Startplatz als Ortsereignis je Pflanzung, keine
+    // Reservierung; v_pflanzung_zustand liefert daraus Topf, Platz und Loch ab der Saat (8.1 Regel 2)
+    if (s.direktsaat && eingabe.zielPlatzId && jeLoch(teile, eingabe.zielPlatzId)) {
+      const loch = new Map(
+        zieltoepfe(teile, eingabe.zielPlatzId, new Map()).map((z) => [z.netztopfId, z.lochNr]),
+      );
+      e.zieltopfIds.forEach((topf, k) => {
+        schritte.push(
+          neu('ereignis', ids(), {
+            typ: 'verschieben',
+            pflanzung_id: pflanzungen[k],
+            netztopf_id: topf,
+            gilt_ab: giltAb,
+            daten: {
+              von_platz_id: null,
+              von_loch_nr: null,
+              nach_platz_id: eingabe.zielPlatzId,
+              nach_loch_nr: loch.get(topf) ?? null,
+            },
+          }),
+        );
+      });
+      return;
+    }
     e.zieltopfIds.forEach((topf, k) => {
       schritte.push(
         neu('reservierung', ids(), {

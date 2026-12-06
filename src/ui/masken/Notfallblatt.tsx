@@ -24,7 +24,14 @@ function anlageWahl(
     (a) => a['aktiv'] === true && (a['storniert_am'] ?? null) === null,
   );
   if (kuerzel && anlagen.some((a) => a['kuerzel'] === kuerzel)) return kuerzel;
-  const echt = anlagen.find((a) => a['datenart'] === 'echt') ?? anlagen[0];
+  // Plan 327 A7: unter mehreren echten Anlagen die Hauptanlage (Kürzel R, sonst die älteste)
+  const echte = anlagen.filter((a) => a['datenart'] === 'echt');
+  const echt =
+    echte.find((a) => a['kuerzel'] === 'R') ??
+    [...echte].sort((a, b) =>
+      String(a['erfasst_am'] ?? '').localeCompare(String(b['erfasst_am'] ?? '')),
+    )[0] ??
+    anlagen[0];
   return echt ? String(echt['kuerzel']) : undefined;
 }
 

@@ -10,7 +10,12 @@ export function heuteGruppiert(teile: Teile): boolean {
   return echteAnlagen(teile).length > 1;
 }
 
-/** Orte je Anlage in der Reihenfolge der Anlagen (echte zuerst, dann nach Kürzel); leere Gruppen fallen weg */
+/** Anlagenauswahl (Konzept 5.1, Plan 327): erscheint mit der zweiten echten Anlage */
+export function anlagenwahlZeigen(teile: Teile): boolean {
+  return echteAnlagen(teile).length > 1;
+}
+
+/** Orte je Anlage in der Reihenfolge der Anlagen (echte zuerst mit der Hauptanlage an der Spitze, dann nach Kürzel); leere Gruppen fallen weg */
 export function nachAnlage<T extends { anlageId: string }>(
   teile: Teile,
   orte: readonly T[],

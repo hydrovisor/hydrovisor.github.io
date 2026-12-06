@@ -9,6 +9,7 @@ import { kalendertag, ortszeit, tagPlus, uhrzeit, ZEITZONE } from '../../domain/
 import { Button } from '../bausteine/Button.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
 import { NumPad, type Taste } from '../bausteine/NumPad.tsx';
+import { useAnlagenwahl } from '../anlagenwahl.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { hashZu, oeffnen } from '../router.ts';
 
@@ -24,7 +25,9 @@ function zeitAus(ziffern: string): { stunde: number; minute: number } | undefine
 
 export function Stromausfall() {
   const { buendel } = useBuendel();
-  const anlage = rundgangAnlage(buendel?.teile);
+  // Plan 327: ab zwei echten Anlagen die in Heute gewählte Anlage
+  const wahl = useAnlagenwahl(buendel?.teile);
+  const anlage = rundgangAnlage(buendel?.teile, wahl.zeigen ? wahl.anlage?.kuerzel : undefined);
   const [jetzt] = useState(uhrJetzt);
   const [ziffern, setZiffern] = useState('');
   const [tag, setTag] = useState<'heute' | 'gestern'>('heute');

@@ -124,6 +124,21 @@ export function AnlageNeu() {
             </label>
           ))}
         </fieldset>
+        {/* Konzept 5.8, E46 (Plan 327): Anlage ohne Anzuchtbox, jede Aussaat direkt im Topf im Loch */}
+        <fieldset className="hv-anlage-feldgruppe">
+          <legend>Säen</legend>
+          {([false, true] as const).map((d) => (
+            <label key={String(d)} className="hv-anlage-wahlfeld">
+              <input
+                type="radio"
+                name="saeen"
+                checked={(e.direktsaatJeLoch === true) === d}
+                onChange={() => aendern({ direktsaatJeLoch: d })}
+              />
+              {d ? 'Direkt ins Loch' : 'In Anzuchtboxen'}
+            </label>
+          ))}
+        </fieldset>
         <p className="hv-anlage-info">Datenart «echt»; Demo- und Testanlagen entstehen nur per Skript.</p>
         <div className="hv-anlage-zweispaltig">
           <Zeitwahl

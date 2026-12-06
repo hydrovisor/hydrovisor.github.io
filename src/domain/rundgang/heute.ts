@@ -7,6 +7,8 @@ import { ortsfolge } from './plan.ts';
 
 export interface Ortskarte {
   platzId: string;
+  /** Anlage des Orts, für die Überschriften je Anlage ab zwei echten Anlagen (Plan 327) */
+  anlageId: string;
   code: string;
   ausserhalb: boolean;
   aufgaben: Aufgabe[];
@@ -28,6 +30,7 @@ export function heuteKarten(teile: Teile, aufgaben: readonly Aufgabe[]): Ortskar
         const l = jeOrt.get(o.platzId) ?? [];
         karten.push({
           platzId: o.platzId,
+          anlageId: anlage.id,
           code: o.code,
           ausserhalb: l.some((a) => a.gewicht === 'ausserhalb'),
           aufgaben: l,

@@ -8,10 +8,11 @@ import { einstellungenAus, fehlendeTeile, nurEcht, type Aufgabe } from '../../..
 import { verteilteAufgaben } from '../../../src/domain/aufgaben-verteilung.ts';
 import type { Datenart } from '../../../src/domain/kalibrierung/stand.ts';
 import {
+  anlagenKuerzel,
   kurzpruefungInhalt,
   kurzpruefungOffen,
   sammelInhalt,
-  tageslisteZeilen,
+  tageslisteMitAnlage,
   timerInhalt,
   type TageslisteZeile,
 } from '../../../src/domain/push/inhalt.ts';
@@ -312,8 +313,9 @@ async function sammelLauf(
   const liste: Aufgabe[] = nurEcht(verteilteAufgaben(teile, einstellungenAus(teile), abh.jetzt, zeitzone));
 
   if (sammel.faellig && (pushOffen.length > 0 || mailOffen || nurListe)) {
-    const inhalt = sammelInhalt(liste);
-    await abh.daten.tageslisteSchreiben(datum, tageslisteZeilen(liste, datum));
+    // Plan 327: ab zwei echten Anlagen nennen Zeilen ohne Ort das Kürzel
+    const inhalt = sammelInhalt(liste, anlagenKuerzel(teile));
+    await abh.daten.tageslisteSchreiben(datum, tageslisteMitAnlage(liste, datum));
     let aktivNachher = abos.length;
     for (const abo of pushOffen) {
       const v = await versandFuer(

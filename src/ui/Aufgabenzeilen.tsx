@@ -193,8 +193,11 @@ export function Aufgabenzeile({
   a,
   wo,
   aktionen,
+  anlage,
 }: {
   a: Aufgabe;
+  /** Kürzel der Anlage hinter dem Titel: Aufgaben ohne Ort ab zwei echten Anlagen (Konzept 5.1, Plan 327) */
+  anlage?: string | undefined;
   wo: 'heute' | 'gefaess';
   aktionen: AufgabenAktionen;
 }) {
@@ -210,7 +213,7 @@ export function Aufgabenzeile({
     <li className="hv-aufgabe hv-aufgabe-umbruch" data-gewicht={a.gewicht}>
       {/* in Heute steht der Ort im Kopf der Ortskarte, in der Maske Gefäss im Kopf der Maske */}
       <span className="hv-aufgabe-text">
-        {a.titel}
+        {anlage ? `${a.titel} · ${anlage}` : a.titel}
         <br />
         <small>{unter}</small>
       </span>
