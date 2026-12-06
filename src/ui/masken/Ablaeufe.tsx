@@ -1,7 +1,7 @@
 // Laufende Abläufe oben in Heute (Plan 29; Loesungswechsel-AK3, Rundgang-AK3, A17): je offenem Wechsel und je offener
 // Nachmessung eine Zeile mit «Fortsetzen» bzw. «Messen». Quelle: Speicher «ablaeufe» und das Bündel (Gerätewechsel).
 // Wechselblock (R5.6, Plan 139): bilden 2 oder 3 laufende oder fällige Ansätze einer Anlage einen Block, stehen ihre
-// Zeilen im Abschnitt «Wechselblock» mit «Nächster Schritt» oben; laufende behalten ihre Zeile «Wechsel läuft» (A9).
+// Zeilen im Abschnitt «Wechselblock» mit «Lösung wechseln 1.1: …» oben (Plan 337); laufende behalten ihre Zeile «Wechsel läuft» (A9).
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { ablaufLoeschen, offeneAblaeufe, type AblaufEintrag } from '../../ablauf/speicher.ts';
 import {
