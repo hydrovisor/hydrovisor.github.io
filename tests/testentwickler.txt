@@ -408,3 +408,7 @@ tests/unit/atlas-runde1.test.ts
 supabase/tests/database/26_atlas.test.sql
 supabase/functions/push-taeglich/atlas_test.ts
 tests/e2e/atlas.spec.ts
+# #334 Heute verdichten
+tests/unit/aufgaben-tasten-dicht.test.ts
+tests/e2e/heute-dicht.spec.ts
+tests/e2e/heute-orte.ts

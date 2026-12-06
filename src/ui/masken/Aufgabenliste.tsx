@@ -95,58 +95,61 @@ export function Aufgabenliste({ jetzt, faellig }: { jetzt: Date; faellig: readon
           action={<StatusBadge tone="danger" />}
         />
       ) : null}
-      {ohneOrt.length > 0 ? (
-        <ul className="hv-aufgaben" aria-label="Aufgaben">
-          {ohneOrt.map((a) => (
-            <Aufgabenzeile
-              key={a.schluessel}
-              a={a}
-              wo="heute"
-              aktionen={aktionen}
-              anlage={
-                mehrere && a.bezugArt !== 'messgeraet'
-                  ? anlagenAus(teile).find((x) => x.id === a.anlageId)?.kuerzel
-                  : undefined
-              }
-            />
-          ))}
-        </ul>
-      ) : null}
-      {karten.map((k, i) => {
-        const aufgaben = k.aufgaben.filter((a) => !weg.has(a.schluessel));
-        if (aufgaben.length === 0) return null;
-        // Plan 327 (Konzept 5.1): ab zwei echten Anlagen nennt eine Zeile vor der ersten Karte die Anlage; die
-        // Überschrift h2 je Anlage trägt die Übersicht darunter (UC1-AK5), die Ortskarten sind selbst h2
-        const anlage =
-          mehrere && karten.findIndex((x) => x.anlageId === k.anlageId && sichtbar(x)) === i
-            ? anlagenAus(teile).find((a) => a.id === k.anlageId)
-            : undefined;
-        return (
-          <Fragment key={k.platzId}>
-            {anlage ? (
-              <p className="hv-heute-anlage">
-                Anlage {anlage.kuerzel} · {anlage.name}
-              </p>
-            ) : null}
-            <section className="hv-ortskarte" aria-label={k.code}>
-              <h2 className="hv-ortskarte-kopf">
-                {k.code}
-                {k.ausserhalb ? <StatusBadge tone="danger" /> : null}
-              </h2>
-              <ul className="hv-aufgaben">
-                {/* fällige «Keimung prüfen» einer Anzuchtbox als eine Zeile (Plan 227); die Rechnung bleibt je Satz */}
-                {heuteZeilen(aufgaben).map((z) =>
-                  z.art === 'keimbox' ? (
-                    <KeimBoxZeile key={z.box.schluessel} box={z.box} aktionen={aktionen} />
-                  ) : (
-                    zeile(z.aufgabe)
-                  ),
-                )}
-              </ul>
-            </section>
-          </Fragment>
-        );
-      })}
+      {/* Plan 334: Liste «Aufgaben» und Ortskarten als Karten mit einer Zeile je Aufgabe, enger gestapelt */}
+      <div className="hv-ortskarten">
+        {ohneOrt.length > 0 ? (
+          <ul className="hv-aufgaben hv-aufgaben-karte" aria-label="Aufgaben">
+            {ohneOrt.map((a) => (
+              <Aufgabenzeile
+                key={a.schluessel}
+                a={a}
+                wo="heute"
+                aktionen={aktionen}
+                anlage={
+                  mehrere && a.bezugArt !== 'messgeraet'
+                    ? anlagenAus(teile).find((x) => x.id === a.anlageId)?.kuerzel
+                    : undefined
+                }
+              />
+            ))}
+          </ul>
+        ) : null}
+        {karten.map((k, i) => {
+          const aufgaben = k.aufgaben.filter((a) => !weg.has(a.schluessel));
+          if (aufgaben.length === 0) return null;
+          // Plan 327 (Konzept 5.1): ab zwei echten Anlagen nennt eine Zeile vor der ersten Karte die Anlage; die
+          // Überschrift h2 je Anlage trägt die Übersicht darunter (UC1-AK5), die Ortskarten sind selbst h2
+          const anlage =
+            mehrere && karten.findIndex((x) => x.anlageId === k.anlageId && sichtbar(x)) === i
+              ? anlagenAus(teile).find((a) => a.id === k.anlageId)
+              : undefined;
+          return (
+            <Fragment key={k.platzId}>
+              {anlage ? (
+                <p className="hv-heute-anlage">
+                  Anlage {anlage.kuerzel} · {anlage.name}
+                </p>
+              ) : null}
+              <section className="hv-ortskarte" aria-label={k.code}>
+                <h2 className="hv-ortskarte-kopf">
+                  {k.code}
+                  {k.ausserhalb ? <StatusBadge tone="danger" /> : null}
+                </h2>
+                <ul className="hv-aufgaben">
+                  {/* fällige «Keimung prüfen» einer Anzuchtbox als eine Zeile (Plan 227); die Rechnung bleibt je Satz */}
+                  {heuteZeilen(aufgaben).map((z) =>
+                    z.art === 'keimbox' ? (
+                      <KeimBoxZeile key={z.box.schluessel} box={z.box} aktionen={aktionen} />
+                    ) : (
+                      zeile(z.aufgabe)
+                    ),
+                  )}
+                </ul>
+              </section>
+            </Fragment>
+          );
+        })}
+      </div>
     </>
   );
 }

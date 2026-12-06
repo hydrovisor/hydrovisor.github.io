@@ -234,6 +234,10 @@ test('EA-AK7 Heute: fällige eigene Aufgabe in der Liste Aufgaben mit drei Taste
   const liste = page.getByRole('list', { name: 'Aufgaben', exact: true });
   const zeile = liste.getByRole('listitem').filter({ hasText: NAME });
   await expect(zeile).toHaveCount(1);
+  // Plan 334: «Erledigt» als Haupttaste in der Zeile, «Morgen» und «Überspringen» hinter «Mehr» der Zeile
+  await expect(taste(zeile, 'Erledigt')).toBeVisible();
+  for (const name of ['Morgen', 'Überspringen']) await expect(taste(zeile, name), name).toHaveCount(0);
+  await zeile.locator('button.hv-aufgabe-mehr').click();
   for (const name of ['Erledigt', 'Morgen', 'Überspringen']) {
     const t = taste(zeile, name);
     await expect(t, name).toBeVisible();

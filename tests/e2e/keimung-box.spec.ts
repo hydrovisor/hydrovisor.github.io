@@ -401,11 +401,15 @@ test('UX5-AK3 «Morgen» in der Boxzeile verschiebt alle 3 Sätze mit einem Tipp
   const m = await heute(page, dreiSaetze());
   const eintrag = boxzeile(page, 3);
   await expect(eintrag).toHaveCount(1);
-  // «Prüfen» betont, «Morgen» nachrangig, kein «Öffnen»
+  // «Prüfen» betont in der Zeile; «Morgen» nachrangig hinter «Mehr» der Zeile (Plan 334); kein «Öffnen»
   await expect(knopf(eintrag, 'Prüfen')).toHaveClass(/hv-btn-secondary/);
+  await expect(knopf(eintrag, 'Morgen')).toHaveCount(0);
+  await expect(knopf(eintrag, 'Öffnen')).toHaveCount(0);
+  await eintrag.locator('button.hv-aufgabe-mehr').click();
   await expect(knopf(eintrag, 'Morgen')).toHaveClass(/hv-btn-ghost/);
   await expect(knopf(eintrag, 'Öffnen')).toHaveCount(0);
 
+  // ein Tipper auf «Morgen» für alle Sätze
   await tipp(m, knopf(eintrag, 'Morgen'));
   await expect.poll(() => m.geschrieben.filter(([t]) => t === 'aufschub').length).toBe(3);
   expect(m.beruehrungen).toBe(1);

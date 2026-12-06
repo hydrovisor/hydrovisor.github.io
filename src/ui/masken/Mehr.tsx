@@ -3,6 +3,9 @@
 import { hashZu, type Route } from '../router.ts';
 
 const EINTRAEGE: readonly { titel: string; route: Route }[] = [
+  // Regal-Handlungen zuoberst, als Substantive wie die übrigen (Plan 334 A6, UH-AK4)
+  { titel: 'Stromausfall', route: { name: 'stromausfall' } },
+  { titel: 'Kalibrierung', route: { name: 'kalibrieren' } },
   { titel: 'Einstellungen', route: { name: 'einstellungen' } },
   { titel: 'Etiketten', route: { name: 'etiketten' } },
   { titel: 'Vorlagen', route: { name: 'vorlagen' } },
