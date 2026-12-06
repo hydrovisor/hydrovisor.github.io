@@ -12,9 +12,11 @@
 // Keine Personendaten.
 //
 // Erwartete Oberfläche (Plan 225; vom Testentwickler festgelegt, wo der Plan offen ist):
-// - Heute: Ortskarte <section aria-label="R-1.1"> mit Zeilen (listitem); Zeile «Kurzprüfung» mit den Tasten «Alles ok»
-//   (button, schreibt), «Etwas stimmt nicht» (Link nach #/kurzpruefung/R-1.1) und «Öffnen»; Zeile «Wurzeln prüfen» mit
-//   «Wurzeln ok» und «Auffällig» (buttons); Zeile «Nachfüllen Kratky» mit dem Link «Nachfüllen».
+// - Heute: Ortskarte <section aria-label="R-1.1"> mit Zeilen (listitem); Zeile «Kurzprüfung» mit den Feldern «Pumpe»,
+//   «Licht», «Lüfter» (Gruppe «Etwas stimmt nicht? Feld antippen», Plan 342) und der Taste «Alles ok» (button,
+//   schreibt); der Link «Etwas stimmt nicht» entfällt (Plan 342 Entscheid 4), die Maske Kurzprüfung bleibt über
+//   #/kurzpruefung/R-1.1 erreichbar; Zeile «Wurzeln prüfen» mit «Wurzeln ok» und «Auffällig» (buttons); Zeile
+//   «Nachfüllen Kratky» mit dem Link «Nachfüllen».
 // - Maske Gefäss: <section aria-label="Offene Aufgaben"> mit denselben Zeilen und Tasten (ohne «Öffnen»); der
 //   Hauptknopf `.hv-gefaess-haupt` bleibt das einzige `.hv-btn-primary` in main. Links aus der Maske Gefäss nach
 //   Kurzprüfung und Nachfüllen tragen ?von=gefaess.
@@ -251,9 +253,10 @@ test('UX3-AK3 Kurzprüfung R-1.1 in Heute: 1 Tipper «Alles ok», Hash bleibt #/
   const m = await heute(page, rundgangTeile());
   const zeile = zeileIn(page, 'R-1.1', 'Kurzprüfung');
   await expect(zeile).toHaveCount(1);
-  // die Zeile nennt, was «Alles ok» bestätigt (A3)
-  await expect(zeile).toContainText('Pumpe sprudelt?');
-  await expect(zeile).toContainText('Licht an?');
+  // die Zeile zeigt als Felder, was «Alles ok» bestätigt (Plan 342: Felder statt der Fragen, A3)
+  const felder = zeile.getByRole('group', { name: 'Etwas stimmt nicht? Feld antippen', exact: true });
+  await expect(felder.getByRole('button', { name: 'Pumpe', exact: true })).toBeVisible();
+  await expect(felder.getByRole('button', { name: 'Licht', exact: true })).toBeVisible();
   const vorher = await hash(page);
 
   await tipp(m, zeile.getByRole('button', { name: 'Alles ok', exact: true }));
@@ -336,14 +339,17 @@ test('UX3-AK3 U13 Doppeltipper auf «Alles ok»: die nachgerückte Zeile bleibt 
   await expect(meldezeile(page)).toContainText('Kurzprüfung ok: R-1.1');
 });
 
-test('UX3-AK3 «Etwas stimmt nicht» öffnet #/kurzpruefung/R-1.1 mit den Punkten wie im Rundgang (Licht an?, Lüfter läuft?, 1.1 Pumpe sprudelt?); Abweichung speichern zeigt die Massnahme und «Zu Heute»', async ({
+test('UX3-AK3 #/kurzpruefung/R-1.1 zeigt die Punkte wie im Rundgang (Licht an?, Lüfter läuft?, 1.1 Pumpe sprudelt?); Abweichung speichern zeigt die Massnahme und «Zu Heute»', async ({
   page,
 }) => {
-  const m = await heute(page, rundgangTeile());
-  // Plan 334: «Etwas stimmt nicht» steht hinter «Mehr» der Zeile (ein Tipper mehr)
-  const kurzZeile = zeileIn(page, 'R-1.1', 'Kurzprüfung');
-  await tipp(m, kurzZeile.locator('button.hv-aufgabe-mehr'));
-  await tipp(m, kurzZeile.getByRole('link', { name: 'Etwas stimmt nicht', exact: true }));
+  // Plan 342 Entscheid 4: der Link «Etwas stimmt nicht» in Heute entfällt; die Maske bleibt über die Route erreichbar
+  const m = await oeffnen(page, {
+    teile: rundgangTeile(),
+    jetzt: JETZT,
+    pfad: '/#/kurzpruefung/R-1.1',
+    ueberschrift: /R-1\.1/,
+    nachrechnen: nachRundgang,
+  });
   await expect.poll(() => hash(page)).toBe('#/kurzpruefung/R-1.1');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('R-1.1');
   await expect(page.locator('main')).toHaveAttribute('data-density', 'regal');
@@ -380,7 +386,7 @@ test('UX3-AK3 «Etwas stimmt nicht» öffnet #/kurzpruefung/R-1.1 mit den Punkte
   await aktiv(zurueck);
   await tipp(m, zurueck);
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
-  expect(m.tipper, 'Mehr, Etwas stimmt nicht, Punkt, Speichern, Zu Heute').toBe(5);
+  expect(m.tipper, 'Punkt, Speichern, Zu Heute').toBe(3);
   await expect(zeileIn(page, 'R-1.1', 'Kurzprüfung')).toHaveCount(0);
   await expect(zeileIn(page, 'R-1.1', 'Belüftung prüfen')).toHaveCount(1);
 });
@@ -406,7 +412,11 @@ test('UX3-AK4 Maske Gefäss R-1.1: jede Zeile unter «Offene Aufgaben» hat mind
 
   const kurz = offeneZeile(page, 'Kurzprüfung');
   await expect(kurz.getByRole('button', { name: 'Alles ok', exact: true })).toBeVisible();
-  await expect(kurz.getByRole('link', { name: 'Etwas stimmt nicht', exact: true })).toHaveCount(1);
+  // Plan 342: Felder statt des Links «Etwas stimmt nicht»
+  const felder = kurz.getByRole('group', { name: 'Etwas stimmt nicht? Feld antippen', exact: true });
+  for (const name of ['Pumpe', 'Licht', 'Lüfter'])
+    await expect(felder.getByRole('button', { name, exact: true }), name).toBeVisible();
+  await expect(kurz.getByRole('link', { name: 'Etwas stimmt nicht', exact: true })).toHaveCount(0);
   const wurzeln = offeneZeile(page, 'Wurzeln prüfen');
   await expect(wurzeln.getByRole('button', { name: 'Wurzeln ok', exact: true })).toHaveCount(1);
   await expect(wurzeln.getByRole('button', { name: 'Auffällig', exact: true })).toHaveCount(1);
