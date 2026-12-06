@@ -61,8 +61,8 @@ export function Verlaufskurve({ kurve }: { kurve: Kurve }) {
         {kurve.band ? (
           <rect
             className="hv-verlaufskurve-band"
-            x={0}
-            width={BREITE}
+            x={-2}
+            width={BREITE + 4}
             y={zahl(py(kurve.band.bis))}
             height={zahl(py(kurve.band.von) - py(kurve.band.bis))}
           />
