@@ -14,6 +14,8 @@ export interface Loch {
   zustandName?: string;
   /** Plan 33: Topf ausser Heimplatz (gestrichelt), Heimtopf abwesend (gepunktet), gewählter Quelltopf (Umrandung) */
   art?: 'fremd' | 'abwesend' | 'markiert' | undefined;
+  /** Pflanze im Loch (#343): Phasenschlüssel für die Phasenfarbe und Muster je Sorte (0 = voll); `text` ist das Kürzel */
+  pflanze?: { phase: string; muster: number } | undefined;
 }
 
 const ZUSTAND_TEXT = {
@@ -75,6 +77,7 @@ export function Deckel({
                 const art = 'art' in loch ? loch.art : undefined;
                 const klasse = art ? `${grund} hv-loch-${art}` : grund;
                 const marke = 'marke' in loch ? loch.marke : undefined;
+                const pflanze = 'pflanze' in loch ? loch.pflanze : undefined;
                 const gesperrt = 'nichtWaehlbar' in loch && loch.nichtWaehlbar === true;
                 const wort =
                   ('zustandName' in loch ? loch.zustandName : undefined) ?? ZUSTAND_TEXT[loch.zustand];
@@ -83,7 +86,15 @@ export function Deckel({
                   <button
                     key={l.nr}
                     type="button"
-                    className={marke ? `${klasse} hv-loch-marke` : klasse}
+                    className={
+                      marke
+                        ? `${klasse} hv-loch-marke`
+                        : pflanze
+                          ? `${klasse} hv-loch-pflanze hv-phasenfarbe`
+                          : klasse
+                    }
+                    data-phase={pflanze?.phase}
+                    data-muster={pflanze?.muster}
                     aria-label={name}
                     aria-disabled={gesperrt ? true : undefined}
                     data-reihe={l.reihe}

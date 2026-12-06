@@ -671,6 +671,38 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 [data-density="regal"] a:not([class]) { --link-polster: max(0px, calc((var(--size-link-regal) - 1lh) / 2)); display: inline-block; padding-block: var(--link-polster); margin-block: calc(-1 * var(--link-polster)); }
 [data-density="regal"] .hv-badge, [data-density="regal"] .hv-card-meta { font-size: var(--text-small-size); line-height: var(--text-small-line); }
 
+/* Fristbalken (Fristbalken.md, #343): Titel und Marke, darunter je Tag ein Feld; Status nie nur über Farbe (Marke mit Symbol und Wort) */
+.hv-frist { display: flex; flex-direction: column; gap: var(--space-1); }
+.hv-frist-kopf { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); }
+.hv-frist-titel { font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hv-frist-marke svg { width: var(--size-icon-sm); height: var(--size-icon-sm); flex: none; }
+.hv-frist-balken { display: flex; gap: 2px; height: 14px; border-radius: var(--radius-full); background: var(--gauge-track); overflow: hidden; }
+.hv-frist-feld { flex: 1 1 0; min-width: 0; }
+.hv-frist-feld-voll { background: var(--brand); }
+.hv-frist-feld-warn { background: var(--status-warn); }
+
+/* Messanzeige (Tile.md, #343): Messwert-Kachel als Bild mit Statuswort unter der Spur */
+.hv-tile-anzeige { min-width: 0; container-type: inline-size; }
+.hv-tile-anzeige .hv-tile-spur { margin: 0; }
+.hv-tile-anzeige .hv-tile-kopf { min-height: var(--size-icon); align-items: center; }
+.hv-tile-anzeige .hv-tile-kopf .hv-status-icon { width: var(--size-icon); height: var(--size-icon); }
+.hv-tile-anzeige .hv-tile-value { font-size: min(var(--text-status-regal-size), 34cqi); line-height: var(--text-status-regal-line); }
+.hv-tile-status { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 600; color: var(--ink-muted); }
+.hv-tile-ok .hv-tile-status { color: var(--status-ok); } .hv-tile-warn .hv-tile-status { color: var(--status-warn); } .hv-tile-danger .hv-tile-status { color: var(--status-danger); }
+
+/* Pflanzen im Lochbild (Deckel.md, #343): Kürzel der Sorte auf der Phasenfarbe, Muster je Sorte als innerer Ring */
+.hv-loch-pflanze { position: relative; color: var(--ink); border-color: var(--ink); font-weight: 800; }
+.hv-loch-pflanze::after, .hv-legende-marke::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 0 solid var(--ink); pointer-events: none; }
+[data-muster="1"]::after { border-width: 2px; border-style: dashed; }
+[data-muster="2"]::after { border-width: 2px; border-style: dotted; }
+[data-muster="3"]::after { border-width: 1.5px; border-style: solid; }
+[data-muster="4"]::after { border-width: 4px; border-style: double; }
+.hv-legende { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-width: 0; }
+.hv-legende-zeile { flex: 1 1 8.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
+.hv-legende-marke { position: relative; flex: none; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: var(--text-small-size); line-height: 1; font-weight: 800; color: var(--ink); }
+.hv-legende-marke::after { inset: 2px; }
+.hv-legende-text { flex: 1 1 6.5rem; min-width: 0; display: flex; flex-direction: column; font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; }
+.hv-legende .hv-legende-text small { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 500; color: var(--ink-muted); white-space: nowrap; }
 /* Verlaufskurve (Verlaufskurve.md, Issue #346): kleine Kurve je Messgrösse mit Zielband, Marken und Legende */
 .hv-verlaufskurven { display: grid; gap: var(--space-3); }
 .hv-verlaufskurve { color: var(--chart-ph); }
