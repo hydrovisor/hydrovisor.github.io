@@ -98,8 +98,12 @@ function TuetenfotoKarte({ sorteId, titel }: { sorteId: string; titel: string })
   const [meldung, setMeldung] = useState<string>();
   const [offen, setOffen] = useState<Offen>();
   const seiten = (aktuell.vorne ? 1 : 0) + (aktuell.hinten ? 1 : 0);
-  // ohne Foto steht der Abschnitt offen (SV-AK9); danach entscheidet Tim
-  const [auf, setAuf] = useState(seiten === 0);
+  // Ohne Foto steht der Abschnitt offen (SV-AK9), mit Foto ist er zu. Solange Tim nichts gewählt hat, folgt das dem
+  // Bündel (die Fotos einer eben erfassten Sorte treffen erst nach dem Öffnen ein); sobald er aufklappt, einklappt
+  // oder ein Foto aufnimmt, gilt seine Wahl, damit der Abschnitt beim Ergänzen der Rückseite nicht zufällt.
+  const [wahl, setWahl] = useState<boolean>();
+  const auf = wahl ?? seiten === 0;
+  const setAuf = (offenNeu: boolean) => setWahl(offenNeu);
   const { wartet, erwarten } = useSpeichersperre<{ seite: TuetenfotoSeite; clientId: string }>(
     (e) => aktuell[e.seite]?.clientId === e.clientId,
   );
@@ -122,6 +126,7 @@ function TuetenfotoKarte({ sorteId, titel }: { sorteId: string; titel: string })
   }
 
   async function waehlen(seite: TuetenfotoSeite, datei: File): Promise<boolean> {
+    setWahl(true);
     setLaeuft(true);
     setMeldung(undefined);
     setOffen(undefined);
