@@ -18,6 +18,11 @@ interface Buendellage {
   liest: boolean;
   /** eine ältere Ansicht blockiert das Upgrade der lokalen Datenbank */
   blockiert: boolean;
+  /**
+   * Zahl der fehlgeschlagenen Nachladeversuche dieser Sitzung (Plan 330 A2): Masken, die nach dem Speichern auf das
+   * neue Bündel warten, lösen ihre Sperre, wenn der Zähler steigt
+   */
+  ladefehler: number;
 }
 
 const LEER: Buendellage = {
@@ -26,6 +31,7 @@ const LEER: Buendellage = {
   keinZugang: false,
   liest: true,
   blockiert: false,
+  ladefehler: 0,
 };
 const ABGEMELDET: Buendellage = { ...LEER, liest: false };
 const BuendelKontext = createContext<Buendellage>(LEER);
@@ -81,8 +87,14 @@ function BuendelSitzung({ zustand, children }: { zustand: string; children: Reac
               liest: false,
             }));
           // ohne Netz bleibt der gespeicherte Stand stehen, und Heute zeigt wieder «Stand» (Runde 1, Befund 8)
-          else if (ergebnis.fehler.art === 'kein_netz' || ergebnis.fehler.art === 'unklar')
-            setzen(fuer, (l) => ({ ...l, frisch: false }));
+          else {
+            const ohneNetz = ergebnis.fehler.art === 'kein_netz' || ergebnis.fehler.art === 'unklar';
+            setzen(fuer, (l) => ({
+              ...l,
+              frisch: ohneNetz ? false : l.frisch,
+              ladefehler: l.ladefehler + 1,
+            }));
+          }
         } while (nochmal.current && fuer === generation.current);
       } finally {
         laeuft.current = false;
