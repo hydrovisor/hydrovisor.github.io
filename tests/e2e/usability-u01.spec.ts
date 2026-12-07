@@ -127,7 +127,8 @@ test('U01-AK2 gedrückter Zustand an Tasten, Kacheln und Haken sichtbar anders a
     expect(unten, 'Taste gedrückt').not.toBe(ruhe);
   }
   await page.goto('/#/anlage');
-  const kachel = page.locator('button.hv-tile').first();
+  // seit #355 Felder des Regalbilds statt Ortskacheln
+  const kachel = page.locator('a.hv-regalbild-feld').first();
   await expect(kachel).toBeVisible({ timeout: 10_000 });
   const [ruheK, untenK] = await gedrueckt(page, kachel);
   expect(untenK, 'Kachel gedrückt').not.toBe(ruheK);
@@ -162,7 +163,8 @@ test('U01-AK2 Vibration: genau einmal je Tipp in Regal-Masken, höchstens 15 ms;
 
   // Anlage ist eine Schreibtisch-Maske: kein Vibrieren
   await page.goto('/#/anlage');
-  const kachel = page.locator('button.hv-tile').first();
+  // seit #355 Felder des Regalbilds statt Ortskacheln
+  const kachel = page.locator('a.hv-regalbild-feld').first();
   await expect(kachel).toBeVisible({ timeout: 10_000 });
   expect(await page.locator('main').getAttribute('data-density')).not.toBe('regal');
   const vorher = (await vibriert()).length;

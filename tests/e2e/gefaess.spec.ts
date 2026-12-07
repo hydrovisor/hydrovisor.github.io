@@ -193,9 +193,9 @@ test('UC3-AK5 nach Prüfschritten 1 bis 3 «in Betrieb (Volumen offen)», Aufgab
     )
     .toEqual([1, 2, 3].map((schritt) => [platzId('3.3'), { schritt, ok: true }]));
 
-  // Regalbild: Badge «Volumen offen» mit Wort; Heute ohne Aufgabe
+  // Regalbild (seit #355 Baustein Regalbild): Feld «Volumen offen» mit Wort; Heute ohne Aufgabe
   await page.goto('/#/anlage');
-  await expect(page.getByRole('button', { name: /^3\.3/ }).getByText('Volumen offen')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^3\.3,/ }).getByText('Volumen offen')).toBeVisible();
   await page.goto('/#/heute');
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'Gefäss prüfen' })).toHaveCount(0);

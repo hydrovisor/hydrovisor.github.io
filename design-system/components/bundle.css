@@ -265,20 +265,12 @@ button.hv-tile { cursor: pointer; touch-action: manipulation; }
 .hv-regalbild-feld[data-zustand="ueberfaellig"] .hv-regalbild-wort, .hv-regalbild-feld[data-zustand="ueberfaellig"] .hv-symbol { color: var(--status-danger); }
 .hv-regalbild-feld[data-zustand="ok"] { border-color: var(--status-ok); background: var(--status-ok-soft); }
 .hv-regalbild-feld[data-zustand="ok"] .hv-regalbild-wort, .hv-regalbild-feld[data-zustand="ok"] .hv-status-icon { color: var(--status-ok); }
+/* Maske «Anlage» (Entscheid 0046): Fristbalken am unteren Feldrand und Marke des Prüfstatus oben rechts */
+.hv-regalbild-feld { position: relative; }
+.hv-regalbild-frist { align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; height: 8px; margin: 2px 2px 0; }
+.hv-regalbild-marke { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; color: var(--ink-muted); }
 /* in der Karte «Anlagen» bis fast an den Kartenrand, damit vier Felder à 72 dp Platz haben */
 .hv-card > .hv-regalbild { margin-inline: calc(-1 * var(--space-3)); }
-/* Regalbild der Anlagenübersicht (UC1, E-F4-1): Ebenen und Gruppen von oben nach unten, Namen in einer schmalen
-   Spalte links, 4 Kacheln je Zeile mit genau 72 × 80 dp, damit 18 Orte ohne Scrollen auf 360 × 640 passen */
-.hv-regal { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; }
-.hv-regal-zeile { display: grid; grid-template-columns: 24px 1fr; gap: var(--space-1); }
-.hv-regal-titel { writing-mode: vertical-rl; transform: rotate(180deg); align-self: center; justify-self: center; max-height: var(--size-tile-min-height); overflow: hidden;
-  font-size: 11px; line-height: 12px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; text-overflow: ellipsis; }
-.hv-regal-orte { display: grid; grid-template-columns: repeat(4, var(--size-tile-min-width)); gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
-.hv-regal-orte .hv-tile { width: var(--size-tile-min-width); height: var(--size-tile-min-height); padding: var(--space-1); gap: 0; overflow: hidden; }
-.hv-regal-orte .hv-tile-kennung { line-height: 28px; }
-.hv-regal-orte .hv-tile-zeile { white-space: normal; font-size: 11px; line-height: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; hyphens: auto; overflow-wrap: anywhere; }
-.hv-regal-orte .hv-badge { min-height: 0; padding: 0 2px; font-size: 10px; line-height: 12px; letter-spacing: 0; white-space: normal; }
-.hv-regal-w { border-style: dashed; }
 
 /* Ergebniszone der Messmaske: Statuswort in voller Breite */
 .hv-ergebnis { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); font-size: var(--text-status-regal-size); line-height: var(--text-status-regal-line); font-weight: 700; }
@@ -760,6 +752,10 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-frist-feld { flex: 1 1 0; min-width: 0; }
 .hv-frist-feld-voll { background: var(--brand); }
 .hv-frist-feld-warn { background: var(--status-warn); }
+/* schmal (Feld im Regalbild der Maske «Anlage», Entscheid 0046): nur der Balken; Zustand als Form, nie nur als Farbe */
+.hv-frist-schmal { box-sizing: border-box; height: 6px; gap: 1px; }
+.hv-frist-schmal.hv-frist-leer { background: none; border: 1px dashed var(--line-control); }
+.hv-frist-schmal.hv-frist-faellig { height: 8px; border: 1px solid var(--status-danger); background: repeating-linear-gradient(135deg, var(--status-danger) 0 2px, var(--surface-raised) 2px 5px); }
 
 /* Messanzeige (Tile.md, #343): Messwert-Kachel als Bild mit Statuswort unter der Spur */
 .hv-tile-anzeige { min-width: 0; container-type: inline-size; }
