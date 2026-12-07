@@ -245,11 +245,28 @@ button.hv-tile { cursor: pointer; touch-action: manipulation; }
 .hv-tile-spur-neu { position: absolute; top: -2px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--ink); border: 2px solid var(--surface-raised); box-sizing: border-box; }
 .hv-tile-kennung { font-size: var(--text-status-regal-size); line-height: var(--text-status-regal-line); font-weight: 700; font-variant-numeric: tabular-nums; }
 .hv-tile-zeile { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 600; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Ort in Heute (Tile.md, Plan 334): drei Spalten, Kennung ohne Umbruch (schrumpft mit der Kachel), Zeile ungekürzt */
-.hv-orte.hv-orte-heute { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.hv-orte-heute .hv-tile { min-width: 0; container-type: inline-size; }
-.hv-orte-heute .hv-tile-kennung { white-space: nowrap; font-size: min(var(--text-status-regal-size), 24cqi); }
-.hv-orte-heute .hv-tile-zeile { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; hyphens: auto; }
+/* Regalbild (Regalbild.md, Plan 345): Anlage als Regal, je Ort ein Feld mit Kennung, Symbol und Wort */
+.hv-regalbild { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.hv-regalbild-titel { margin: 0; font-size: var(--text-label-size); line-height: var(--text-label-line); font-weight: var(--text-label-weight); color: var(--ink-muted); }
+.hv-regalbild-rahmen { border: 2px solid var(--line-control); border-radius: var(--radius-md); background: var(--surface-raised); overflow: hidden; }
+.hv-regalbild-fach { display: grid; grid-template-columns: repeat(var(--regalbild-spalten, 4), minmax(var(--size-tile-min-width), 1fr)); gap: var(--space-1); margin: 0; padding: var(--space-1); list-style: none; }
+.hv-regalbild-fach + .hv-regalbild-fach { border-top: 4px solid var(--line-control); }
+.hv-regalbild-fach[data-art="anzucht"], .hv-regalbild-fach[data-art="messstelle"] { background: var(--surface-sunken); }
+.hv-regalbild-fach > li { display: flex; min-width: 0; }
+.hv-regalbild-feld { box-sizing: border-box; flex: 1; min-width: var(--size-tile-min-width); min-height: var(--size-tile-min-height); padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  border: 2px solid var(--line-control); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); text-decoration: none; text-align: center; touch-action: manipulation; }
+.hv-regalbild-feld:active { background: var(--surface-sunken); transform: translateY(1px); }
+.hv-regalbild-kennung { font-size: 20px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hv-regalbild-feld .hv-symbol, .hv-regalbild-feld .hv-status-icon { width: 20px; height: 20px; flex: none; }
+.hv-regalbild-wort { font-size: 11px; line-height: 13px; font-weight: 700; max-width: 100%; }
+.hv-regalbild-feld[data-zustand="leer"] { border: 1px dashed var(--line-control); padding: 3px; color: var(--ink-muted); }
+.hv-regalbild-feld[data-zustand="heute"] { border-color: var(--brand); background: var(--brand-soft); }
+.hv-regalbild-feld[data-zustand="ueberfaellig"] { border-color: var(--status-danger); background: var(--status-danger-soft); }
+.hv-regalbild-feld[data-zustand="ueberfaellig"] .hv-regalbild-wort, .hv-regalbild-feld[data-zustand="ueberfaellig"] .hv-symbol { color: var(--status-danger); }
+.hv-regalbild-feld[data-zustand="ok"] { border-color: var(--status-ok); background: var(--status-ok-soft); }
+.hv-regalbild-feld[data-zustand="ok"] .hv-regalbild-wort, .hv-regalbild-feld[data-zustand="ok"] .hv-status-icon { color: var(--status-ok); }
+/* in der Karte «Anlagen» bis fast an den Kartenrand, damit vier Felder à 72 dp Platz haben */
+.hv-card > .hv-regalbild { margin-inline: calc(-1 * var(--space-3)); }
 /* Regalbild der Anlagenübersicht (UC1, E-F4-1): Ebenen und Gruppen von oben nach unten, Namen in einer schmalen
    Spalte links, 4 Kacheln je Zeile mit genau 72 × 80 dp, damit 18 Orte ohne Scrollen auf 360 × 640 passen */
 .hv-regal { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; }

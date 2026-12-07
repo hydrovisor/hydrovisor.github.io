@@ -5,8 +5,9 @@ import { useState } from 'react';
 import { useAblaufOffen } from '../../ablauf/offen.ts';
 import { standAnzeige } from '../../domain/datenpfad/buendel.ts';
 import { kalibrierStand, kalibrierText } from '../../domain/kalibrierung/stand.ts';
-import { messFaelligkeit, type Messfaelligkeit } from '../../domain/messung/faelligkeit.ts';
-import { heuteGruppiert, nachAnlage } from '../../domain/anlage/gruppen.ts';
+import { heuteGruppiert } from '../../domain/anlage/gruppen.ts';
+import { regalFelder } from '../../domain/anlage/regalbild.ts';
+import { anlagenAus } from '../../domain/anlage/teile.ts';
 import { einstellungenAus, type Aufgabe } from '../../domain/aufgaben.ts';
 import { aufschubVorgang } from '../../domain/aufgaben-aufschub.ts';
 import { verteilteAufgaben } from '../../domain/aufgaben-verteilung.ts';
@@ -18,10 +19,9 @@ import { Ablaeufe } from './Ablaeufe.tsx';
 import { Phasenkarten } from './Phasenkarten.tsx';
 import { Erntekarten } from './Erntekarten.tsx';
 import { umsetzAufgaben } from '../../domain/anzucht/umsetzen.ts';
-import { messbareOrte } from '../../domain/ort.ts';
-import { tagKurz, ZEITZONE } from '../../domain/zeit.ts';
-import { OrtKachel } from '../bausteine/Tile.tsx';
-import { kalibrierdaten, messgeraet, messungenIm, zustandVon } from '../bundeldaten.ts';
+import { ZEITZONE } from '../../domain/zeit.ts';
+import { Regalbild } from '../bausteine/Regalbild.tsx';
+import { kalibrierdaten, messgeraet } from '../bundeldaten.ts';
 import { Notice } from '../bausteine/Notice.tsx';
 import { Einrichtung } from './Einrichtung.tsx';
 import { Anlagenauswahl, useAnlagenwahl, type Anlagenwahl } from '../anlagenwahl.tsx';
@@ -36,17 +36,6 @@ import { hashZu } from '../router.ts';
 import { orteOffenGemerkt, orteOffenMerken, useHeutePosition } from '../heutePosition.ts';
 import { useMelden } from '../meldung.tsx';
 import { rueckgaengigVorgang } from '../../domain/datenpfad/erfassung.ts';
-
-/** Text der Messfälligkeit in der Ortskachel (Übergang bis zu den Karten in I1b) */
-function faelligText(f: Messfaelligkeit, rolle: string): string {
-  // die Messstelle W hat bis I1b-02 keine eigene Fälligkeit (Runde 1 Befund 9)
-  if (rolle === 'messstelle') return 'Messstelle';
-  if (f.art === 'keine')
-    return f.grund === 'leer' ? 'leer · bereit' : f.grund === 'ruht' ? 'ruht' : 'kein Gefäss';
-  if (!f.faellig) return `nächste Messung ${tagKurz(f.faelligAm)}`;
-  if (f.tageUeberfaellig === 0) return 'Messen fällig';
-  return `seit ${f.tageUeberfaellig} ${f.tageUeberfaellig === 1 ? 'Tag' : 'Tagen'} fällig`;
-}
 
 const DATUM = new Intl.DateTimeFormat('de-CH', {
   weekday: 'long',
@@ -205,8 +194,6 @@ function Uebersicht({ jetzt, faellig }: { jetzt: Date; faellig: readonly Aufgabe
   const { buendel } = useBuendel();
   const geraet = messgeraet(buendel);
   const teile = buendel?.teile;
-  const orte = buendel ? messbareOrte(buendel.teile) : [];
-  const messungen = messungenIm(buendel);
   // «Morgen» für die fällige Kalibrierung und die Erstkalibrierung (R5.2: Morgen ja; Plan 113 Nachtrag 12, UC8-AK6)
   const kalibrieren = faellig.find(
     (a) => a.typ === 'kalibrieren' && a.bezug === geraet?.id && a.morgen.erlaubt,
@@ -236,15 +223,19 @@ function Uebersicht({ jetzt, faellig }: { jetzt: Date; faellig: readonly Aufgabe
       setSendet(false);
     }
   }
-  // erste fällige Aufgabe je Ort aus der Aufgaben-Rechnung (Plan 27), sonst die Messfälligkeit
-  // Plan 334 (Stufe 2c): solange Aufgaben fällig sind, steht das Raster eingeklappt hinter «Alle Orte · n» (wie die
+  // Plan 334 (Stufe 2c): solange Aufgaben fällig sind, steht das Regalbild (Plan 345) eingeklappt hinter «Alle Orte · n» (wie die
   // Einrichtung, UX1); die Ortskarten und die Seite «Anlagen» führen weiter zu jedem Ort
   const eingeklappt = faellig.some((a) => a.typ !== 'kalibrieren');
   const [geoeffnet, setGeoeffnet] = useState(orteOffenGemerkt);
   const orteOffen = !eingeklappt || geoeffnet;
-  const ersteAufgabe = new Map<string, string>();
-  for (const a of faellig)
-    if (a.ort && !ersteAufgabe.has(a.ort.platzId)) ersteAufgabe.set(a.ort.platzId, a.titel);
+  const gruppiert = heuteGruppiert(teile);
+  const regale = anlagenAus(teile)
+    .map((anlage) => ({ anlage, faecher: regalFelder(teile, anlage.id, faellig) }))
+    .filter((r) => r.faecher.length > 0);
+  const felderZahl = regale.reduce(
+    (n, r) => n + r.faecher.reduce((m, f) => m + f.reihen.flat().length, 0),
+    0,
+  );
   return (
     <>
       {geraet ? (
@@ -270,10 +261,10 @@ function Uebersicht({ jetzt, faellig }: { jetzt: Date; faellig: readonly Aufgabe
         </section>
       ) : null}
       {fehler ? <Notice tone="warn" title={fehler} /> : null}
-      {orte.length > 0 && eingeklappt ? (
+      {felderZahl > 0 && eingeklappt ? (
         <h2 className="hv-heute-orte-titel">
           <Aufklappzeile
-            titel={`Alle Orte · ${String(orte.length)}`}
+            titel={`Alle Orte · ${String(felderZahl)}`}
             offen={orteOffen}
             onWechsel={(offen) => {
               orteOffenMerken(offen);
@@ -282,53 +273,27 @@ function Uebersicht({ jetzt, faellig }: { jetzt: Date; faellig: readonly Aufgabe
           />
         </h2>
       ) : null}
-      {orte.length === 0 ? (
+      {felderZahl === 0 ? (
         <p>Noch keine Orte erfasst</p>
       ) : !orteOffen ? null : (
-        // ab zwei echten Anlagen je Anlage eine Gruppe, vorher eine Liste (UC1-AK5, Plan 20)
-        (heuteGruppiert(teile) ? nachAnlage(teile, orte) : [{ anlage: undefined, orte }]).map((g) => (
+        // Plan 345: je Anlage ein Regalbild; ab zwei echten Anlagen mit Überschrift (UC1-AK5, Plan 20), sonst trägt
+        // bei mehreren Anlagen das Regalbild seinen Titel
+        regale.map((r) => (
           <section
-            key={g.anlage?.id ?? 'alle'}
+            key={r.anlage.id}
             className="hv-heute-gruppe"
-            aria-label={g.anlage ? `Anlage ${g.anlage.kuerzel}` : 'Orte'}
+            aria-label={gruppiert || regale.length > 1 ? `Anlage ${r.anlage.kuerzel}` : 'Orte'}
           >
-            {g.anlage ? (
+            {gruppiert ? (
               <h2 className="hv-heute-anlage">
-                Anlage {g.anlage.kuerzel} · {g.anlage.name}
+                Anlage {r.anlage.kuerzel} · {r.anlage.name}
               </h2>
             ) : null}
-            <div className="hv-orte hv-orte-heute" aria-label="Orte">
-              {g.orte.map((o) => (
-                <OrtKachel
-                  key={o.platzId}
-                  kennung={o.code}
-                  zeilen={[
-                    ersteAufgabe.get(o.platzId) ??
-                      faelligText(
-                        messFaelligkeit(
-                          {
-                            platzId: o.platzId,
-                            intervallMessenD: o.intervallMessenD ?? null,
-                            ...zustandVon(buendel, o.platzId),
-                          },
-                          messungen,
-                          jetzt,
-                          ZEITZONE,
-                        ),
-                        o.rolle,
-                      ),
-                  ]}
-                  onClick={() => {
-                    // Gefäss öffnet die Maske «Gefäss», W die Messmaske (UC1, Plan 20)
-                    window.location.hash = hashZu(
-                      o.rolle === 'messstelle'
-                        ? { name: 'messen', code: o.code }
-                        : { name: 'gefaess', code: o.code },
-                    );
-                  }}
-                />
-              ))}
-            </div>
+            <Regalbild
+              name={r.anlage.name}
+              faecher={r.faecher}
+              titel={!gruppiert && regale.length > 1 ? `${r.anlage.kuerzel} · ${r.anlage.name}` : undefined}
+            />
           </section>
         ))
       )}
