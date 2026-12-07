@@ -139,7 +139,10 @@ test('VV-AK2 ein Gefäss mit einer Messung zeigt keine Kurve und die offene Tabe
   const abschnitt = page.locator('section[aria-labelledby="verlauf-titel"]');
   await expect(abschnitt.getByRole('table')).toBeVisible();
   await expect(abschnitt.getByRole('heading', { level: 2 })).toHaveText(/^Verlauf$/);
-  await expect(abschnitt.locator('tbody tr').filter({ hasText: /\d\.\d\d/ })).toHaveCount(1);
+  // Zeilen mit einem pH-Wert (das Datum «10.12.» zählt nicht)
+  await expect(
+    abschnitt.locator('tbody tr').filter({ has: page.locator('td', { hasText: /^\d\.\d\d$/ }) }),
+  ).toHaveCount(1);
   await expect(abschnitt.getByRole('img')).toHaveCount(0);
   await expect(abschnitt.locator('.hv-verlaufskurve')).toHaveCount(0);
   await expect(abschnitt.getByRole('button', { name: /Alle Werte/ })).toHaveCount(0);
