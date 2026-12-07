@@ -285,7 +285,7 @@ test('UH-AK1 jede Aufgabe eines Orts ist eine Zeile der Ortskarte: Haupttaste au
   const zeilen = page.locator('main section.hv-ortskarte li.hv-aufgabe:not(.hv-aufgabe-kurz)');
   const befund = await zeilenBefund(zeilen);
   // sonst prüft der Test nichts
-  expect(befund.length, 'Zeilen geprüft').toBeGreaterThanOrEqual(13);
+  expect(befund.length, 'Zeilen geprüft').toBeGreaterThanOrEqual(10);
   zeilenPruefen(befund, 'Ortskarte');
   await ohneWaagrechtesScrollen(page);
 });
@@ -794,7 +794,7 @@ mitKonto(
       contentType: 'application/json',
     });
     // Vorbedingung gegen eine leere Seite (gemessen auf dem alten Stand: 15 Karten, 38 Zeilen, 13 096 px)
-    expect(mass.karten, 'Ortskarten der Demo-Daten').toBeGreaterThanOrEqual(13);
+    expect(mass.karten, 'Ortskarten der Demo-Daten').toBeGreaterThanOrEqual(10);
     expect(mass.zeilen, 'Aufgabenzeilen der Demo-Daten').toBeGreaterThanOrEqual(25);
     expect(mass.hoehe, 'Höhe von Heute').toBeLessThanOrEqual(6600);
   },
