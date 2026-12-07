@@ -421,3 +421,7 @@ tests/unit/aufgaben-symbol.test.ts
 tests/unit/aufgaben-marke.test.ts
 tests/unit/kurzpruefung-felder.test.ts
 tests/e2e/heute-symbole.spec.ts
+# #353 Saatgut: Liste verdichtet, Sortenansicht (Routine, Tests vom Lead)
+tests/unit/sorten-ansicht.test.ts
+tests/e2e/saatgut-ansicht.spec.ts
+tests/fixtures/saatgut-ansicht.ts

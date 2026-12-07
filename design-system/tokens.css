@@ -161,6 +161,7 @@
   /* Schatten – Zurückhaltend; im dunklen Thema trennt der Flächenton, nicht der Schatten. */
   --shadow-sm: 0 1px 2px #10242b0f, 0 1px 3px #10242b14; /* Karten im Ruhezustand. */
   --shadow-lg: 0 4px 10px #10242b14, 0 16px 32px -4px #10242b24; /* Bottom-Sheet, Menüs, schwebende Elemente. */
+  --scrim: #10242b73; /* Schleier hinter dem Blatt (Bottom-Sheet); trennt das Blatt vom Inhalt dahinter, trägt keine Information. */
   --focus-ring: 0 0 0 2px #F2F5F4, 0 0 0 4px #0F3D4C; /* Tastatur-Fokus: 2px Abstand im Seitengrund, dann 2px focus (als box-shadow, folgt dem Radius). */
 }
 
@@ -195,6 +196,7 @@
   --focus: #7FD0CC;
   --shadow-sm: 0 1px 2px #00000066;
   --shadow-lg: 0 16px 32px -4px #000000b3;
+  --scrim: #000000b3;
   --focus-ring: 0 0 0 2px #11191C, 0 0 0 4px #7FD0CC;
 }
 

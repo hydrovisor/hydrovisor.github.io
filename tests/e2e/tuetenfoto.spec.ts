@@ -82,7 +82,8 @@ test('TF1-AK4 Detail der Sorte: Vorder- und Rückseite ergänzen, Wechsel der Se
     await konto.anmelden(page);
     await page.goto(`/#/sorten/${sorte.id}`);
     await expect(page.getByRole('heading', { name: sorte.name, level: 1 })).toBeVisible();
-    await expect(page.getByText('Tütenfoto', { exact: true }).first()).toBeVisible();
+    // #353 (Entscheid 0045): Aufklappkarte «Tütenfotos», ohne Foto offen; der Platzhalter steht im Kopf
+    await expect(page.getByRole('button', { name: /^Tütenfotos · noch kein Foto/ })).toBeVisible();
     await expect(page.getByRole('img', { name: 'Noch kein Tütenfoto' })).toBeVisible();
     await expect(fotoFeld(page, 'Vorderseite')).toContainText('Tütenfoto ergänzen');
     await expect(fotoFeld(page, 'Rückseite')).toContainText('Tütenfoto ergänzen');
@@ -100,6 +101,8 @@ test('TF1-AK4 Detail der Sorte: Vorder- und Rückseite ergänzen, Wechsel der Se
     // Rückseite ergänzen
     await fotoWaehlen(page, 'Rückseite', await testbild(page, '#1565c0', 'Hinten'));
     await expect(fotoFeld(page, 'Rückseite')).toContainText('Foto ersetzen', { timeout: 15_000 });
+    // #353 (Entscheid 0045): die grosse Ansicht mit der Wahl der Seite öffnet ein Tipp auf das Tütenbild im Kopf
+    await page.getByRole('button', { name: 'Tütenfoto vergrössern', exact: true }).click();
     await expect(page.getByRole('group', { name: 'Seite der Tüte' })).toBeVisible();
     // Start mit der Vorderseite
     await expect(bildVorne(page)).toBeVisible();
@@ -115,6 +118,10 @@ test('TF1-AK4 Detail der Sorte: Vorder- und Rückseite ergänzen, Wechsel der Se
     const pfadAlt = pfadAus(await bildVorne(page).getAttribute('src'));
     expect(pfadAlt).toMatch(new RegExp(`^${sorte.id}/[0-9a-f-]{36}\\.jpg$`));
     expect(pfadHinten).not.toBe(pfadAlt);
+
+    // #353: grosse Ansicht schliessen, das Tütenbild im Kopf zeigt die Vorderseite
+    await page.getByRole('dialog', { name: 'Tütenfoto' }).getByRole('button', { name: 'Schliessen' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
 
     // Foto ersetzen: neues Foto, das alte storniert
     await fotoWaehlen(page, 'Vorderseite', await testbild(page, '#c62828', 'Vorne zwei'));
@@ -319,6 +326,8 @@ test('TF1-AK6 Neue Sorte mit Fotos schreibt tuetenfoto, das Foto erscheint im De
     await expect(bildVorne(page)).toHaveAttribute('src', SIGNIERTER_LINK, { timeout: 15_000 });
     expect(pfadAus(await bildVorne(page).getAttribute('src'))).toBe(fotopfade[0]);
     await geladen(bildVorne(page));
+    // #353 (Entscheid 0045): mit Fotos ist die Aufklappkarte «Tütenfotos» zu
+    await page.getByRole('button', { name: 'Tütenfotos · 2 Seiten anzeigen', exact: true }).click();
     await expect(fotoFeld(page, 'Vorderseite')).toContainText('Foto ersetzen');
     await expect(fotoFeld(page, 'Rückseite')).toContainText('Foto ersetzen');
   } finally {
