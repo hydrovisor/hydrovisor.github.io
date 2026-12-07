@@ -230,10 +230,14 @@ function Betriebsartkarte({
             setFehler(undefined);
           }}
         />
-        {anwenden ? (
+        {/* nach einem Teilerfolg rechnet die Vorschau auf dem nachgeladenen Stand und passt nicht mehr zum
+            gebundenen Vorgang: stattdessen ein Satz (Plan 330 R1) */}
+        {teilweise ? (
+          <p className="hv-anlage-info">Ein Teil ist schon gespeichert. «Erneut senden» schreibt den Rest.</p>
+        ) : anwenden ? (
           <Vorschau zeilen={vorschau} betriebsart={betriebsart} ueberschreiben={ueberschreiben} />
         ) : null}
-        {anwenden && mitEigenem ? (
+        {anwenden && mitEigenem && !teilweise ? (
           <Choice
             label="Eigene Werte"
             optionen={[{ wert: 'ueberschreiben', titel: 'Eigene Werte überschreiben', deaktiviert: fest }]}

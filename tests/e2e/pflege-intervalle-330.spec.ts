@@ -97,6 +97,12 @@ test('PR-AK1 Teilerfolg: Bündel lädt nach, Card bleibt fest, «Erneut senden»
   await expect(taste(dwc, 'Messen alle weniger')).toBeDisabled();
   await expect(taste(dwc, /^Auf bestehende Gefässe anwenden/)).toBeDisabled();
   await expect(erneut).toBeEnabled();
+  // die Vorschau des nachgeladenen Stands passt nicht zum gebundenen Vorgang: ein Satz statt «eigener Wert · bleibt»
+  await expect(
+    dwc.getByText('Ein Teil ist schon gespeichert. «Erneut senden» schreibt den Rest.'),
+  ).toBeVisible();
+  await expect(dwc.getByRole('list', { name: 'Vorschau der Gefässe' })).toHaveCount(0);
+  await expect(taste(dwc, /^Eigene Werte überschreiben/)).toHaveCount(0);
 
   await erneut.click();
   await expect(page.getByText('Gespeichert, 5 Gefässe angepasst')).toBeVisible();
