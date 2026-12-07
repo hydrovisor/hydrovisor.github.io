@@ -1,4 +1,4 @@
-# 0045 Regalbild gilt auch in der Maske «Anlage»
+# 0046 Regalbild gilt auch in der Maske «Anlage»
 
 Datum: 7.12.2026 · Entschieden von: Tim (im Chat, Antwort «Ja, Regalbild gilt» auf die Frage des Leads; danach in der Hauptsitzung «c» auf die Frage «A, B oder C?»: Fristbalken im Feld und Marke für den Prüfstatus, von der Hauptsitzung übermittelt) · Issue #355
 

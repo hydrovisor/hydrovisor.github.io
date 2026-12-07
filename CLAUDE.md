@@ -155,7 +155,8 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0042 Säen beginnt in der Anzucht: zwei Schritte, Ziel optional](docs/entscheide/0042-saeen-box-zuerst.md)
 - [0043 Anlage «Atlas» und Pflege-Intervalle je Anlage](docs/entscheide/0043-atlas-und-pflege-intervalle.md)
 - [0044 Temperaturhinweis unter 16 °C ohne Kultur](docs/entscheide/0044-temperaturhinweis-neutral.md)
-- [0045 Regalbild gilt auch in der Maske «Anlage»](docs/entscheide/0045-regalbild-in-der-maske-anlage.md)
+- [0045 Saatgut: Liste verdichtet, Sortenansicht mit Quelle erst auf Tipp](docs/entscheide/0045-saatgut-liste-und-sortenansicht.md)
+- [0046 Regalbild gilt auch in der Maske «Anlage»](docs/entscheide/0046-regalbild-in-der-maske-anlage.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung

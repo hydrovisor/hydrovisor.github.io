@@ -321,6 +321,10 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
             hint="Halte die Vorderseite der Tüte formatfüllend ins Bild."
             onWahl={(datei) => fotoWaehlen('vorne', datei)}
           />
+          {/* Ausweg ohne Tüte (Entscheid 0045 Punkt 1): bisher in der Liste «Saatgut» */}
+          <a className="hv-btn hv-btn-ghost" href={hashZu({ name: 'sorte-neu' })}>
+            Von Hand erfassen
+          </a>
         </section>
       ) : null}
 

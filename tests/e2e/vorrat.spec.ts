@@ -126,7 +126,8 @@ test('VR1-AK5 Kein Saatgut mehr setzt Aufgebraucht, Wieder vorrätig macht vorr�
     await expect(knopf(page, 'Kein Saatgut mehr')).toBeVisible();
     await expect(knopf(page, 'Wieder vorrätig')).toHaveCount(0);
     await expect(verlauf(page)).toHaveCount(0);
-    const packungen = karte(page, 'Packungen').locator('ul.hv-sorte-werte > li');
+    // #353 (Entscheid 0045): die Packungen stehen in der Karte «Vorrat»
+    const packungen = vorratKarte(page).locator('ul.hv-packungen > li');
     const anzahlPackungen = await packungen.count();
     expect(anzahlPackungen).toBeGreaterThanOrEqual(1);
 
@@ -267,11 +268,14 @@ test('VR1-AK7 Saatgut zeigt drei Filter ohne waagrechtes Scrollen, Aufgebraucht 
     await db.fotosStornieren(sorte.id);
     await konto.anmelden(page);
 
-    // vorher: «Aufgebraucht» erscheint immer, auch ohne aufgebrauchte Sorte nur mit seiner Zahl
+    // vorher: #353 (Entscheid 0045) «Aufgebraucht» erscheint nur mit Treffern; ohne den Filter gilt die Zahl 0
     await page.goto('/#/sorten');
     await expect(page.getByRole('heading', { name: 'Saatgut', level: 1 })).toBeVisible({ timeout: 15_000 });
-    await expect(filter(page, AUFGEBRAUCHT)).toBeVisible();
-    const aufgebrauchtVorher = await zahlAus(filter(page, AUFGEBRAUCHT), AUFGEBRAUCHT);
+    await expect(filter(page, VORRAETIG)).toBeVisible({ timeout: 15_000 });
+    const aufgebrauchtVorher =
+      (await filter(page, AUFGEBRAUCHT).count()) > 0
+        ? await zahlAus(filter(page, AUFGEBRAUCHT), AUFGEBRAUCHT)
+        : 0;
 
     await detailOeffnen(page, sorte);
     await keinSaatgutMehr(page);

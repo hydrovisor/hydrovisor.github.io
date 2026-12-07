@@ -33,7 +33,7 @@ export function Anlage({ kuerzel }: { kuerzel?: string }) {
         : [],
     [teile, jetzt],
   );
-  // Entscheid 0045: nur hier tragen die Felder den Füllzustand als Fristbalken und den Prüfstatus als Marke
+  // Entscheid 0046: nur hier tragen die Felder den Füllzustand als Fristbalken und den Prüfstatus als Marke
   const faecher =
     teile && anlage
       ? mitFuellzustand(regalFelder(teile, anlage.id, faellig), teile, anlage.id, jetzt, ZEITZONE)

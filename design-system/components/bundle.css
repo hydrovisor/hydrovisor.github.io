@@ -265,7 +265,7 @@ button.hv-tile { cursor: pointer; touch-action: manipulation; }
 .hv-regalbild-feld[data-zustand="ueberfaellig"] .hv-regalbild-wort, .hv-regalbild-feld[data-zustand="ueberfaellig"] .hv-symbol { color: var(--status-danger); }
 .hv-regalbild-feld[data-zustand="ok"] { border-color: var(--status-ok); background: var(--status-ok-soft); }
 .hv-regalbild-feld[data-zustand="ok"] .hv-regalbild-wort, .hv-regalbild-feld[data-zustand="ok"] .hv-status-icon { color: var(--status-ok); }
-/* Maske «Anlage» (Entscheid 0045): Fristbalken am unteren Feldrand und Marke des Prüfstatus oben rechts */
+/* Maske «Anlage» (Entscheid 0046): Fristbalken am unteren Feldrand und Marke des Prüfstatus oben rechts */
 .hv-regalbild-feld { position: relative; }
 .hv-regalbild-frist { align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; height: 8px; margin: 2px 2px 0; }
 .hv-regalbild-marke { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; color: var(--ink-muted); }
@@ -752,7 +752,7 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-frist-feld { flex: 1 1 0; min-width: 0; }
 .hv-frist-feld-voll { background: var(--brand); }
 .hv-frist-feld-warn { background: var(--status-warn); }
-/* schmal (Feld im Regalbild der Maske «Anlage», Entscheid 0045): nur der Balken; Zustand als Form, nie nur als Farbe */
+/* schmal (Feld im Regalbild der Maske «Anlage», Entscheid 0046): nur der Balken; Zustand als Form, nie nur als Farbe */
 .hv-frist-schmal { box-sizing: border-box; height: 6px; gap: 1px; }
 .hv-frist-schmal.hv-frist-leer { background: none; border: 1px dashed var(--line-control); }
 .hv-frist-schmal.hv-frist-faellig { height: 8px; border: 1px solid var(--status-danger); background: repeating-linear-gradient(135deg, var(--status-danger) 0 2px, var(--surface-raised) 2px 5px); }
@@ -797,3 +797,99 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-verlaufskurve-legende { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--ink-muted); font-size: var(--text-small-size); line-height: var(--text-small-line); }
 .hv-verlaufskurve-legende li { display: inline-flex; align-items: center; gap: var(--space-1); }
 .hv-verlaufskurve-legende svg { width: 16px; height: 16px; flex: none; color: var(--ink-muted); }
+
+/* Segmente (Plan 353, Segmente.md): Filter als eine Zeile; gewählt mit Rand, Fläche und fetter Schrift */
+.hv-segmente { display: flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-md); background: var(--surface-sunken); }
+.hv-segment { flex: 1 1 0; min-width: 0; min-height: var(--size-touch); padding: 0 var(--space-1); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 2px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted); font: inherit; font-size: var(--text-small-size); line-height: 18px; font-weight: 500;
+  white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hv-segment[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--ink); font-weight: 700; }
+.hv-segment:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hv-segment-zahl { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-variant-numeric: tabular-nums; }
+
+/* Kennzahl (Plan 353, Kennzahl.md): Kachel im Steckbrief, als Taste mit Herkunft auf Tipp */
+.hv-kennzahlen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.hv-kennzahl { display: flex; flex-direction: column; box-sizing: border-box; min-height: var(--size-touch); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md);
+  background: var(--surface-raised); color: var(--ink); text-align: left; font: inherit; }
+button.hv-kennzahl { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button.hv-kennzahl:active { background: var(--surface-sunken); }
+button.hv-kennzahl:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hv-kennzahl-begriff, .hv-kennzahl-erklaerung { font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--ink-muted); }
+.hv-kennzahl-begriff { font-weight: 600; letter-spacing: .02em; }
+.hv-kennzahl-wert { font-size: var(--text-heading-size); line-height: var(--text-heading-line); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.hv-kennzahl-einheit { font-size: var(--text-small-size); font-weight: 500; color: var(--ink-muted); }
+.hv-kennzahl-offen .hv-kennzahl-wert { font-weight: 500; font-style: italic; color: var(--ink-muted); }
+
+/* Phasentabelle mit Phasenstreifen (Plan 353, Phasentabelle.md): Farben phase-*, Buchstabe Pflicht */
+.hv-phasenstreifen { display: flex; height: 28px; box-sizing: border-box; border: 1px solid var(--line-control); border-radius: var(--radius-sm); overflow: hidden;
+  font-size: var(--text-caption-size); line-height: 26px; font-weight: 700; text-align: center; color: var(--ink); }
+.hv-phasenstreifen > span { min-width: 24px; }
+.hv-phasenstreifen > span + span { border-left: 1px solid var(--line-control); }
+.hv-phasenstreifen-text { font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--ink-muted); }
+.hv-phasenmarke { flex: none; display: grid; place-items: center; width: 20px; height: 20px; box-sizing: border-box; border: 1px solid var(--line-control); border-radius: 6px;
+  font-size: 11px; line-height: 1; font-weight: 700; color: var(--ink); }
+.hv-phasentabelle { display: flex; flex-direction: column; }
+.hv-phasentabelle-kopf, .hv-phasentabelle-zeile { display: grid; grid-template-columns: 100px repeat(3, minmax(0, 1fr)); align-items: center; }
+.hv-phasentabelle-kopf { padding-bottom: 6px; font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 600; letter-spacing: .02em; color: var(--ink-muted); }
+.hv-phasentabelle-zeile { box-sizing: border-box; width: 100%; min-height: 60px; padding: var(--space-2) 0; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink);
+  text-align: left; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hv-phasentabelle-zeile:last-of-type { border-bottom: 1px solid var(--line); }
+.hv-phasentabelle-zeile:active { background: var(--surface-sunken); }
+.hv-phasentabelle-zeile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hv-phasentabelle-phase, .hv-phasentabelle-zelle { display: flex; flex-direction: column; min-width: 0; }
+.hv-phasentabelle-name { display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; }
+.hv-phasentabelle-wert { font-weight: 600; font-variant-numeric: tabular-nums; }
+.hv-phasentabelle-klasse, .hv-phasentabelle-bbch, .hv-phasentabelle-leer { font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--ink-muted); }
+.hv-phasentabelle-leer { font-style: italic; }
+.hv-phasentabelle-pruef { font-size: 11px; line-height: var(--text-caption-line); font-weight: 600; color: var(--ink-muted); text-decoration: underline dashed; text-underline-offset: 3px; }
+.hv-phasentabelle-hinweis { margin: var(--space-2) 0 0; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); }
+.hv-phasenwechsel { display: flex; gap: var(--space-3); align-items: flex-start; }
+.hv-phasenwechsel-kuerzel { flex: none; width: 56px; padding: 2px 0; border-radius: var(--radius-sm); background: var(--surface-sunken); text-align: center;
+  font-size: var(--text-caption-size); line-height: 20px; font-weight: 700; }
+
+/* Quellenzeile (Plan 353, Quellenzeile.md): eine Quelle mit Werten oder Verwendung; mit Link die ganze Zeile */
+.hv-quellenzeile { display: flex; gap: var(--space-3); align-items: flex-start; box-sizing: border-box; min-height: var(--size-touch); padding: var(--space-3) 0; border-top: 1px solid var(--line); color: var(--ink); }
+a.hv-quellenzeile, a.hv-quellenzeile:hover { color: var(--ink); text-decoration: none; }
+a.hv-quellenzeile:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hv-quellenzeile-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.hv-quellenzeile-werte { font-weight: 600; font-variant-numeric: tabular-nums; }
+.hv-quellenzeile-meta { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 600; letter-spacing: .02em; color: var(--ink-muted); }
+.hv-quellenzeile-titel { font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); }
+.hv-quellenzeile-text > .hv-quellenzeile-titel:first-child { color: var(--ink); }
+.hv-quellenzeile-link { font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.hv-quellenzeile > svg { flex: none; width: 20px; height: 20px; margin-top: 2px; color: var(--brand); }
+
+/* Blatt (Plan 353, Blatt.md): unten angeschlagenes modales Blatt (dialog), Schleier scrim, kein Wischen */
+.hv-bodenblatt { position: fixed; inset: auto 0 0 0; box-sizing: border-box; width: 100%; max-width: var(--size-content); max-height: 85dvh; margin: 0 auto;
+  padding: 0; border: 0; border-top: 1px solid var(--line); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-lg); overflow-y: auto; overscroll-behavior: contain; }
+.hv-bodenblatt-flaeche { padding: var(--space-2) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom)); }
+.hv-bodenblatt::backdrop { background: var(--scrim); }
+.hv-bodenblatt-kopf { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 56px; }
+.hv-bodenblatt-titel { display: flex; align-items: center; gap: var(--space-2); margin: 0; min-width: 0; font-size: var(--text-heading-size); line-height: var(--text-heading-line); font-weight: 600; overflow-wrap: anywhere; }
+.hv-bodenblatt-titel .hv-phasenmarke { width: 24px; height: 24px; font-size: var(--text-caption-size); }
+.hv-bodenblatt-schliessen { flex: none; display: grid; place-items: center; width: var(--size-touch); height: var(--size-touch); margin-right: calc(-1 * var(--space-3)); padding: 0; border: 0; border-radius: var(--radius-full);
+  background: transparent; color: var(--ink); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hv-bodenblatt-schliessen:active { background: var(--surface-sunken); }
+.hv-bodenblatt-schliessen:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.hv-bodenblatt-schliessen svg { width: var(--size-icon); height: var(--size-icon); }
+.hv-bodenblatt-inhalt { display: flex; flex-direction: column; gap: var(--space-3); }
+.hv-bodenblatt-inhalt > .hv-quellenzeile + .hv-quellenzeile { margin-top: calc(-1 * var(--space-3)); }
+.hv-bodenblatt-fuss { margin: var(--space-3) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line); font-size: var(--text-caption-size); line-height: var(--text-caption-line); color: var(--ink-muted); }
+
+/* Sortenzeile dicht in der Gruppenkarte (Plan 353, Sortenzeile.md): je Gemüse eine Karte mit Trennlinien */
+.hv-sortengruppe { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); overflow: hidden; }
+.hv-sortengruppe > li + li { border-top: 1px solid var(--line); }
+.hv-sortengruppe .hv-sortenzeile { min-height: 64px; padding: 6px var(--space-3); border: 0; border-radius: 0; background: transparent; }
+.hv-sortengruppe .hv-sortenzeile:active { transform: none; box-shadow: none; background: var(--surface-sunken); }
+.hv-sortengruppe .hv-sortenzeile:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.hv-sortengruppe .hv-sortenzeile-bild { width: 40px; height: 52px; border-radius: var(--radius-sm); }
+.hv-sortengruppe .hv-sortenzeile-pfeil { width: 20px; height: 20px; }
+.hv-sortenzeile-kennzeichen { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+/* Card: Kennzeichen rechts im Kopf, Aufklappzeile als Kopf (Plan 353, Card.md) */
+.hv-card-head-mitte { align-items: center; }
+.hv-card-aufklapp { padding-top: var(--space-1); padding-bottom: var(--space-1); }
+.hv-card-aufklapp > .hv-card-title { font-size: inherit; line-height: inherit; }
+.hv-card-aufklapp > .hv-card-title .hv-aufklapp-knopf { font-weight: 600; }
+.hv-card-aufklapp[data-offen="true"] { padding-bottom: var(--space-4); }

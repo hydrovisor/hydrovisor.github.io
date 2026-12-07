@@ -188,6 +188,8 @@ async function ohneWaagrechtesScrollen(page: Page): Promise<void> {
 async function tuetentextLesen(page: Page, text: string): Promise<void> {
   await page.goto('/#/sorten');
   await expect(page.getByRole('heading', { name: 'Saatgut', level: 1 })).toBeVisible();
+  // #353 (Entscheid 0045): «Von Hand erfassen» steht im ersten Schritt von «Tüte erfassen»
+  await knopf(page, 'Tüte erfassen').click();
   await knopf(page, 'Von Hand erfassen').click();
   await expect(page).toHaveURL(/#\/sorten\/neu$/);
   await page.getByLabel('Text der Tüte einfügen').fill(text);
@@ -248,7 +250,7 @@ test('UC4-AK9 Neue Sorte aus Tütentext: KI-Vorschlag, Art bestätigen, Packung,
   // zwei Sorten «Lollo Rossa» im Bündel (regalTeile ohne Vollständigkeit, wissen() vollständig): die aus wissen()
   const lollo = salat.locator(`a[href$="#/sorten/${LOLLO}"]`);
   await expect(lollo).toHaveAccessibleName(/^Lollo Rossa/);
-  await expect(lollo).toContainText(/(^|[^n])vollständig/);
+  // #353 (Entscheid 0045): «vollständig» steht nur noch in der Sortenansicht; die Zeile nennt nur die Abweichung
   await expect(lollo).not.toContainText('Recherche offen');
   await ohneWaagrechtesScrollen(page);
 });

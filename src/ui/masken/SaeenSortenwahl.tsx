@@ -21,6 +21,7 @@ import { HakenSymbol, PfeilSymbol, Sortenzeile } from '../bausteine/Sortenzeile.
 import { Stufe } from '../bausteine/Stufe.tsx';
 import { GemueseKachel } from '../bausteine/Tile.tsx';
 import { TuetenfotoAnzeige } from '../TuetenfotoAnzeige.tsx';
+import { KEIMART_TEXT } from '../../domain/sorten/ansicht.ts';
 import { tuetenbildPfad } from '../../domain/sorten/saatgut.ts';
 import { useTuetenbild } from '../tuetenbildLink.ts';
 
@@ -28,12 +29,6 @@ export type SortenAnsicht =
   | { typ: 'gemuese' }
   | { typ: 'art'; artId: string }
   | { typ: 'sorte'; sorteId: string; von: 'gemuese' | 'art' };
-
-const KEIMART: Readonly<Record<string, [string, string]>> = {
-  licht: ['Lichtkeimer', 'braucht Licht zum Keimen, kommt in die Box für Lichtkeimer'],
-  dunkel: ['Dunkelkeimer', 'keimt ohne Licht, kommt in die Box für Dunkelkeimer'],
-  indifferent: ['Keimart beliebig', 'keimt mit und ohne Licht'],
-};
 
 /** was die Kulturform heisst (Konzept R1.2, Glossar) */
 const KULTURFORM_WAS: Readonly<Record<string, string>> = {
@@ -82,7 +77,7 @@ const datumCh = (tag: string) => {
 function gemeinsam(sorten: readonly SorteWahl[]): string | undefined {
   const text = (s: SorteWahl) =>
     [
-      s.keimart ? (KEIMART[s.keimart]?.[0] ?? s.keimart) : 'Keimart offen',
+      s.keimart ? (KEIMART_TEXT[s.keimart]?.wort ?? s.keimart) : 'Keimart offen',
       bereich(s.keimtemp, '°C'),
       s.keimdauer.min !== undefined || s.keimdauer.typ !== undefined
         ? `keimt in ${bereich(s.keimdauer, 'Tagen') ?? ''}`
@@ -180,7 +175,7 @@ export function SaeenSortenwahl({
     const d = details.get(s.sorteId);
     return [
       // Plan 323 (BZ-AK2): Keimart als Wort zuerst, bei unpassender Box gleich der Hinweis
-      s.keimart ? (KEIMART[s.keimart]?.[0] ?? s.keimart) : '',
+      s.keimart ? (KEIMART_TEXT[s.keimart]?.wort ?? s.keimart) : '',
       boxHinweis?.(s.sorteId) ?? '',
       passungText(s.sorteId),
       s.wieLetztesMal ? `Wie letztes Mal: ${kfName(s.wieLetztesMal)}` : '',
@@ -227,7 +222,7 @@ export function SaeenSortenwahl({
     const herkunft: KulturformHerkunft =
       form !== basis ? 'geaendert' : s.wieLetztesMal ? 'letztes_mal' : 'vorgabe';
     const saat = d?.saat[form as keyof SorteDetail['saat']];
-    const keim = s.keimart ? KEIMART[s.keimart] : undefined;
+    const keim = s.keimart ? KEIMART_TEXT[s.keimart] : undefined;
     const st = stufe(s.sorteId);
     const grund = passungText(s.sorteId);
     const zurueck = ansicht.von === 'art' ? `Zurück zu ${s.artName ?? s.artId}` : 'Zurück zu allen Gemüsen';
@@ -276,7 +271,9 @@ export function SaeenSortenwahl({
         <Faktenliste
           label={`Kurzinfo ${s.name}`}
           zeilen={[
-            keim ? { begriff: 'Keimung', wert: keim[0], erklaerung: keim[1] } : { begriff: 'Keimung' },
+            keim
+              ? { begriff: 'Keimung', wert: keim.wort, erklaerung: keim.erklaerung }
+              : { begriff: 'Keimung' },
             {
               begriff: 'Keimtemperatur',
               wert: bereich(s.keimtemp, '°C'),

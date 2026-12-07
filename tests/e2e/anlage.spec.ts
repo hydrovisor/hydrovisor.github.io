@@ -150,7 +150,7 @@ test('UC1-AK4 kein Status nur über Farbe in Übersicht und Gefäss', async ({ p
   await mitDaten(page, regalTeile(JETZT), '/#/anlage');
   // seit #355 Felder des Regalbilds: Zustand als Symbol und Wort
   const regal = page.getByRole('group', { name: 'Regalbild Indoor-Regal', exact: true });
-  // 3.3 ist in Prüfung: das Feld zeigt die fällige Aufgabe «Gefäss prüfen» der Prüfstatus steht als Marke und im Namen (Entscheid 0045)
+  // 3.3 ist in Prüfung: das Feld zeigt die fällige Aufgabe «Gefäss prüfen» der Prüfstatus steht als Marke und im Namen (Entscheid 0046)
   const pruefen = regal.getByRole('link', { name: /^3\.3, prüfen, überfällig, nicht geprüft/ });
   await expect(pruefen.getByText('überfällig')).toBeVisible();
   await expect(pruefen).toHaveAttribute('data-zustand', 'ueberfaellig');

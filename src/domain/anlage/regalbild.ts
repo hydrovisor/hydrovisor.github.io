@@ -115,7 +115,7 @@ export interface RegalFeld extends OrtImRegal {
   aufgabe?: AufgabenArt;
   /** weitere fällige Aufgaben am Ort */
   weitere: number;
-  /** Füllzustand des Gefässes als schmaler Fristbalken (Maske «Anlage», Entscheid 0045); nur mit `mitFuellzustand()` */
+  /** Füllzustand des Gefässes als schmaler Fristbalken (Maske «Anlage», Entscheid 0046); nur mit `mitFuellzustand()` */
   loesung?: FeldLoesung;
   /** Prüfstatus als Marke, auch neben einer fälligen Aufgabe; nur mit `mitFuellzustand()` */
   pruefmarke?: { art: Pruefmarke; text: string };
@@ -269,7 +269,7 @@ export function regalFelder(
 }
 
 /**
- * Ergänzt die Felder der Gefässe um Füllzustand und Prüfstatus (Maske «Anlage», Entscheid 0045, Plan 355): das Alter
+ * Ergänzt die Felder der Gefässe um Füllzustand und Prüfstatus (Maske «Anlage», Entscheid 0046, Plan 355): das Alter
  * der Lösung als Frist wie in der Maske «Gefäss» (`fristAnzeige()`), ohne Lösung `leer`; der Prüfstatus als Marke. Beide
  * stehen im zugänglichen Namen: «2.3, Wurzeln, überfällig, Lösung, Tag 12 von 14». Anzuchtboxen, Messstelle und Plätze
  * ohne Gefäss bleiben unverändert.

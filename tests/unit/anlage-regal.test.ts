@@ -39,7 +39,7 @@ describe('Regal nur noch mit dem Baustein Regalbild', () => {
   });
 });
 
-describe('Füllzustand und Prüfstatus im Feld (Entscheid 0045)', () => {
+describe('Füllzustand und Prüfstatus im Feld (Entscheid 0046)', () => {
   const JETZT = new Date('2026-12-10T08:00:00Z');
   const Z = 'Europe/Zurich';
   const felder = (teile = regalTeile(JETZT)) =>

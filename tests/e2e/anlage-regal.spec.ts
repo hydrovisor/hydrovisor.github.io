@@ -1,4 +1,4 @@
-// Maske «Anlage» mit dem Baustein Regalbild (Issue #355, Plan 355, Entscheid 0045): dieselbe Darstellung des Regals wie
+// Maske «Anlage» mit dem Baustein Regalbild (Issue #355, Plan 355, Entscheid 0046): dieselbe Darstellung des Regals wie
 // in «Anlagen» und Heute, dazu je Gefäss der schmale Fristbalken der Lösung und die Marke des Prüfstatus. REST nachgebildet (Plan 18 A7), Regal R aus tests/fixtures/regal.ts; 360 × 640 aus der Konfiguration.
 import { expect, test, type Page } from '@playwright/test';
 import { regalTeile, type Teile } from '../fixtures/regal.ts';

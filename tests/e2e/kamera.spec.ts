@@ -140,6 +140,8 @@ test('KA1-AK3 Detail der Sorte: Vorder- und Rückseite mit zwei Auslösungen ges
     expect(f['sorte_id']).toBe(SORTE.eichblatt);
     expect(String(f['pfad'])).toMatch(new RegExp(`^${SORTE.eichblatt}/[0-9a-f-]{36}\\.jpg$`));
   }
+  // #353 (Entscheid 0045): die grosse Ansicht mit der Wahl der Seite öffnet ein Tipp auf das Tütenbild im Kopf
+  await page.getByRole('button', { name: 'Tütenfoto vergrössern', exact: true }).click({ timeout: 15_000 });
   await expect(page.getByRole('group', { name: 'Seite der Tüte' })).toBeVisible({ timeout: 15_000 });
 });
 
@@ -148,6 +150,11 @@ test('KA1-AK4 Fotos nachtragen: Kamera bleibt offen und springt nach dem Speiche
 }) => {
   const s = await appVorbereiten(page);
   await page.goto('/#/sorten');
+  // #353 (Entscheid 0045): «Fotos nachtragen» steht im Filter «Ohne Foto»
+  await page
+    .getByRole('group', { name: 'Filter' })
+    .getByRole('button', { name: /^Ohne Foto · \d+$/ })
+    .click();
   await page.getByRole('button', { name: /^Fotos nachtragen · \d+ ohne Foto$/ }).click();
   await expect(page.getByRole('heading', { name: 'Fotos nachtragen', level: 1 })).toBeVisible();
   await knopf(page, 'Vorder- und Rückseite aufnehmen').click();
