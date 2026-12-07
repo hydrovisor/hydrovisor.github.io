@@ -11,3 +11,4 @@ Eine Zeile, die einen Abschnitt zeigt oder einklappt, wenn er gerade nicht im We
 - Props: `titel`, `offen`, `onWechsel(offen)`. Ob der Abschnitt am Anfang offen ist, entscheidet die Maske.
 - Nicht für Navigation (dafür die Navigationsliste) und nicht für einzelne Zeilen einer Checklist (dort `erledigteZusammenfassen`).
 - Beispiel Säen (Plan 323, Entscheid 0042): «Ziel jetzt reservieren» ist am Anfang zu, offen bei einem Ziel aus der Adresse oder einem Duplikat mit Zieltöpfen; der Titel nennt gewählte Töpfe.
+- Beispiel Gefäss (Plan 346): «Alle Werte anzeigen» unter den Verlaufskurven, am Anfang zu; die Tabelle des Verlaufs folgt direkt darunter. Hier steht die Zeile unter den Kurven statt in der Überschrift, weil die Überschrift «Verlauf» für Kurven und Tabelle gilt.
