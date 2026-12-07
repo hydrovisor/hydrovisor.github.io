@@ -1,5 +1,6 @@
 // Baustein Sortenzeile (design-system/components/Sortenzeile.md, Plan 205): Sorte mit Tütenbild, Zusatzzeile und Pfeil;
-// «gewählt» mit Haken und Wort, nie nur Farbe
+// «gewählt» mit Haken und Wort, nie nur Farbe. In der Gruppenkarte `hv-sortengruppe` dicht (Plan 353); abweichender
+// Status als gestricheltes Kennzeichen mit Wort.
 import type { Einstufung } from '../../domain/passung/passung.ts';
 import { Stufe } from './Stufe.tsx';
 
@@ -48,6 +49,7 @@ export function PfeilSymbol({ richtung, className }: { richtung: 'rechts' | 'lin
 export function Sortenzeile({
   titel,
   zusatz,
+  kennzeichen,
   gewaehlt,
   stufe,
   bild,
@@ -56,7 +58,9 @@ export function Sortenzeile({
   onClick,
 }: {
   titel: string;
-  zusatz?: string;
+  zusatz?: string | undefined;
+  /** Statuswörter als gestrichelte Kennzeichen unter dem Titel («Recherche offen», «ohne Foto»; Plan 353) */
+  kennzeichen?: readonly string[] | undefined;
   gewaehlt?: boolean;
   stufe?: Einstufung;
   /** URL des Tütenbilds (Plan 211); ohne URL das Kamerasymbol */
@@ -94,6 +98,15 @@ export function Sortenzeile({
               </>
             ) : null}
             {zusatz}
+          </span>
+        ) : null}
+        {kennzeichen && kennzeichen.length > 0 ? (
+          <span className="hv-sortenzeile-kennzeichen">
+            {kennzeichen.map((k) => (
+              <span key={k} className="hv-badge hv-badge-kennzeichen">
+                {k}
+              </span>
+            ))}
           </span>
         ) : null}
       </span>

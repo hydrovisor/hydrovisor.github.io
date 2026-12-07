@@ -141,7 +141,9 @@ test('UC15-AK6 Leiste zeigt Heute, Anlagen, Ernte, Saatgut, Mehr; «Ernte» öff
   await ohneWaagrechtesScrollen(page);
 });
 
-test('UC15-AK6 «Saatgut» zeigt «Säen» als oberste Taste (primär, volle Breite) vor «Tüte erfassen»; sie öffnet Säen Schritt 1 mit «Saatgut» aktiv', async ({
+// #353 (Entscheid 0045 Punkt 5): «Tüte erfassen» steht als sekundäre Taste im Kopf neben dem Titel; «Säen» bleibt die
+// oberste Taste voller Breite (Hauptaktion, Entscheid 0026) direkt unter dem Kopf.
+test('UC15-AK6 «Saatgut» zeigt «Säen» als oberste Taste voller Breite (primär) unter dem Kopf mit «Tüte erfassen»; sie öffnet Säen Schritt 1 mit «Saatgut» aktiv', async ({
   page,
 }) => {
   await oeffnen(page, ernteTeile(), '/#/heute', J);
@@ -155,15 +157,20 @@ test('UC15-AK6 «Saatgut» zeigt «Säen» als oberste Taste (primär, volle Bre
   const saeen = main.getByRole('link', { name: 'Säen', exact: true });
   await expect(saeen).toHaveCount(1);
   await expect(saeen).toBeInViewport({ ratio: 1 });
-  // erste bedienbare Taste in main
-  const erste = main.locator('a, button').first();
+  // erste Taste voller Breite in main (im Kopf davor nur die sekundäre Taste «Tüte erfassen»)
+  const erste = main.locator('a.hv-btn-block, button.hv-btn-block').first();
   await expect(erste).toHaveAccessibleName('Säen');
+  await expect(main.locator('a, button').first()).toHaveAccessibleName('Tüte erfassen');
   await expect(saeen).toHaveClass(/(^|\s)hv-btn-primary(\s|$)/);
   await expect(saeen).toHaveClass(/(^|\s)hv-btn-block(\s|$)/);
   const tuete = knopf(main, 'Tüte erfassen');
   await expect(tuete).toBeVisible();
   await expect(tuete).not.toHaveClass(/hv-btn-primary/);
-  expect((await box(saeen)).y, '«Säen» über «Tüte erfassen»').toBeLessThan((await box(tuete)).y);
+  const kopfTaste = await box(tuete);
+  expect((await box(saeen)).y, '«Säen» direkt unter dem Kopf mit «Tüte erfassen»').toBeGreaterThanOrEqual(
+    kopfTaste.y + kopfTaste.height,
+  );
+  expect((await box(saeen)).y, '«Säen» im ersten Bildschirm oben').toBeLessThanOrEqual(120);
   expect((await box(saeen)).height).toBeGreaterThanOrEqual(68);
   await ohneWaagrechtesScrollen(page);
 

@@ -143,7 +143,7 @@ function Masken({ imAblauf }: { imAblauf: boolean }) {
       ) : maske.name === 'sorte-neu' ? (
         <SorteNeu />
       ) : maske.name === 'sorte' ? (
-        <Sorte sorte={maske.sorte} />
+        <Sorte key={maske.sorte} sorte={maske.sorte} />
       ) : maske.name === 'notfallblatt' ? (
         <Notfallblatt {...(maske.kuerzel ? { kuerzel: maske.kuerzel } : {})} />
       ) : maske.name === 'rundgang' ? (

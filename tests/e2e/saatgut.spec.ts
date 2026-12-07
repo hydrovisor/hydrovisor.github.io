@@ -149,13 +149,13 @@ test('SG1-AK4 Saatgut zeigt Titel, Tüte erfassen, Fotos nachtragen, Filter, Gru
     await saatgutOeffnen(page);
     await expect(knopf(page, 'Tüte erfassen')).toBeVisible();
     await mitLeisteSaatgut(page);
-    await expect(nachtragenKnopf(page)).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Von Hand erfassen', exact: true })).toBeVisible();
+    // #353 (Entscheid 0045): «Fotos nachtragen» steht im Filter «Ohne Foto», «Von Hand erfassen» in «Tüte erfassen»
+    await expect(nachtragenKnopf(page)).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Von Hand erfassen', exact: true })).toHaveCount(0);
     await expect(filter(page, VORRAETIG)).toHaveAttribute('aria-pressed', 'true');
     await expect(filter(page, OHNE_FOTO)).toHaveAttribute('aria-pressed', 'false');
-    const n = await zahlAus(nachtragenKnopf(page), NACHTRAGEN);
+    const n = await zahlAus(filter(page, OHNE_FOTO), OHNE_FOTO);
     expect(n).toBeGreaterThan(0);
-    expect(await zahlAus(filter(page, OHNE_FOTO), OHNE_FOTO)).toBe(n);
 
     // Gruppe Randen: Bull's Blood mit Tütenbild über signierten Link
     const randen = page.getByRole('region', { name: bull.nameDe, exact: true });
@@ -166,7 +166,8 @@ test('SG1-AK4 Saatgut zeigt Titel, Tüte erfassen, Fotos nachtragen, Filter, Gru
     const bild = zeileBull.locator('.hv-sortenzeile-bild img');
     await expect(bild).toHaveAttribute('src', SIGNIERTER_LINK, { timeout: 15_000 });
     await geladen(bild);
-    await expect(zeileBull).toContainText(/vollständig|Recherche offen/);
+    // #353 (Entscheid 0045): Keimart und Keimdauer, sonst «vollständig»; Abweichung «Recherche offen» als Wort
+    await expect(zeileBull).toContainText(/keimer|Keimart beliebig|keimt in|vollständig|Recherche offen/);
     await expect(zeileBull).not.toContainText('ohne Foto');
     await expect(zeileBull).toHaveAttribute('href', new RegExp(`#/sorten/${bull.id}$`));
     await bildschirm(page, testInfo, 'saatgut-liste-randen');
@@ -178,7 +179,8 @@ test('SG1-AK4 Saatgut zeigt Titel, Tüte erfassen, Fotos nachtragen, Filter, Gru
     await expect(zeileGlatt.locator('.hv-sortenzeile-bild svg')).toHaveCount(1);
     await expect(zeileGlatt.locator('.hv-sortenzeile-bild img')).toHaveCount(0);
     await expect(zeileGlatt).toContainText('ohne Foto');
-    await expect(zeileGlatt).toContainText(/(vollständig|Recherche offen) · ohne Foto/);
+    // #353 (Entscheid 0045): «vollständig» steht nicht mehr in der Zeile
+    await expect(zeileGlatt).not.toContainText('vollständig');
 
     // kein Bestand in Korn, kein waagrechtes Scrollen
     await expect(page.getByText(/Korn/)).toHaveCount(0);
@@ -214,6 +216,8 @@ test('SG1-AK4 Filter Ohne Foto blendet Sorten mit Foto aus', async ({ page, kont
 
     const ohneFoto = await zahlAus(filter(page, OHNE_FOTO), OHNE_FOTO);
     expect(ohneFoto).toBeLessThan(vorraetig);
+    // #353 (Entscheid 0045): «Fotos nachtragen» erscheint im Filter «Ohne Foto» mit derselben Zahl
+    expect(await zahlAus(nachtragenKnopf(page), NACHTRAGEN)).toBe(ohneFoto);
     const zeilen = page.locator('section[aria-labelledby] a.hv-sortenzeile');
     await expect(zeilen).toHaveCount(ohneFoto);
     for (const z of await zeilen.all()) await expect(z).toContainText('ohne Foto');
@@ -232,6 +236,8 @@ test('SG1-AK4 Filter Ohne Foto blendet Sorten mit Foto aus', async ({ page, kont
 test('SG1-AK4 Von Hand erfassen öffnet Neue Sorte', async ({ page, konto }) => {
   await konto.anmelden(page);
   await saatgutOeffnen(page);
+  // #353 (Entscheid 0045): «Von Hand erfassen» steht im ersten Schritt von «Tüte erfassen»
+  await knopf(page, 'Tüte erfassen').click();
   await page.getByRole('link', { name: 'Von Hand erfassen', exact: true }).click();
   await expect(page).toHaveURL(/#\/sorten\/neu$/);
   await expect(page.getByRole('heading', { name: 'Neue Sorte', level: 1 })).toBeVisible();
@@ -408,6 +414,8 @@ test('SG1-AK7 Fotos nachtragen: 1 von n, Vorderseite gespeichert, Überspringen 
     await konto.anmelden(page);
     await saatgutOeffnen(page);
 
+    // #353 (Entscheid 0045): «Fotos nachtragen» steht im Filter «Ohne Foto»
+    await filter(page, OHNE_FOTO).click();
     const n = await zahlAus(nachtragenKnopf(page), NACHTRAGEN);
     expect(n).toBeGreaterThanOrEqual(3);
     await nachtragenKnopf(page).click();
@@ -468,6 +476,8 @@ test('SG1-AK7 Rückseite optional und Ende «Fertig: 1 ergänzt, n−1 überspru
     await konto.anmelden(page);
     await saatgutOeffnen(page);
 
+    // #353 (Entscheid 0045): «Fotos nachtragen» steht im Filter «Ohne Foto»
+    await filter(page, OHNE_FOTO).click();
     const n = await zahlAus(nachtragenKnopf(page), NACHTRAGEN);
     expect(n).toBeGreaterThanOrEqual(2);
     await nachtragenKnopf(page).click();
