@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydrovisor: visueller statt textlastig (Mockup 6.12.2026)</title>
+<style>
+:root{
+  --surface:#F2F5F4;--raised:#fff;--sunken:#E8EDEB;--ink:#10242B;--muted:#45575D;--line:#D3DCD9;--ctl:#6E8589;
+  --teal:#1B7A78;--strong:#145F5D;--soft:#E6F3F2;--ok:#2E7D4F;--ok-soft:#E9F5ED;--warn:#9A5B00;--warn-soft:#FBEFD8;
+  --danger:#C21F35;--danger-soft:#FBE4E7;--track:#C5D3D0;--target:#36945A;--wachstum:#7CCBC6;--anzucht:#BFE3E0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#dfe6e4;color:var(--ink);font:16px/1.4 Manrope,system-ui,Roboto,sans-serif;text-wrap:pretty}
+.seite{max-width:820px;margin:0 auto;padding:20px 12px 60px}
+h1{font-size:26px;line-height:1.15;margin:8px 0 6px}
+h2{font-size:21px;margin:44px 0 4px}
+.lead{color:var(--muted);margin:0 0 8px;max-width:62ch}
+.was{margin:4px 0 14px;max-width:66ch}
+.paar{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.sp{width:360px;max-width:100%}
+.etikett{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px 4px}
+.etikett.neu{color:var(--strong)}
+.tel{background:var(--surface);border:1px solid #b8c5c2;border-radius:22px;padding:16px;overflow:hidden}
+.karte{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.kopf{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.kopf b{font-size:26px;line-height:1}.kopf small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.link{color:var(--teal);font-weight:700}
+.txt p{margin:0 0 2px;font-size:18px}.txt small{color:var(--muted);font-size:12px;display:block}
+.txt ul{margin:4px 0 6px;padding-left:20px;font-size:18px}.txt li{text-decoration:underline}
+.btn{display:flex;align-items:center;justify-content:center;min-height:68px;border-radius:12px;border:1px solid var(--ctl);background:var(--raised);font-weight:800;font-size:18px;padding:0 14px;text-align:center}
+.btn.haupt{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.voll{width:100%}
+.marke{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;border-radius:8px;padding:3px 8px;background:var(--sunken);color:var(--muted)}
+.marke.warn{background:var(--warn-soft);color:var(--warn)}.marke.ok{background:var(--ok-soft);color:var(--ok)}.marke.danger{background:var(--danger-soft);color:var(--danger)}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.i.gr{width:28px;height:28px}
+/* Messanzeigen */
+.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.wert{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:8px 8px 10px}
+.wert span{font-size:12px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.wert span svg{color:var(--ok)}
+.wert b{font-size:28px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+.skala{position:relative;height:8px;border-radius:9px;background:var(--track);margin-top:6px}
+.skala i{position:absolute;top:0;bottom:0;background:var(--target);border-radius:9px}
+.skala u{position:absolute;top:-4px;width:6px;height:16px;margin-left:-3px;border-radius:3px;background:var(--ink);border:1px solid #fff}
+.balken{height:14px;border-radius:9px;background:var(--track);overflow:hidden;display:flex;gap:2px}
+.balken i{flex:1;background:var(--teal)}.balken i.w{background:var(--warn)}.balken i.l{background:transparent}
+.zeile{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;margin:10px 0 5px}
+/* Deckel */
+.deckel{display:grid;grid-template-columns:repeat(3,56px);gap:8px;background:var(--sunken);border:1px solid var(--line);border-radius:14px;padding:10px;width:max-content}
+.loch{width:56px;height:56px;border-radius:50%;border:2px solid var(--ctl);background:var(--raised);display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--muted)}
+.loch.p{border:4px solid var(--wachstum);background:var(--soft);color:var(--strong)}
+.loch.q{border:4px solid var(--wachstum);background:#fff;color:var(--strong);outline:2px dashed var(--strong);outline-offset:-9px}
+.legende{font-size:14px;display:grid;gap:10px;align-content:center}.legende>div{display:grid;grid-template-columns:34px 1fr;align-items:center;line-height:1.2}.legende br{display:none}.legende small{grid-column:2;display:block}
+.legende b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:3px solid var(--wachstum);font-size:12px;margin-right:6px;grid-row:span 2}
+/* Aufgabenzeilen */
+.az{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.az:first-of-type{border-top:0}
+.az .sym{width:40px;height:40px;border-radius:10px;background:var(--soft);color:var(--strong);display:grid;place-items:center;flex:none}
+.az .t{flex:1;min-width:0;font-weight:700;font-size:16px;line-height:1.2}
+.az .t small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.az .btn{min-width:96px;font-size:16px}
+.kipp{display:flex;gap:8px;padding:0 0 10px}
+.kipp div{width:68px;height:68px;border-radius:14px;border:2px solid var(--ok);background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;align-content:center;gap:1px;font-size:11px;font-weight:800;position:relative}
+.kipp div.aus{border-color:var(--danger);background:var(--danger-soft);color:var(--danger)}
+.kipp .btn{flex:1;min-width:0;font-size:15px;padding:0 6px}
+/* Würfel */
+.wr{display:grid;grid-template-columns:repeat(5,56px);gap:8px;justify-content:center;background:var(--sunken);border-radius:14px;padding:12px 0;border:1px solid var(--line)}
+.wu{width:56px;height:56px;border-radius:10px;border:1px dashed var(--ctl);display:grid;place-items:center;align-content:center;font-size:11px;font-weight:800;color:var(--muted);line-height:1.1}
+.wu.g{border:2px solid var(--ok);background:var(--ok-soft);color:var(--ok)}
+.wu.t{border:2px solid var(--warn);background:var(--warn-soft);color:var(--warn)}
+.wu.n{border:2px solid var(--danger);background:var(--danger-soft);color:var(--danger)}
+.wu svg{width:18px;height:18px}
+/* Regal */
+.regal{border:3px solid var(--strong);border-radius:10px;background:var(--raised);overflow:hidden}
+.ebene{display:flex;gap:6px;padding:8px;border-bottom:6px solid var(--strong);align-items:stretch}
+.ebene:last-child{border-bottom:0}
+.ebene>em{writing-mode:vertical-rl;transform:rotate(180deg);font-style:normal;font-size:11px;font-weight:800;color:var(--muted);text-align:center}
+.gf{flex:1;min-height:74px;border-radius:10px;border:1px dashed var(--ctl);padding:5px 4px;display:grid;justify-items:center;align-content:center;gap:2px;font-weight:800;font-size:17px;color:var(--muted)}
+.gf small{font-size:11px;font-weight:700}
+.gf.ok{border:2px solid var(--ok);background:var(--ok-soft);color:var(--ok)}
+.gf.f{border:2px solid var(--teal);background:var(--soft);color:var(--strong)}
+.gf.u{border:2px solid var(--danger);background:var(--danger-soft);color:var(--danger)}
+.gf.kl{min-height:56px;font-size:14px}
+.diag{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:8px 10px 6px;margin-bottom:8px}
+.diag span{display:flex;justify-content:space-between;font-size:13px;font-weight:700}.diag span b{font-size:18px}
+.diag svg{width:100%;height:auto;display:block}
+table.v{width:100%;border-collapse:collapse;font-size:16px}table.v td,table.v th{text-align:left;padding:6px 2px;border-bottom:1px solid var(--line)}table.v small{color:var(--muted);font-size:11px;display:block}
+.notiz{font-size:14px;color:var(--muted);margin:10px 0 0;max-width:66ch}
+table.emp{width:100%;border-collapse:collapse;background:var(--raised);border-radius:12px;overflow:hidden;font-size:15px;margin-top:10px}
+table.emp th,table.emp td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+table.emp th{background:var(--strong);color:#fff;font-size:13px}
+.liste{background:var(--raised);border:1.5px solid var(--ctl);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:12px;align-items:center;font-size:16px}
+.liste b{font-size:24px;min-width:44px}.liste small{display:block;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="tropfen" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></symbol>
+  <symbol id="mess" viewBox="0 0 24 24"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="wurzel" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M12 11c0 4-4 4-5 9"/><path d="M12 11c0 4 4 4 5 9"/><path d="M12 12v9"/><path d="M7 5c2 0 4 1 5 3 1-2 3-3 5-3"/></symbol>
+  <symbol id="spross" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 14c0-3 2-5 6-5 0 3-2 5-6 5z"/></symbol>
+  <symbol id="licht" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M8 14a6 6 0 1 1 8 0c-.7.7-1 1.500-1 2.500H9c0-1-.3-1.800-1-2.500z"/></symbol>
+  <symbol id="luft" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4 1-7 4-7 1 3-1 6-4 7z"/><path d="M14 12c4-1 7 1 7 4-3 1-6-1-7-4z"/><path d="M12 14c1 4-1 7-4 7-1-3 1-6 4-7z"/><path d="M10 12c-4 1-7-1-7-4 3-1 6 1 7 4z"/></symbol>
+  <symbol id="pumpe" viewBox="0 0 24 24"><circle cx="8" cy="17" r="3"/><circle cx="15" cy="11" r="2.200"/><circle cx="10" cy="6" r="1.600"/><circle cx="18" cy="18" r="1.400"/></symbol>
+  <symbol id="haken" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/></symbol>
+  <symbol id="warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v5"/><path d="M12 18v.01"/></symbol>
+  <symbol id="kreuz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="besen" viewBox="0 0 24 24"><path d="M14 4l6 6"/><path d="M16 8l-6 6"/><path d="M4 20c1-4 3-6 6-6l0 0c0 3-2 5-6 6z"/></symbol>
+  <symbol id="uhr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</defs></svg>
+
+<div class="seite">
+<h1>Weniger lesen, mehr sehen</h1>
+<p class="lead">Fünf Stellen, an denen die App heute Sätze zeigt, wo ein Bild schneller wäre. Links der Stand aus dem Usability-Test vom 6.12.2026 (Demo-Daten), rechts der Vorschlag. Farbe steht nie allein: Jeder Status hat ein Symbol und ein Wort.</p>
+
+<h2>1 · Gefäss: Messanzeige statt Textzeile</h2>
+<p class="was">Die drei Werte bekommen die Skala mit Zielband, die die Messmaske schon hat. Das Alter der Lösung wird ein Balken, die Pflanzen stehen im Lochbild des Deckels.</p>
+<div class="paar">
+ <div class="sp"><p class="etikett">Vorher</p><div class="tel">
+  <div class="kopf"><div><b>2.3</b><small>Anlage X · DWC · 30 l</small></div><span class="link">Zu Heute</span></div>
+  <div class="txt">
+   <span class="marke">in Betrieb, geprüft am 8.10.</span>
+   <p>Lösung 12/14 Tage</p><small>Zielbereich</small><p>noch kein Zielbereich</p>
+   <small>Letzte Messung</small><p>pH 6.00 · EC 1.42 · 19.7 °C</p><span class="marke">? unsicher</span>
+   <small>Fr 4.12. 08:00 · vorher pH 5.90 · EC 1.38</small><small>Dosis</small><p>noch keine Dosis</p>
+   <ul><li>2 × Lollo Rossa Loka · Wachstum · seit 40 Tagen</li><li>2 × Roxette · Wachstum · seit 40 Tagen</li></ul>
+   <p>Zielbereich aus Pflanzen: pH 5.6–6.0 · EC 1.2–1.5 · 4 Pflanzen</p>
+  </div>
+  <div class="btn haupt voll" style="margin-top:10px">Jetzt: Messen</div>
+ </div></div>
+ <div class="sp"><p class="etikett neu">Nachher</p><div class="tel">
+  <div class="kopf"><div><b>2.3</b><small>Anlage X · DWC · 30 l</small></div><span class="link">Zu Heute</span></div>
+  <div class="werte">
+   <div class="wert"><span>pH <svg class="i"><use href="#haken"/></svg></span><b>6.00</b><div class="skala"><i style="left:40%;width:10%"></i><u style="left:50%"></u></div></div>
+   <div class="wert"><span>EC <svg class="i"><use href="#haken"/></svg></span><b>1.42</b><div class="skala"><i style="left:40%;width:10%"></i><u style="left:47%"></u></div></div>
+   <div class="wert"><span>°C <svg class="i"><use href="#haken"/></svg></span><b>19.7</b><div class="skala"><i style="left:40%;width:20%"></i><u style="left:48%"></u></div></div>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)">Fr 4.12. 08:00 <span class="marke warn"><svg class="i" style="width:16px;height:16px"><use href="#warn"/></svg>unsicher: Kalibrierung überfällig</span></div>
+  <div class="zeile"><span>Lösung · Tag 12 von 14</span><span class="marke warn"><svg class="i" style="width:16px;height:16px"><use href="#uhr"/></svg>Wechsel in 2 Tagen</span></div>
+  <div class="balken"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="w"></i><i class="w"></i><i class="l"></i><i class="l"></i></div>
+  <div class="zeile"><span>Deckel · 4 von 6 belegt</span></div>
+  <div style="display:flex;gap:12px">
+   <div class="deckel"><div class="loch p">LR</div><div class="loch q">Ro</div><div class="loch">6</div><div class="loch p">LR</div><div class="loch q">Ro</div><div class="loch">5</div></div>
+   <div class="legende"><div><b>LR</b>Lollo Rossa Loka<br><small style="color:var(--muted)">Wachstum · Tag 40</small></div><div><b style="outline:2px dashed var(--strong);outline-offset:-6px">Ro</b>Roxette<br><small style="color:var(--muted)">Wachstum · Tag 40</small></div></div>
+  </div>
+  <div class="btn haupt voll" style="margin-top:12px">Jetzt: Messen</div>
+ </div></div>
+</div>
+<p class="notiz">Bausteine: Skala aus der Messmaske, Deckel und Phasenfarben bestehen. Neu ist nur der Balken für das Alter der Lösung. Antippen eines Lochs öffnet die Pflanze wie heute der Textlink.</p>
+
+<h2>2 · Heute: Symbol je Aufgabe, Kurzprüfung als drei Felder</h2>
+<p class="was">Jede Aufgabenart bekommt ein Symbol, die Fälligkeit eine kurze Marke. Die Kurzprüfung zeigt Pumpe, Licht und Lüfter als drei Felder: Was nicht stimmt, tippst du an, sonst «Alles ok».</p>
+<div class="paar">
+ <div class="sp"><p class="etikett">Vorher (Stand nach #334, schematisch)</p><div class="tel">
+  <p style="font-weight:800;margin:0 0 6px">X-2.3</p>
+  <div class="karte">
+   <div class="az"><div class="t">Messen und nachfüllen<small>heute fällig</small></div><div class="btn">Messen</div></div>
+   <div class="az"><div class="t">Kurzprüfung<small>Pumpe sprudelt? · Licht an? · Lüfter läuft?</small></div><div class="btn">Alles ok</div></div>
+   <div class="az"><div class="t">Wurzeln prüfen<small>seit 5 Tagen überfällig</small></div><div class="btn">Wurzeln ok</div></div>
+  </div>
+ </div></div>
+ <div class="sp"><p class="etikett neu">Nachher</p><div class="tel">
+  <p style="font-weight:800;margin:0 0 6px">X-2.3 <span style="font-weight:500;color:var(--muted);font-size:13px">Blattsalate · DWC</span></p>
+  <div class="karte">
+   <div class="az"><div class="sym"><svg class="i gr"><use href="#mess"/></svg></div><div class="t">Messen<small><span class="marke">heute</span></small></div><div class="btn haupt">Messen</div></div>
+   <div class="az" style="padding-bottom:6px"><div class="sym"><svg class="i gr"><use href="#haken"/></svg></div><div class="t">Kurzprüfung<small>Antippen, was nicht stimmt</small></div></div>
+   <div class="kipp">
+    <div><svg class="i gr"><use href="#pumpe"/></svg>Pumpe</div>
+    <div class="aus"><svg class="i gr"><use href="#licht"/></svg>Licht aus</div>
+    <div><svg class="i gr"><use href="#luft"/></svg>Lüfter</div>
+    <div class="btn" style="border:0;background:none;width:auto;height:auto"></div>
+   </div>
+   <div class="btn voll" style="margin-bottom:10px">Licht melden</div>
+   <div class="az"><div class="sym"><svg class="i gr"><use href="#wurzel"/></svg></div><div class="t">Wurzeln<small><span class="marke danger"><svg class="i" style="width:16px;height:16px"><use href="#warn"/></svg>5 Tage überfällig</span></small></div><div class="btn">Wurzeln ok</div></div>
+  </div>
+ </div></div>
+</div>
+<p class="notiz">Im Beispiel ist «Licht» angetippt; die Taste heisst dann «Licht melden», ohne Antippen «Alles ok». Braucht sechs bis acht neue Symbole im Design System (Messen, Nachfüllen, Wurzeln, Keimung, Reinigen, Pumpe, Licht, Lüfter). Die Zeile bleibt gleich hoch wie nach #334.</p>
+
+<h2>3 · Keimung: Würfel antippen statt Liste</h2>
+<p class="was">Die Box erscheint als ihr Würfelraster, so wie sie vor dir steht. Alle Würfel sind als gekeimt vorbelegt; du tippst nur die an, die abweichen.</p>
+<div class="paar">
+ <div class="sp"><p class="etikett">Vorher</p><div class="tel">
+  <div class="kopf"><div><b style="font-size:22px">Keimung prüfen</b><small>Z-A1 · 14 Sätze</small></div><span class="link">Zu Heute</span></div>
+  <div class="txt">
+   <p style="font-weight:700">Keimtemperatur eingehalten?</p>
+   <div style="display:flex;gap:8px;margin:6px 0 10px"><div class="btn" style="flex:1">○ Ja</div><div class="btn" style="flex:1">○ Nein</div></div>
+   <p style="font-weight:700">Lollo Rossa Loka · Schnitt · gesät 3.12. · Tag 3 · 1 Schwamm</p><small>Keimtemperatur 5–33 °C</small>
+   <div style="display:flex;gap:8px;margin:6px 0"><div class="btn" style="flex:1;background:var(--soft)">◉ Alle gekeimt</div><div class="btn" style="flex:1">○ Abweichung</div></div>
+   <small>Station voll: 1 Schwamm bleibt bis 10.12. in der Box</small>
+   <p style="font-weight:700;margin-top:10px">Genoveser · Schnitt · gesät 27.11. · Tag 9 · 1 Schwamm</p><small>Keimtemperatur 20–25 °C</small>
+   <small style="margin-top:8px;font-size:13px">… 12 weitere Sätze, 3 629 px</small>
+  </div>
+ </div></div>
+ <div class="sp"><p class="etikett neu">Nachher</p><div class="tel">
+  <div class="kopf"><div><b style="font-size:22px">Keimung prüfen</b><small>Z-A1 · Anzucht hell · 14 Würfel</small></div><span class="link">Zu Heute</span></div>
+  <div class="wr">
+   <div class="wu g"><svg class="i"><use href="#spross"/></svg>Lo</div><div class="wu g"><svg class="i"><use href="#spross"/></svg>Lo</div><div class="wu g"><svg class="i"><use href="#spross"/></svg>Lo</div><div class="wu g"><svg class="i"><use href="#spross"/></svg>Lo</div><div class="wu g"><svg class="i"><use href="#spross"/></svg>Lo</div>
+   <div class="wu g"><svg class="i"><use href="#spross"/></svg>Ge</div><div class="wu g"><svg class="i"><use href="#spross"/></svg>Ge</div><div class="wu t">Ge<br>3/5</div><div class="wu g"><svg class="i"><use href="#spross"/></svg>Ge</div><div class="wu g"><svg class="i"><use href="#spross"/></svg>Ge</div>
+   <div class="wu g"><svg class="i"><use href="#spross"/></svg>Pe</div><div class="wu g"><svg class="i"><use href="#spross"/></svg>Pe</div><div class="wu n"><svg class="i"><use href="#kreuz"/></svg>Pe</div><div class="wu g"><svg class="i"><use href="#spross"/></svg>Pe</div><div class="wu">3.5</div>
+   <div class="wu">4.1</div><div class="wu">4.2</div><div class="wu">4.3</div><div class="wu">4.4</div><div class="wu">4.5</div>
+   <div class="wu">5.1</div><div class="wu">5.2</div><div class="wu">5.3</div><div class="wu">5.4</div><div class="wu">5.5</div>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;font-size:13px">
+   <span class="marke ok"><svg class="i" style="width:16px;height:16px"><use href="#spross"/></svg>gekeimt 12</span>
+   <span class="marke warn">teils 1</span>
+   <span class="marke danger"><svg class="i" style="width:16px;height:16px"><use href="#kreuz"/></svg>nicht 1</span>
+   <span class="marke ok"><svg class="i" style="width:16px;height:16px"><use href="#haken"/></svg>Temperatur ok</span>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin:0 0 8px">Lo Lollo Rossa Loka · Ge Genoveser · Pe Petersilie glatt<br>63 von 70 Samen (90 %)</p>
+  <div class="btn haupt voll">Keimung speichern</div>
+ </div></div>
+</div>
+<p class="notiz">Ein Tipp wechselt gekeimt → teils (mit Stepper «3 von 5 Samen») → nicht gekeimt. Baut auf dem Würfelraster aus Entscheid 0041 und auf Paket #336 auf; gespeichert wird weiter je Satz. Würfel 56 dp statt 68 dp wie im bestehenden Raster.</p>
+
+<h2>4 · Anlage: das Regal als Bild</h2>
+<p class="was">Die Anlage wird so gezeichnet, wie sie steht: Ebenen von oben nach unten, jedes Gefäss ein Feld mit Symbol und Wort. Ein Blick zeigt, wo etwas zu tun ist.</p>
+<div class="paar">
+ <div class="sp"><p class="etikett">Vorher</p><div class="tel">
+  <p style="font-weight:800;margin:0">X · Demo-Anlage X</p><p style="font-size:13px;color:var(--muted);margin:2px 0 10px">Töpfe: 6 belegt · 78 frei</p>
+  <div class="liste"><b>A1</b><div>Anzucht hell · 5 × 5 · 2 von 25<small>Butterfly 2</small></div></div>
+  <div class="liste"><b>A2</b><div>Anzucht hell · 5 × 5 · leer</div></div>
+  <div class="liste"><b>A3</b><div>Anzucht dunkel · 5 × 5 · 6 von 25<small>Sweet Pickle 6</small></div></div>
+  <div class="liste"><b>A4</b><div>Anzucht dunkel · 5 × 5 · leer</div></div>
+  <div class="liste"><b>4.1</b><div>6 frei</div></div>
+  <p style="font-size:13px;color:var(--muted);margin:6px 0 0">… 12 weitere Zeilen</p>
+ </div></div>
+ <div class="sp"><p class="etikett neu">Nachher</p><div class="tel">
+  <p style="font-weight:800;margin:0">X · Demo-Anlage X</p><p style="font-size:13px;color:var(--muted);margin:2px 0 10px">3 Gefässe mit Aufgaben · 1 überfällig</p>
+  <div class="regal">
+   <div class="ebene"><em>Ebene 4</em><div class="gf kl">4.1<small>leer</small></div><div class="gf kl">4.2<small>leer</small></div><div class="gf kl">4.3<small>leer</small></div><div class="gf kl">4.4<small>leer</small></div><div class="gf kl">4.5<small>leer</small></div></div>
+   <div class="ebene"><em>Ebene 3</em><div class="gf u">3.1<svg class="i"><use href="#tropfen"/></svg><small>füllen</small></div><div class="gf">3.2<small>leer</small></div><div class="gf">3.3<small>leer</small></div></div>
+   <div class="ebene"><em>Ebene 2</em><div class="gf">2.1<small>leer</small></div><div class="gf f">2.2<svg class="i"><use href="#besen"/></svg><small>reinigen</small></div><div class="gf ok">2.3<svg class="i"><use href="#haken"/></svg><small>gemessen</small></div></div>
+   <div class="ebene"><em>Ebene 1</em><div class="gf f">1.1<svg class="i"><use href="#mess"/></svg><small>messen</small></div><div class="gf">1.2<small>leer</small></div></div>
+   <div class="ebene" style="background:var(--sunken)"><em>Anzucht</em><div class="gf f">A1<svg class="i"><use href="#spross"/></svg><small>2 / 25</small></div><div class="gf">A2<small>leer</small></div><div class="gf f">A3<svg class="i"><use href="#spross"/></svg><small>6 / 25</small></div><div class="gf">A4<small>leer</small></div></div>
+  </div>
+ </div></div>
+</div>
+<p class="notiz">Ersetzt die Liste unter «Anlagen» und das Orte-Raster am Ende von Heute. Die Anordnung der Ebenen und wo die Anzuchtboxen stehen, habe ich angenommen; die echte Lage in Anlage R bestimmst du. Felder der Ebene 4 sind hier 54 dp breit, unter der Mindestbreite 72 dp der Ortskachel: bei fünf Gefässen pro Ebene braucht es zwei Reihen oder eine Ausnahme.</p>
+
+<h2>5 · Verlauf: Kurve mit Zielband statt Tabelle</h2>
+<p class="was">Drei kleine Kurven zeigen, ob ein Wert wandert. Das grüne Band ist der Zielbereich, der letzte Punkt trägt die Zahl. Die Tabelle bleibt hinter «Alle Werte».</p>
+<div class="paar">
+ <div class="sp"><p class="etikett">Vorher</p><div class="tel">
+  <p style="font-weight:800;margin:0 0 4px">Verlauf</p>
+  <table class="v"><tr><th>Tag</th><th>pH</th><th>EC</th><th>°C</th></tr>
+  <tr><td><b>Fr 4.12. 08:00</b><small>unsicher</small></td><td>6.00</td><td>1.42</td><td>19.7</td></tr>
+  <tr><td><b>Mi 2.12. 08:00</b><small>unsicher</small></td><td>5.90</td><td>1.38</td><td>20.1</td></tr>
+  <tr><td><b>Mo 30.11. 08:00</b><small>unsicher</small></td><td>5.90</td><td>1.35</td><td>19.9</td></tr>
+  <tr><td><b>Sa 28.11. 08:00</b><small>unsicher</small></td><td>5.80</td><td>1.30</td><td>19.6</td></tr>
+  <tr><td><b>Do 26.11. 08:00</b><small>unsicher</small></td><td>5.70</td><td>1.28</td><td>19.4</td></tr>
+  <tr><td><b>Di 24.11. 18:00</b><small>Ansatz</small></td><td>–</td><td>–</td><td>–</td></tr></table>
+ </div></div>
+ <div class="sp"><p class="etikett neu">Nachher</p><div class="tel">
+  <p style="font-weight:800;margin:0 0 6px">Verlauf · 22.11. bis 4.12.</p>
+  <div class="diag"><span>pH <b>6.00</b></span><svg viewBox="0 0 296 60"><rect x="0" y="20" width="296" height="16" fill="#36945A" opacity=".22"/><line x1="55" y1="4" x2="55" y2="56" stroke="#6E8589" stroke-dasharray="3 3"/><polyline fill="none" stroke="#10242B" stroke-width="2.500" points="8,28 55,20 101,32 148,28 195,24 241,24 288,20"/><circle cx="288" cy="20" r="5" fill="#10242B"/></svg></div>
+  <div class="diag"><span>EC mS/cm <b>1.42</b></span><svg viewBox="0 0 296 60"><rect x="0" y="18" width="296" height="20" fill="#36945A" opacity=".22"/><line x1="55" y1="4" x2="55" y2="56" stroke="#6E8589" stroke-dasharray="3 3"/><polyline fill="none" stroke="#10242B" stroke-width="2.500" points="8,30 55,24 101,33 148,31 195,28 241,26 288,23"/><circle cx="288" cy="23" r="5" fill="#10242B"/></svg></div>
+  <div class="diag"><span>°C <b>19.7</b></span><svg viewBox="0 0 296 60"><rect x="0" y="16" width="296" height="24" fill="#36945A" opacity=".22"/><line x1="55" y1="4" x2="55" y2="56" stroke="#6E8589" stroke-dasharray="3 3"/><polyline fill="none" stroke="#10242B" stroke-width="2.500" points="8,31 55,29 101,32 148,30 195,29 241,27 288,30"/><circle cx="288" cy="30" r="5" fill="#10242B"/></svg></div>
+  <p style="font-size:13px;color:var(--muted);margin:4px 0 8px">┊ Ansatz am 24.11. · grünes Band = Zielbereich</p>
+  <div class="btn voll">Alle Werte anzeigen</div>
+ </div></div>
+</div>
+<p class="notiz">Das Zielband für °C (18–22) ist im Mockup angenommen. Kurven als SVG ohne Bibliothek; Farben `chart-ec` und `chart-temp` bestehen im Design System.</p>
+
+<h2>Empfehlung</h2>
+<table class="emp">
+<tr><th>Rang</th><th>Vorschlag</th><th>Warum</th><th>Aufwand</th></tr>
+<tr><td>1</td><td><b>2 · Heute mit Symbolen und Kurzprüfung</b></td><td>Täglich mehrfach gebraucht; die Kurzprüfung spart den Umweg über «Etwas stimmt nicht».</td><td>mittel, neue Symbole</td></tr>
+<tr><td>2</td><td><b>1 · Gefäss mit Messanzeige</b></td><td>Grösster Textblock der App; fast alle Bausteine bestehen.</td><td>klein bis mittel</td></tr>
+<tr><td>3</td><td><b>3 · Keimung am Würfelraster</b></td><td>Passt zu Welle 1 ab 1.1.2027, wenn viele Sätze gleichzeitig keimen.</td><td>mittel</td></tr>
+<tr><td>4</td><td><b>4 · Regalbild</b></td><td>Schönster Gewinn an Überblick, aber Anordnung muss stimmen und Ebene 4 ist eng.</td><td>gross</td></tr>
+<tr><td>5</td><td><b>5 · Verlaufskurven</b></td><td>Nützlich für die Auswertung, am Regal selten gebraucht.</td><td>klein</td></tr>
+</table>
+</div>
+</body>
+</html>

@@ -10,6 +10,9 @@ import { Logo } from '../bausteine/Logo.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
 import { NumPad, type Taste } from '../bausteine/NumPad.tsx';
 import { StatusBadge } from '../bausteine/StatusBadge.tsx';
+import { StatusIcon } from '../bausteine/StatusIcon.tsx';
+import { Symbol } from '../bausteine/Symbol.tsx';
+import { SYMBOLE } from '../../domain/symbole.ts';
 import { TextField } from '../bausteine/TextField.tsx';
 import { Ergebnis, MesswertKachel, OrtKachel } from '../bausteine/Tile.tsx';
 import { hashZu } from '../router.ts';
@@ -58,6 +61,27 @@ function Regalbereich() {
   return (
     <div className="hv-muster-regal" data-density="regal">
       <h3 className="hv-muster-titel">Dichte «regal»</h3>
+      {/* Marke der Fälligkeit und Felder der Kurzprüfung (Aufgabenzeile.md, Plan 342), ohne Daten */}
+      <div className="hv-muster-reihe">
+        <span className="hv-marke">heute</span>
+        <span className="hv-marke hv-marke-warn">
+          <StatusIcon ton="warn" />5 Tage überfällig
+        </span>
+      </div>
+      <div className="hv-kurzfelder" role="group" aria-label="Felder der Kurzprüfung">
+        <button type="button" className="hv-kurzfeld" aria-pressed={false}>
+          <Symbol name="pumpe" />
+          <span>Pumpe</span>
+        </button>
+        <button type="button" className="hv-kurzfeld" aria-pressed={true}>
+          <StatusIcon ton="danger" />
+          <span>Licht aus</span>
+        </button>
+        <button type="button" className="hv-kurzfeld" aria-pressed={false}>
+          <Symbol name="luefter" />
+          <span>Lüfter</span>
+        </button>
+      </div>
       <div className="hv-muster-kacheln">
         <MesswertKachel
           bezeichnung="pH"
@@ -160,6 +184,15 @@ function Thema({ id, name }: { id: 'light' | 'dark'; name: string }) {
         <StatusBadge tone="uncertain" />
         <StatusBadge tone="info">Erinnerung</StatusBadge>
       </div>
+      {/* Symbolsatz (Symbol.md, Plan 342): jedes Symbol mit seinem Namen */}
+      <ul className="hv-muster-symbole" aria-label="Symbole">
+        {SYMBOLE.map((n) => (
+          <li key={n}>
+            <Symbol name={n} />
+            <span>{n}</span>
+          </li>
+        ))}
+      </ul>
       <Card title="Ebene 2 · Salat" meta="Zuletzt gemessen 14:20">
         <span>
           <span className="hv-num" style={{ fontSize: 'var(--text-value-size)', fontWeight: 700 }}>

@@ -19,6 +19,9 @@
 // - Zeile `li.hv-aufgabe.hv-aufgabe-dicht`: `button.hv-aufgabe-mehr` mit aria-expanded, Name «<Titel> Mehr» bzw.
 //   «<Titel> Weniger», darin `.hv-aufgabe-titel` und `.hv-aufgabe-unter`; daneben `.hv-aufgabe-knoepfe` mit genau einer
 //   Haupttaste. Aufgeklappt `.hv-aufgabe-neben` im selben li mit den Nebentasten; eingeklappt nicht im Dokument.
+//   Ausnahme seit Plan 342: die Kurzprüfung `li.hv-aufgabe-kurz` hat kein «Mehr», sondern Felder
+//   (`div.hv-kurzfelder[role="group"]`) und die Haupttaste «Alles ok» bzw. «<Feld> melden», die umbrechen darf; sie
+//   prüft heute-symbole.spec.ts (VH-AK3), hier nur Überstand und Titelzeile.
 // - Rundgang `nav.hv-heute-fuss` (aria-label «Rundgang»): ohne Wechselblock fest über der Leiste; mit offenem
 //   Wechselblock im Fluss direkt nach `section.hv-block`, vor der ersten Aufgabe, ganz im ersten Bildschirm.
 // - Seite «Mehr»: «Stromausfall» (#/stromausfall) und «Kalibrierung» (#/kalibrieren) zuoberst.
@@ -278,7 +281,8 @@ test('UH-AK1 jede Aufgabe eines Orts ist eine Zeile der Ortskarte: Haupttaste au
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  const zeilen = page.locator('main section.hv-ortskarte li.hv-aufgabe');
+  // Plan 342 (Widerspruch 11): die Kurzprüfung hat Felder statt «Mehr»; sie prüft VH-AK3
+  const zeilen = page.locator('main section.hv-ortskarte li.hv-aufgabe:not(.hv-aufgabe-kurz)');
   const befund = await zeilenBefund(zeilen);
   // sonst prüft der Test nichts
   expect(befund.length, 'Zeilen geprüft').toBeGreaterThanOrEqual(10);
@@ -398,40 +402,36 @@ test('UH-AK1 Erntezeile: sichtbar nur die Sorte, «Ernte möglich · » versteck
   await ohneWaagrechtesScrollen(page);
 });
 
-test('UH-AK1 Kurzprüfung: die Fragen stehen ungekürzt in der Zeile', async ({ page }) => {
+test('UH-AK1 Kurzprüfung: Felder und Haupttaste ohne Überstand, Titelzeile ungekürzt', async ({ page }) => {
+  // Plan 342: statt der Fragen Felder mit Haupttaste; ihre Masse und Namen prüft VH-AK3 (heute-symbole.spec.ts)
   await heute(page, rundgangTeile(), RUNDGANG_JETZT, nachRundgang);
-  const zeile = zeileIn(page, 'R-1.1', 'Kurzprüfung');
+  const zeile = region(page, 'R-1.1').locator('li.hv-aufgabe-kurz');
   await expect(zeile).toHaveCount(1);
-  const unter = zeile.locator('.hv-aufgabe-unter.hv-aufgabe-unter-ganz');
-  await expect(unter).toHaveCount(1);
-  await expect(unter).toBeVisible();
-  await expect(unter).toContainText('Pumpe sprudelt?');
+  await expect(zeile).toHaveClass(/hv-aufgabe-dicht/);
+  await expect(mehr(zeile)).toHaveCount(0);
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  const befund = await unter.evaluate((e) => {
-    const s = getComputedStyle(e);
+  const befund = await zeile.evaluate((li) => {
+    const titel = li.querySelector('.hv-aufgabe-kurz-kopf .hv-aufgabe-titel');
+    const tasten = [...li.querySelectorAll('.hv-kurzfelder button, .hv-aufgabe-knoepfe button')];
     return {
-      text: (e.textContent ?? '').trim(),
-      sichtbar: (e as HTMLElement).innerText.trim(),
-      waagrecht: e.scrollWidth > e.clientWidth,
-      senkrecht: e.scrollHeight > e.clientHeight + 1,
-      ellipse: s.textOverflow === 'ellipsis',
-      klemme: s.webkitLineClamp !== 'none' && s.webkitLineClamp !== '',
-      nowrap: s.whiteSpace === 'nowrap' || s.whiteSpace === 'pre',
+      titel: (titel?.textContent ?? '').trim(),
+      titelGekuerzt: titel ? titel.scrollWidth > titel.clientWidth : true,
+      tasten: tasten.length,
+      ueberstand: tasten
+        .filter((e) => e.scrollWidth > e.clientWidth || e.getBoundingClientRect().right > 360)
+        .map((e) => e.getAttribute('aria-label') ?? (e.textContent ?? '').trim()),
     };
   });
-  // mehrere Fragen, mit « · » getrennt, sonst prüft der Test nichts
-  expect(befund.text.split(' · ').length, 'Fragen der Kurzprüfung').toBeGreaterThanOrEqual(2);
-  expect(befund.sichtbar, 'ganzer Text sichtbar').toBe(befund.text);
-  expect(befund.waagrecht, 'ohne waagrechten Überlauf').toBe(false);
-  expect(befund.senkrecht, 'ohne abgeschnittene Zeile').toBe(false);
-  expect(befund.klemme, 'ohne Zeilenklemme').toBe(false);
-  // Umbruch statt Ellipse
-  expect(befund.nowrap, 'darf umbrechen').toBe(false);
-  expect(befund.ellipse && befund.waagrecht, 'nicht mit Ellipse gekürzt').toBe(false);
-  // die Haupttaste bleibt einzeilig, die Zeile ohne waagrechtes Scrollen
-  zeilenPruefen(await zeilenBefund(zeile), 'Kurzprüfung');
+  expect(befund.titel).toBe('Kurzprüfung');
+  expect(befund.titelGekuerzt, 'Titel ungekürzt').toBe(false);
+  // drei Felder und die Haupttaste, sonst prüft der Test nichts
+  expect(befund.tasten, 'Felder und Haupttaste').toBe(4);
+  expect(befund.ueberstand, 'Felder und Haupttaste ohne Überstand').toEqual([]);
+  await expect(
+    zeile.locator('.hv-aufgabe-knoepfe').getByRole('button', { name: 'Alles ok', exact: true }),
+  ).toBeVisible();
   await ohneWaagrechtesScrollen(page);
 });
 
@@ -651,9 +651,8 @@ test('UH-AK2 «Öffnen» nach «Mehr» führt in die Maske Gefäss des Orts', as
   expect(m.geschrieben).toEqual([]);
 });
 
-test('UH-AK2 «Etwas stimmt nicht» mit 2 Tippern («Mehr», Link) öffnet #/kurzpruefung/R-1.1', async ({
-  page,
-}) => {
+test('UH-AK2 Abweichung der Kurzprüfung mit 2 Tippern (Feld, «<Feld> melden»)', async ({ page }) => {
+  // Plan 342: «Mehr» und der Link «Etwas stimmt nicht» entfallen; die zweite Antwort gibt das Feld
   const m = await heute(page, rundgangTeile(), RUNDGANG_JETZT, nachRundgang);
   const zeile = zeileIn(page, 'R-1.1', 'Kurzprüfung');
   await expect(zeile).toHaveCount(1);
@@ -661,15 +660,23 @@ test('UH-AK2 «Etwas stimmt nicht» mit 2 Tippern («Mehr», Link) öffnet #/kur
     zeile.locator('.hv-aufgabe-knoepfe').getByRole('button', { name: 'Alles ok', exact: true }),
   ).toBeVisible();
   await expect(knopf(zeile, 'Etwas stimmt nicht')).toHaveCount(0);
-  // die Fragen der Kurzprüfung bleiben in der Zeile (A8)
-  await expect(zeile).toContainText('Pumpe sprudelt?');
+  const vorher = await hash(page);
 
-  await tipp(m, mehr(zeile));
-  await tipp(m, neben(zeile).getByRole('link', { name: 'Etwas stimmt nicht', exact: true }));
-  await expect.poll(() => hash(page)).toBe('#/kurzpruefung/R-1.1');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('R-1.1');
+  const felder = zeile.getByRole('group', { name: 'Etwas stimmt nicht? Feld antippen', exact: true });
+  await tipp(m, felder.getByRole('button', { name: 'Pumpe', exact: true }));
+  await tipp(
+    m,
+    zeile.locator('.hv-aufgabe-knoepfe').getByRole('button', { name: 'Pumpe melden', exact: true }),
+  );
+  await expect(zeile).toHaveCount(0);
   expect(m.tipper, 'zweite Antwort mit höchstens 2 Tippern').toBeLessThanOrEqual(2);
-  expect(kurzpruefungen(m)).toHaveLength(0);
+  expect(await hash(page), 'ohne Maskenwechsel').toBe(vorher);
+  await expect.poll(() => kurzpruefungen(m).filter((z) => punktVon(z) === 'pumpe').length).toBe(1);
+  const p = kurzpruefungen(m).find((z) => punktVon(z) === 'pumpe') as Zeile;
+  expect(p['platz_id']).toBe(P11);
+  expect(okVon(p)).toBe(false);
+  await expect(meldezeile(page)).toContainText('Kurzprüfung gespeichert: R-1.1');
+  await expect(rueckgaengig(page)).toBeVisible();
 });
 
 test('UH-AK2 «Auffällig» bei «Wurzeln prüfen» mit 2 Tippern schreibt die Abweichung', async ({ page }) => {

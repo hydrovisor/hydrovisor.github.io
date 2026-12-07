@@ -861,3 +861,28 @@ html:has(.hv-rahmen-leiste .hv-heute-fuss):not(:has(.hv-block)) {
 .hv-pflege-kennung {
   font-weight: 600;
 }
+
+/* Musterseite: Symbolsatz mit Namen (Symbol.md) */
+.hv-muster-symbole {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-2);
+}
+.hv-muster-symbole li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.hv-muster-symbole .hv-symbol {
+  --symbol-groesse: 32px;
+  color: var(--ink);
+}
