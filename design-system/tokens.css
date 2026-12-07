@@ -137,6 +137,7 @@
   --size-tile-min-width: 72px; /* Mindestbreite einer Ortskachel (Tile) in der Anlagenübersicht. */
   --size-tile-min-height: 80px; /* Mindesthöhe einer Ortskachel (Tile) in der Anlagenübersicht. */
   --size-loch: 48px; /* Mindestdurchmesser eines Lochs in der Deckelgrafik (Tippfläche, Vorlagen und Säen). */
+  --size-wuerfel-tipp: 56px; /* Kante eines antippbaren Würfels im Würfelraster (Keimung prüfen): 5 Reihen passen mit Abstand space-2 auf 360 dp; size-touch-regal (68px) passt nicht. */
 
   /* Druck – Masse für Druckvorlagen in Millimetern; Etikettenbogen 3 × 7 (Avery Zweckform 3652 oder gleichwertig), Konzept 10 und R9.1. */
   --label-width: 70mm; /* Breite eines Etiketts und eines Felds im Bogen. */
