@@ -149,7 +149,7 @@ test('VV-AK2 ein Gefäss mit einer Messung zeigt keine Kurve und die offene Tabe
   await expect(abschnitt.getByText('Letztes Ereignis')).toHaveCount(0);
 });
 
-test('UC1-AK4kein Status nur über Farbe in Übersicht und Gefäss', async ({ page }) => {
+test('UC1-AK4 kein Status nur über Farbe in Übersicht und Gefäss', async ({ page }) => {
   await mitDaten(page, regalTeile(JETZT), '/#/anlage');
   const regal = page.getByRole('list', { name: 'Regalbild Indoor-Regal' });
   await expect(regal.getByRole('button', { name: /^3\.3/ }).getByText('nicht geprüft')).toBeVisible();
