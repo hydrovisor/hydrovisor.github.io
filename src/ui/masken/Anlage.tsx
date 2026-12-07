@@ -1,15 +1,18 @@
-// Anlagenübersicht als Regalbild (UC1, E-F4-1, 05_masken.md 4 «Anlage»; Plan 20): Kontext Schreibtisch, ohne
-// Scrollen auf 360 × 640; Auswahl, sobald es mehr als eine Anlage gibt (A5). Ein Tipp öffnet Gefäss oder Messen.
+// Anlagenübersicht als Regalbild (UC1, 05_masken.md 4 «Anlage»; Plan 20, Plan 355): Kontext Schreibtisch; das Regal
+// zeichnet der Baustein Regalbild wie in «Anlagen» und Heute. Auswahl, sobald es mehr als eine Anlage gibt (A5). Ein
+// Tipp öffnet Gefäss oder Messen.
 // Darunter (darf scrollen) die eigenen wiederkehrenden Aufgaben der Anlage (Plan 249) und die Pflege-Intervalle je
 // Betriebsart (Plan 326).
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { kuerzelAenderbar } from '../../domain/anlage/kuerzel.ts';
 import { anlagenAus } from '../../domain/anlage/teile.ts';
-import { regalbild } from '../../domain/anlage/uebersicht.ts';
+import { mitFuellzustand, regalFelder } from '../../domain/anlage/regalbild.ts';
+import { einstellungenAus } from '../../domain/aufgaben.ts';
+import { verteilteAufgaben } from '../../domain/aufgaben-verteilung.ts';
 import { ZEITZONE } from '../../domain/zeit.ts';
-import { StatusBadge } from '../bausteine/StatusBadge.tsx';
-import { OrtKachel } from '../bausteine/Tile.tsx';
+import { Regalbild } from '../bausteine/Regalbild.tsx';
 import { useBuendel } from '../buendel.tsx';
+import { aufgabenSicher } from './Aufgabenliste.tsx';
 import { EigeneAufgaben } from './EigeneAufgaben.tsx';
 import { PflegeIntervalle } from './PflegeIntervalle.tsx';
 import { hashZu } from '../router.ts';
@@ -22,7 +25,19 @@ export function Anlage({ kuerzel }: { kuerzel?: string }) {
   const teile = buendel?.teile;
   const anlagen = anlagenAus(teile);
   const anlage = anlagen.find((a) => a.kuerzel === kuerzel) ?? anlagen[0];
-  const zeilen = anlage ? regalbild(teile, anlage.id, jetzt, ZEITZONE) : [];
+  // fällige Aufgaben wie in Heute und «Anlagen»; die Felder des Regalbilds zeigen sie je Ort (Plan 345, Plan 355)
+  const faellig = useMemo(
+    () =>
+      teile
+        ? aufgabenSicher(() => verteilteAufgaben(teile, einstellungenAus(teile), jetzt, ZEITZONE), [])
+        : [],
+    [teile, jetzt],
+  );
+  // Entscheid 0046: nur hier tragen die Felder den Füllzustand als Fristbalken und den Prüfstatus als Marke
+  const faecher =
+    teile && anlage
+      ? mitFuellzustand(regalFelder(teile, anlage.id, faellig), teile, anlage.id, jetzt, ZEITZONE)
+      : [];
   return (
     <main className="hv-seite hv-anlage">
       <header className="hv-seite-kopf">
@@ -49,32 +64,7 @@ export function Anlage({ kuerzel }: { kuerzel?: string }) {
       {!anlage ? (
         <p>{liest ? 'Daten werden geladen' : 'Noch keine Anlage erfasst'}</p>
       ) : (
-        <ol className="hv-regal" aria-label={`Regalbild ${anlage.name}`}>
-          {zeilen.map((z) => (
-            <li key={z.titel} className="hv-regal-zeile">
-              <span className="hv-regal-titel">{z.titel}</span>
-              <ul className="hv-regal-orte" aria-label={z.titel}>
-                {z.orte.map((o) => (
-                  <li key={o.code}>
-                    <OrtKachel
-                      kennung={o.kennung}
-                      zeilen={o.zeilen}
-                      messstelle={o.rolle === 'messstelle'}
-                      {...(o.badge ? { badge: <StatusBadge tone="neutral">{o.badge}</StatusBadge> } : {})}
-                      onClick={() => {
-                        window.location.hash = hashZu(
-                          o.ziel === 'messen'
-                            ? { name: 'messen', code: o.code }
-                            : { name: 'gefaess', code: o.code },
-                        );
-                      }}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
+        <Regalbild name={anlage.name} faecher={faecher} />
       )}
       {anlage ? (
         <p className="hv-anlage-info">

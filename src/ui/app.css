@@ -257,7 +257,7 @@ html:has(.hv-rahmen-leiste .hv-heute-fuss):not(:has(.hv-block)) {
   font-weight: var(--text-heading-weight);
 }
 
-/* Anlagenübersicht (UC1, Plan 20): kompakter Kopf, damit das Regalbild ohne Scrollen passt */
+/* Anlagenübersicht (UC1, Plan 20, Plan 355): kompakter Kopf über dem Regalbild */
 .hv-anlage {
   gap: var(--space-2);
 }
