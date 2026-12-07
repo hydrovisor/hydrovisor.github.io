@@ -624,6 +624,35 @@ html:has(.hv-rahmen-leiste .hv-heute-fuss):not(:has(.hv-block)) {
   padding-left: var(--space-3);
 }
 
+/* Keimung am Würfelraster (Plan 344): Raster mittig, Temperaturfeld mit Symbol und Wort über die ganze Breite */
+.hv-keimbox > .hv-deckel-rahmen {
+  align-self: center;
+  max-width: 100%;
+}
+
+/* «14 von 15» zwischen zwei Tasten von 68 dp: Wertgrösse der Standarddichte, damit zweistellige Zahlen passen */
+.hv-keimbox > .hv-stepper .hv-stepper-wert {
+  font-size: var(--text-value-size);
+  line-height: var(--text-value-line);
+}
+
+.hv-keimtemp {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.hv-keimtemp .hv-status-icon {
+  flex: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
 .hv-keimbox-station {
   font-size: var(--text-caption-size);
   color: var(--ink-muted);

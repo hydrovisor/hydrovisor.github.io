@@ -350,9 +350,10 @@ describe('naechsterWert und keimZustand', () => {
     expect(naechsterWert(2, 1)).toBe(0);
     expect(naechsterWert(1, 1)).toBe(0);
     expect(naechsterWert(1, 0)).toBe(1);
-    // drei Tipps führen zurück
-    for (const m of [1, 2, 3, 5, 15])
+    // drei Tipps führen zurück; mit einem Samen (ohne «teils») zwei
+    for (const m of [2, 3, 5, 15])
       expect(naechsterWert(m, naechsterWert(m, naechsterWert(m, m))), `m = ${m}`).toBe(m);
+    expect(naechsterWert(1, naechsterWert(1, 1))).toBe(1);
   });
 
   it('VK-AK4 keimZustand: m → gekeimt, 0 → nicht, dazwischen teils; gleiche Eingabe, gleiche Ausgabe', () => {

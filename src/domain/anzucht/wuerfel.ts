@@ -210,3 +210,34 @@ export function wuerfelRaster(teile: Teile, boxPlatzId: string): WuerfelRaster {
       .sort((a, b) => a.sorte.localeCompare(b.sorte, 'de')),
   };
 }
+
+export interface WuerfelBelegung {
+  raster: Raster;
+  /** je Pflanzung in der Box mit Würfelnummer im Raster; ein doppelt vergebener Würfel steht je Pflanzung einmal */
+  belegt: { nr: number; pflanzungId: string; satzId: string; sorte: string }[];
+  /** Pflanzungen in der Box ohne Würfelnummer oder mit einer Nummer ausserhalb des Rasters */
+  ohneNummer: { pflanzungId: string; satzId: string }[];
+}
+
+/**
+ * Belegung der Box je Pflanzung (Plan 344): anders als belegteWuerfel() bleibt bei doppelt vergebenem Würfel jede
+ * Pflanzung erhalten, damit die Keimung am Raster keinen Satz verliert.
+ */
+export function wuerfelBelegung(teile: Teile, boxPlatzId: string): WuerfelBelegung {
+  const raster = rasterDerBox(teile, boxPlatzId);
+  const nummer = nummerIn(teile, raster);
+  const belegt: WuerfelBelegung['belegt'] = [];
+  const ohneNummer: WuerfelBelegung['ohneNummer'] = [];
+  for (const p of pflanzungenInBox(teile, boxPlatzId)) {
+    const nr = nummer(p.pflanzungId);
+    if (nr === undefined) ohneNummer.push({ pflanzungId: p.pflanzungId, satzId: p.satzId });
+    else
+      belegt.push({
+        nr,
+        pflanzungId: p.pflanzungId,
+        satzId: p.satzId,
+        sorte: sorteDesSatzes(teile, p.satzId) ?? 'Sorte',
+      });
+  }
+  return { raster, belegt, ohneNummer };
+}

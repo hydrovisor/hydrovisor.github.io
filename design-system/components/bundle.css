@@ -329,6 +329,28 @@ button.hv-tile { cursor: pointer; touch-action: manipulation; }
 .hv-wuerfel-belegt { background: var(--brand-soft); border: 3px solid var(--brand); color: var(--brand); }
 .hv-wuerfel-marke { font-weight: 400; }
 .hv-wuerfel-neu { background: var(--surface); border: 3px dashed var(--brand); color: var(--brand); }
+/* Antippbares Würfelraster (Keimung, Plan 344): Würfel als Taste size-wuerfel-tipp; Zustand als Symbol oder Zahl und im Namen */
+/* schmalerer Rand: 5 × 56 + 4 × 8 + 2 × 4 + 2 = 322 dp passen in die Seite bei 360 dp (328 dp) */
+.hv-wuerfelraster-tipp { padding: var(--space-2) var(--space-1); }
+.hv-wuerfel-tipp { width: var(--size-wuerfel-tipp); height: var(--size-wuerfel-tipp); min-height: 0; padding: 0; gap: 1px; margin: 0; font-family: inherit; font-variant-numeric: tabular-nums; }
+button.hv-wuerfel-tipp { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button.hv-wuerfel-tipp:disabled { cursor: default; }
+button.hv-wuerfel-tipp:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.hv-wuerfel-tipp .hv-symbol { --symbol-groesse: 22px; }
+.hv-wuerfel-tipp .hv-status-icon { width: 20px; height: 20px; }
+.hv-wuerfel-gekeimt { background: var(--status-ok-soft); border: 2px solid var(--status-ok); color: var(--status-ok); }
+.hv-wuerfel-teils { background: var(--status-warn-soft); border: 2px solid var(--status-warn); color: var(--status-warn); }
+.hv-wuerfel-nicht { background: var(--status-danger-soft); border: 2px solid var(--status-danger); color: var(--status-danger); }
+.hv-wuerfel-fest { background: var(--surface-sunken); border: 2px dashed var(--line-control); color: var(--ink-muted); }
+.hv-wuerfel-leer { background: transparent; border: 1px dashed var(--line-control); color: var(--ink-muted); font-weight: 400; }
+.hv-wuerfel-gewaehlt { border-width: 4px; }
+.hv-wuerfel-zahl { font-size: var(--text-small-size); line-height: 18px; }
+.hv-keimraster-zaehler { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.hv-keimraster-zaehler .hv-symbol { --symbol-groesse: 16px; }
+.hv-marke.hv-marke-ok { background: var(--status-ok-soft); color: var(--status-ok); }
+.hv-marke.hv-marke-danger { background: var(--status-danger-soft); color: var(--status-danger); }
+.hv-keimraster-legende { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--text-small-size); color: var(--ink-muted); }
+.hv-keimraster-legende b { color: var(--ink); }
 /* Vorschau (Entscheid 0021): kleines Lochbild in Wahllisten, nur Anzeige; Löcher als Ringe, Grösse nach Topfdurchmesser */
 .hv-deckel-vorschau { flex: none; display: block; }
 .hv-deckel-vorschau-flaeche { fill: var(--surface-sunken); stroke: var(--line-control); stroke-width: 1; }
