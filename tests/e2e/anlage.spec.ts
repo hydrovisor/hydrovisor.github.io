@@ -40,54 +40,51 @@ async function ohneScrollen(page: Page, ort: Locator): Promise<void> {
   expect((box?.y ?? Infinity) + (box?.height ?? 0), 'unterer Rand im Viewport').toBeLessThanOrEqual(hoehe);
 }
 
-test('UC1-AK1 Übersicht mit 13 Gefässen, 4 Anzuchtboxen und W ohne Scrollen, Kacheln 72 × 80, Kennung 28 sp, Ebene 4 in drei Gruppen', async ({
+test('UC1-AK1 Übersicht mit 13 Gefässen, 4 Anzuchtboxen und W als Regalbild, Felder mindestens 72 × 80, ohne Scrollen bei 360 × 780', async ({
   page,
 }) => {
+  // seit #355 zeichnet der Baustein Regalbild das Regal (Fächer je Ebene, Anzucht und Messstelle in eigenen Reihen,
+  // Kennung 20 sp); «ohne Scrollen» gilt wie bei der Maske «Gefäss» (#343) für den Honor-Viewport 360 × 780
+  await page.setViewportSize({ width: 360, height: 780 });
   await mitDaten(page, regalTeile(JETZT), '/#/anlage');
-  const regal = page.getByRole('list', { name: 'Regalbild Indoor-Regal' });
+  const regal = page.getByRole('group', { name: 'Regalbild Indoor-Regal', exact: true });
   await expect(regal).toBeVisible();
-  await expect(regal.locator('.hv-regal-titel')).toHaveText([
-    'Keimung',
-    'Jungpflanzen',
-    'Halbbox',
-    'Ebene 3',
-    'Ebene 2',
-    'Ebene 1',
-  ]);
-  await expect(page.getByRole('list', { name: 'Keimung' }).locator('.hv-tile-kennung')).toHaveText([
+  expect(
+    await regal.getByRole('list').evaluateAll((l) => l.map((e) => e.getAttribute('aria-label'))),
+  ).toEqual(['Ebene 4', 'Ebene 3', 'Ebene 2', 'Ebene 1', 'Anzucht', 'Messstelle']);
+  await expect(regal.getByRole('list', { name: 'Anzucht' }).locator('.hv-regalbild-kennung')).toHaveText([
     'A1',
     'A2',
     'A3',
     'A4',
   ]);
-  await expect(page.getByRole('list', { name: 'Jungpflanzen' }).locator('.hv-tile-kennung')).toHaveText([
+  await expect(regal.getByRole('list', { name: 'Ebene 4' }).locator('.hv-regalbild-kennung')).toHaveText([
+    '4.1',
     '4.2',
     '4.3',
     '4.4',
     '4.5',
   ]);
-  await expect(page.getByRole('list', { name: 'Halbbox' }).locator('.hv-tile-kennung')).toHaveText([
-    '4.1',
+  await expect(regal.getByRole('list', { name: 'Messstelle' }).locator('.hv-regalbild-kennung')).toHaveText([
     'W',
   ]);
 
-  const kacheln = regal.locator('.hv-tile');
-  await expect(kacheln).toHaveCount(18);
-  for (const k of await kacheln.all()) {
+  const felder = regal.locator('a.hv-regalbild-feld');
+  await expect(felder).toHaveCount(18);
+  for (const k of await felder.all()) {
     const box = await k.boundingBox();
     expect(box?.width ?? 0).toBeGreaterThanOrEqual(72);
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(80);
-    expect(await k.locator('.hv-tile-kennung').evaluate((e) => getComputedStyle(e).fontSize)).toBe('28px');
     await ohneScrollen(page, k);
   }
   // kein seitliches Scrollen; unter dem Regalbild dürfen Angaben und «Anlage anlegen» folgen
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 
   // Tipp auf 2.3 öffnet die Maske «Gefäss», W die Messmaske
-  await page.getByRole('button', { name: /^2\.3/ }).click();
+  await regal.getByRole('link', { name: /^2\.3,/ }).click();
   await expect(page).toHaveURL(/#\/gefaess\/R-2\.3$/);
   await page.goto('/#/anlage');
-  await page.getByRole('button', { name: /^W/ }).click();
+  await regal.getByRole('link', { name: /^W,/ }).click();
   await expect(page).toHaveURL(/#\/messen\/R-W$/);
 });
 
@@ -151,11 +148,17 @@ test('VV-AK2 ein Gefäss mit einer Messung zeigt keine Kurve und die offene Tabe
 
 test('UC1-AK4 kein Status nur über Farbe in Übersicht und Gefäss', async ({ page }) => {
   await mitDaten(page, regalTeile(JETZT), '/#/anlage');
-  const regal = page.getByRole('list', { name: 'Regalbild Indoor-Regal' });
-  await expect(regal.getByRole('button', { name: /^3\.3/ }).getByText('nicht geprüft')).toBeVisible();
-  await expect(regal.getByRole('button', { name: /^1\.2/ }).getByText('ruht')).toBeVisible();
-  for (const badge of await page.locator('.hv-badge').all())
-    expect((await badge.innerText()).trim()).not.toBe('');
+  // seit #355 Felder des Regalbilds: Zustand als Symbol und Wort
+  const regal = page.getByRole('group', { name: 'Regalbild Indoor-Regal', exact: true });
+  // 3.3 ist in Prüfung: das Feld zeigt die fällige Aufgabe «Gefäss prüfen» statt des Badges «nicht geprüft» (#355 A1)
+  const pruefen = regal.getByRole('link', { name: '3.3, prüfen, überfällig', exact: true });
+  await expect(pruefen.getByText('überfällig')).toBeVisible();
+  await expect(pruefen).toHaveAttribute('data-zustand', 'ueberfaellig');
+  await expect(regal.getByRole('link', { name: /^1\.2,/ }).getByText('ruht')).toBeVisible();
+  for (const f of await regal.locator('a.hv-regalbild-feld').all()) {
+    await expect(f.locator('.hv-regalbild-wort')).toHaveText(/\S/);
+    await expect(f.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+  }
 
   await page.goto('/#/gefaess/R-2.3');
   // seit #343 steht die Bewertung je Messanzeige als Symbol und Wort (VG-AK1)
@@ -216,9 +219,9 @@ test('UC1-AK5 zweite echte Anlage T anlegen: R unverändert, Heute gruppiert ers
 
   // Kennungen von R unverändert: das Regalbild von R zeigt dieselben 18 Orte
   await page.getByRole('link', { name: 'R', exact: true }).click();
-  await expect(page.getByRole('list', { name: 'Regalbild Indoor-Regal' }).locator('.hv-tile')).toHaveCount(
-    18,
-  );
+  await expect(
+    page.getByRole('group', { name: 'Regalbild Indoor-Regal', exact: true }).locator('a.hv-regalbild-feld'),
+  ).toHaveCount(18);
 
   // Heute gruppiert jetzt nach Anlage: R zuerst, Demo X und Test Y je in ihrer Gruppe
   await page.goto('/#/heute');

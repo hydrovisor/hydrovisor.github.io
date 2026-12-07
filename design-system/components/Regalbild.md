@@ -1,6 +1,6 @@
 # Regalbild
 
-Eine Anlage als Regal gezeichnet (Plan 345): Ebenen von oben nach unten, je Ort ein Feld mit Kennung, Symbol und Wort. Ein Blick zeigt, wo etwas zu tun ist; ein Tipp öffnet den Ort. Steht in «Anlagen» je Anlage und am Ende von Heute.
+Eine Anlage als Regal gezeichnet (Plan 345): Ebenen von oben nach unten, je Ort ein Feld mit Kennung, Symbol und Wort. Ein Blick zeigt, wo etwas zu tun ist; ein Tipp öffnet den Ort. Steht in «Anlagen» je Anlage, am Ende von Heute und in der Maske «Anlage» (Plan 355); es ist die einzige Darstellung des Regals.
 
 - **Aufbau** (`hv-regalbild`, `role="group"`, Name «Regalbild <Name der Anlage>»): Rahmen 2 px `line-control` (`hv-regalbild-rahmen`), Radius `radius-md`, Fläche `surface-raised`. Darin je Fach eine Liste (`ul.hv-regalbild-fach`, `aria-label` «Ebene 4» … «Ebene 1», «ohne Ebene», «Anzucht», «Messstelle»), Polster `space-1`. Zwischen zwei Fächern liegt der Regalboden (Linie 4 px `line-control`). Die Fächer «Anzucht» und «Messstelle» liegen auf `surface-sunken`, damit sie sich vom Regal abheben.
 - **Reihenfolge**: Ebenen mit der höchsten Nummer zuoberst, je Ebene die Orte in der Reihenfolge ihrer Kennung (numerisch: 4.9 vor 4.10), darunter «ohne Ebene», «Anzucht», «Messstelle». Ebene und Platz kommen aus den Daten des Orts (`regalAnordnung()` in `src/domain/anlage/regalbild.ts`), nie aus einer festen Zeichnung. Kein Ort geht verloren.
@@ -18,9 +18,8 @@ Eine Anlage als Regal gezeichnet (Plan 345): Ebenen von oben nach unten, je Ort 
   Mehrere Aufgaben am Ort: Das Feld zeigt die am längsten überfällige, sonst die erste der Aufgabenliste.
 - **Anzuchtbox**: Symbol `wuerfel`, Wort «belegt / Plätze» («2 / 25», Name «A1, 2 von 25»), leer «leer». Mit Aufgabe Symbol und Zustand der Aufgabe; das Wort bleibt die Belegung, überfällig «überfällig».
 - **Messstelle**: Zustand `leer` mit Symbol `messen` und Wort «Wasser», Name «W, Leitungswasser»; der Tipp öffnet die Messmaske.
-- **Ausnahme von der Mindestschrift der Regal-Dichte** (README «Dichte», 14 sp): Im Feld bleibt das Wort auch in Regal-Masken (Heute) bei 11 sp und die Kennung bei 20 sp, wie beim älteren Regalbild `hv-regal` (`Tile.md`). Grund: Vier Felder à 72 dp lassen dem Wort 68 dp; «überfällig» braucht bei 14 sp fett mehr. Das Feld trägt den Zustand zusätzlich über Symbol, Rand und Fläche, und der Tipp öffnet den Ort mit Text in voller Grösse.
+- **Ausnahme von der Mindestschrift der Regal-Dichte** (README «Dichte», 14 sp): Im Feld bleibt das Wort auch in Regal-Masken (Heute) bei 11 sp und die Kennung bei 20 sp, wie beim früheren Regalbild der Maske «Anlage». Grund: Vier Felder à 72 dp lassen dem Wort 68 dp; «überfällig» braucht bei 14 sp fett mehr. Das Feld trägt den Zustand zusätzlich über Symbol, Rand und Fläche, und der Tipp öffnet den Ort mit Text in voller Grösse.
 - Gedrückt wie `Tile` (Fläche `surface-sunken`, 1 px tiefer). Fokusring wie Links.
 - **Titel** (`hv-regalbild-titel`, optional): Zeile über dem Regal («X · Demo-Anlage X», Stil `label`), wenn mehrere Regalbilder untereinander stehen und keine Überschrift sie trennt.
 - In einer `Card` reicht das Regalbild bis `space-1` an den Kartenrand, damit vier Felder Platz haben.
 - Props: `name` (Anlage), `faecher` (Ergebnis von `regalFelder()`), `titel`. Nachbau in `src/ui/bausteine/Regalbild.tsx`.
-- Abgrenzung: Die Maske «Anlage» zeichnet ihr Regalbild noch mit `hv-regal` aus `Tile.md` (Füllzustand je Gefäss).
