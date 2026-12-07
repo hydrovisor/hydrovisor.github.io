@@ -3,8 +3,19 @@
 // Uhr. Ebene und Platz kommen aus den Daten des Orts, nie aus einer festen Zeichnung (VR-AK4).
 import type { Aufgabe, AufgabenArt } from '../aufgaben.ts';
 import { AUFGABEN_SYMBOL, type SymbolName } from '../symbole.ts';
+import type { Zeitzone } from '../zeit.ts';
 import { anlagenBelegung } from './belegung.ts';
-import { bereicheAus, nachKennung, plaetzeAus, zeilen, type Teile } from './teile.ts';
+import { fristAnzeige } from './gefaesskopf.ts';
+import {
+  bereicheAus,
+  gefaessAm,
+  gefaessStatus,
+  nachKennung,
+  plaetzeAus,
+  zeilen,
+  type Teile,
+} from './teile.ts';
+import { loesungsalter } from './uebersicht.ts';
 
 export type FachArt = 'ebene' | 'ohne_ebene' | 'anzucht' | 'messstelle';
 
@@ -104,7 +115,23 @@ export interface RegalFeld extends OrtImRegal {
   aufgabe?: AufgabenArt;
   /** weitere fällige Aufgaben am Ort */
   weitere: number;
+  /** Füllzustand des Gefässes als schmaler Fristbalken (Maske «Anlage», Entscheid 0045); nur mit `mitFuellzustand()` */
+  loesung?: FeldLoesung;
+  /** Prüfstatus als Marke, auch neben einer fälligen Aufgabe; nur mit `mitFuellzustand()` */
+  pruefmarke?: { art: Pruefmarke; text: string };
 }
+
+/** `leer`: Gefäss ohne Lösung («leer · bereit»); `loesung`: Tag der Lösung, mit Wechselintervall die Frist */
+export type FeldLoesung =
+  { art: 'leer' } | { art: 'loesung'; tag: number; von?: number; warnAb?: number; faellig: boolean };
+
+export type Pruefmarke = 'nicht_geprueft' | 'volumen_offen' | 'ruht';
+
+const PRUEFMARKEN: Readonly<Record<string, { art: Pruefmarke; text: string }>> = {
+  in_pruefung: { art: 'nicht_geprueft', text: 'nicht geprüft' },
+  in_betrieb_volumen_offen: { art: 'volumen_offen', text: 'Volumen offen' },
+  ruht: { art: 'ruht', text: 'ruht' },
+};
 
 /** Kurzwort je Aufgabenart, höchstens 10 Zeichen (A4); Kalibrieren hat keinen Ort und steht nie in einem Feld */
 const KURZWORT: Readonly<Partial<Record<AufgabenArt, string>>> = {
@@ -239,4 +266,57 @@ export function regalFelder(
   });
 
   return regalAnordnung(orte, bereicheAus(teile, anlageId), jeReihe);
+}
+
+/**
+ * Ergänzt die Felder der Gefässe um Füllzustand und Prüfstatus (Maske «Anlage», Entscheid 0045, Plan 355): das Alter
+ * der Lösung als Frist wie in der Maske «Gefäss» (`fristAnzeige()`), ohne Lösung `leer`; der Prüfstatus als Marke. Beide
+ * stehen im zugänglichen Namen: «2.3, Wurzeln, überfällig, Lösung, Tag 12 von 14». Anzuchtboxen, Messstelle und Plätze
+ * ohne Gefäss bleiben unverändert.
+ */
+export function mitFuellzustand(
+  faecher: readonly RegalFach<RegalFeld>[],
+  teile: Teile,
+  anlageId: string,
+  jetzt: Date,
+  zeitzone: Zeitzone,
+): RegalFach<RegalFeld>[] {
+  const plaetze = new Map(plaetzeAus(teile, anlageId).map((p) => [p.kennung, p]));
+  const fuell = zeilen<{ platz_id: string; fuellzustand: string; letzter_ansatz: string | null }>(
+    teile,
+    'v_fuellzustand',
+  );
+  const feld = (f: RegalFeld): RegalFeld => {
+    const platz = plaetze.get(f.kennung);
+    const g = platz && f.rolle === 'gefaess' ? gefaessAm(teile, platz.id) : undefined;
+    if (!platz || !g) return f;
+    const alter = loesungsalter(
+      fuell.find((z) => z.platz_id === platz.id),
+      jetzt,
+      zeitzone,
+    );
+    const pruefmarke = PRUEFMARKEN[gefaessStatus(teile, g.id) ?? ''];
+    let loesung: FeldLoesung = { art: 'leer' };
+    let text = 'ohne Lösung';
+    if (alter !== undefined) {
+      const frist = fristAnzeige(alter, g.intervall_wechseln_d);
+      const faellig = frist.von !== undefined && frist.tag >= frist.von;
+      loesung = {
+        art: 'loesung',
+        tag: frist.tag,
+        ...(frist.von === undefined ? {} : { von: frist.von }),
+        ...(frist.warnAb === undefined ? {} : { warnAb: frist.warnAb }),
+        faellig,
+      };
+      text = `${frist.titel.replace(' · ', ', ')}${faellig ? ', Wechsel fällig' : ''}`;
+    }
+    const teileName = f.name.split(', ');
+    const name = [
+      ...teileName,
+      ...(pruefmarke && !teileName.includes(pruefmarke.text) ? [pruefmarke.text] : []),
+      text,
+    ].join(', ');
+    return { ...f, name, loesung, ...(pruefmarke ? { pruefmarke } : {}) };
+  };
+  return faecher.map((fach) => ({ ...fach, reihen: fach.reihen.map((r) => r.map(feld)) }));
 }

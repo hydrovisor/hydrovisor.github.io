@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { kuerzelAenderbar } from '../../domain/anlage/kuerzel.ts';
 import { anlagenAus } from '../../domain/anlage/teile.ts';
-import { regalFelder } from '../../domain/anlage/regalbild.ts';
+import { mitFuellzustand, regalFelder } from '../../domain/anlage/regalbild.ts';
 import { einstellungenAus } from '../../domain/aufgaben.ts';
 import { verteilteAufgaben } from '../../domain/aufgaben-verteilung.ts';
 import { ZEITZONE } from '../../domain/zeit.ts';
@@ -33,7 +33,11 @@ export function Anlage({ kuerzel }: { kuerzel?: string }) {
         : [],
     [teile, jetzt],
   );
-  const faecher = teile && anlage ? regalFelder(teile, anlage.id, faellig) : [];
+  // Entscheid 0045: nur hier tragen die Felder den Füllzustand als Fristbalken und den Prüfstatus als Marke
+  const faecher =
+    teile && anlage
+      ? mitFuellzustand(regalFelder(teile, anlage.id, faellig), teile, anlage.id, jetzt, ZEITZONE)
+      : [];
   return (
     <main className="hv-seite hv-anlage">
       <header className="hv-seite-kopf">

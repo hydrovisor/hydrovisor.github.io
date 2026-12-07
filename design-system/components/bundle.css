@@ -265,6 +265,10 @@ button.hv-tile { cursor: pointer; touch-action: manipulation; }
 .hv-regalbild-feld[data-zustand="ueberfaellig"] .hv-regalbild-wort, .hv-regalbild-feld[data-zustand="ueberfaellig"] .hv-symbol { color: var(--status-danger); }
 .hv-regalbild-feld[data-zustand="ok"] { border-color: var(--status-ok); background: var(--status-ok-soft); }
 .hv-regalbild-feld[data-zustand="ok"] .hv-regalbild-wort, .hv-regalbild-feld[data-zustand="ok"] .hv-status-icon { color: var(--status-ok); }
+/* Maske «Anlage» (Entscheid 0045): Fristbalken am unteren Feldrand und Marke des Prüfstatus oben rechts */
+.hv-regalbild-feld { position: relative; }
+.hv-regalbild-frist { align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; height: 8px; margin: 2px 2px 0; }
+.hv-regalbild-marke { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; color: var(--ink-muted); }
 /* in der Karte «Anlagen» bis fast an den Kartenrand, damit vier Felder à 72 dp Platz haben */
 .hv-card > .hv-regalbild { margin-inline: calc(-1 * var(--space-3)); }
 
@@ -748,6 +752,10 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-frist-feld { flex: 1 1 0; min-width: 0; }
 .hv-frist-feld-voll { background: var(--brand); }
 .hv-frist-feld-warn { background: var(--status-warn); }
+/* schmal (Feld im Regalbild der Maske «Anlage», Entscheid 0045): nur der Balken; Zustand als Form, nie nur als Farbe */
+.hv-frist-schmal { box-sizing: border-box; height: 6px; gap: 1px; }
+.hv-frist-schmal.hv-frist-leer { background: none; border: 1px dashed var(--line-control); }
+.hv-frist-schmal.hv-frist-faellig { height: 8px; border: 1px solid var(--status-danger); background: repeating-linear-gradient(135deg, var(--status-danger) 0 2px, var(--surface-raised) 2px 5px); }
 
 /* Messanzeige (Tile.md, #343): Messwert-Kachel als Bild mit Statuswort unter der Spur */
 .hv-tile-anzeige { min-width: 0; container-type: inline-size; }

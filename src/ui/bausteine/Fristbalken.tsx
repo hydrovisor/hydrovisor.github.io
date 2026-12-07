@@ -20,6 +20,8 @@ export function Fristbalken({
   von,
   warnAb,
   marke,
+  schmal,
+  leer,
 }: {
   /** «Lösung · Tag 12 von 14» */
   titel: string;
@@ -31,6 +33,10 @@ export function Fristbalken({
   warnAb?: number | undefined;
   /** Symbol und Wort, nie Farbe allein */
   marke?: { ton: 'neutral' | 'warn'; symbol: 'uhr' | 'warn'; text: string } | undefined;
+  /** nur der Balken, 6 dp hoch, ohne Titel und Marke (Feld im Regalbild); den Text trägt der Name der Umgebung */
+  schmal?: boolean | undefined;
+  /** nur mit `schmal`: keine Lösung, leere gestrichelte Spur */
+  leer?: boolean | undefined;
 }) {
   const ueber = von !== undefined && tag >= von;
   const felder =
@@ -46,6 +52,31 @@ export function Fristbalken({
             { gewicht: Math.min(tag, von), voll: true, warn: ueber || tag >= (warnAb ?? von + 1) },
             { gewicht: Math.max(von - tag, 0), voll: false, warn: false },
           ].filter((f) => f.gewicht > 0);
+  if (schmal) {
+    // Zustand als Form, nie nur als Farbe: leer gestrichelt und hohl, fällig höher und schraffiert, ohne Frist voll
+    const art = leer ? 'leer' : ueber ? 'faellig' : 'laeuft';
+    return (
+      <span className={`hv-frist-balken hv-frist-schmal hv-frist-${art}`} data-frist={art} aria-hidden="true">
+        {art !== 'laeuft' ? null : felder.length > 0 ? (
+          felder.map((f, i) => (
+            <span
+              key={i}
+              className={
+                f.voll
+                  ? f.warn
+                    ? 'hv-frist-feld hv-frist-feld-warn'
+                    : 'hv-frist-feld hv-frist-feld-voll'
+                  : 'hv-frist-feld'
+              }
+              style={{ flexGrow: f.gewicht }}
+            />
+          ))
+        ) : (
+          <span className="hv-frist-feld hv-frist-feld-voll" />
+        )}
+      </span>
+    );
+  }
   return (
     <div className="hv-frist">
       <p className="hv-frist-kopf">

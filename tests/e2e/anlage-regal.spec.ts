@@ -1,5 +1,5 @@
-// Maske «Anlage» mit dem Baustein Regalbild (Issue #355, Plan 355): dieselbe Darstellung des Regals wie in «Anlagen»
-// und Heute. REST nachgebildet (Plan 18 A7), Regal R aus tests/fixtures/regal.ts; 360 × 640 aus der Konfiguration.
+// Maske «Anlage» mit dem Baustein Regalbild (Issue #355, Plan 355, Entscheid 0045): dieselbe Darstellung des Regals wie
+// in «Anlagen» und Heute, dazu je Gefäss der schmale Fristbalken der Lösung und die Marke des Prüfstatus. REST nachgebildet (Plan 18 A7), Regal R aus tests/fixtures/regal.ts; 360 × 640 aus der Konfiguration.
 import { expect, test, type Page } from '@playwright/test';
 import { regalTeile, type Teile } from '../fixtures/regal.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
@@ -7,8 +7,8 @@ import { restNachbilden } from './rest.ts';
 
 const JETZT = new Date('2026-12-10T08:00:00Z');
 
-async function oeffnen(page: Page, pfad: string): Promise<void> {
-  const daten: Teile = structuredClone(regalTeile(JETZT));
+async function oeffnen(page: Page, pfad: string, start: Teile = regalTeile(JETZT)): Promise<void> {
+  const daten: Teile = structuredClone(start);
   await sitzungSpeichern(page);
   await authNachbilden(page);
   await restNachbilden(
@@ -18,7 +18,8 @@ async function oeffnen(page: Page, pfad: string): Promise<void> {
   );
   await page.clock.setFixedTime(JETZT);
   await page.goto(pfad);
-  await expect(page.getByRole('heading', { name: 'Anlage R', level: 1 })).toBeVisible({ timeout: 15_000 });
+  if (!pfad.startsWith('/#/anlagen'))
+    await expect(page.getByRole('heading', { name: 'Anlage R', level: 1 })).toBeVisible({ timeout: 15_000 });
 }
 
 const regal = (page: Page) => page.getByRole('group', { name: 'Regalbild Indoor-Regal', exact: true });
@@ -80,14 +81,14 @@ test('VA-AK2 Felder führen zum selben Ziel wie bisher, Zustand als Symbol und W
   for (const f of await felder.all()) {
     const kennung = (await f.locator('.hv-regalbild-kennung').innerText()).trim();
     expect(await f.getAttribute('data-zustand')).toMatch(/^(leer|heute|ueberfaellig|ok)$/);
-    await expect(f.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+    await expect(f.locator('svg[aria-hidden="true"]:not(.hv-regalbild-marke)')).toHaveCount(1);
     await expect(f.locator('.hv-regalbild-wort')).toHaveText(/\S/);
     const name = (await f.getAttribute('aria-label')) ?? '';
     expect(name.startsWith(`${kennung}, `), `Name «${name}» beginnt mit der Kennung`).toBe(true);
     expect(name.length, `Name «${name}» nennt den Zustand`).toBeGreaterThan(kennung.length + 2);
   }
   // Prüfstatus als Wort (wie die Badges des älteren Regals)
-  await expect(feld(page, '1.2')).toHaveAccessibleName('1.2, ruht');
+  await expect(feld(page, '1.2')).toHaveAccessibleName('1.2, ruht, ohne Lösung');
   await expect(feld(page, '1.2').locator('.hv-regalbild-wort')).toHaveText('ruht');
   await expect(feld(page, 'W')).toHaveAccessibleName('W, Leitungswasser');
 
@@ -122,4 +123,96 @@ test('VA-AK3 Eigene Aufgaben, Pflege-Intervalle und «Gefäss erfassen» bleiben
   ).toBe(true);
   await page.getByRole('link', { name: 'Gefäss erfassen', exact: true }).click();
   await expect(page).toHaveURL(/#\/gefaess-neu\?a=R$/);
+});
+
+test('VA-AK5 Gefäss mit Lösung trägt den schmalen Fristbalken, der Name nennt Tag x von y; leer und fällig sind ohne Farbe unterscheidbar; Anlagen ohne Fristbalken', async ({
+  page,
+}) => {
+  // 2.3: Lösung seit 12 Tagen, Wechsel alle 14 Tage; 2.1: ohne Lösung
+  await oeffnen(page, '/#/anlage');
+  const laeuft = feld(page, '2.3');
+  await expect(laeuft).toHaveAccessibleName(/^2\.3, .*Lösung, Tag 12 von 14$/);
+  const balken = laeuft.locator('.hv-frist-balken.hv-frist-schmal');
+  await expect(balken).toHaveAttribute('data-frist', 'laeuft');
+  await expect(balken).toHaveAttribute('aria-hidden', 'true');
+  await expect(balken.locator('.hv-frist-feld')).toHaveCount(14);
+  await expect(balken.locator('.hv-frist-feld-voll, .hv-frist-feld-warn')).toHaveCount(12);
+  // ohne sichtbaren Text: der Balken hat keinen Titel und keine Marke
+  await expect(laeuft.locator('.hv-frist-titel, .hv-frist-marke')).toHaveCount(0);
+  await expect(laeuft.locator('.hv-regalbild-frist')).toHaveText('');
+  // am unteren Feldrand, unter dem Wort
+  const wort = await laeuft.locator('.hv-regalbild-wort').boundingBox();
+  const b = await balken.boundingBox();
+  const f = await laeuft.boundingBox();
+  expect(b?.y ?? 0, 'Balken unter dem Wort').toBeGreaterThanOrEqual((wort?.y ?? 0) + (wort?.height ?? 0) - 1);
+  expect((b?.y ?? 0) + (b?.height ?? 0), 'Balken im Feld').toBeLessThanOrEqual(
+    (f?.y ?? 0) + (f?.height ?? 0),
+  );
+  expect(f?.width ?? 0).toBeGreaterThanOrEqual(72);
+  expect(f?.height ?? 0).toBeGreaterThanOrEqual(80);
+
+  // ohne Lösung: leere Spur, gestrichelt und hohl
+  const leer = feld(page, '2.1');
+  await expect(leer).toHaveAccessibleName(/, ohne Lösung$/);
+  const spur = leer.locator('.hv-frist-balken.hv-frist-schmal');
+  await expect(spur).toHaveAttribute('data-frist', 'leer');
+  await expect(spur.locator('.hv-frist-feld')).toHaveCount(0);
+  expect(await spur.evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe('dashed');
+
+  // Anzuchtbox und Messstelle haben keinen Füllzustand
+  await expect(feld(page, 'A1').locator('.hv-frist-balken')).toHaveCount(0);
+  await expect(feld(page, 'W').locator('.hv-frist-balken')).toHaveCount(0);
+  await expect(feld(page, 'W')).toHaveAccessibleName('W, Leitungswasser');
+
+  // «Anlagen» bleibt ohne Fristbalken und ohne Marke
+  await oeffnen(page, '/#/anlagen');
+  await expect(regal(page).locator('a.hv-regalbild-feld')).toHaveCount(18);
+  await expect(regal(page).locator('.hv-frist-balken, .hv-regalbild-marke')).toHaveCount(0);
+});
+
+test('VA-AK5 erreichte Frist: der Fristbalken ist höher und schraffiert, der Name nennt «Wechsel fällig»', async ({
+  page,
+}) => {
+  // Zeitstempel drei Tage älter: Lösung in 2.3 seit 15 Tagen bei Wechsel alle 14 Tage
+  await oeffnen(page, '/#/anlage', regalTeile(new Date(JETZT.getTime() - 3 * 86_400_000)));
+  const faellig = feld(page, '2.3');
+  await expect(faellig).toHaveAccessibleName(/Lösung, Tag 15 von 14, Wechsel fällig$/);
+  const voll = faellig.locator('.hv-frist-balken.hv-frist-schmal');
+  await expect(voll).toHaveAttribute('data-frist', 'faellig');
+  const stil = await voll.evaluate((e) => {
+    const s = getComputedStyle(e);
+    return { bild: s.backgroundImage, rand: s.borderTopStyle, hoehe: e.getBoundingClientRect().height };
+  });
+  expect(stil.bild, 'Muster statt Fläche').toContain('repeating-linear-gradient');
+  expect(stil.rand).toBe('solid');
+  // höher als die laufende Frist und die leere Spur (6 dp)
+  const leer = await feld(page, '2.1').locator('.hv-frist-balken.hv-frist-schmal').boundingBox();
+  expect(stil.hoehe).toBeGreaterThan((leer?.height ?? 99) + 1);
+});
+
+test('VA-AK6 Marke für den Prüfstatus steht im Feld und im Namen, auch neben einer fälligen Aufgabe', async ({
+  page,
+}) => {
+  await oeffnen(page, '/#/anlage');
+  // 3.3 ist in Prüfung und hat die fällige Aufgabe «Gefäss prüfen»: das Wort zeigt die Aufgabe, die Marke den Status
+  const pruefung = feld(page, '3.3');
+  await expect(pruefung).toHaveAccessibleName('3.3, prüfen, überfällig, nicht geprüft, ohne Lösung');
+  await expect(pruefung).toHaveAttribute('data-zustand', 'ueberfaellig');
+  await expect(pruefung.locator('.hv-regalbild-wort')).toHaveText('überfällig');
+  const marke = pruefung.locator('svg.hv-regalbild-marke');
+  await expect(marke).toBeVisible();
+  await expect(marke).toHaveAttribute('data-marke', 'nicht_geprueft');
+  const m = await marke.boundingBox();
+  const f = await pruefung.boundingBox();
+  expect(m && f && m.x >= f.x && m.y >= f.y && m.x + m.width <= f.x + f.width, 'Marke im Feld').toBe(true);
+
+  // ruht: andere Form, der Status steht einmal im Namen
+  const ruht = feld(page, '1.2');
+  await expect(ruht.locator('svg.hv-regalbild-marke')).toHaveAttribute('data-marke', 'ruht');
+  await expect(ruht).toHaveAccessibleName('1.2, ruht, ohne Lösung');
+  // die Formen unterscheiden sich in der Zeichnung, nicht nur in der Farbe
+  expect(await marke.innerHTML()).not.toBe(await ruht.locator('svg.hv-regalbild-marke').innerHTML());
+
+  // Gefäss in Betrieb: keine Marke
+  await expect(feld(page, '2.3').locator('.hv-regalbild-marke')).toHaveCount(0);
 });
