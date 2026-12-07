@@ -36,8 +36,10 @@ export function Regalbild({
       {titel ? <p className="hv-regalbild-titel">{titel}</p> : null}
       <div className="hv-regalbild-rahmen">
         {faecher.map((f) => {
-          // alle Reihen eines Fachs im selben Raster, damit die Felder untereinander stehen
-          const spalten = Math.max(...f.reihen.map((r) => r.length));
+          // alle Reihen eines Fachs im selben Raster, damit die Felder untereinander stehen; Gefässe einer Ebene teilen
+          // die Breite, Boxen und Messstelle behalten die Breite eines Viertels
+          const laengste = Math.max(...f.reihen.map((r) => r.length));
+          const spalten = f.art === 'anzucht' || f.art === 'messstelle' ? Math.max(4, laengste) : laengste;
           return (
             <ul
               key={f.titel}

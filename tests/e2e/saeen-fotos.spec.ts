@@ -92,6 +92,8 @@ test('SL-AK1 Säen Schritt 1: Sortenliste zeigt das Tütenbild der Sorte mit Fot
 test('SL-AK2 Anlagen zeigt die Anzuchtboxen vor den Ebenen', async ({ page }) => {
   await oeffnen(page, regalTeile(ZB_JETZT), '/#/anlagen', ZB_JETZT);
   await expect(page.getByRole('heading', { name: 'Anlagen', level: 1 })).toBeVisible({ timeout: 15_000 });
+  // seit #345 steht die Liste eingeklappt unter dem Regalbild
+  await page.getByRole('button', { name: 'Belegung als Liste anzeigen', exact: true }).click();
   await expect(page.getByRole('heading', { level: 4 })).toHaveText([
     'Anzuchtboxen',
     'Ebene 4',

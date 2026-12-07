@@ -159,7 +159,10 @@ test('UC1-AK5 zweite echte Anlage T anlegen: R unverändert, Heute gruppiert ers
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
   // Plan 334 (Stufe 2c): das Orte-Raster ist mit fälligen Aufgaben eingeklappt
   await alleOrteZeigen(page);
-  await expect(page.getByRole('button', { name: /^X-2\.3/ })).toBeVisible();
+  // seit #345 je Anlage ein Regalbild; das Feld trägt die Kennung ohne Kürzel
+  await expect(
+    page.getByRole('group', { name: 'Regalbild Anlage X' }).getByRole('link', { name: /^2\.3,/ }),
+  ).toBeVisible();
   // eine echte Anlage mit Demo X und Test Y: keine Gruppen
   await expect(page.getByRole('heading', { level: 2, name: /^Anlage / })).toHaveCount(0);
 
@@ -205,6 +208,6 @@ test('UC1-AK5 zweite echte Anlage T anlegen: R unverändert, Heute gruppiert ers
   await expect(page.getByRole('heading', { level: 2, name: 'Anlage R · Indoor-Regal' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Anlage X · Anlage X' })).toBeVisible();
   await expect(
-    page.getByRole('region', { name: 'Anlage R' }).getByRole('button', { name: /^R-2\.3/ }),
+    page.getByRole('region', { name: 'Anlage R' }).getByRole('link', { name: /^2\.3,/ }),
   ).toBeVisible();
 });

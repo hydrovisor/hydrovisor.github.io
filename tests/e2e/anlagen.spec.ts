@@ -52,7 +52,11 @@ async function oeffnen(page: Page, teile: Teile, pfad: string): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Anlagen', level: 1 })).toBeVisible({ timeout: 15_000 });
 }
 
-const zeile = (page: Page, name: string) => page.getByRole('link', { name, exact: true });
+// seit #345 nur die Zeilen der Liste: das Regalbild darüber trägt eigene Links (auch «W, Leitungswasser»)
+const zeile = (page: Page, name: string) =>
+  page.locator('a.hv-belegung').and(page.getByRole('link', { name, exact: true }));
+const listeZeigen = (page: Page) =>
+  page.getByRole('button', { name: 'Belegung als Liste anzeigen', exact: true }).click();
 
 test('NV4-AK4 Indoor zeigt je Ebene die Gefässe mit Belegung und Sorten als Wort und die Anzuchtboxen mit Inhalt; Zeilen 68 px, kein waagrechtes Scrollen', async ({
   page,
@@ -61,6 +65,8 @@ test('NV4-AK4 Indoor zeigt je Ebene die Gefässe mit Belegung und Sorten als Wor
 
   await expect(page.getByRole('heading', { name: 'R · Indoor-Regal', level: 3 })).toBeVisible();
   await expect(page.getByText('Töpfe: 3 belegt · 1 reserviert · 80 frei')).toBeVisible();
+  // seit #345 steht die Liste eingeklappt unter dem Regalbild
+  await listeZeigen(page);
   const ebenen = page.getByRole('heading', { level: 4 });
   // seit #321: Anzuchtboxen zuoberst (Tim arbeitet meist von der Anzucht aus)
   await expect(ebenen).toHaveText(['Anzuchtboxen', 'Ebene 4', 'Ebene 3', 'Ebene 2', 'Ebene 1', 'Messstelle']);
@@ -93,6 +99,8 @@ test('NV4-AK4 Indoor zeigt je Ebene die Gefässe mit Belegung und Sorten als Wor
 
 test('NV4-AK5 ein Tipp öffnet das Gefäss, die Box oder bei W die Messmaske', async ({ page }) => {
   await oeffnen(page, belegtesRegal(), '/#/anlagen');
+  // seit #345 eingeklappt; nach «zurück» bleibt die Liste offen
+  await listeZeigen(page);
   await zeile(page, '2.3, 3 belegt · 3 frei, Lollo Rossa 3').click();
   await expect(page).toHaveURL(/#\/gefaess\/R-2\.3$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('2.3');

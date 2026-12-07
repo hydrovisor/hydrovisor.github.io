@@ -26,7 +26,7 @@
 //   Wechselblock im Fluss direkt nach `section.hv-block`, vor der ersten Aufgabe, ganz im ersten Bildschirm.
 // - Seite «Mehr»: «Stromausfall» (#/stromausfall) und «Kalibrierung» (#/kalibrieren) zuoberst.
 // - Orte-Raster: eingeklappt hinter «Alle Orte · n anzeigen», solange Aufgaben fällig sind (in der Sitzung gemerkt);
-//   aufgeklappt `.hv-orte.hv-orte-heute` mit drei Spalten, Kennung ohne Umbruch, Statuszeile ohne Ellipse.
+//   aufgeklappt seit #345 je Anlage ein Regalbild (`.hv-regalbild`), Kennung ohne Umbruch, Wort ohne Ellipse.
 // Zählung: jede Berührung über tipp().
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ernteSichtenNachrechnen, ernteTeile, um as ernteUm } from '../fixtures/ernte.ts';
@@ -768,7 +768,7 @@ mitKonto(
     await expect(
       page
         .getByRole('button', { name: /^Alle Orte · \d+ anzeigen$/ })
-        .or(page.locator('main .hv-orte .hv-tile').last()),
+        .or(page.locator('main a.hv-regalbild-feld').last()),
     ).toBeVisible();
     await page.waitForLoadState('networkidle');
     await page.evaluate(async () => {
@@ -907,7 +907,7 @@ test('UH-AK4 «Mehr» führt zu «Stromausfall» (#/stromausfall) und «Kalibrie
 // UH-AK5 Orte-Raster ohne Umbruch der Kennung und ohne gekürzten Status
 // ---------------------------------------------------------------------------------------------------------------
 
-test('UH-AK5 Orte-Raster: keine Kennung bricht um oder ragt hinaus, keine Statuszeile endet mit Auslassungspunkten (R, X, Y, 360 × 640)', async ({
+test('UH-AK5 Orte als Regalbild: keine Kennung bricht um oder ragt hinaus, kein Wort ist gekürzt (R, X, Y, 360 × 640)', async ({
   page,
 }) => {
   await heute(
@@ -921,39 +921,39 @@ test('UH-AK5 Orte-Raster: keine Kennung bricht um oder ragt hinaus, keine Status
   const zeile = page.getByRole('button', { name: /^Alle Orte · \d+ anzeigen$/ });
   await expect(zeile).toBeVisible();
   await expect(zeile).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('main .hv-orte .hv-tile')).toHaveCount(0);
+  await expect(page.locator('main a.hv-regalbild-feld')).toHaveCount(0);
   const anzahl = Number(/Alle Orte · (\d+)/.exec(await zeile.innerText())?.[1]);
-  // messbare Orte (src/domain/ort.ts messbareOrte): R mit 13 Gefässen und W, X und Y je 2.3 und W; Boxen zählen nicht
-  expect(anzahl, 'Zahl der Orte in der Aufklappzeile').toBe(18);
+  // seit #345 zählt die Zeile alle Felder der Regalbilder: R mit 13 Gefässen, 4 Boxen und W, X und Y je 2.3 und W
+  expect(anzahl, 'Zahl der Orte in der Aufklappzeile').toBe(22);
   await zeile.click();
   const offen = page.getByRole('button', { name: /^Alle Orte · \d+ einklappen$/ });
   await expect(offen).toHaveAttribute('aria-expanded', 'true');
 
-  const raster = page.locator('main .hv-orte.hv-orte-heute');
-  await expect(raster.first()).toBeVisible();
-  await expect(page.locator('main .hv-orte-heute .hv-tile')).toHaveCount(anzahl);
+  // seit #345 (Plan 345): statt des Rasters mit drei Spalten je Anlage ein Regalbild; die Kennung steht ohne Kürzel
+  // im Feld, das Wort darunter ist nie gekürzt
+  await expect(page.locator('main .hv-regalbild')).toHaveCount(3);
+  await expect(page.locator('main .hv-regalbild-titel')).toHaveText([/^R · /, /^X · /, /^Y · /]);
+  await expect(page.locator('main a.hv-regalbild-feld')).toHaveCount(anzahl);
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
   const befund = await page.evaluate(() => {
-    const spalten = [...document.querySelectorAll('main .hv-orte-heute')].map(
-      (e) => getComputedStyle(e).gridTemplateColumns.split(' ').filter(Boolean).length,
-    );
     const zeilenhoehe = (e: Element) => {
       const s = getComputedStyle(e);
       return parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.25;
     };
-    const kennungen = [...document.querySelectorAll('main .hv-orte-heute .hv-tile-kennung')].map((e) => {
+    const imFeld = (e: Element) => {
       const r = e.getBoundingClientRect();
-      const kachel = e.closest('.hv-tile')?.getBoundingClientRect();
-      return {
-        text: (e.textContent ?? '').trim(),
-        ueberstand: e.scrollWidth > e.clientWidth,
-        umgebrochen: r.height >= 1.5 * zeilenhoehe(e),
-        hinaus: kachel ? r.right > kachel.right + 0.5 || r.left < kachel.left - 0.5 : true,
-      };
-    });
-    const zeilen = [...document.querySelectorAll('main .hv-orte-heute .hv-tile-zeile')].map((e) => {
+      const feld = e.closest('.hv-regalbild-feld')?.getBoundingClientRect();
+      return feld ? r.right <= feld.right + 0.5 && r.left >= feld.left - 0.5 : false;
+    };
+    const kennungen = [...document.querySelectorAll('main .hv-regalbild-kennung')].map((e) => ({
+      text: (e.textContent ?? '').trim(),
+      ueberstand: e.scrollWidth > e.clientWidth,
+      umgebrochen: e.getBoundingClientRect().height >= 1.5 * zeilenhoehe(e),
+      hinaus: !imFeld(e),
+    }));
+    const zeilen = [...document.querySelectorAll('main .hv-regalbild-wort')].map((e) => {
       const s = getComputedStyle(e);
       const ueberlauf = e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1;
       return {
@@ -962,32 +962,28 @@ test('UH-AK5 Orte-Raster: keine Kennung bricht um oder ragt hinaus, keine Status
           ueberlauf &&
           (s.textOverflow === 'ellipsis' || (s.webkitLineClamp !== 'none' && s.webkitLineClamp !== '')),
         auslassung: /…$|\.\.\.$/.test((e.textContent ?? '').trim()),
-        waagrecht: e.scrollWidth > e.clientWidth,
+        hinaus: !imFeld(e),
       };
     });
-    return { spalten, kennungen, zeilen };
+    return { kennungen, zeilen };
   });
-  expect(befund.spalten.length).toBeGreaterThan(0);
-  for (const s of befund.spalten) expect(s, 'drei Spalten').toBe(3);
   expect(befund.kennungen.length).toBe(anzahl);
   for (const k of befund.kennungen) {
+    expect(k.text, 'Kennung ohne Kürzel der Anlage').not.toMatch(/-/);
     expect(k.ueberstand, `${k.text}: Kennung ohne Überstand`).toBe(false);
     expect(k.umgebrochen, `${k.text}: Kennung auf einer Zeile`).toBe(false);
-    expect(k.hinaus, `${k.text}: Kennung in der Kachel`).toBe(false);
+    expect(k.hinaus, `${k.text}: Kennung im Feld`).toBe(false);
   }
-  // ein langer Status ist dabei, sonst prüft der Test die Ellipse nicht («leer · bereit», 13 Zeichen, war am 6.12.
-  // als «leer · b…» gekürzt)
-  expect(Math.max(...befund.zeilen.map((z) => z.text.length)), 'längste Statuszeile').toBeGreaterThanOrEqual(
-    13,
-  );
+  // ein langes Wort ist dabei, sonst prüft der Test die Kürzung nicht («nicht geprüft», 13 Zeichen)
+  expect(Math.max(...befund.zeilen.map((z) => z.text.length)), 'längstes Wort').toBeGreaterThanOrEqual(10);
   for (const z of befund.zeilen) {
     expect(z.gekuerzt, `«${z.text}» nicht gekürzt`).toBe(false);
     expect(z.auslassung, `«${z.text}» ohne Auslassungspunkte`).toBe(false);
-    expect(z.waagrecht, `«${z.text}» ohne waagrechten Überlauf`).toBe(false);
+    expect(z.hinaus, `«${z.text}» im Feld`).toBe(false);
   }
   await ohneWaagrechtesScrollen(page);
 
-  // in der Sitzung gemerkt: nach einem Maskenwechsel bleibt das Raster offen
+  // in der Sitzung gemerkt: nach einem Maskenwechsel bleibt das Regalbild offen
   await leiste(page).getByRole('link', { name: 'Mehr', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Mehr', level: 1 })).toBeVisible();
   await leiste(page).getByRole('link', { name: 'Heute', exact: true }).click();
@@ -996,5 +992,5 @@ test('UH-AK5 Orte-Raster: keine Kennung bricht um oder ragt hinaus, keine Status
     'aria-expanded',
     'true',
   );
-  await expect(page.locator('main .hv-orte-heute .hv-tile')).toHaveCount(anzahl);
+  await expect(page.locator('main a.hv-regalbild-feld')).toHaveCount(anzahl);
 });
