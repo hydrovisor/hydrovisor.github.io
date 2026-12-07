@@ -1,19 +1,33 @@
-// Aufgabenzeile für Heute und die Maske Gefäss (Plan 225 Entscheid 6; design-system/components/Aufgabenzeile.md): Titel,
-// Grund bzw. Fragen der Kurzprüfung und die Tasten aus aufgabenTasten(); in Heute dicht (Plan 334): eine Haupttaste in
-// der Zeile, die übrigen hinter «Mehr». Der Hook hält den Zustand der Liste: gedrückte
+// Aufgabenzeile für Heute und die Maske Gefäss (Plan 225 Entscheid 6; design-system/components/Aufgabenzeile.md): Symbol
+// der Aufgabenart, Titel, Fälligkeit als Marke (Plan 342) und die Tasten aus aufgabenTasten(); in Heute dicht (Plan
+// 334): eine Haupttaste in der Zeile, die übrigen hinter «Mehr». Die Kurzprüfung zeigt ihre Punkte als Felder aus
+// pruefFelder() und meldet Abweichungen in der Zeile (Plan 342). Der Hook hält den Zustand der Liste: gedrückte
 // Zeilen bis zum neuen Bündel ausgeblendet, Sperre während des Sendens und 400 ms danach (U13), Meldung mit «Rückgängig
 // machen» über die Meldezeile (Plan 224). Geschrieben wird nur über schreiben() (11.4).
 import { useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { neueClientId, schreiben } from '../daten/schreiben.ts';
 import { aufschubVorgang, deckelVorgang, erledigtVorgang } from '../domain/aufgaben-aufschub.ts';
+import { faelligMarke, zeilenText } from '../domain/aufgaben-marke.ts';
 import { aufgabenTasten, tastenTeilen, type Aktion, type AufgabenTaste } from '../domain/aufgaben-tasten.ts';
 import type { Aufgabe } from '../domain/aufgaben.ts';
 import { rueckgaengigVorgang, type Vorgang } from '../domain/datenpfad/erfassung.ts';
 import type { KeimBox } from '../domain/pflanzung/keimbox.ts';
 import { KURZ_ABWEICHUNG } from '../domain/rundgang/abweichung.ts';
-import { HAUPTPUNKTE, ortKurzpruefung, pruefFragen, pruefVorgang } from '../domain/rundgang/kurzpruefung.ts';
-import { ZEITZONE } from '../domain/zeit.ts';
+import {
+  befundZeilen,
+  HAUPTPUNKTE,
+  ortKurzpruefung,
+  pruefFelder,
+  pruefTaste,
+  pruefVorgang,
+  type PruefFeld,
+} from '../domain/rundgang/kurzpruefung.ts';
+import type { RundgangEbene } from '../domain/rundgang/plan.ts';
+import { AUFGABEN_NAME, AUFGABEN_SYMBOL, type SymbolName } from '../domain/symbole.ts';
+import { kalendertag, ZEITZONE } from '../domain/zeit.ts';
 import { Button } from './bausteine/Button.tsx';
+import { StatusIcon } from './bausteine/StatusIcon.tsx';
+import { Symbol } from './bausteine/Symbol.tsx';
 import { useBuendel } from './buendel.tsx';
 import { useMelden } from './meldung.tsx';
 import { hashZu } from './router.ts';
@@ -21,9 +35,25 @@ import { hashZu } from './router.ts';
 const SPERRE_MS = 400;
 const uhrJetzt = () => new Date(Date.now());
 
+const KEINE: ReadonlySet<string> = new Set();
+
 /** Text der Meldung: was gespeichert wurde, mit Aufgabe und Ort (Plan 224 A3, Plan 225 Entscheid 8) */
-function meldungText(a: Aufgabe, aktion: Aktion): string {
+function meldungText(
+  a: Aufgabe,
+  aktion: Aktion,
+  ebene: RundgangEbene | undefined,
+  abweichungen: ReadonlySet<string>,
+): string {
   const ort = a.ort ? ` ${a.ort.code}` : '';
+  if (aktion === 'pruefung_melden') {
+    // wie die Maske Kurzprüfung, dazu die Massnahmen der Abschlussliste (Plan 342 A14)
+    const n = abweichungen.size;
+    const massnahmen = ebene ? [...new Set(befundZeilen(ebene, abweichungen).map((z) => z.massnahme))] : [];
+    return [
+      `Kurzprüfung gespeichert:${ort} mit ${String(n)} Abweichung${n === 1 ? '' : 'en'}`,
+      ...massnahmen,
+    ].join(' · ');
+  }
   if (aktion === 'deckel')
     return `${a.typ === 'deckel_oeffnen' ? 'Deckel geöffnet' : 'Abdeckung entfernt'}:${ort}`;
   if (aktion === 'pruefung_ok') return `${a.typ === 'wurzeln_pruefen' ? 'Wurzeln' : 'Kurzprüfung'} ok:${ort}`;
@@ -47,9 +77,12 @@ export interface AufgabenAktionen {
   pegel: ReadonlySet<string>;
   fehler: string | undefined;
   sendet: boolean;
-  /** Fragen der Kurzprüfung je Schlüssel: was «Alles ok» bestätigt (A3) */
-  fragen: ReadonlyMap<string, string>;
-  ausfuehren: (a: Aufgabe, aktion: Aktion) => void;
+  /** Felder der Kurzprüfung je Schlüssel der Aufgabe, aus der Regel (Plan 342, VH-AK4) */
+  felder: ReadonlyMap<string, readonly PruefFeld[]>;
+  /** Kalendertag in Zürich für die Marke der Fälligkeit */
+  heute: string;
+  /** `abweichungen`: Schlüssel der gedrückten Felder bei «<Feld> melden» */
+  ausfuehren: (a: Aufgabe, aktion: Aktion, abweichungen?: ReadonlySet<string>) => void;
   /** «Morgen» für alle Sätze einer Boxzeile: je Satz ein Aufschub, ein Vorgang (Plan 227 A7, R5.3) */
   ausfuehrenBox: (box: KeimBox, aktion: 'morgen') => void;
 }
@@ -68,23 +101,30 @@ export function useAufgabenAktionen(faellig: readonly Aufgabe[], jetzt: Date): A
   const [sendet, setSendet] = useState(false);
   const sperre = useRef(false);
 
-  const fragen = useMemo(() => {
-    const m = new Map<string, string>();
-    if (!teile) return m;
+  const { felder, ebenen } = useMemo(() => {
+    const felder = new Map<string, readonly PruefFeld[]>();
+    const ebenen = new Map<string, RundgangEbene>();
+    if (!teile) return { felder, ebenen };
     for (const a of faellig) {
       if (a.typ !== 'kurzpruefung' || !a.ort) continue;
       try {
         const ebene = ortKurzpruefung(teile, faellig, a.ort.platzId, jetzt, ZEITZONE, HAUPTPUNKTE);
-        if (ebene && ebene.kurzpruefung.length > 0) m.set(a.schluessel, pruefFragen(ebene));
+        const f = ebene ? pruefFelder(ebene) : [];
+        if (ebene && f.length > 0) {
+          felder.set(a.schluessel, f);
+          ebenen.set(a.schluessel, ebene);
+        }
       } catch (f) {
         console.error('Kurzprüfung', f);
       }
     }
-    return m;
+    return { felder, ebenen };
   }, [teile, faellig, jetzt]);
 
-  function vorgangFuer(a: Aufgabe, aktion: Aktion): Vorgang {
+  function vorgangFuer(a: Aufgabe, aktion: Aktion, abweichungen: ReadonlySet<string>): Vorgang {
     const t = uhrJetzt();
+    if (aktion === 'pruefung_melden')
+      return teile ? pruefVorgang(teile, faellig, a, { abweichungen }, neueClientId, t, ZEITZONE) : [];
     if (aktion === 'erledigt') return erledigtVorgang(a, neueClientId(), t);
     if (aktion === 'deckel') return deckelVorgang(a, neueClientId(), t);
     if (aktion === 'pruefung_ok' || aktion === 'pruefung_auffaellig')
@@ -103,9 +143,9 @@ export function useAufgabenAktionen(faellig: readonly Aufgabe[], jetzt: Date): A
   }
 
   /** «Pegel ok» blendet nicht aus (gilt einen Tag, keine Erledigung, A7) */
-  async function senden(a: Aufgabe, aktion: Aktion) {
+  async function senden(a: Aufgabe, aktion: Aktion, abweichungen: ReadonlySet<string>) {
     if (sperre.current) return;
-    const vorgang = vorgangFuer(a, aktion);
+    const vorgang = vorgangFuer(a, aktion, abweichungen);
     if (vorgang.length === 0) {
       // die Aufgabe ist inzwischen erledigt oder bietet die Aktion nicht mehr an: sagen statt schweigen
       setFehler('Nicht mehr fällig, Heute neu laden');
@@ -125,7 +165,7 @@ export function useAufgabenAktionen(faellig: readonly Aufgabe[], jetzt: Date): A
       const merken = aktion === 'pegel_ok' ? setPegel : setWeg;
       merken((alt) => new Set([...alt, a.schluessel]));
       melden({
-        text: meldungText(a, aktion),
+        text: meldungText(a, aktion, ebenen.get(a.schluessel), abweichungen),
         rueckgaengig: rueckgaengigVorgang(vorgang),
         // nach dem Storno steht die Zeile bzw. die Taste wieder da, auch bevor das Bündel neu geladen ist
         nachRueckgaengig: () => merken((alt) => new Set([...alt].filter((s) => s !== a.schluessel))),
@@ -184,15 +224,108 @@ export function useAufgabenAktionen(faellig: readonly Aufgabe[], jetzt: Date): A
     pegel,
     fehler,
     sendet,
-    fragen,
-    ausfuehren: (a, aktion) => void senden(a, aktion),
+    felder,
+    heute: kalendertag(jetzt, ZEITZONE),
+    ausfuehren: (a, aktion, abweichungen) => void senden(a, aktion, abweichungen ?? KEINE),
     ausfuehrenBox: (box, aktion) => void sendenBox(box, aktion),
   };
 }
 
+/** Marke der Fälligkeit mit dem Text dahinter (Plan 342, VH-AK2): Wort statt Satz, überfällig mit Warnsymbol */
+function Faelligkeit({ a, heute, text }: { a: Aufgabe; heute: string; text: string }) {
+  const m = faelligMarke(a, heute);
+  return (
+    <>
+      <span className={m.warn ? 'hv-marke hv-marke-warn' : 'hv-marke'}>
+        {m.warn ? <StatusIcon ton="warn" /> : null}
+        {m.text}
+      </span>
+      {text ? ` ${text}` : null}
+    </>
+  );
+}
+
+/** weicher Trennstrich für Wörter, die in ein Feld von 68 dp bzw. die Taste daneben nicht passen */
+const TRENNUNG: Readonly<Record<string, string>> = {
+  Topfboden: 'Topf\u00ADboden',
+  Luftzone: 'Luft\u00ADzone',
+};
+const getrennt = (text: string) =>
+  text
+    .split(' ')
+    .map((w) => TRENNUNG[w] ?? w)
+    .join(' ');
+
 /**
- * Dichte Zeile in Heute (Plan 334; Aufgabenzeile.md «dicht»): links der Text als Aufklapptaste mit «Mehr» bzw.
- * «Weniger», rechts genau eine Haupttaste; die Nebentasten stehen aufgeklappt unter der Zeile im selben Eintrag.
+ * Felder der Kurzprüfung mit ihrer Haupttaste (Plan 342, VH-AK3; Aufgabenzeile.md «Kurzprüfung als Felder»): nicht
+ * gedrückt heisst «stimmt», ein Tipp markiert die Abweichung; die Taste heisst «Alles ok» bzw. «<Feld> melden».
+ */
+function Kurzfelder({
+  a,
+  felder,
+  aktionen,
+}: {
+  a: Aufgabe;
+  felder: readonly PruefFeld[];
+  aktionen: AufgabenAktionen;
+}) {
+  const [abw, setAbw] = useState<ReadonlySet<string>>(KEINE);
+  const umschalten = (schluessel: string) =>
+    setAbw((alt) => {
+      const neu = new Set(alt);
+      if (neu.has(schluessel)) neu.delete(schluessel);
+      else neu.add(schluessel);
+      return neu;
+    });
+  // nur Felder, die es noch gibt: entfallen Licht und Lüfter mit einem neuen Bündel, zählt ihr Tipp nicht mehr
+  const gedrueckt: ReadonlySet<string> = new Set(
+    felder.filter((f) => abw.has(f.schluessel)).map((f) => f.schluessel),
+  );
+  const taste = pruefTaste(felder, gedrueckt);
+  return (
+    <>
+      <div className="hv-kurzfelder" role="group" aria-label="Etwas stimmt nicht? Feld antippen">
+        {felder.map((f) => {
+          const ab = gedrueckt.has(f.schluessel);
+          return (
+            <button
+              key={f.schluessel}
+              type="button"
+              className="hv-kurzfeld"
+              aria-pressed={ab}
+              aria-label={ab ? f.wortAbweichung : f.wort}
+              disabled={aktionen.sendet}
+              onClick={() => umschalten(f.schluessel)}
+            >
+              {ab ? <StatusIcon ton="danger" /> : <Symbol name={f.symbol} />}
+              <span>{getrennt(ab ? f.wortAbweichung : f.wort)}</span>
+            </button>
+          );
+        })}
+      </div>
+      <span className="hv-aufgabe-knoepfe">
+        <Button
+          variant="secondary"
+          aria-label={taste}
+          disabled={aktionen.sendet}
+          onClick={() =>
+            aktionen.ausfuehren(a, gedrueckt.size === 0 ? 'pruefung_ok' : 'pruefung_melden', gedrueckt)
+          }
+        >
+          {getrennt(taste)}
+        </Button>
+      </span>
+    </>
+  );
+}
+
+/** kurz genug für die Titelzeile bei 360 dp; die Gruppe der Felder heisst «Etwas stimmt nicht? Feld antippen» */
+const KURZ_HINWEIS = 'Nicht ok? Antippen';
+
+/**
+ * Dichte Zeile in Heute (Plan 334; Aufgabenzeile.md «dicht»): links das Symbol, daneben der Text als Aufklapptaste mit
+ * «Mehr» bzw. «Weniger», rechts genau eine Haupttaste; die Nebentasten stehen aufgeklappt unter der Zeile im selben
+ * Eintrag. Das Symbol steht ausserhalb der Taste, damit sein Name für Hilfstechnik sichtbar bleibt (Plan 342).
  */
 export function DichteZeile({
   titel,
@@ -201,22 +334,27 @@ export function DichteZeile({
   neben,
   gesperrt,
   gewicht,
-  unterGanz,
+  symbol,
 }: {
   titel: string;
   unter: ReactNode;
-  /** Untertext nie kürzen: die Fragen der Kurzprüfung sagen, was «Alles ok» bestätigt */
-  unterGanz?: boolean;
   haupt: ReactNode;
   /** Nebentasten; ohne sie zeigt «Mehr» nur den ganzen Untertext */
   neben?: ReactNode;
   gesperrt: boolean;
   gewicht?: string | undefined;
+  /** Symbol der Aufgabenart mit zugänglichem Namen */
+  symbol: { name: SymbolName; titel: string };
 }) {
   const [offen, setOffen] = useState(false);
   const id = useId();
   return (
-    <li className="hv-aufgabe hv-aufgabe-dicht" data-gewicht={gewicht} data-offen={offen ? '' : undefined}>
+    <li
+      className="hv-aufgabe hv-aufgabe-dicht hv-aufgabe-symbol"
+      data-gewicht={gewicht}
+      data-offen={offen ? '' : undefined}
+    >
+      <Symbol name={symbol.name} titel={symbol.titel} />
       <button
         type="button"
         className="hv-aufgabe-mehr"
@@ -227,15 +365,15 @@ export function DichteZeile({
         disabled={gesperrt}
         onClick={() => setOffen(!offen)}
       >
-        <span className="hv-aufgabe-titel">{titel}</span>
+        {/* «Mehr» steht neben dem Titel: die Unterzeile gehört ganz der Marke und beginnt unter dem Symbol (Plan 342) */}
+        <span className="hv-aufgabe-kopfzeile">
+          <span className="hv-aufgabe-titel">{titel}</span>
+          <span className="hv-aufklapp-aktion">{offen ? 'Weniger' : 'Mehr'}</span>
+        </span>
         <span className="hv-aufgabe-unterzeile">
-          <small
-            id={`${id}-unter`}
-            className={unterGanz ? 'hv-aufgabe-unter hv-aufgabe-unter-ganz' : 'hv-aufgabe-unter'}
-          >
+          <small id={`${id}-unter`} className="hv-aufgabe-unter">
             {unter}
           </small>
-          <span className="hv-aufklapp-aktion">{offen ? 'Weniger' : 'Mehr'}</span>
         </span>
       </button>
       <span className="hv-aufgabe-knoepfe">{haupt}</span>
@@ -261,14 +399,15 @@ export function Aufgabenzeile({
   aktionen: AufgabenAktionen;
 }) {
   const { sendet } = aktionen;
-  const hinweis = a.hinweis === 'mitmarkiert' ? 'Pumpe mitmarkiert' : a.hinweis;
   // solange gesendet wird und 400 ms danach sind auch die Links ohne Wirkung: ein Doppeltipper auf die nachgerückte
   // Zeile wechselt sonst die Maske und beendet die Meldung samt «Rückgängig machen» (U13)
   const linkSperre = sendet
     ? { 'aria-disabled': true, onClick: (e: MouseEvent<HTMLAnchorElement>) => e.preventDefault() }
     : {};
-  const unter = aktionen.fragen.get(a.schluessel) ?? `${a.grund}${hinweis ? ` · ${hinweis}` : ''}`;
+  const symbol = { name: AUFGABEN_SYMBOL[a.typ], titel: AUFGABEN_NAME[a.typ] };
+  const unter = <Faelligkeit a={a} heute={aktionen.heute} text={zeilenText(a)} />;
   const titel = anlage ? `${a.titel} · ${anlage}` : a.titel;
+  const felder = aktionen.felder.get(a.schluessel);
   const tasten = aufgabenTasten(a, wo, aktionen.pegel.has(a.schluessel));
   const taste = (t: AufgabenTaste) =>
     t.art === 'schreiben' ? (
@@ -290,6 +429,18 @@ export function Aufgabenzeile({
         {t.text}
       </a>
     );
+  if (felder && wo === 'heute')
+    // Kurzprüfung mit Feldern: schmale Titelzeile, darunter Felder und Haupttaste in einer Zeile, kein «Mehr» (A6)
+    return (
+      <li className="hv-aufgabe hv-aufgabe-dicht hv-aufgabe-kurz" data-gewicht={a.gewicht}>
+        <div className="hv-aufgabe-kurz-kopf">
+          <Symbol name={symbol.name} titel={symbol.titel} />
+          <span className="hv-aufgabe-titel">{titel}</span>
+          <small>{KURZ_HINWEIS}</small>
+        </div>
+        <Kurzfelder a={a} felder={felder} aktionen={aktionen} />
+      </li>
+    );
   if (wo === 'heute') {
     const { haupt, neben } = tastenTeilen(tasten);
     return (
@@ -300,19 +451,31 @@ export function Aufgabenzeile({
         neben={neben.length > 0 ? neben.map(taste) : undefined}
         gesperrt={sendet}
         gewicht={a.gewicht}
-        unterGanz={aktionen.fragen.has(a.schluessel)}
+        symbol={symbol}
       />
     );
   }
   return (
-    <li className="hv-aufgabe hv-aufgabe-umbruch" data-gewicht={a.gewicht}>
+    <li
+      className={
+        felder
+          ? 'hv-aufgabe hv-aufgabe-umbruch hv-aufgabe-symbol hv-aufgabe-kurz'
+          : 'hv-aufgabe hv-aufgabe-umbruch hv-aufgabe-symbol'
+      }
+      data-gewicht={a.gewicht}
+    >
+      <Symbol name={symbol.name} titel={symbol.titel} />
       {/* in Heute steht der Ort im Kopf der Ortskarte, in der Maske Gefäss im Kopf der Maske */}
       <span className="hv-aufgabe-text">
-        {titel}
+        <span className="hv-aufgabe-titel">{titel}</span>
         <br />
-        <small>{unter}</small>
+        <small className="hv-aufgabe-unter hv-aufgabe-unter-ganz">{felder ? KURZ_HINWEIS : unter}</small>
       </span>
-      <span className="hv-aufgabe-knoepfe">{tasten.map(taste)}</span>
+      {felder ? (
+        <Kurzfelder a={a} felder={felder} aktionen={aktionen} />
+      ) : (
+        <span className="hv-aufgabe-knoepfe">{tasten.map(taste)}</span>
+      )}
     </li>
   );
 }
@@ -326,7 +489,8 @@ export function KeimBoxZeile({ box, aktionen }: { box: KeimBox; aktionen: Aufgab
   return (
     <DichteZeile
       titel={box.titel}
-      unter={box.grund}
+      symbol={{ name: AUFGABEN_SYMBOL.keimung_pruefen, titel: AUFGABEN_NAME.keimung_pruefen }}
+      unter={<Faelligkeit a={box.aelteste} heute={aktionen.heute} text={box.sorten} />}
       gesperrt={sendet}
       gewicht={box.aufgaben[0]?.gewicht}
       haupt={

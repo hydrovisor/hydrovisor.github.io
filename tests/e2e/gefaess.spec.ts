@@ -217,8 +217,9 @@ test('UC3-AK5 nach Prüfschritten 1 bis 3 «in Betrieb (Volumen offen)», Aufgab
   sichtenNachrechnen(m.daten);
   await page.goto('/#/gefaess/R-3.3');
   await page.reload();
+  // seit #343 (Plan 343 A7) steht der Prüfstatus im Kopf unter den Merkmalen
   await expect(
-    page.getByRole('region', { name: 'Zustand' }).getByText(/^in Betrieb, geprüft am \d{1,2}\.\d{1,2}\.$/),
+    page.locator('header.hv-gefaess-kopf').getByText(/^in Betrieb, geprüft am \d{1,2}\.\d{1,2}\.$/),
   ).toBeVisible();
 });
 
@@ -257,7 +258,8 @@ test('UC3-AK8 Wechselintervall 14 → 10 Tage in höchstens 5 Berührungen ab de
 
   // die Maske «Gefäss» zeigt das neue Intervall (Alter der Lösung hängt an der Uhr, Fixture relativ zu jetzt)
   await page.goto('/#/gefaess/R-2.3');
+  // seit #343 (VG-AK2) als Fristbalken «Lösung · Tag n von 10»
   await expect(
-    page.getByRole('region', { name: 'Zustand' }).getByText(/^Lösung \d+\/10 Tage$/),
+    page.getByRole('region', { name: 'Zustand' }).getByText(/^Lösung · Tag \d+ von 10$/),
   ).toBeVisible();
 });

@@ -265,14 +265,12 @@ describe('UX3-AK4 aufgabenTasten()', () => {
         }
       }
 
-    // Kurzprüfung: zweite Taste «Etwas stimmt nicht» → Kurzprüfung des Orts, in Heute danach «Öffnen»
+    // Kurzprüfung (Plan 342 Entscheid 4): kein Link «Etwas stimmt nicht» mehr, die Abweichung meldet das Feld; in
+    // Heute danach «Öffnen»
     for (const wo of ['heute', 'gefaess'] as const) {
       const k = aufgabenTasten(von('kurzpruefung'), wo, false);
-      expect(k[1]).toMatchObject({ art: 'link', text: 'Etwas stimmt nicht', betont: false });
-      expect(zielVon(k[1])).toMatchObject({ name: 'kurzpruefung', code: c });
-      expect(texte(k)).toEqual(
-        wo === 'heute' ? ['Alles ok', 'Etwas stimmt nicht', 'Öffnen'] : ['Alles ok', 'Etwas stimmt nicht'],
-      );
+      expect(k.some((t) => t.text === 'Etwas stimmt nicht')).toBe(false);
+      expect(texte(k)).toEqual(wo === 'heute' ? ['Alles ok', 'Öffnen'] : ['Alles ok']);
       // Wurzeln: «Auffällig» schreibt direkt
       const w = aufgabenTasten(von('wurzeln_pruefen'), wo, false);
       expect(w[1]).toMatchObject({

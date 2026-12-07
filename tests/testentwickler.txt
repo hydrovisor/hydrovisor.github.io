@@ -412,3 +412,8 @@ tests/e2e/atlas.spec.ts
 tests/unit/aufgaben-tasten-dicht.test.ts
 tests/e2e/heute-dicht.spec.ts
 tests/e2e/heute-orte.ts
+# #342 Heute mit Symbolen
+tests/unit/aufgaben-symbol.test.ts
+tests/unit/aufgaben-marke.test.ts
+tests/unit/kurzpruefung-felder.test.ts
+tests/e2e/heute-symbole.spec.ts
