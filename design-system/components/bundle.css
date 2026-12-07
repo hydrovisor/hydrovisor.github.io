@@ -766,3 +766,21 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-legende-marke::after { inset: 2px; }
 .hv-legende-text { flex: 1 1 6.5rem; min-width: 0; display: flex; flex-direction: column; font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; }
 .hv-legende .hv-legende-text small { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 500; color: var(--ink-muted); white-space: nowrap; }
+/* Verlaufskurve (Verlaufskurve.md, Issue #346): kleine Kurve je Messgrösse mit Zielband, Marken und Legende */
+.hv-verlaufskurven { display: grid; gap: var(--space-3); }
+.hv-verlaufskurve { color: var(--chart-ph); }
+.hv-verlaufskurve[data-groesse="ec"] { color: var(--chart-ec); }
+.hv-verlaufskurve[data-groesse="temperatur"] { color: var(--chart-temp); }
+.hv-verlaufskurve-kopf { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; color: var(--ink-muted); font-size: var(--text-small-size); line-height: var(--text-small-line); }
+.hv-verlaufskurve-kopf b { color: var(--ink); font-size: var(--text-heading-size); line-height: var(--text-heading-line); font-weight: 700; }
+.hv-verlaufskurve-bild { display: block; width: 100%; height: auto; }
+/* Rand oben und unten in gauge-target, damit das Band auf surface erkennbar bleibt; die Seitenränder liegen ausserhalb des Bilds */
+.hv-verlaufskurve-band { fill: var(--chart-target); stroke: var(--gauge-target); stroke-width: 1; }
+.hv-verlaufskurve-linie { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.hv-verlaufskurve-punkt { fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.hv-verlaufskurve-unsicher { fill: var(--surface); }
+.hv-verlaufskurve-marke line { stroke: var(--ink-muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.hv-verlaufskurve-marke text { fill: var(--ink-muted); font-size: 13px; font-weight: 600; }
+.hv-verlaufskurve-legende { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--ink-muted); font-size: var(--text-small-size); line-height: var(--text-small-line); }
+.hv-verlaufskurve-legende li { display: inline-flex; align-items: center; gap: var(--space-1); }
+.hv-verlaufskurve-legende svg { width: 16px; height: 16px; flex: none; color: var(--ink-muted); }

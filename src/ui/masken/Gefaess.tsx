@@ -1,12 +1,13 @@
 // Maske «Gefäss» (UC1, 05_masken.md 3.3; Plan 20, Plan 343): Kontext Regal. Ohne Scrollen sichtbar (360 × 780): Kopf,
-// Messanzeigen, Frist der Lösung, Lochbild mit Legende und Hauptknopf; darunter der Verlauf als Zahlenreihe mit
-// Ereignismarkern (ohne Diagramm).
+// Messanzeigen, Frist der Lösung, Lochbild mit Legende und Hauptknopf; darunter der Verlauf mit drei kleinen
+// Kurven (pH, EC, °C mit Zielband, #346) und der Zahlenreihe mit Ereignismarkern hinter «Alle Werte anzeigen».
 import { useMemo, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { leerenVorgang } from '../../domain/anlage/aendern.ts';
 import { gefaessAnsicht, type Gefaessansicht } from '../../domain/anlage/gefaess.ts';
 import { gefaessKopf, type Gefaesskopf } from '../../domain/anlage/gefaesskopf.ts';
 import { ereignisseAm, ms, type Teile } from '../../domain/anlage/teile.ts';
+import { verlaufskurven } from '../../domain/messung/verlaufskurve.ts';
 import type { Vorgang } from '../../domain/datenpfad/erfassung.ts';
 import { ortAufloesen } from '../../domain/ort.ts';
 import { einstellungenAus } from '../../domain/aufgaben.ts';
@@ -19,10 +20,12 @@ import { pflanzungVonSatz } from '../../domain/phasen/fragen.ts';
 import { PROFILENDE, type Kulturform } from '../../domain/phasen/profil.ts';
 import { deckelReihen, lochArt, lochName, lochText } from '../../domain/pflanzung/topf.ts';
 import { wuerfelRaster } from '../../domain/anzucht/wuerfel.ts';
+import { Aufklappzeile } from '../bausteine/Aufklappzeile.tsx';
 import { Button } from '../bausteine/Button.tsx';
 import { Deckel } from '../bausteine/Deckel.tsx';
 import { Fristbalken } from '../bausteine/Fristbalken.tsx';
 import { MesswertKachel } from '../bausteine/Tile.tsx';
+import { Verlaufskurven } from '../bausteine/Verlaufskurve.tsx';
 import { Wuerfelraster } from '../bausteine/Wuerfelraster.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
 import { StatusBadge } from '../bausteine/StatusBadge.tsx';
@@ -49,6 +52,7 @@ function Kopf({ titel, unter, status }: { titel: string; unter?: string; status?
 export function Gefaess({ code }: { code: string }) {
   const { buendel, liest } = useBuendel();
   const [zeitpunkt] = useState(() => jetzt());
+  const [werteOffen, setWerteOffen] = useState(false);
   const a = buendel ? gefaessAnsicht(buendel.teile, code, zeitpunkt, ZEITZONE) : undefined;
   if (!a)
     return (
@@ -60,6 +64,13 @@ export function Gefaess({ code }: { code: string }) {
   const kopf = gefaessKopf(buendel?.teile, a, zeitpunkt, ZEITZONE);
   // Füllstand nur, wo er gemessen wird (Kratky, R4.10)
   const mitFuellstand = a.verlauf.some((v) => v.fuellstand !== '–');
+  // Kurven seit dem letzten Ansatz (VV-AK1); mit weniger als zwei Messungen nur die Zahlenreihe (VV-AK2)
+  const platzId = ortAufloesen(a.code, (buendel?.teile ?? {}) as Record<string, readonly unknown[]>)?.platzId;
+  const kurven = buendel && platzId ? verlaufskurven(buendel.teile, platzId, zeitpunkt, ZEITZONE) : undefined;
+  // Das neueste Ereignis (Ansatz, Tausch, Umsetzen) bleibt sichtbar, auch wenn die Zahlenreihe zu ist (A9, UC6-AK3)
+  const ereignis = a.verlauf
+    .map((v) => ({ tag: v.tag, zeit: v.zeit, text: v.marker.filter((m) => m !== 'unsicher').join(' · ') }))
+    .find((v) => v.text !== '');
   return (
     <main className="hv-seite hv-gefaess" data-density="regal">
       <Kopf titel={a.kennung} unter={`Anlage ${a.kuerzel} · ${a.merkmale}`} status={a.pruefstatus} />
@@ -144,35 +155,48 @@ export function Gefaess({ code }: { code: string }) {
       {a.verlauf.length > 0 ? (
         <section aria-labelledby="verlauf-titel" className="hv-gefaess-verlauf">
           <h2 id="verlauf-titel" className="hv-gefaess-h2">
-            Verlauf
+            Verlauf{kurven ? ` · ${kurven.zeitraum}` : ''}
           </h2>
-          <table className="hv-verlauf hv-num">
-            <thead>
-              <tr>
-                <th scope="col">Tag</th>
-                <th scope="col">pH</th>
-                <th scope="col">EC</th>
-                <th scope="col">°C</th>
-                {mitFuellstand ? <th scope="col">Füllstand</th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {a.verlauf.map((v, i) => (
-                <tr key={i}>
-                  <th scope="row">
-                    {v.tag} {v.zeit}
-                    {v.marker.length > 0 ? (
-                      <span className="hv-verlauf-marker"> {v.marker.join(' · ')}</span>
-                    ) : null}
-                  </th>
-                  <td>{v.ph}</td>
-                  <td>{v.ec}</td>
-                  <td>{v.temp}</td>
-                  {mitFuellstand ? <td>{v.fuellstand}</td> : null}
+          {kurven ? (
+            <>
+              <Verlaufskurven kurven={kurven.kurven} />
+              {ereignis ? (
+                <p className="hv-gefaess-unter">
+                  Letztes Ereignis: {ereignis.tag} {ereignis.zeit} · {ereignis.text}
+                </p>
+              ) : null}
+              <Aufklappzeile titel="Alle Werte" offen={werteOffen} onWechsel={setWerteOffen} />
+            </>
+          ) : null}
+          {!kurven || werteOffen ? (
+            <table className="hv-verlauf hv-num">
+              <thead>
+                <tr>
+                  <th scope="col">Tag</th>
+                  <th scope="col">pH</th>
+                  <th scope="col">EC</th>
+                  <th scope="col">°C</th>
+                  {mitFuellstand ? <th scope="col">Füllstand</th> : null}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {a.verlauf.map((v, i) => (
+                  <tr key={i}>
+                    <th scope="row">
+                      {v.tag} {v.zeit}
+                      {v.marker.length > 0 ? (
+                        <span className="hv-verlauf-marker"> {v.marker.join(' · ')}</span>
+                      ) : null}
+                    </th>
+                    <td>{v.ph}</td>
+                    <td>{v.ec}</td>
+                    <td>{v.temp}</td>
+                    {mitFuellstand ? <td>{v.fuellstand}</td> : null}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
         </section>
       ) : null}
     </main>
