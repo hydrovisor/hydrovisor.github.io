@@ -2,6 +2,7 @@
 // in «Anlagen» und Heute, dazu je Gefäss der schmale Fristbalken der Lösung und die Marke des Prüfstatus. REST nachgebildet (Plan 18 A7), Regal R aus tests/fixtures/regal.ts; 360 × 640 aus der Konfiguration.
 import { expect, test, type Page } from '@playwright/test';
 import { regalTeile, type Teile } from '../fixtures/regal.ts';
+import { alleOrteZeigen } from './heute-orte.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
 
@@ -125,7 +126,7 @@ test('VA-AK3 Eigene Aufgaben, Pflege-Intervalle und «Gefäss erfassen» bleiben
   await expect(page).toHaveURL(/#\/gefaess-neu\?a=R$/);
 });
 
-test('VA-AK5 Gefäss mit Lösung trägt den schmalen Fristbalken, der Name nennt Tag x von y; leer und fällig sind ohne Farbe unterscheidbar; Anlagen ohne Fristbalken', async ({
+test('VA-AK5 Gefäss mit Lösung trägt den schmalen Fristbalken, der Name nennt Tag x von y; leer und fällig sind ohne Farbe unterscheidbar; Anlagen und Heute ohne Fristbalken', async ({
   page,
 }) => {
   // 2.3: Lösung seit 12 Tagen, Wechsel alle 14 Tage; 2.1: ohne Lösung
@@ -168,6 +169,13 @@ test('VA-AK5 Gefäss mit Lösung trägt den schmalen Fristbalken, der Name nennt
   await oeffnen(page, '/#/anlagen');
   await expect(regal(page).locator('a.hv-regalbild-feld')).toHaveCount(18);
   await expect(regal(page).locator('.hv-frist-balken, .hv-regalbild-marke')).toHaveCount(0);
+
+  // Heute ebenso: das Regalbild hinter «Alle Orte» trägt weder Fristbalken noch Marke
+  await page.goto('/#/heute');
+  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
+  await alleOrteZeigen(page);
+  await expect(regal(page).locator('a.hv-regalbild-feld')).toHaveCount(18);
+  await expect(page.locator('main .hv-frist-balken, main .hv-regalbild-marke')).toHaveCount(0);
 });
 
 test('VA-AK5 erreichte Frist: der Fristbalken ist höher und schraffiert, der Name nennt «Wechsel fällig»', async ({
