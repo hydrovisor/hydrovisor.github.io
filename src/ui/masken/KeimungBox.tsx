@@ -4,9 +4,19 @@
 // speichern» schreibt alle Sätze in einem Vorgang über schreiben(); «Rückgängig machen» storniert ihn. Regal-Dichte,
 // keine Systemtastatur. Sätze derselben Sorte mit gleichem Saatdatum stehen als eine Zeile «Sorte × n»; «Abweichung»
 // der Gruppe klappt ihre Sätze einzeln auf. «Station voll» steht einmal für die Box (Plan 336, UK-AK1 bis UK-AK3).
+// Hat die Box fällige Sätze mit Würfelplatz, steht sie als Würfelraster: je Würfel ein Tipp gekeimt → teils → nicht
+// gekeimt, Sätze ohne Würfelplatz darunter als Liste; gespeichert wird unverändert je Satz (Plan 344, VK-AK1 bis VK-AK3).
 import { useLayoutEffect, useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { zeilen, type Teile } from '../../domain/anlage/teile.ts';
+import {
+  keimRasterZuordnung,
+  keimZaehler,
+  keimZustand,
+  naechsterWert,
+  type KeimWuerfel,
+} from '../../domain/anzucht/keimraster.ts';
+import { wuerfelBelegung } from '../../domain/anzucht/wuerfel.ts';
 import { verteilteAufgaben } from '../../domain/aufgaben-verteilung.ts';
 import { einstellungenAus } from '../../domain/aufgaben.ts';
 import type { Vorgang } from '../../domain/datenpfad/erfassung.ts';
@@ -33,7 +43,10 @@ import { tagKurz, ZEITZONE } from '../../domain/zeit.ts';
 import { Button } from '../bausteine/Button.tsx';
 import { Choice } from '../bausteine/Choice.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
+import { StatusIcon } from '../bausteine/StatusIcon.tsx';
 import { Stepper } from '../bausteine/Stepper.tsx';
+import { Symbol } from '../bausteine/Symbol.tsx';
+import { Wuerfelraster } from '../bausteine/Wuerfelraster.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { hashZu } from '../router.ts';
@@ -189,6 +202,8 @@ export function KeimungBox({ code }: { code: string }) {
   const [abweichung, setAbweichung] = useState<Abweichung>({});
   // aufgeklappte Gruppen «Sorte × n» (Schlüssel aus keimGruppen())
   const [einzeln, setEinzeln] = useState<ReadonlySet<string>>(new Set());
+  // Pflanzung des zuletzt getippten Würfels: für sie steht bei «teils» der Stepper unter dem Raster (Plan 344 A4)
+  const [gewaehlt, setGewaehlt] = useState<string>();
   const [keimtemp, setKeimtemp] = useState<boolean>();
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<string[]>([]);
@@ -318,6 +333,12 @@ export function KeimungBox({ code }: { code: string }) {
   }
 
   const namen = satzNamen(gezeigt);
+  // Würfelraster (Plan 344): Sätze, deren offene Schwämme je einen eigenen Würfel haben, stehen am Raster; die übrigen
+  // in der Liste. Ohne fälligen Würfel bleibt die Maske die Liste aus Plan 336.
+  const zuordnung = keimRasterZuordnung({ ...wuerfelBelegung(teile, box.platzId), faellig: gezeigt });
+  const mitRaster = zuordnung.wuerfel.some((w) => w.art === 'faellig');
+  const amRaster = new Set(mitRaster ? zuordnung.imRaster : []);
+  const inListe = gezeigt.filter((a) => !amRaster.has(a.satzId));
   // Vorschau der Stationsplätze: gerechnet wie beim Speichern, mit eigenen Zählern statt client_id; schreibt nichts
   const vorschau = keimBoxVorgang(
     teile,
@@ -564,25 +585,153 @@ export function KeimungBox({ code }: { code: string }) {
     );
   }
 
+  type TippWuerfel = Extract<KeimWuerfel, { art: 'faellig' }>;
+  const wuerfelWert = (w: TippWuerfel): number => {
+    const x = abweichung[w.satzId]?.[w.pflanzungId];
+    return typeof x === 'number' ? x : w.samen;
+  };
+  /** Wert eines Würfels setzen; «gekeimt» entfernt den Eintrag, damit die Wahl gleich ist wie ohne Tipp (Plan 344 A6) */
+  const wuerfelSetzen = (w: TippWuerfel, n: number) =>
+    setAbweichung((alt) => {
+      const { [w.satzId]: bisher = {}, ...rest } = alt;
+      const andere = Object.fromEntries(Object.entries(bisher).filter(([id]) => id !== w.pflanzungId));
+      const satz = n >= w.samen ? andere : { ...andere, [w.pflanzungId]: n };
+      return Object.keys(satz).length > 0 ? { ...rest, [w.satzId]: satz } : rest;
+    });
+
+  function rasterAbschnitt() {
+    const tippbar = zuordnung.wuerfel.filter((w): w is TippWuerfel => w.art === 'faellig');
+    const jePflanzung = new Map(tippbar.map((w) => [w.pflanzungId, w]));
+    const wert = (pflanzungId: string) => {
+      const w = jePflanzung.get(pflanzungId);
+      return w ? wuerfelWert(w) : 0;
+    };
+    const zahl = keimZaehler(zuordnung.wuerfel, wert);
+    const gewaehlter = gewaehlt === undefined ? undefined : jePflanzung.get(gewaehlt);
+    const teils =
+      gewaehlter && keimZustand(gewaehlter.samen, wuerfelWert(gewaehlter)) === 'teils'
+        ? gewaehlter
+        : undefined;
+    const amRasterGezeigt = gezeigt.filter((a) => amRaster.has(a.satzId));
+    // Keimtemperatur und Hinweise je Sorte, je einmal (in der Liste stehen sie im Kopf des Satzes)
+    const zusatz = new Map<string, string[]>();
+    for (const a of amRasterGezeigt) {
+      const teileDerZeile = [
+        ...(gemeinsam === undefined && a.keimtemp ? [a.keimtemp] : []),
+        ...a.hinweise.filter((h) => h !== HINWEIS_NICHT_ECHT),
+      ];
+      zusatz.set(a.sorte, [...new Set([...(zusatz.get(a.sorte) ?? []), ...teileDerZeile])]);
+    }
+    const schwammVon = new Map(amRasterGezeigt.flatMap((a) => a.schwaemme.map((s) => [s.pflanzungId, s])));
+    return (
+      <>
+        <Wuerfelraster
+          kennung={box?.code ?? ''}
+          raster={wuerfelBelegung(teile, box?.platzId ?? '').raster}
+          tipp={{
+            wuerfel: zuordnung.wuerfel,
+            wert,
+            gewaehlt,
+            gesperrt: teilweise,
+            onTipp: (w) => {
+              wuerfelSetzen(w, naechsterWert(w.samen, wuerfelWert(w)));
+              setGewaehlt(w.pflanzungId);
+            },
+          }}
+        />
+        {teils ? (
+          <Stepper
+            label={`Würfel ${teils.text}, ${teils.sorte}`}
+            wert={wuerfelWert(teils)}
+            min={1}
+            max={teils.samen - 1}
+            gesperrt={teilweise}
+            anzeige={(x) => `${x} von ${teils.samen}`}
+            hinweis="Samen gekeimt"
+            onWert={(x) => wuerfelSetzen(teils, x)}
+          />
+        ) : null}
+        <p className="hv-keimraster-zaehler" aria-live="polite">
+          <span className="hv-marke hv-marke-ok">
+            <Symbol name="keimung" />
+            gekeimt {zahl.gekeimt}
+          </span>
+          <span className="hv-marke hv-marke-warn">teils {zahl.teils}</span>
+          <span className="hv-marke hv-marke-danger">
+            <StatusIcon ton="danger" />
+            nicht {zahl.nicht}
+          </span>
+        </p>
+        <ul className="hv-keimraster-legende" aria-label="Kürzel der Sorten">
+          {[...zuordnung.kuerzel].map(([sorte, k]) => (
+            <li key={sorte}>
+              <b>{k}</b> {[sorte, ...(zusatz.get(sorte) ?? [])].join(' · ')}
+            </li>
+          ))}
+        </ul>
+        {tippbar
+          .filter((w) => wuerfelWert(w) === 0 && schwammVon.get(w.pflanzungId)?.zieltopf)
+          .map((w) => (
+            <Notice
+              key={w.pflanzungId}
+              kompakt
+              tone="warn"
+              title={`Würfel ${w.text} keimt nicht: Zieltopf ${schwammVon.get(w.pflanzungId)?.zieltopf?.kennung ?? ''} wird frei`}
+            />
+          ))}
+        {stationsZeilen(
+          teile,
+          amRasterGezeigt.map((a) => jeSatz.get(a.satzId)?.vorschlag),
+        ).map((z) => (
+          <p key={z} className="hv-keimbox-station">
+            {z}
+          </p>
+        ))}
+      </>
+    );
+  }
+
+  const tempWort = keimtemp === undefined ? 'offen' : keimtemp ? 'eingehalten' : 'nicht eingehalten';
+  const tempTitel = `Keimtemperatur${gemeinsam ? ` ${gemeinsam}` : ''}: ${tempWort}`;
+
   return (
     <main className="hv-seite hv-keimung hv-keimbox" data-density="regal">
       {kopf}
       {unterkopf}
       {nichtEcht ? <p className="hv-keimung-zeile">{HINWEIS_NICHT_ECHT}</p> : null}
-      <p className="hv-keimung-frage">{frage}</p>
-      <Choice
-        einzeln
-        label={frage}
-        zeile
-        optionen={[
-          { wert: 'ja', titel: 'Ja' },
-          { wert: 'nein', titel: 'Nein' },
-        ]}
-        gewaehlt={keimtemp === undefined ? [] : [keimtemp ? 'ja' : 'nein']}
-        onWahl={(x) => (teilweise ? undefined : setKeimtemp(x === 'ja'))}
-      />
+      {mitRaster ? (
+        rasterAbschnitt()
+      ) : (
+        <>
+          <p className="hv-keimung-frage">{frage}</p>
+          <Choice
+            einzeln
+            label={frage}
+            zeile
+            optionen={[
+              { wert: 'ja', titel: 'Ja' },
+              { wert: 'nein', titel: 'Nein' },
+            ]}
+            gewaehlt={keimtemp === undefined ? [] : [keimtemp ? 'ja' : 'nein']}
+            onWahl={(x) => (teilweise ? undefined : setKeimtemp(x === 'ja'))}
+          />
+        </>
+      )}
       {stationVoll ? <p className="hv-keimbox-station">{stationVoll}</p> : null}
-      {keimGruppen(gezeigt).map(gruppenAbschnitt)}
+      {keimGruppen(inListe).map(gruppenAbschnitt)}
+      {mitRaster ? (
+        // ein Feld mit Symbol und Wort; nicht vorbelegt, weil die Antwort die Keimrate steuert (Plan 344 A5)
+        <button
+          type="button"
+          className="hv-btn hv-btn-secondary hv-keimtemp"
+          aria-label={tempTitel}
+          disabled={teilweise}
+          onClick={() => setKeimtemp(keimtemp !== true)}
+        >
+          <StatusIcon ton={keimtemp === undefined ? 'uncertain' : keimtemp ? 'ok' : 'danger'} />
+          <span>{tempTitel}</span>
+        </button>
+      ) : null}
       {fehler.length > 0 ? <Notice kompakt tone="danger" title={fehler.join(' · ')} /> : null}
       {teilweise ? (
         <Notice
