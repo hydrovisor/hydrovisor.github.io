@@ -122,13 +122,31 @@ test('UC1-AK2 Maske Gefäss: Kopf, Zustand und Hauptknopf ohne Scrollen; Pflanzd
   await expect(haupt).toBeVisible();
   for (const ort of [kopf, zustand, haupt]) await ohneScrollen(page, ort);
   expect((await haupt.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(72);
-  // darunter der Verlauf als Zahlenreihe (darf scrollen), ohne Diagramm
+  // darunter der Verlauf (darf scrollen): seit #346 Kurven, die Zahlenreihe liegt hinter «Alle Werte anzeigen»
+  await page.getByRole('button', { name: 'Alle Werte anzeigen' }).click();
   const verlauf = page.getByRole('table');
   await expect(verlauf.getByRole('row')).toHaveCount(5);
   await expect(verlauf.getByText('Ansatz')).toBeVisible();
-  await expect(page.locator('canvas, svg.hv-diagramm')).toHaveCount(0);
   await haupt.click();
   await expect(page).toHaveURL(/#\/messen\/R-2\.3$/);
+});
+
+// Die Demo-Gefässe der lokalen Datenbank erhalten von anderen Tests Messungen; darum mit festen Daten (#346)
+test('VV-AK2 ein Gefäss mit einer Messung zeigt keine Kurve und die offene Tabelle', async ({ page }) => {
+  const teile = regalTeile(JETZT);
+  teile['messung'] = (teile['messung'] ?? []).slice(-1);
+  await mitDaten(page, teile, '/#/gefaess/R-2.3');
+  const abschnitt = page.locator('section[aria-labelledby="verlauf-titel"]');
+  await expect(abschnitt.getByRole('table')).toBeVisible();
+  await expect(abschnitt.getByRole('heading', { level: 2 })).toHaveText(/^Verlauf$/);
+  // Zeilen mit einem pH-Wert (das Datum «10.12.» zählt nicht)
+  await expect(
+    abschnitt.locator('tbody tr').filter({ has: page.locator('td', { hasText: /^\d\.\d\d$/ }) }),
+  ).toHaveCount(1);
+  await expect(abschnitt.getByRole('img')).toHaveCount(0);
+  await expect(abschnitt.locator('.hv-verlaufskurve')).toHaveCount(0);
+  await expect(abschnitt.getByRole('button', { name: /Alle Werte/ })).toHaveCount(0);
+  await expect(abschnitt.getByText('Letztes Ereignis')).toHaveCount(0);
 });
 
 test('UC1-AK4 kein Status nur über Farbe in Übersicht und Gefäss', async ({ page }) => {
