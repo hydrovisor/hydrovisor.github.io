@@ -131,7 +131,22 @@ test('UC1-AK2 Maske Gefäss: Kopf, Zustand und Hauptknopf ohne Scrollen; Pflanzd
   await expect(page).toHaveURL(/#\/messen\/R-2\.3$/);
 });
 
-test('UC1-AK4 kein Status nur über Farbe in Übersicht und Gefäss', async ({ page }) => {
+// Die Demo-Gefässe der lokalen Datenbank erhalten von anderen Tests Messungen; darum mit festen Daten (#346)
+test('VV-AK2 ein Gefäss mit einer Messung zeigt keine Kurve und die offene Tabelle', async ({ page }) => {
+  const teile = regalTeile(JETZT);
+  teile['messung'] = (teile['messung'] ?? []).slice(-1);
+  await mitDaten(page, teile, '/#/gefaess/R-2.3');
+  const abschnitt = page.locator('section[aria-labelledby="verlauf-titel"]');
+  await expect(abschnitt.getByRole('table')).toBeVisible();
+  await expect(abschnitt.getByRole('heading', { level: 2 })).toHaveText(/^Verlauf$/);
+  await expect(abschnitt.locator('tbody tr').filter({ hasText: /\d\.\d\d/ })).toHaveCount(1);
+  await expect(abschnitt.getByRole('img')).toHaveCount(0);
+  await expect(abschnitt.locator('.hv-verlaufskurve')).toHaveCount(0);
+  await expect(abschnitt.getByRole('button', { name: /Alle Werte/ })).toHaveCount(0);
+  await expect(abschnitt.getByText('Letztes Ereignis')).toHaveCount(0);
+});
+
+test('UC1-AK4kein Status nur über Farbe in Übersicht und Gefäss', async ({ page }) => {
   await mitDaten(page, regalTeile(JETZT), '/#/anlage');
   const regal = page.getByRole('list', { name: 'Regalbild Indoor-Regal' });
   await expect(regal.getByRole('button', { name: /^3\.3/ }).getByText('nicht geprüft')).toBeVisible();

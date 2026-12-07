@@ -88,8 +88,8 @@ export function Verlaufskurve({ kurve }: { kurve: Kurve }) {
               points={l.map((p) => `${zahl(px(p.x))},${zahl(py(p.y))}`).join(' ')}
             />
           ))}
-        {kurve.punkte.map((p) => (
-          <Punkt key={`${zahl(px(p.x))}-${String(p.wert)}`} p={p} letzter={p === letzter} />
+        {kurve.punkte.map((p, i) => (
+          <Punkt key={i} p={p} letzter={p === letzter} />
         ))}
       </svg>
     </div>
@@ -111,7 +111,7 @@ export function Verlaufskurven({ kurven }: { kurven: readonly Kurve[] }) {
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <rect className="hv-verlaufskurve-band" x={0} y={3} width={16} height={10} />
             </svg>
-            Band = Zielbereich
+            Zielband
           </li>
         ) : null}
         {marken.length > 0 ? (

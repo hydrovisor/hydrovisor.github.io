@@ -67,6 +67,10 @@ export function Gefaess({ code }: { code: string }) {
   // Kurven seit dem letzten Ansatz (VV-AK1); mit weniger als zwei Messungen nur die Zahlenreihe (VV-AK2)
   const platzId = ortAufloesen(a.code, (buendel?.teile ?? {}) as Record<string, readonly unknown[]>)?.platzId;
   const kurven = buendel && platzId ? verlaufskurven(buendel.teile, platzId, zeitpunkt, ZEITZONE) : undefined;
+  // Das neueste Ereignis (Ansatz, Tausch, Umsetzen) bleibt sichtbar, auch wenn die Zahlenreihe zu ist (A9, UC6-AK3)
+  const ereignis = a.verlauf
+    .map((v) => ({ tag: v.tag, zeit: v.zeit, text: v.marker.filter((m) => m !== 'unsicher').join(' · ') }))
+    .find((v) => v.text !== '');
   return (
     <main className="hv-seite hv-gefaess" data-density="regal">
       <Kopf titel={a.kennung} unter={`Anlage ${a.kuerzel} · ${a.merkmale}`} status={a.pruefstatus} />
@@ -156,6 +160,11 @@ export function Gefaess({ code }: { code: string }) {
           {kurven ? (
             <>
               <Verlaufskurven kurven={kurven.kurven} />
+              {ereignis ? (
+                <p className="hv-gefaess-unter">
+                  Letztes Ereignis: {ereignis.tag} {ereignis.zeit} · {ereignis.text}
+                </p>
+              ) : null}
               <Aufklappzeile titel="Alle Werte" offen={werteOffen} onWechsel={setWerteOffen} />
             </>
           ) : null}

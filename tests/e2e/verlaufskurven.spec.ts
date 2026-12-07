@@ -40,7 +40,7 @@ test('VV-AK1 Gefäss X-2.3 zeigt drei Kurven mit Zielband und zugänglichem Name
   expect(await abschnitt.locator('.hv-verlaufskurve-unsicher').count()).toBeGreaterThan(0);
   const legende = abschnitt.locator('.hv-verlaufskurve-legende');
   await expect(legende).toContainText('unsicher');
-  await expect(legende).toContainText('Zielbereich');
+  await expect(legende).toContainText('Zielband');
 
   // Die Zahl im Kopf der Kurve ist der letzte Wert der Tabelle
   await abschnitt.getByRole('button', { name: 'Alle Werte anzeigen' }).click();
@@ -71,10 +71,7 @@ test('VV-AK1 Gefäss X-2.3 zeigt drei Kurven mit Zielband und zugänglichem Name
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test('VV-AK2 Die Tabelle ist zu und nach «Alle Werte anzeigen» vollständig; X-1.1 mit einer Messung zeigt keine Kurve und die offene Tabelle', async ({
-  page,
-  konto,
-}) => {
+test('VV-AK2 Die Tabelle ist zu und nach «Alle Werte anzeigen» vollständig', async ({ page, konto }) => {
   await konto.anmelden(page);
   await page.goto('/#/gefaess/X-2.3');
   const abschnitt = verlauf(page);
@@ -107,14 +104,6 @@ test('VV-AK2 Die Tabelle ist zu und nach «Alle Werte anzeigen» vollständig; X
   await expect(zu).toHaveAttribute('aria-expanded', 'true');
   await zu.click();
   await expect(abschnitt.locator('table')).toHaveCount(0);
-
-  // X-1.1 hat in den Demo-Daten eine einzige Messung: keine Kurve, Tabelle offen, keine Aufklappzeile
-  await page.goto('/#/gefaess/X-1.1');
-  const einzel = verlauf(page);
-  await expect(einzel.getByRole('table')).toBeVisible({ timeout: 15_000 });
-  await expect(einzel.getByRole('heading', { level: 2 })).toHaveText('Verlauf');
-  await expect(einzel.locator('tbody tr').filter({ hasText: /\d\.\d\d/ })).toHaveCount(1);
-  await expect(einzel.getByRole('img')).toHaveCount(0);
-  await expect(einzel.locator('.hv-verlaufskurve')).toHaveCount(0);
-  await expect(einzel.getByRole('button', { name: /Alle Werte/ })).toHaveCount(0);
+  // Ein Gefäss mit einer Messung prüft tests/e2e/anlage.spec.ts mit festen Daten (VV-AK2): Die Demo-Gefässe der
+  // lokalen Datenbank erhalten von anderen Tests Messungen.
 });
