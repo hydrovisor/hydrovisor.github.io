@@ -886,7 +886,7 @@ mitKonto(
     await expect(
       page
         .getByRole('button', { name: /^Alle Orte · \d+ anzeigen$/ })
-        .or(page.locator('main .hv-orte .hv-tile').last()),
+        .or(page.locator('main a.hv-regalbild-feld').last()),
     ).toBeVisible();
     await frames(page);
     const mass = await page.evaluate(() => {

@@ -109,8 +109,13 @@ test('AT-AK7 zwei echte Anlagen bei 360 × 640: Anlagenauswahl sichtbar, Heute n
     page.getByRole('heading', { level: 2, name: 'Anlage R · Indoor-Regal' }).first(),
   ).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Anlage AT · Atlas' }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /^AT-1\.1/ }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /^R-\d/ }).first()).toBeVisible();
+  // seit #345 je Anlage ein Regalbild; die Felder tragen die Kennung ohne Kürzel
+  await expect(
+    page.getByRole('group', { name: 'Regalbild Atlas' }).getByRole('link', { name: /^1\.1,/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('group', { name: 'Regalbild Indoor-Regal' }).getByRole('link', { name: /^\d/ }).first(),
+  ).toBeVisible();
   await expect(page.locator('main')).toContainText('AT-1.1');
   // R steht vor AT (Hauptanlage zuerst)
   const kopfR = await page
@@ -180,7 +185,10 @@ test('AT-AK8 eine echte Anlage: keine Anlagenauswahl in Heute und Säen', async 
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible({ timeout: 15_000 });
   // Plan 334 (Stufe 2c): das Orte-Raster ist mit fälligen Aufgaben eingeklappt
   await alleOrteZeigen(page);
-  await expect(page.getByRole('button', { name: /^X-2\.3/ }).first()).toBeVisible();
+  // seit #345 je Anlage ein Regalbild; das Feld trägt die Kennung ohne Kürzel
+  await expect(
+    page.getByRole('group', { name: 'Regalbild Anlage X' }).getByRole('link', { name: /^2\.3,/ }),
+  ).toBeVisible();
   await expect(anlagenwahl(page)).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 2, name: /^Anlage / })).toHaveCount(0);
 

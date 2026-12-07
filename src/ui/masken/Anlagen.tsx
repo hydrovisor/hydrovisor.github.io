@@ -1,7 +1,7 @@
 // Anlagen (Entscheid 0025, Plan 212 und 216): Hauptseite der Leiste unten mit Wahl Indoor oder Outdoor; je Anlage eine
 // Karte mit den Ebenen und ihren Gefässen (belegte, reservierte und freie Töpfe), den Anzuchtboxen mit Inhalt und der
 // Messstelle. Ein Tipp öffnet Gefäss oder Box, W die Messmaske; der Fuss öffnet das Regalbild der Anlage.
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   anlagenBelegung,
   type BoxBelegung,
@@ -9,16 +9,26 @@ import {
   type SortenAnzahl,
   type TopfZahlen,
 } from '../../domain/anlage/belegung.ts';
+import { regalFelder } from '../../domain/anlage/regalbild.ts';
 import { anlagenAus, type AnlageZeile, type Teile } from '../../domain/anlage/teile.ts';
+import { einstellungenAus, type Aufgabe } from '../../domain/aufgaben.ts';
+import { verteilteAufgaben } from '../../domain/aufgaben-verteilung.ts';
+import { ZEITZONE } from '../../domain/zeit.ts';
+import { Aufklappzeile } from '../bausteine/Aufklappzeile.tsx';
 import { Belegungszeile } from '../bausteine/Belegungszeile.tsx';
 import { Card } from '../bausteine/Card.tsx';
 import { Choice } from '../bausteine/Choice.tsx';
+import { Regalbild } from '../bausteine/Regalbild.tsx';
+import { aufgabenSicher } from './Aufgabenliste.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { hashZu, oeffnen } from '../router.ts';
 
 const DATENART = { echt: '', demo: 'Demo', test: 'Test' } as const;
 
 type Standort = 'indoor' | 'outdoor';
+
+/** Anlagen mit aufgeklappter Liste, gemerkt für die Sitzung im Tab */
+const LISTE_OFFEN = new Set<string>();
 
 /** Standort einer Anlage; ohne Angabe Indoor (Datenmodell: Vorgabe 'indoor') */
 function standortVon(a: AnlageZeile): Standort {
@@ -50,8 +60,20 @@ function boxZeile(b: BoxBelegung): string {
   return `Anzucht ${b.typ} · ${raster} · ${b.belegt > 0 ? `${String(b.belegt)} von ${String(b.platzzahl)}` : 'leer'}`;
 }
 
-function AnlageKarte({ anlage, teile }: { anlage: AnlageZeile; teile: Teile }) {
+function AnlageKarte({
+  anlage,
+  teile,
+  faellig,
+}: {
+  anlage: AnlageZeile;
+  teile: Teile;
+  faellig: readonly Aufgabe[];
+}) {
   const b = useMemo(() => anlagenBelegung(teile, anlage.id), [teile, anlage.id]);
+  const faecher = useMemo(() => regalFelder(teile, anlage.id, faellig), [teile, anlage.id, faellig]);
+  // Plan 345 (A5): zuerst das Bild; Belegung, Sorten und Raster je Ort stehen als Liste eingeklappt darunter. Offen
+  // bleibt sie bis zum Neuladen, damit «zurück» aus einem Gefäss wieder in der Liste landet.
+  const [listeOffen, setListeOffen] = useState(() => LISTE_OFFEN.has(anlage.id));
   const gruppe = (titel: string, summe: string | undefined, kinder: ReactNode) => (
     <section className="hv-anlagen-gruppe" key={titel}>
       <div className="hv-anlagen-gruppe-kopf">
@@ -75,62 +97,76 @@ function AnlageKarte({ anlage, teile }: { anlage: AnlageZeile; teile: Teile }) {
       }
     >
       <p className="hv-anlagen-summe">{`Töpfe: ${topfText(b)}`}</p>
-      {/* #321: Anzucht zuoberst, Tim arbeitet meist von der Anzucht aus */}
-      {b.boxen.length > 0
-        ? gruppe(
-            'Anzuchtboxen',
-            undefined,
-            b.boxen.map((x) => {
-              const zusatz = sortenText(x.sorten);
-              return (
-                <li key={x.code}>
-                  <Belegungszeile
-                    kennung={x.kennung}
-                    zeile={boxZeile(x)}
-                    href={hashZu({ name: 'gefaess', code: x.code })}
-                    {...(zusatz ? { zusatz } : {})}
-                  />
-                </li>
-              );
-            }),
-          )
-        : null}
-      {b.ebenen.map((e) =>
-        gruppe(
-          e.titel,
-          topfText(e),
-          e.gefaesse.map((g) => {
-            const zusatz = sortenText(g.sorten);
-            return (
-              <li key={g.code}>
-                <Belegungszeile
-                  kennung={g.kennung}
-                  zeile={gefaessZeile(g)}
-                  punkte={g.punkte}
-                  href={hashZu({ name: 'gefaess', code: g.code })}
-                  {...(zusatz ? { zusatz } : {})}
-                  {...(g.badge ? { badge: g.badge } : {})}
-                />
-              </li>
-            );
-          }),
-        ),
-      )}
-      {b.messstellen.length > 0
-        ? gruppe(
-            'Messstelle',
-            undefined,
-            b.messstellen.map((w) => (
-              <li key={w.code}>
-                <Belegungszeile
-                  kennung={w.kennung}
-                  zeile="Leitungswasser"
-                  href={hashZu({ name: 'messen', code: w.code })}
-                />
-              </li>
-            )),
-          )
-        : null}
+      {faecher.length > 0 ? <Regalbild name={anlage.name} faecher={faecher} /> : null}
+      <Aufklappzeile
+        titel="Belegung als Liste"
+        offen={listeOffen}
+        onWechsel={(offen) => {
+          if (offen) LISTE_OFFEN.add(anlage.id);
+          else LISTE_OFFEN.delete(anlage.id);
+          setListeOffen(offen);
+        }}
+      />
+      {listeOffen ? (
+        <>
+          {/* #321: Anzucht zuoberst, Tim arbeitet meist von der Anzucht aus */}
+          {b.boxen.length > 0
+            ? gruppe(
+                'Anzuchtboxen',
+                undefined,
+                b.boxen.map((x) => {
+                  const zusatz = sortenText(x.sorten);
+                  return (
+                    <li key={x.code}>
+                      <Belegungszeile
+                        kennung={x.kennung}
+                        zeile={boxZeile(x)}
+                        href={hashZu({ name: 'gefaess', code: x.code })}
+                        {...(zusatz ? { zusatz } : {})}
+                      />
+                    </li>
+                  );
+                }),
+              )
+            : null}
+          {b.ebenen.map((e) =>
+            gruppe(
+              e.titel,
+              topfText(e),
+              e.gefaesse.map((g) => {
+                const zusatz = sortenText(g.sorten);
+                return (
+                  <li key={g.code}>
+                    <Belegungszeile
+                      kennung={g.kennung}
+                      zeile={gefaessZeile(g)}
+                      punkte={g.punkte}
+                      href={hashZu({ name: 'gefaess', code: g.code })}
+                      {...(zusatz ? { zusatz } : {})}
+                      {...(g.badge ? { badge: g.badge } : {})}
+                    />
+                  </li>
+                );
+              }),
+            ),
+          )}
+          {b.messstellen.length > 0
+            ? gruppe(
+                'Messstelle',
+                undefined,
+                b.messstellen.map((w) => (
+                  <li key={w.code}>
+                    <Belegungszeile
+                      kennung={w.kennung}
+                      zeile="Leitungswasser"
+                      href={hashZu({ name: 'messen', code: w.code })}
+                    />
+                  </li>
+                )),
+              )
+            : null}
+        </>
+      ) : null}
     </Card>
   );
 }
@@ -141,6 +177,18 @@ export function Anlagen({ standort = 'indoor' }: { standort?: Standort }) {
   const alle = anlagenAus(teile);
   const zahl = (s: Standort) => alle.filter((a) => standortVon(a) === s).length;
   const anlagen = alle.filter((a) => standortVon(a) === standort);
+  // fällige Aufgaben wie in Heute, einmal je Bündel; die Felder des Regalbilds zeigen sie je Ort (Plan 345)
+  const [jetzt] = useState(() => Date.now());
+  const faellig = useMemo(
+    () =>
+      teile
+        ? aufgabenSicher(
+            () => verteilteAufgaben(teile, einstellungenAus(teile), new Date(jetzt), ZEITZONE),
+            [],
+          )
+        : [],
+    [teile, jetzt],
+  );
   return (
     <main className="hv-seite hv-anlagen">
       <h1 className="hv-seite-titel">Anlagen</h1>
@@ -178,7 +226,7 @@ export function Anlagen({ standort = 'indoor' }: { standort?: Standort }) {
         <ul className="hv-anlagen-liste" aria-label={standort === 'outdoor' ? 'Outdoor' : 'Indoor'}>
           {anlagen.map((a) => (
             <li key={a.id}>
-              <AnlageKarte anlage={a} teile={teile} />
+              <AnlageKarte anlage={a} teile={teile} faellig={faellig} />
             </li>
           ))}
         </ul>

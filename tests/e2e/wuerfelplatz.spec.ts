@@ -233,6 +233,8 @@ test('WP-AK6 Box zeigt 25 Würfelplätze, 1.1 vorne links bis 5.5 hinten rechts,
 test('WP-AK6 Anlagen nennt 5 × 5', async ({ page }) => {
   await oeffnen(page, boxMitLollo(), '/#/anlagen', BOX_JETZT);
   await expect(page.getByRole('heading', { name: 'Anlagen', level: 1 })).toBeVisible({ timeout: 15_000 });
+  // seit #345 steht die Liste eingeklappt unter dem Regalbild
+  await page.getByRole('button', { name: 'Belegung als Liste anzeigen', exact: true }).click();
   const zeile = (name: string) => page.getByRole('link', { name, exact: true });
   await expect(zeile('A1, Anzucht hell · 5 × 5 · 4 von 25, Lollo Rossa 4')).toBeVisible();
   await expect(zeile('A2, Anzucht hell · 5 × 5 · leer')).toBeVisible();
