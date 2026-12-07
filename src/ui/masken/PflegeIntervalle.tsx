@@ -3,7 +3,7 @@
 // eine Card mit dem Standard für Messen, Nachfüllen und Lösung wechseln; «Auf bestehende Gefässe anwenden» zeigt die
 // Vorschau alt → neu und schreibt Standard und Gefässe in einem Vorgang über schreiben() (11.4). Danach lädt das
 // Bündel von selbst nach; nach einem Teilerfolg stösst die Card das Nachladen selbst an (Plan 330).
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buendelNeuLaden, neueClientId, schreiben } from '../../daten/schreiben.ts';
 import type { Betriebsart } from '../../domain/anlage/anlegen.ts';
 import type { Intervalle } from '../../domain/anlage/erfassen.ts';
@@ -106,6 +106,12 @@ function Betriebsartkarte({
 }) {
   const standard = standardLesen(teile, anlageId, betriebsart);
   const { ladefehler } = useBuendel();
+  // Stand des Zählers beim Setzen der Sperre, nicht beim Tipp: ein Ladefehler während des Sendens löst sie sonst
+  // sofort (Prüfer #330, Befund 1)
+  const ladefehlerJetzt = useRef(ladefehler);
+  useEffect(() => {
+    ladefehlerJetzt.current = ladefehler;
+  }, [ladefehler]);
   const [eingabe, setEingabe] = useState<Partial<Intervalle>>({});
   const [anwenden, setAnwenden] = useState(false);
   const [ueberschreiben, setUeberschreiben] = useState(false);
@@ -189,7 +195,7 @@ function Betriebsartkarte({
         if (bestaetigtVor(gebunden.vorgang, r.clientId) > 0) teilerfolg();
         return;
       }
-      fertig(gebunden.anzahl, sperreNachSpeichern(gebunden.vorgang, ladefehler));
+      fertig(gebunden.anzahl, sperreNachSpeichern(gebunden.vorgang, ladefehlerJetzt.current));
     } finally {
       setSendet(false);
     }
