@@ -1,6 +1,7 @@
 // Liste «Saatgut» und Sortenansicht (Issue #353, Plan 353, Entscheid 0045): Zusatzzeile der Liste, Steckbrief,
 // Phasentabelle mit Evidenzklasse je Wert, Herkunft je Phase nach Quelle und die Quellenliste. Rein (G1), ohne Zeit;
-// gelesen wird nur v_sollwert, quelle und saatempfehlung aus dem Bündel (R1.3: Herkunft mit Evidenzklasse).
+// gelesen werden nur v_sollwert und quelle aus dem Bündel, die Saatmengen kommen als Parameter (R1.3: Herkunft mit
+// Evidenzklasse).
 import { PHASE_BUCHSTABE } from '../phasen/kalender.ts';
 import { PHASEN, PHASE_NAME, type Phase } from '../phasen/profil.ts';
 import type { Teile } from '../teile.ts';

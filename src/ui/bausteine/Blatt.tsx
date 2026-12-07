@@ -32,7 +32,11 @@ export function Blatt({
       ref={ref}
       className="hv-bodenblatt"
       aria-labelledby={id}
-      onClose={onSchliessen}
+      onClose={() => {
+        // nur melden, wenn das Blatt wirklich zu ist: unter StrictMode schliesst das Aufräumen des Effekts kurz und
+        // öffnet wieder, das Ereignis «close» trifft dann am offenen Blatt ein (Prüfer Runde 1 Befund 1)
+        if (!ref.current?.open) onSchliessen();
+      }}
       onClick={(ev) => {
         // Tipp auf den Schleier: das Ziel ist das dialog selbst, nicht sein Inhalt
         if (ev.target === ref.current) ref.current.close();

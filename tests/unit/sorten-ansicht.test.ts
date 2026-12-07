@@ -98,6 +98,8 @@ describe('SV-AK8 Quellenliste', () => {
       ['C', QUELLE.praxis],
     ]);
     expect(new Set(liste.map((q) => q.quelleId)).size).toBe(liste.length);
+    // die Zahl im Titel «Quellen · 7» ist die Länge der Liste
+    expect(liste).toHaveLength(7);
   });
 
   it('SV-AK8 Verwendung je Grösse und Phase', () => {
