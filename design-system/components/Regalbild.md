@@ -18,6 +18,7 @@ Eine Anlage als Regal gezeichnet (Plan 345): Ebenen von oben nach unten, je Ort 
   Mehrere Aufgaben am Ort: Das Feld zeigt die am längsten überfällige, sonst die erste der Aufgabenliste.
 - **Anzuchtbox**: Symbol `wuerfel`, Wort «belegt / Plätze» («2 / 25», Name «A1, 2 von 25»), leer «leer». Mit Aufgabe Symbol und Zustand der Aufgabe; das Wort bleibt die Belegung, überfällig «überfällig».
 - **Messstelle**: Zustand `leer` mit Symbol `messen` und Wort «Wasser», Name «W, Leitungswasser»; der Tipp öffnet die Messmaske.
+- **Ausnahme von der Mindestschrift der Regal-Dichte** (README «Dichte», 14 sp): Im Feld bleibt das Wort auch in Regal-Masken (Heute) bei 11 sp und die Kennung bei 20 sp, wie beim älteren Regalbild `hv-regal` (`Tile.md`). Grund: Vier Felder à 72 dp lassen dem Wort 68 dp; «überfällig» braucht bei 14 sp fett mehr. Das Feld trägt den Zustand zusätzlich über Symbol, Rand und Fläche, und der Tipp öffnet den Ort mit Text in voller Grösse.
 - Gedrückt wie `Tile` (Fläche `surface-sunken`, 1 px tiefer). Fokusring wie Links.
 - **Titel** (`hv-regalbild-titel`, optional): Zeile über dem Regal («X · Demo-Anlage X», Stil `label`), wenn mehrere Regalbilder untereinander stehen und keine Überschrift sie trennt.
 - In einer `Card` reicht das Regalbild bis `space-1` an den Kartenrand, damit vier Felder Platz haben.

@@ -9,13 +9,15 @@
 // Fixtures: rundgangTeile() (Regal R am 12.1.2027: 13 Gefässe, A1 bis A4, W) und saatTeile() mit einer belegten Box.
 import { describe, expect, it } from 'vitest';
 import {
+  kurzwort,
   regalAnordnung,
   regalFelder,
   type RegalFach,
   type RegalFeld,
 } from '../../src/domain/anlage/regalbild.ts';
 import { plaetzeAus } from '../../src/domain/anlage/teile.ts';
-import { einstellungenAus, type Aufgabe } from '../../src/domain/aufgaben.ts';
+import { einstellungenAus, type Aufgabe, type AufgabenArt } from '../../src/domain/aufgaben.ts';
+import { AUFGABEN_SYMBOL } from '../../src/domain/symbole.ts';
 import { verteilteAufgaben } from '../../src/domain/aufgaben-verteilung.ts';
 import { ANLAGE_R, platzId } from '../fixtures/regal.ts';
 import { JETZT, rundgangTeile } from '../fixtures/rundgang.ts';
@@ -239,6 +241,13 @@ describe('VR-AK1 Felder des Regalbilds', () => {
       wort: 'überfällig',
       name: 'A3, Keimung, überfällig, 1 weitere, 5 von 25',
     });
+  });
+
+  it('VR-AK1 Kurzwort je Aufgabenart: nie leer, höchstens 10 Zeichen, damit es in 72 dp passt', () => {
+    for (const typ of Object.keys(AUFGABEN_SYMBOL) as AufgabenArt[]) {
+      expect(kurzwort(typ).length, typ).toBeGreaterThan(0);
+      expect(kurzwort(typ).length, typ).toBeLessThanOrEqual(10);
+    }
   });
 
   it('VR-AK4 unbekannte Anlage: kein Fach', () => {

@@ -285,7 +285,7 @@ test('UH-AK1 jede Aufgabe eines Orts ist eine Zeile der Ortskarte: Haupttaste au
   const zeilen = page.locator('main section.hv-ortskarte li.hv-aufgabe:not(.hv-aufgabe-kurz)');
   const befund = await zeilenBefund(zeilen);
   // sonst prüft der Test nichts
-  expect(befund.length, 'Zeilen geprüft').toBeGreaterThanOrEqual(10);
+  expect(befund.length, 'Zeilen geprüft').toBeGreaterThanOrEqual(13);
   zeilenPruefen(befund, 'Ortskarte');
   await ohneWaagrechtesScrollen(page);
 });
@@ -794,7 +794,7 @@ mitKonto(
       contentType: 'application/json',
     });
     // Vorbedingung gegen eine leere Seite (gemessen auf dem alten Stand: 15 Karten, 38 Zeilen, 13 096 px)
-    expect(mass.karten, 'Ortskarten der Demo-Daten').toBeGreaterThanOrEqual(10);
+    expect(mass.karten, 'Ortskarten der Demo-Daten').toBeGreaterThanOrEqual(13);
     expect(mass.zeilen, 'Aufgabenzeilen der Demo-Daten').toBeGreaterThanOrEqual(25);
     expect(mass.hoehe, 'Höhe von Heute').toBeLessThanOrEqual(6600);
   },
@@ -910,11 +910,15 @@ test('UH-AK4 «Mehr» führt zu «Stromausfall» (#/stromausfall) und «Kalibrie
 test('UH-AK5 Orte als Regalbild: keine Kennung bricht um oder ragt hinaus, kein Wort ist gekürzt (R, X, Y, 360 × 640)', async ({
   page,
 }) => {
-  await heute(
-    page,
-    vereinen(regalTeile(REGAL_JETZT), weitereAnlage('X', 'demo'), weitereAnlage('Y', 'test')),
-    REGAL_JETZT,
+  // seit #345: ein Feld mit langem Wort («Volumen offen», 13 Zeichen) in den Daten, damit der Test die Kürzung prüft;
+  // das leere Gefäss 4.5 von R steht dafür auf «Volumen offen»
+  const teile = vereinen(regalTeile(REGAL_JETZT), weitereAnlage('X', 'demo'), weitereAnlage('Y', 'test'));
+  const platz = (teile['platz'] ?? []).find((p) => p['kennung'] === '4.5');
+  const gefaess = (teile['gefaess'] ?? []).find((g) => g['platz_id'] === platz?.['id']);
+  teile['v_gefaess_status'] = (teile['v_gefaess_status'] ?? []).map((z) =>
+    z['gefaess_id'] === gefaess?.['id'] ? { ...z, status: 'in_betrieb_volumen_offen' } : z,
   );
+  await heute(page, teile, REGAL_JETZT);
   await expect(page.locator('main section.hv-ortskarte').first()).toBeVisible();
 
   // Stufe 2c: mit fälligen Aufgaben ist das Raster eingeklappt hinter «Alle Orte · n anzeigen»
@@ -962,6 +966,7 @@ test('UH-AK5 Orte als Regalbild: keine Kennung bricht um oder ragt hinaus, kein 
           ueberlauf &&
           (s.textOverflow === 'ellipsis' || (s.webkitLineClamp !== 'none' && s.webkitLineClamp !== '')),
         auslassung: /…$|\.\.\.$/.test((e.textContent ?? '').trim()),
+        waagrecht: e.scrollWidth > e.clientWidth,
         hinaus: !imFeld(e),
       };
     });
@@ -974,11 +979,12 @@ test('UH-AK5 Orte als Regalbild: keine Kennung bricht um oder ragt hinaus, kein 
     expect(k.umgebrochen, `${k.text}: Kennung auf einer Zeile`).toBe(false);
     expect(k.hinaus, `${k.text}: Kennung im Feld`).toBe(false);
   }
-  // ein langes Wort ist dabei, sonst prüft der Test die Kürzung nicht («nicht geprüft», 13 Zeichen)
-  expect(Math.max(...befund.zeilen.map((z) => z.text.length)), 'längstes Wort').toBeGreaterThanOrEqual(10);
+  // ein langes Wort ist dabei, sonst prüft der Test die Kürzung nicht («Volumen offen», 13 Zeichen)
+  expect(Math.max(...befund.zeilen.map((z) => z.text.length)), 'längstes Wort').toBeGreaterThanOrEqual(13);
   for (const z of befund.zeilen) {
     expect(z.gekuerzt, `«${z.text}» nicht gekürzt`).toBe(false);
     expect(z.auslassung, `«${z.text}» ohne Auslassungspunkte`).toBe(false);
+    expect(z.waagrecht, `«${z.text}» ohne waagrechten Überlauf`).toBe(false);
     expect(z.hinaus, `«${z.text}» im Feld`).toBe(false);
   }
   await ohneWaagrechtesScrollen(page);

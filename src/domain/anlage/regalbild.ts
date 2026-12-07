@@ -96,7 +96,7 @@ export interface RegalFeld extends OrtImRegal {
   zustand: FeldZustand;
   /** Symbol aus dem Symbolsatz; `ok` ist der Haken des Status */
   symbol: SymbolName | 'ok';
-  /** sichtbares Wort, höchstens 13 Zeichen */
+  /** sichtbares Wort: Kurzwort (höchstens 10 Zeichen, mit «+n»), Belegung oder Prüfstatus (bricht auf zwei Zeilen um) */
   wort: string;
   /** zugänglicher Name: «3.1, messen, überfällig, 1 weitere» */
   name: string;
@@ -106,7 +106,7 @@ export interface RegalFeld extends OrtImRegal {
   weitere: number;
 }
 
-/** Kurzwort je Aufgabenart, höchstens 10 Zeichen (A4) */
+/** Kurzwort je Aufgabenart, höchstens 10 Zeichen (A4); Kalibrieren hat keinen Ort und steht nie in einem Feld */
 const KURZWORT: Readonly<Partial<Record<AufgabenArt, string>>> = {
   gefaess_pruefen: 'prüfen',
   messen_nachfuellen: 'messen',
@@ -119,7 +119,6 @@ const KURZWORT: Readonly<Partial<Record<AufgabenArt, string>>> = {
   belueftung_pruefen: 'Belüftung',
   wurzeln_pruefen: 'Wurzeln',
   waerme_pruefen: 'Wärme',
-  kalibrieren: 'Kalibrieren',
   ph_kontrolle: 'pH',
   wuerfel_feucht: 'Würfel',
   deckel_oeffnen: 'Deckel',
