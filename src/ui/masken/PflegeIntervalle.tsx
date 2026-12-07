@@ -2,9 +2,9 @@
 // Kontext Schreibtisch, Standarddichte 48 dp, keine Systemtastatur (nur Stepper und Wahl). Je Betriebsart der Anlage
 // eine Card mit dem Standard für Messen, Nachfüllen und Lösung wechseln; «Auf bestehende Gefässe anwenden» zeigt die
 // Vorschau alt → neu und schreibt Standard und Gefässe in einem Vorgang über schreiben() (11.4). Danach lädt das
-// Bündel von selbst nach.
+// Bündel von selbst nach; nach einem Teilerfolg stösst die Card das Nachladen selbst an (Plan 330).
 import { useState } from 'react';
-import { neueClientId, schreiben } from '../../daten/schreiben.ts';
+import { buendelNeuLaden, neueClientId, schreiben } from '../../daten/schreiben.ts';
 import type { Betriebsart } from '../../domain/anlage/anlegen.ts';
 import type { Intervalle } from '../../domain/anlage/erfassen.ts';
 import { betriebsartName } from '../../domain/anlage/gefaess.ts';
@@ -12,18 +12,24 @@ import {
   anwendenBetroffen,
   anwendenVorgang,
   anwendenVorschau,
+  bestaetigtVor,
   betriebsartenDerAnlage,
+  entwurfWaehlen,
   intervalleText,
   istKratky,
+  sperreHaelt,
+  sperreNachSpeichern,
   standardLesen,
   standardPruefen,
   standardVorgang,
   standardZeile,
+  type Speichersperre,
   type VorschauZeile,
 } from '../../domain/anlage/intervalle.ts';
 import type { Teile } from '../../domain/anlage/teile.ts';
 import type { Vorgang } from '../../domain/datenpfad/erfassung.ts';
 import { ZEITZONE } from '../../domain/zeit.ts';
+import { useBuendel } from '../buendel.tsx';
 import { Button } from '../bausteine/Button.tsx';
 import { Card } from '../bausteine/Card.tsx';
 import { Choice } from '../bausteine/Choice.tsx';
@@ -99,6 +105,7 @@ function Betriebsartkarte({
   betriebsart: Betriebsart;
 }) {
   const standard = standardLesen(teile, anlageId, betriebsart);
+  const { ladefehler } = useBuendel();
   const [eingabe, setEingabe] = useState<Partial<Intervalle>>({});
   const [anwenden, setAnwenden] = useState(false);
   const [ueberschreiben, setUeberschreiben] = useState(false);
@@ -107,12 +114,13 @@ function Betriebsartkarte({
   const [meldung, setMeldung] = useState<string>();
   // Wiederholung nach einem Fehler sendet dieselben Client-UUIDs (TO2, 8.1 Regel 3)
   const [entwurf, setEntwurf] = useState<{ schluessel: string; vorgang: Vorgang; anzahl: number }>();
-  // Teilerfolg: Eingabe fest, bis «Erneut senden» gelingt; ein neuer Vorgang baute sonst auf dem alten Stand und
-  // scheiterte am Teilindex (Prüfer Runde 1, Befund 1; Stepper.md «gesperrt»)
+  // Teilerfolg: Eingabe fest, bis «Erneut senden» gelingt; ein neuer Vorgang verlöre Gefässe, deren Storno schon
+  // geschrieben ist (Prüfer Runde 1, Befund 1; Stepper.md «gesperrt»; Plan 330 R1)
   const [teilweise, setTeilweise] = useState(false);
-  // nach dem Speichern gesperrt bis zum neuen Bündel, sonst baute ein zweiter Tipp auf dem alten Stand
-  const [gespeichertBei, setGespeichertBei] = useState<Teile>();
-  const fest = sendet || teilweise || (gespeichertBei !== undefined && gespeichertBei === teile);
+  // nach dem Speichern gesperrt, bis das Bündel die geschriebene Zeile enthält, sonst baute ein zweiter Tipp auf dem
+  // alten Stand; nach einem Fehler beim Nachladen wieder frei (Plan 330 R2)
+  const [sperre, setSperre] = useState<Speichersperre>();
+  const fest = sendet || teilweise || sperreHaelt(sperre, teile, ladefehler);
 
   const kratky = istKratky(betriebsart);
   const neu: Intervalle = {
@@ -135,7 +143,7 @@ function Betriebsartkarte({
 
   async function speichern() {
     const schluessel = JSON.stringify([betriebsart, neu, anwenden, ueberschreiben]);
-    let gebunden = entwurf?.schluessel === schluessel ? entwurf : undefined;
+    let gebunden = entwurfWaehlen(entwurf, schluessel, teilweise);
     if (!gebunden) {
       // ein Vorgang: zuerst der Standard, dann die Gefässe; der bisherige Standard ist der Stand vor dem Tipp (A6)
       const vorgang: Vorgang = [
@@ -147,34 +155,41 @@ function Betriebsartkarte({
       gebunden = { schluessel, vorgang, anzahl: betroffen.length };
       setEntwurf(gebunden);
     }
-    const fertig = (anzahl: number, geschrieben: boolean) => {
+    const fertig = (anzahl: number, geschrieben: Speichersperre | undefined) => {
       setFehler(undefined);
       setEntwurf(undefined);
       setTeilweise(false);
       // die Eingabe bleibt stehen, bis das neue Bündel den Standard liefert (kein Rücksprung der Stepper)
-      if (geschrieben) setGespeichertBei(teile);
+      setSperre(geschrieben);
       setAnwenden(false);
       setUeberschreiben(false);
       setMeldung(anzahl > 0 ? `Gespeichert, ${gefaesse(anzahl)} angepasst` : 'Gespeichert');
     };
     if (gebunden.vorgang.length === 0) {
-      fertig(0, false);
+      fertig(0, undefined);
       return;
     }
+    // ein Teil des Vorgangs ist geschrieben: Eingabe fest, und das Bündel lädt nach, damit die Card nach Verlassen
+    // und Rückkehr auf dem neuen Stand baut (Plan 330 R1, R4; wie Vorlagen.tsx)
+    const teilerfolg = () => {
+      setTeilweise(true);
+      buendelNeuLaden();
+    };
     setSendet(true);
     setMeldung(undefined);
     try {
       const r = await schreiben(gebunden.vorgang, { jetzt: jetzt(), zeitzone: ZEITZONE });
       if (r.status === 'nicht_gespeichert') {
         setFehler(r.fehler.text);
-        if (r.bestaetigt > 0) setTeilweise(true);
+        if (r.bestaetigt > 0) teilerfolg();
         return;
       }
       if (r.status === 'abweichend') {
         setFehler('Nicht gespeichert: Der Eintrag besteht schon mit anderen Werten.');
+        if (bestaetigtVor(gebunden.vorgang, r.clientId) > 0) teilerfolg();
         return;
       }
-      fertig(gebunden.anzahl, true);
+      fertig(gebunden.anzahl, sperreNachSpeichern(gebunden.vorgang, ladefehler));
     } finally {
       setSendet(false);
     }

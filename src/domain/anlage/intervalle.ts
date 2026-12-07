@@ -201,3 +201,58 @@ export function intervalleText(iv: Intervalle, betriebsart: Betriebsart): string
   if (istKratky(betriebsart)) return String(iv.messenD);
   return [iv.messenD, iv.nachfuellenD, iv.wechselnD].map((w) => (w === null ? '–' : String(w))).join(' / ');
 }
+
+// Card «Pflege-Intervalle» nach Teilerfolg und fehlgeschlagenem Nachladen (Issue #330, Plan 330; R1, R2, R4 aus #326)
+
+/**
+ * Entwurf für die nächste Sendung (PR-AK2): Während eines Teilerfolgs gilt der gebundene Entwurf ohne
+ * Schlüsselvergleich, weil das nachgeladene Bündel den Schlüssel verschieben kann und ein neuer Vorgang Gefässe
+ * verlöre, deren Storno schon geschrieben ist. Sonst nur bei gleichem Schlüssel (TO2).
+ */
+export function entwurfWaehlen<E extends { schluessel: string }>(
+  entwurf: E | undefined,
+  schluessel: string,
+  teilweise: boolean,
+): E | undefined {
+  if (!entwurf) return undefined;
+  return teilweise || entwurf.schluessel === schluessel ? entwurf : undefined;
+}
+
+/** Sperre der Card nach dem Speichern: wartet auf die zuletzt geschriebene Zeile im Bündel (PR-AK3) */
+export interface Speichersperre {
+  tabelle: string;
+  clientId: string;
+  /** Zähler der fehlgeschlagenen Nachladeversuche beim Speichern */
+  ladefehler: number;
+}
+
+/** Sperre für den geschriebenen Vorgang: der letzte Schritt «neu» (Plan 330 A3); ohne solchen Schritt keine */
+export function sperreNachSpeichern(vorgang: Vorgang, ladefehler: number): Speichersperre | undefined {
+  for (let i = vorgang.length - 1; i >= 0; i -= 1) {
+    const schritt = vorgang[i];
+    if (schritt?.art === 'neu')
+      return { tabelle: schritt.tabelle, clientId: schritt.felder.client_id, ladefehler };
+  }
+  return undefined;
+}
+
+/**
+ * Hält die Sperre noch? Ja, bis das Bündel die geschriebene Zeile enthält; ein älteres Bündel aus einem parallelen
+ * Nachladen löst sie nicht. Nach einem Fehler beim Nachladen (Zähler gestiegen) ist sie gelöst (PR-AK3).
+ */
+export function sperreHaelt(sperre: Speichersperre | undefined, teile: Teile, ladefehler: number): boolean {
+  if (!sperre) return false;
+  if (ladefehler !== sperre.ladefehler) return false;
+  return !zeilen<Record<string, unknown>>(teile, sperre.tabelle).some(
+    (z) => z['client_id'] === sperre.clientId || z['id'] === sperre.clientId,
+  );
+}
+
+/**
+ * Zahl der Schritte, die vor dem abweichenden Schritt bestätigt sind (PR-AK5): schreiben() bricht am ersten
+ * abweichenden Schritt ab, alle davor sind geschrieben (Plan 330 A4). Unbekannte client_id: 0.
+ */
+export function bestaetigtVor(vorgang: Vorgang, clientId: string): number {
+  const stelle = vorgang.findIndex((s) => s.art === 'neu' && s.felder.client_id === clientId);
+  return Math.max(stelle, 0);
+}
