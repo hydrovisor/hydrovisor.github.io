@@ -7,6 +7,7 @@ import type { Aufgabe } from '../aufgaben.ts';
 import { kalendertag, type Zeitzone } from '../zeit.ts';
 import { KURZ_ABWEICHUNG } from './abweichung.ts';
 import { rundgangPlan, type Punkt, type RundgangEbene } from './plan.ts';
+import { PUNKT_SYMBOL, type SymbolName } from '../symbole.ts';
 
 /** Text der Zeile in der Karte (Abweichung: «… nicht» bzw. «keine …» in der Abschlussliste) */
 export const PUNKT_TEXT: Readonly<Record<Punkt, string>> = {
@@ -158,16 +159,71 @@ export function ortKurzpruefung(
   };
 }
 
+/** Punkt eines Felds: Hauptpunkt des Orts oder Licht bzw. Lüfter der Ebene */
+export type FeldPunkt = 'pumpe' | 'luftzone' | 'loesung_topfboden' | 'licht' | 'luefter';
+
+/** Feld der Kurzprüfung in der Aufgabenzeile (Plan 342, VH-AK4): nicht gedrückt «stimmt», gedrückt die Abweichung */
+export interface PruefFeld {
+  /** `platzId|punkt` bzw. `bereichId|licht`, `bereichId|luefter`: wie kurzpruefungVorgang() sie liest */
+  schluessel: string;
+  punkt: FeldPunkt;
+  wort: string;
+  /** ganzer Text des gedrückten Felds, «Licht aus» */
+  wortAbweichung: string;
+  symbol: SymbolName;
+}
+
+const FELD_WORT: Readonly<Record<FeldPunkt, readonly [string, string]>> = {
+  pumpe: ['Pumpe', 'Pumpe aus'],
+  luftzone: ['Luftzone', 'Luftzone fehlt'],
+  loesung_topfboden: ['Topfboden', 'Topfboden trocken'],
+  licht: ['Licht', 'Licht aus'],
+  luefter: ['Lüfter', 'Lüfter aus'],
+};
+
+const feld = (schluessel: string, punkt: FeldPunkt): PruefFeld => ({
+  schluessel,
+  punkt,
+  wort: FELD_WORT[punkt][0],
+  wortAbweichung: FELD_WORT[punkt][1],
+  symbol: PUNKT_SYMBOL[punkt],
+});
+
+const istHauptpunkt = (p: Punkt): p is 'pumpe' | 'luftzone' | 'loesung_topfboden' => HAUPTPUNKTE.includes(p);
+
 /**
- * Vorgang für «Alles ok» an der Aufgabe «Kurzprüfung» (Hauptpunkt des Orts, dazu Licht und Lüfter, solange heute offen)
- * und für «Wurzeln ok» bzw. «Auffällig» an «Wurzeln prüfen» (genau der Punkt Wurzeln). Leer für andere Typen, für
- * «Auffällig» an der Kurzprüfung (führt in die Maske) und wenn die Aufgabe nicht mehr fällig ist.
+ * Felder der Kurzprüfung aus der Regel: je Hauptpunkt-Zeile der Ebene eines, dazu Licht und Lüfter, solange sie an
+ * der Ebene heute offen sind. Wurzeln und Würfel feucht haben ihre eigenen Zeilen und ergeben kein Feld.
+ */
+export function pruefFelder(ebene: RundgangEbene): PruefFeld[] {
+  const felder: PruefFeld[] = [];
+  for (const z of ebene.kurzpruefung)
+    if (istHauptpunkt(z.punkt)) felder.push(feld(`${z.platzId}|${z.punkt}`, z.punkt));
+  if (ebene.mitLichtLuefter && ebene.bereichId !== null)
+    for (const punkt of ['licht', 'luefter'] as const)
+      felder.push(feld(`${ebene.bereichId}|${punkt}`, punkt));
+  return felder;
+}
+
+/** Text der Haupttaste: «Alles ok», mit einem gedrückten Feld «<Wort> melden», mit mehreren «n melden» */
+export function pruefTaste(felder: readonly PruefFeld[], abweichungen: ReadonlySet<string>): string {
+  const gedrueckt = felder.filter((f) => abweichungen.has(f.schluessel));
+  const [eins] = gedrueckt;
+  if (!eins) return 'Alles ok';
+  return gedrueckt.length === 1 ? `${eins.wort} melden` : `${String(gedrueckt.length)} melden`;
+}
+
+/**
+ * Vorgang für «Alles ok» bzw. «<Feld> melden» an der Aufgabe «Kurzprüfung» (Hauptpunkt des Orts, dazu Licht und Lüfter,
+ * solange heute offen; `{ abweichungen }` mit den Schlüsseln der gedrückten Felder, andere Schlüssel zählen nicht) und
+ * für «Wurzeln ok» bzw. «Auffällig» an «Wurzeln prüfen» (genau der Punkt Wurzeln). Leer für andere Typen, für
+ * «Auffällig» an der Kurzprüfung und wenn die Aufgabe nicht mehr fällig ist.
  */
 export function pruefVorgang(
   teile: Teile,
   faellig: readonly Aufgabe[],
   aufgabe: Aufgabe,
-  ergebnis: 'ok' | 'auffaellig',
+  ergebnis: 'ok' | 'auffaellig' | { abweichungen: ReadonlySet<string> },
   ids: () => string,
   jetzt: Date,
   zeitzone: Zeitzone,
@@ -175,7 +231,8 @@ export function pruefVorgang(
   const platzId = aufgabe.ort?.platzId;
   const wurzeln = aufgabe.typ === 'wurzeln_pruefen';
   if (platzId === undefined || (!wurzeln && aufgabe.typ !== 'kurzpruefung')) return [];
-  if (!wurzeln && ergebnis !== 'ok') return [];
+  if (ergebnis === 'auffaellig' && !wurzeln) return [];
+  if (typeof ergebnis === 'object' && wurzeln) return [];
   const ebene = ortKurzpruefung(
     teile,
     faellig,
@@ -186,12 +243,19 @@ export function pruefVorgang(
   );
   const eigene = ebene?.kurzpruefung.filter((z) => z.aufgabe.schluessel === aufgabe.schluessel) ?? [];
   if (!ebene || eigene.length === 0) return [];
-  return kurzpruefungVorgang(
-    { ...ebene, kurzpruefung: eigene, mitLichtLuefter: wurzeln ? false : ebene.mitLichtLuefter },
-    new Set(ergebnis === 'auffaellig' ? [`${platzId}|wurzeln`] : []),
-    ids,
-    jetzt,
-  );
+  const eigeneEbene = {
+    ...ebene,
+    kurzpruefung: eigene,
+    mitLichtLuefter: wurzeln ? false : ebene.mitLichtLuefter,
+  };
+  const erlaubt = new Set(pruefFelder(eigeneEbene).map((f) => f.schluessel));
+  const abweichungen =
+    typeof ergebnis === 'object'
+      ? [...ergebnis.abweichungen].filter((s) => erlaubt.has(s))
+      : ergebnis === 'auffaellig'
+        ? [`${platzId}|wurzeln`]
+        : [];
+  return kurzpruefungVorgang(eigeneEbene, new Set(abweichungen), ids, jetzt);
 }
 
 /** Fragen, die «Alles ok» bestätigt: «Pumpe sprudelt? · Licht an? · Lüfter läuft?» (A3) */

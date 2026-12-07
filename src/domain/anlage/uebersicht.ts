@@ -32,6 +32,16 @@ export interface Regalzeile {
   orte: OrtKachelDaten[];
 }
 
+/** Alter der Lösung in Kalendertagen seit dem letzten Ansatz; ohne Lösung oder ohne Ansatz undefined */
+export function loesungsalter(
+  fuell: { fuellzustand: string; letzter_ansatz: string | null } | undefined,
+  jetzt: Date,
+  zeitzone: Zeitzone,
+): number | undefined {
+  if (!fuell || fuell.fuellzustand !== 'loesung' || !fuell.letzter_ansatz) return undefined;
+  return tageZwischen(kalendertag(new Date(fuell.letzter_ansatz), zeitzone), kalendertag(jetzt, zeitzone));
+}
+
 /** Text des Füllzustands (R5.4): «leer · bereit», «Lösung 12/14 Tage», bei Kratky ohne Wechsel «Lösung 12 Tage» */
 export function fuellText(
   fuell: { fuellzustand: string; letzter_ansatz: string | null } | undefined,
@@ -40,11 +50,8 @@ export function fuellText(
   zeitzone: Zeitzone,
 ): string {
   if (!fuell || fuell.fuellzustand !== 'loesung') return 'leer · bereit';
-  if (!fuell.letzter_ansatz) return 'Lösung';
-  const alter = tageZwischen(
-    kalendertag(new Date(fuell.letzter_ansatz), zeitzone),
-    kalendertag(jetzt, zeitzone),
-  );
+  const alter = loesungsalter(fuell, jetzt, zeitzone);
+  if (alter === undefined) return 'Lösung';
   return wechselTage
     ? `Lösung ${alter}/${wechselTage} Tage`
     : `Lösung ${alter} ${alter === 1 ? 'Tag' : 'Tage'}`;

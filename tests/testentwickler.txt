@@ -416,3 +416,8 @@ tests/e2e/heute-orte.ts
 tests/fixtures/keimraster.ts
 tests/unit/keimraster.test.ts
 tests/e2e/keimung-raster.spec.ts
+# #342 Heute mit Symbolen
+tests/unit/aufgaben-symbol.test.ts
+tests/unit/aufgaben-marke.test.ts
+tests/unit/kurzpruefung-felder.test.ts
+tests/e2e/heute-symbole.spec.ts

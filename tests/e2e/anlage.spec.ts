@@ -94,16 +94,30 @@ test('UC1-AK1 Übersicht mit 13 Gefässen, 4 Anzuchtboxen und W ohne Scrollen, K
 test('UC1-AK2 Maske Gefäss: Kopf, Zustand und Hauptknopf ohne Scrollen; Pflanzdauer, Phase, Zielbereich, Dosis je Komponente', async ({
   page,
 }) => {
+  // seit #343 (VG-AK4) gilt «ohne Scrollen» für den Honor-Viewport 360 × 780; der Kopf zeigt Messanzeigen, den
+  // Fristbalken der Lösung und die Pflanzen im Lochbild statt der Textzeilen
+  await page.setViewportSize({ width: 360, height: 780 });
   await mitDaten(page, regalTeile(JETZT), '/#/gefaess/R-2.3');
   const kopf = page.getByRole('heading', { name: '2.3', level: 1 });
   await expect(kopf).toBeVisible();
   await expect(page.getByText('Anlage R · DWC · 9 l')).toBeVisible();
   const zustand = page.getByRole('region', { name: 'Zustand' });
-  await expect(zustand.getByText('Lösung 12/14 Tage')).toBeVisible();
+  await expect(zustand.getByText('Lösung · Tag 12 von 14')).toBeVisible();
   await expect(zustand.getByText('pH 5.8–6.3 · EC 1.0–1.4 · 18–22 °C')).toBeVisible();
-  await expect(zustand.getByText('pH 6.40 · EC 1.45 · 20.5 °C')).toBeVisible();
+  for (const name of [
+    'pH 6.40, Zielbereich 5.8–6.3, Knapp daneben',
+    'EC 1.45, Zielbereich 1.0–1.4, Knapp daneben',
+    '°C 20.5, Zielbereich 18–22, Im grünen Bereich',
+  ])
+    await expect(zustand.getByRole('img', { name, exact: true })).toBeVisible();
   await expect(zustand.getByText('Grow 2.33 · Micro 1.56 · Bloom 0.78 ml/L')).toBeVisible();
-  await expect(zustand.getByText('3 × Lollo Rossa · Wachstum · seit 30 Tagen')).toBeVisible();
+  const satz = zustand.getByRole('list', { name: 'Pflanzen' }).getByRole('listitem');
+  await expect(satz).toHaveCount(1);
+  await expect(satz).toContainText('Lollo Rossa');
+  await expect(satz).toContainText('Wachstum · Tag 30');
+  await expect(
+    zustand.getByRole('group', { name: 'Deckel' }).getByRole('button', { name: /belegt/ }),
+  ).toHaveCount(3);
   const haupt = page.getByRole('link', { name: /Messen$/ });
   await expect(haupt).toBeVisible();
   for (const ort of [kopf, zustand, haupt]) await ohneScrollen(page, ort);
@@ -126,15 +140,15 @@ test('UC1-AK4 kein Status nur über Farbe in Übersicht und Gefäss', async ({ p
     expect((await badge.innerText()).trim()).not.toBe('');
 
   await page.goto('/#/gefaess/R-2.3');
-  // seit I1a-04 steht daneben der Prüfstatus «in Betrieb, geprüft am …» als zweiter Badge (Plan 21)
+  // seit #343 steht die Bewertung je Messanzeige als Symbol und Wort (VG-AK1)
   const bewertung = page
     .getByRole('region', { name: 'Zustand' })
-    .locator('.hv-badge')
-    .filter({ hasText: 'Knapp daneben' });
-  await expect(bewertung).toHaveText('Knapp daneben');
+    .getByRole('img', { name: /^pH .*Knapp daneben$/ });
+  await expect(bewertung.locator('.hv-tile-status')).toHaveText('Knapp daneben');
   await expect(bewertung.locator('.hv-status-icon')).toHaveCount(1);
   await page.goto('/#/gefaess/R-3.3');
-  await expect(page.getByRole('region', { name: 'Zustand' }).getByText('nicht geprüft')).toBeVisible();
+  // Prüfstatus als Wort im Kopf (Plan 343 A7)
+  await expect(page.locator('header.hv-gefaess-kopf').getByText('nicht geprüft')).toBeVisible();
 });
 
 test('UC1-AK5 zweite echte Anlage T anlegen: R unverändert, Heute gruppiert erst danach; X und Y gruppieren nicht', async ({
