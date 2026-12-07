@@ -15,6 +15,8 @@ Abweichungen vom Konzept v1.15, UC4 (Saatgut-Manager):
 3. Die Zeile der Liste zeigt Keimart und Keimdauer; der Status steht nur bei Abweichung als Wort («Recherche offen», «ohne Foto», «aufgebraucht»), «vollständig» nur noch in der Sortenansicht.
 4. Sortenansicht: am Wert steht die Evidenzklasse (R1.3 erfüllt), die Quelle öffnet ein Tipp (Blatt «Herkunft») und die Liste «Quellen»; Konzept 11.3 («Tim sieht jeden ergänzten Wert mit Herkunft») gilt damit als erfüllt.
 
+5. «Tüte erfassen» steht als sekundäre Taste im Kopf neben dem Titel (Issue #353 Punkt 1, SV-AK1). «Säen» bleibt die Hauptaktion und die oberste Taste voller Breite mit 68 dp direkt darunter; Entscheid 0026 gilt in diesem Sinn weiter, der Test UC15-AK6 prüft die neue Lage.
+
 Die Zusatzzeile mit Keimart und Keimdauer gilt wie empfohlen (A, von Tim nicht einzeln beantwortet).
 
 ## Folgen
@@ -22,4 +24,4 @@ Die Zusatzzeile mit Keimart und Keimdauer gilt wie empfohlen (A, von Tim nicht e
 - Die nächste Fassung des Konzepts führt UC4 nach, mit Eintrag in Anhang B.2.
 - `docs/spec/05_masken.md` nennt die neue Liste und die neue Sortenansicht.
 - Neue Bausteine im Design System: Segmente, Kennzahl, Phasentabelle, Quellenzeile, Blatt; die Sortenzeile erhält eine dichte Variante in der Gruppenkarte.
-- Bestehende Tests, die die alte Oberfläche festhalten (SG1-AK4, SG1-AK7, VR1-AK5, VR1-AK7, NB1-AK6, KA1-AK3, KA1-AK4, TF1-AK4, UC4-AK9), werden so weit nötig angepasst, mit Begründung im Commit und Freigabe durch den Prüfer.
+- Bestehende Tests, die die alte Oberfläche festhalten (SG1-AK4, SG1-AK7, VR1-AK5, VR1-AK7, KA1-AK3, KA1-AK4, TF1-AK4, TF1-AK6, UC4-AK9, UC15-AK6), werden so weit nötig angepasst, mit Begründung im Commit und Freigabe durch den Prüfer.
