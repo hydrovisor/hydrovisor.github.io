@@ -550,7 +550,7 @@ a.hv-sortenzeile, a.hv-sortenzeile:hover { color: var(--ink); text-decoration: n
 [data-density="regal"] .hv-aufgabe-mehr { min-height: var(--size-touch-regal); }
 .hv-aufgabe-mehr:disabled { cursor: not-allowed; }
 .hv-aufgabe-titel { font-size: var(--text-heading-size); line-height: 24px; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; }
-.hv-aufgabe-unterzeile { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.hv-aufgabe-unterzeile { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); min-width: 0; line-height: var(--text-small-line); }
 .hv-aufgabe-unter { flex: 1 1 auto; min-width: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hv-aufgabe-dicht[data-offen] .hv-aufgabe-unter, .hv-aufgabe-unter-ganz { white-space: normal; overflow: visible; }
 .hv-aufgabe-dicht .hv-aufgabe-knoepfe { flex-wrap: nowrap; }
@@ -671,6 +671,47 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 [data-density="regal"] a:not([class]) { --link-polster: max(0px, calc((var(--size-link-regal) - 1lh) / 2)); display: inline-block; padding-block: var(--link-polster); margin-block: calc(-1 * var(--link-polster)); }
 [data-density="regal"] .hv-badge, [data-density="regal"] .hv-card-meta { font-size: var(--text-small-size); line-height: var(--text-small-line); }
 
+/* Symbol (components/Symbol.md, Plan 342): Linien-Symbol im Raster 24, Farbe der Schrift */
+.hv-symbol { width: var(--symbol-groesse, var(--size-icon)); height: var(--symbol-groesse, var(--size-icon)); flex: none; }
+/* Aufgabenzeile mit Symbol und Marke (Aufgabenzeile.md, Plan 342): Symbol der Aufgabenart links, Fälligkeit als Marke */
+.hv-aufgabe > .hv-symbol { color: var(--ink-muted); }
+/* dicht: Raster mit Symbolspalte; die Aufklapptaste liegt als Unterraster über Symbol- und Textspalte, das Symbol steht
+   als Geschwister darüber (Name für Hilfstechnik sichtbar), die Unterzeile beginnt unter dem Symbol */
+.hv-aufgabe-dicht.hv-aufgabe-symbol { grid-template-columns: var(--size-icon) minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto 1fr; row-gap: 0; padding-left: var(--space-2); }
+.hv-aufgabe-dicht.hv-aufgabe-symbol > .hv-symbol { grid-column: 1; grid-row: 2; align-self: start; z-index: 1; pointer-events: none; }
+.hv-aufgabe-dicht.hv-aufgabe-symbol > .hv-aufgabe-mehr { grid-column: 1 / 3; grid-row: 1 / 5; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; gap: 0 var(--space-2); }
+.hv-aufgabe-kopfzeile { grid-column: 2; grid-row: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.hv-aufgabe-kopfzeile .hv-aufgabe-titel { min-width: 0; }
+.hv-aufgabe-kopfzeile .hv-aufklapp-aktion { flex: none; line-height: 24px; }
+.hv-aufgabe-dicht.hv-aufgabe-symbol .hv-aufgabe-unterzeile { grid-column: 1 / 3; grid-row: 3; margin-top: 2px; }
+.hv-aufgabe-dicht.hv-aufgabe-symbol > .hv-aufgabe-knoepfe { grid-column: 3; grid-row: 1 / 5; align-self: center; }
+.hv-aufgabe-dicht.hv-aufgabe-symbol > .hv-aufgabe-knoepfe .hv-btn { padding: 0 var(--space-2); }
+.hv-aufgabe-dicht.hv-aufgabe-symbol > .hv-aufgabe-neben { grid-row: 5; }
+.hv-aufgabe-dicht.hv-aufgabe-symbol .hv-aufgabe-unter { line-height: 18px; }
+.hv-aufgabe-umbruch.hv-aufgabe-symbol { justify-content: flex-start; }
+.hv-aufgabe-umbruch.hv-aufgabe-symbol > .hv-aufgabe-text { flex: 1 1 0; }
+.hv-aufgabe-umbruch.hv-aufgabe-symbol > .hv-aufgabe-knoepfe { flex: 0 0 100%; }
+.hv-marke { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 6px; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink-muted); font-size: var(--text-small-size); line-height: 18px; font-weight: 600; white-space: nowrap; vertical-align: bottom; }
+.hv-marke-warn { background: var(--status-warn-soft); color: var(--status-warn); }
+.hv-marke .hv-status-icon { width: 14px; height: 14px; }
+/* Kurzprüfung als Felder (Aufgabenzeile.md «Kurzprüfung», Plan 342): je Frage ein Feld, gedrückt = stimmt nicht */
+.hv-kurzfelder { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(var(--size-touch), 1fr); gap: var(--space-1); min-width: 0; }
+[data-density="regal"] .hv-kurzfelder { grid-auto-columns: minmax(var(--size-touch-regal), 1fr); }
+.hv-kurzfeld { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: var(--size-touch); min-height: var(--size-touch); padding: 2px; border: 1px solid var(--line-control); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: var(--text-small-size); line-height: 18px; font-weight: 600; text-align: center; hyphens: manual; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+[data-density="regal"] .hv-kurzfeld { min-width: var(--size-touch-regal); min-height: var(--size-touch-regal); }
+.hv-kurzfeld:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.hv-kurzfeld:disabled { cursor: not-allowed; color: var(--ink-muted); }
+.hv-kurzfeld .hv-symbol, .hv-kurzfeld .hv-status-icon { width: var(--size-icon); height: var(--size-icon); flex: none; }
+.hv-kurzfeld[aria-pressed="true"] { border-color: var(--status-danger); background: var(--status-danger-soft); color: var(--status-danger); }
+/* Zeile «Kurzprüfung» in Heute: schmale Titelzeile, darunter Felder und Haupttaste in einer Zeile */
+.hv-aufgabe-dicht.hv-aufgabe-kurz { grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; row-gap: 0; padding: var(--space-1) var(--space-2) 3px; }
+.hv-aufgabe-kurz-kopf { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.hv-aufgabe-kurz-kopf .hv-symbol { --symbol-groesse: 20px; color: var(--ink-muted); }
+.hv-aufgabe-kurz-kopf .hv-aufgabe-titel { flex: none; white-space: nowrap; line-height: 22px; }
+.hv-aufgabe-kurz-kopf small { flex: 1 1 auto; min-width: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-aufgabe-dicht.hv-aufgabe-kurz .hv-aufgabe-knoepfe .hv-btn { width: 90px; padding: 0 var(--space-1); line-height: 24px; white-space: normal; text-align: center; hyphens: manual; }
+/* Kurzprüfung in der Maske Gefäss: Felder über die ganze Breite, darunter die Haupttaste */
+.hv-aufgabe-umbruch.hv-aufgabe-kurz > .hv-kurzfelder { flex: 0 0 100%; gap: var(--space-2); }
 /* Fristbalken (Fristbalken.md, #343): Titel und Marke, darunter je Tag ein Feld; Status nie nur über Farbe (Marke mit Symbol und Wort) */
 .hv-frist { display: flex; flex-direction: column; gap: var(--space-1); }
 .hv-frist-kopf { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); }

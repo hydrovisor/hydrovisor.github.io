@@ -76,6 +76,7 @@ Dieses System ist die verbindliche Ausgangslage für die App. Werte, Namen und B
 ## Symbole
 
 - Symbole: Lucide (Outline, Strichstärke 2, 24px, `currentColor`), damit sie zu den runden Strichenden der Bildmarke passen. Die drei Statussymbole sind im Baustein `StatusBadge` gezeichnet.
+- Aufgabenarten, die Punkte der Kurzprüfung und die Bilder von Anzucht und Regal haben einen eigenen Satz im selben Stil: Baustein `Symbol` (`components/Symbol.md`), Klasse `hv-symbol`.
 - Keine Emojis als Symbole.
 
 ## Einbau in die App

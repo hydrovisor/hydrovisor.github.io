@@ -30,6 +30,10 @@ export interface KeimBox {
   titel: string;
   /** Sorten mit Anzahl und die älteste Fälligkeit (A6) */
   grund: string;
+  /** Sorten mit Anzahl, «Lollo Rossa × 2, Eichblatt × 1» (Plan 342: Text hinter der Marke) */
+  sorten: string;
+  /** am längsten fällige Aufgabe der Box: ihre Fälligkeit trägt die Marke der Zeile (Plan 342) */
+  aelteste: Aufgabe;
   /** «Morgen» nur, wenn jeder Satz es erlaubt (A7) */
   morgenErlaubt: boolean;
 }
@@ -80,15 +84,16 @@ function boxAus(aufgaben: Aufgabe[]): KeimBox {
     (alt, a) => (alt === undefined || a.faelligAm < alt.faelligAm ? a : alt),
     undefined,
   );
+  const sortenText = [...sorten].map(([s, n]) => `${s} × ${n}`).join(', ');
   return {
     schluessel: `keimbox|${ort?.platzId ?? ''}`,
     platzId: ort?.platzId ?? '',
     code: ort?.code ?? '',
     aufgaben,
     titel: keimBoxTitel(aufgaben.length),
-    grund: [[...sorten].map(([s, n]) => `${s} × ${n}`).join(', '), aelteste?.grund ?? '']
-      .filter(Boolean)
-      .join(' · '),
+    grund: [sortenText, aelteste?.grund ?? ''].filter(Boolean).join(' · '),
+    sorten: sortenText,
+    aelteste: aelteste ?? (aufgaben[0] as Aufgabe),
     morgenErlaubt: aufgaben.every((a) => a.morgen.erlaubt),
   };
 }
