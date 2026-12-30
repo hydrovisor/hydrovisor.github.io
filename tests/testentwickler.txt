@@ -435,3 +435,7 @@ tests/unit/atlas-stadium.test.ts
 tests/e2e/nachfuellen-gefaess.spec.ts
 tests/e2e/grundwasser-fest.spec.ts
 supabase/functions/push-taeglich/grundwasser_test.ts
+# #370 pH-Minus als Pulver (mg) und flüssig (ml)
+tests/unit/ph-minus.test.ts
+tests/e2e/ph-minus-form.spec.ts
+supabase/tests/database/27_ph_minus_pulver.test.sql
