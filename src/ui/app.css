@@ -29,6 +29,15 @@ body {
   padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-4) 0;
 }
 
+/* Text neben dem Titel oder als Ganzes darunter, nie als schmale Spalte */
+.hv-neue-version .hv-notice-body {
+  row-gap: 0;
+}
+
+.hv-neue-version .hv-notice-text {
+  flex: 0 0 auto;
+}
+
 .hv-rahmen:has(> .hv-neue-version):not(:has(.hv-messen)) {
   display: flex;
   flex-direction: column;

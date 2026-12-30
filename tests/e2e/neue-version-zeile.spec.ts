@@ -90,6 +90,7 @@ test('NV-AK3 offener Ablauf: Zeile ohne Knopf in Säen und Heute, der Ablauf ble
     await page.goto(`/#${hash}`);
     await expect(zeile(page).getByText('Nach dem Ablauf laden', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Neu laden', exact: true })).toHaveCount(0);
+    expect((await zeile(page).boundingBox())?.height ?? 999, hash).toBeLessThanOrEqual(72);
   }
   expect(await ablauf(page, false)).toBe(1);
 });
@@ -122,7 +123,7 @@ test('NV-AK4 Messmaske ohne Zeile und ohne Scrollen; übrige Masken mit Zeile oh
       mitKnopf ? 0 : 1,
     );
     expect(await waagrecht(page), hash).toBeLessThanOrEqual(0);
-    expect((await zeile(page).boundingBox())?.height ?? 999, hash).toBeLessThanOrEqual(80);
+    expect((await zeile(page).boundingBox())?.height ?? 999, hash).toBeLessThanOrEqual(72);
   }
 
   await page.goto('/#/heute');
