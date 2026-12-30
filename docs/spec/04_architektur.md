@@ -132,7 +132,7 @@ Rundgang, Abhakliste, Gefässprüfung und Timer speichern nach jedem Tipp ihren 
 
 - vite-plugin-pwa `registerType: 'prompt'`, `injectManifest`; Precache der App-Shell, keine Laufzeit-Caches für API-Aufrufe (Daten kommen aus dem Bündel).
 - Eine neue Version wird in Heute ohne laufenden Ablauf angeboten: «Neue Version, neu laden». Nie Umschalten während eines Ablaufs (TO7). Alle übrigen Masken zeigen die Zeile «Neue Version bereit»; «Neu laden» trägt sie nur ohne Ablauf, mit Leiste unten oder in Info und ohne angefangene Eingabe (Entscheid 0049, NV-AK1 bis NV-AK4).
-- «Nach neuer Version suchen» in Info (Entscheid 0050): `version.json` ohne Browser-Cache lesen, `registration.update()`, Installation bis 20 s abwarten. GitHub Pages liefert bis 10 Minuten aus dem Zwischenspeicher (`max-age=600`), auch mit Abfrageteil.
+- «Nach neuer Version suchen» in Info (Entscheid 0050): `version.json` (`version`, `commit`, `gebaut`) ohne Browser-Cache lesen, `registration.update()`, Installation bis 20 s abwarten. GitHub Pages liefert bis 10 Minuten aus dem Zwischenspeicher (`max-age=600`), auch mit Abfrageteil.
 - Manifest: `name` und `short_name` «Hydrovisor», `start_url` und `scope` aus den Konstanten, `display: standalone`, `orientation: portrait`, `theme_color #0F3D4C`, `background_color #F2F5F4`, Icons 192, 512 und maskable aus dem Design System (folgen mit dem Manifest-Paket), höchstens drei `shortcuts`: Heute, Rundgang, Säen. Sichere Bereiche über `env(safe-area-inset-*)`.
 - Dauerhafter Speicher: `navigator.storage.persist()` in der Einrichtung (UC0).
 - Service-Worker-Tests laufen gegen `vite build` und `vite preview`.

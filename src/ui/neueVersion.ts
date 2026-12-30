@@ -32,23 +32,32 @@ export function zeileNeueVersion({
   return ladenErlaubt ? 'laden' : 'in_heute';
 }
 
+/** Fassung der App: Commit und Bauzeit in ms */
+export interface Build {
+  commit: string;
+  gebaut: number;
+}
+
 export type SuchErgebnis =
   { art: 'bereit' } | { art: 'aktuell' } | { art: 'unterwegs'; commit: string } | { art: 'kein_netz' };
 
 /**
- * Ergebnis von «Nach neuer Version suchen» (Entscheid 0050). `serverCommit` stammt aus version.json und fehlt ohne
- * Antwort. «unterwegs»: veröffentlicht, aber auf diesem Gerät noch nicht installiert.
+ * Ergebnis von «Nach neuer Version suchen» (Entscheid 0050). `server` stammt aus version.json und fehlt ohne Antwort.
+ * «unterwegs»: eine jüngere Fassung ist veröffentlicht, aber hier noch nicht installiert. Eine ältere Fassung aus dem
+ * Zwischenspeicher von GitHub Pages gilt als «aktuell».
  */
 export function suchErgebnis({
   wartet,
-  serverCommit,
-  eigenerCommit,
+  server,
+  eigener,
 }: {
   wartet: boolean;
-  serverCommit: string | undefined;
-  eigenerCommit: string;
+  server: Build | undefined;
+  eigener: Build;
 }): SuchErgebnis {
   if (wartet) return { art: 'bereit' };
-  if (!serverCommit) return { art: 'kein_netz' };
-  return serverCommit === eigenerCommit ? { art: 'aktuell' } : { art: 'unterwegs', commit: serverCommit };
+  if (!server) return { art: 'kein_netz' };
+  return server.commit !== eigener.commit && server.gebaut > eigener.gebaut
+    ? { art: 'unterwegs', commit: server.commit }
+    : { art: 'aktuell' };
 }

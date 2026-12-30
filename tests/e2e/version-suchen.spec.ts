@@ -28,6 +28,11 @@ async function infoInstalliert(page: Page): Promise<void> {
   await expect(suchen(page)).toBeEnabled();
 }
 
+const fassung = (gebaut: number) =>
+  JSON.stringify({ version: '0.1.0+abcdef1', commit: `abcdef1${'0'.repeat(33)}`, gebaut });
+const wartenderDienst = (page: Page) =>
+  page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting));
+
 const ausliefern = () => writeFileSync(SW, `${SW_ORIGINAL}\n// neue Version ${Date.now()}\n`);
 
 test('VS-AK2 Suche findet die ausgelieferte Version, «Neu laden» in Info übernimmt sie', async ({ page }) => {
@@ -37,9 +42,14 @@ test('VS-AK2 Suche findet die ausgelieferte Version, «Neu laden» in Info über
   await suchen(page).click();
   await expect(page.getByText('Neue Version gefunden', { exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(neuLaden(page)).toHaveCount(1);
+  expect(await wartenderDienst(page)).toBe(true);
   await Promise.all([page.waitForEvent('load'), neuLaden(page).click()]);
+  // die gefundene Version läuft: keine wartet mehr, und eine neue Suche findet nichts
+  await expect.poll(() => wartenderDienst(page)).toBe(false);
   await expect(page.locator('[data-neue-version="keine"]')).toBeAttached({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Info', level: 1 })).toBeVisible();
+  await suchen(page).click();
+  await expect(page.getByText('Du hast die neueste Version', { exact: true })).toBeVisible();
   await expect(neuLaden(page)).toHaveCount(0);
 });
 
@@ -78,13 +88,18 @@ test('VS-AK3 ohne neue Version, mit einer noch nicht verteilten und ohne Netz sa
   await expect(page.getByText('Du hast die neueste Version', { exact: true })).toBeVisible();
   await expect(page.getByText(/bis zu 10 Minuten/)).toBeVisible();
 
-  writeFileSync(VERSION, JSON.stringify({ version: '0.1.0+abcdef1', commit: `abcdef1${'0'.repeat(33)}` }));
+  writeFileSync(VERSION, fassung(Date.now() + 60_000));
   await suchen(page).click();
   await expect(page.getByText('Version abcdef1 ist unterwegs', { exact: true })).toBeVisible();
   await expect(page.getByText(/Suche in 10 Minuten nochmals/)).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBeLessThanOrEqual(0);
+
+  // ältere Fassung aus dem Zwischenspeicher: kein Fehlalarm
+  writeFileSync(VERSION, fassung(1));
+  await suchen(page).click();
+  await expect(page.getByText('Du hast die neueste Version', { exact: true })).toBeVisible();
 
   await context.setOffline(true);
   await suchen(page).click();

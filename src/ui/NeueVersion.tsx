@@ -46,7 +46,12 @@ export function NeueVersionZeile({ route, ladenErlaubt }: { route: Route; ladenE
   );
 }
 
-function suchText(e: SuchErgebnis): { titel: string; text?: string } {
+interface SuchText {
+  titel: string;
+  text?: string;
+}
+
+function suchText(e: SuchErgebnis): SuchText {
   switch (e.art) {
     case 'bereit':
       return { titel: 'Neue Version gefunden', text: 'Die Zeile ganz oben zeigt, wie du sie lädst.' };
@@ -67,10 +72,12 @@ function suchText(e: SuchErgebnis): { titel: string; text?: string } {
 
 /** Knopf «Nach neuer Version suchen» mit Ergebnis (Info, Entscheid 0050) */
 export function VersionSuchen() {
-  const { suchen } = useNeueVersion();
+  const { suchen, wartet } = useNeueVersion();
   const [sucht, setSucht] = useState(false);
   const [ergebnis, setErgebnis] = useState<SuchErgebnis>();
-  const anzeige = ergebnis ? suchText(ergebnis) : undefined;
+  // kommt nach der Suche doch noch eine Version, gilt sie statt des alten Ergebnisses
+  const gilt: SuchErgebnis | undefined = ergebnis && wartet ? { art: 'bereit' } : ergebnis;
+  const anzeige: SuchText | undefined = sucht ? { titel: 'Suche läuft' } : gilt ? suchText(gilt) : undefined;
   return (
     <>
       <Button
@@ -85,10 +92,10 @@ export function VersionSuchen() {
             .finally(() => setSucht(false));
         }}
       >
-        {sucht ? 'Suche läuft' : 'Nach neuer Version suchen'}
+        Nach neuer Version suchen
       </Button>
       {anzeige ? (
-        <Notice tone={ergebnis?.art === 'kein_netz' ? 'warn' : 'info'} title={anzeige.titel}>
+        <Notice tone={!sucht && gilt?.art === 'kein_netz' ? 'warn' : 'info'} title={anzeige.titel}>
           {anzeige.text}
         </Notice>
       ) : null}

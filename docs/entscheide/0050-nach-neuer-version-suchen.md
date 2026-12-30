@@ -16,4 +16,9 @@ Info bekommt den Knopf «Nach neuer Version suchen» mit Ergebnis.
 
 - Ergebnis «Neue Version bereit»: Die Zeile oben trägt auch in Info «Neu laden» (keine Eingaben, Ergänzung zu 0049); bei offenem Ablauf bleibt der Knopf aus.
 - Ergebnis «Du hast die neueste Version» nennt die 10 Minuten, die eine eben veröffentlichte Version brauchen kann.
-- Nennt der Server einen anderen Commit und wartet noch keine Version, zeigt die Maske den Kurzhash und bittet, es in 10 Minuten nochmals zu versuchen.
+- «Neu laden» in Info folgt aus Tims Satz «damit ich dies zukünftig auch in dieser Maske anwenden kann».
+- Nennt der Server eine jüngere Fassung (Bauzeit `gebaut` in `version.json`) und wartet noch keine Version, zeigt die Maske den Kurzhash und bittet, es in 10 Minuten nochmals zu versuchen.
+
+## Folgen
+
+- Das Konzept bekommt den Nachtrag mit der nächsten Fassung (Anhang B.2), zusammen mit 0049: Suche und «Neu laden» auch in Info statt nur in Heute.

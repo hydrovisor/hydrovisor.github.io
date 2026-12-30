@@ -76,19 +76,28 @@ describe('Zeile «Neue Version bereit» in allen Masken (Entscheid 0049)', () =>
 });
 
 describe('Nach neuer Version suchen (Entscheid 0050)', () => {
-  const eigenerCommit = 'a'.repeat(40);
-  const anderer = 'b'.repeat(40);
+  const eigener = { commit: 'a'.repeat(40), gebaut: 1000 };
+  const juenger = { commit: 'b'.repeat(40), gebaut: 2000 };
+  const aelter = { commit: 'c'.repeat(40), gebaut: 500 };
 
   it('VS-AK1 eine wartende Version geht vor, auch ohne Antwort des Servers', () => {
-    for (const serverCommit of [undefined, eigenerCommit, anderer])
-      expect(suchErgebnis({ wartet: true, serverCommit, eigenerCommit })).toEqual({ art: 'bereit' });
+    for (const server of [undefined, eigener, juenger, aelter])
+      expect(suchErgebnis({ wartet: true, server, eigener })).toEqual({ art: 'bereit' });
   });
 
   it('VS-AK1 ohne wartende Version: aktuell, unterwegs oder kein Netz', () => {
-    const suche = (serverCommit: string | undefined) =>
-      suchErgebnis({ wartet: false, serverCommit, eigenerCommit });
-    expect(suche(eigenerCommit)).toEqual({ art: 'aktuell' });
-    expect(suche(anderer)).toEqual({ art: 'unterwegs', commit: anderer });
-    expect(suche(undefined)).toEqual({ art: 'kein_netz' });
+    expect(suchErgebnis({ wartet: false, server: eigener, eigener })).toEqual({ art: 'aktuell' });
+    expect(suchErgebnis({ wartet: false, server: juenger, eigener })).toEqual({
+      art: 'unterwegs',
+      commit: juenger.commit,
+    });
+    expect(suchErgebnis({ wartet: false, server: undefined, eigener })).toEqual({ art: 'kein_netz' });
+  });
+
+  it('VS-AK1 eine ältere Fassung aus dem Zwischenspeicher ist nicht «unterwegs»', () => {
+    expect(suchErgebnis({ wartet: false, server: aelter, eigener })).toEqual({ art: 'aktuell' });
+    expect(suchErgebnis({ wartet: false, server: { ...aelter, gebaut: 0 }, eigener })).toEqual({
+      art: 'aktuell',
+    });
   });
 });
