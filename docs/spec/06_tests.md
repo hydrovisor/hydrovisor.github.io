@@ -112,7 +112,7 @@ Zusätzlich [Unit]: UC8-AK1 bis AK6, AK10, AK12, AK13; R5.6 (vier fällige Ansä
 | TO4 | Warteschlange | Kalibrierung am Messtag überfällig, Abgleich nach Kalibrierung | bleibt «unsicher» |
 | TO5 | Warteschlange | älteste wartende Messung > 24 h | Hinweis in Heute |
 | TO6 | I0 | Heute online laden, offline neu laden | sichtbar mit «Stand: hh:mm» |
-| TO7 | I0 | neue Version während Ablauf | Hinweis nur in Heute ohne Ablauf, nichts verloren |
+| TO7 | I0 | neue Version während Ablauf | Hinweis «Neue Version, neu laden» nur in Heute ohne Ablauf, nichts verloren; Zeile «Neue Version bereit» siehe NV-AK1 bis NV-AK4 (Entscheid 0049) |
 | TO8 | I0 | Speichern ohne Netz | «nicht gespeichert», Eingaben bleiben |
 
 ## 8 Edge Functions TP1 bis TP4, TK1 bis TK3 ([Unit] Deno test)

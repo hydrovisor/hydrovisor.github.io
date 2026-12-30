@@ -20,7 +20,8 @@ body {
 }
 
 /* Zeile «Neue Version bereit» über der Maske (Entscheid 0049): Die Seite füllt nur den Rest der Höhe, damit eine kurze
-   Maske durch die Zeile nicht scrollt. Messen und Kalibrieren haben festen Platz und bleiben ohne Zeile. */
+   Maske durch die Zeile nicht scrollt. Der Regal-Rahmen .hv-messen (Messen, Kalibrieren, Gefässprüfung, Stromausfall) hat festen
+   Platz und bleibt ohne Zeile. */
 .hv-neue-version {
   box-sizing: border-box;
   width: 100%;
@@ -48,6 +49,8 @@ body {
   flex: 1 0 auto;
   width: 100%;
   min-height: 0;
+  /* den Sicherheitsabstand oben trägt schon die Zeile */
+  padding-top: var(--space-4);
 }
 
 .hv-rahmen:has(.hv-messen) > .hv-neue-version {

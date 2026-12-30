@@ -17,17 +17,17 @@ const OHNE_ZEILE: readonly Route['name'][] = ['anmelden', 'druck-etiketten', 'mu
 
 /**
  * Zeile «Neue Version bereit» in allen Masken (Entscheid 0049). «laden» trägt den Knopf und gilt nur ohne offenen Ablauf
- * auf Masken mit der Leiste unten: ein Neuladen verwirft sonst angefangene Eingaben. In Heute ohne Ablauf steht der
+ * auf Masken mit der Leiste unten und ohne angefangene Eingabe (`ladenErlaubt`), weil ein Neuladen sie verwirft. In Heute ohne Ablauf steht der
  * Hinweis oben allein.
  */
 export function zeileNeueVersion({
   route,
   neueVersionWartet,
   ablaufOffen,
-  mitLeiste,
-}: HinweisLage & { mitLeiste: boolean }): 'laden' | 'in_heute' | 'nach_ablauf' | undefined {
+  ladenErlaubt,
+}: HinweisLage & { ladenErlaubt: boolean }): 'laden' | 'in_heute' | 'nach_ablauf' | undefined {
   if (!neueVersionWartet || ablaufOffen === undefined || OHNE_ZEILE.includes(route.name)) return undefined;
   if (ablaufOffen) return 'nach_ablauf';
   if (route.name === 'heute') return undefined;
-  return mitLeiste ? 'laden' : 'in_heute';
+  return ladenErlaubt ? 'laden' : 'in_heute';
 }

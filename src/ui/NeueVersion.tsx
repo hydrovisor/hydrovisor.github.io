@@ -31,10 +31,10 @@ export function NeueVersionHinweis() {
 }
 
 /** im App-Rahmen je Route neu eingehängt, damit der Ablauf-Stand beim Wechsel der Maske frisch gelesen wird */
-export function NeueVersionZeile({ route, mitLeiste }: { route: Route; mitLeiste: boolean }) {
+export function NeueVersionZeile({ route, ladenErlaubt }: { route: Route; ladenErlaubt: boolean }) {
   const { wartet } = useNeueVersion();
   const ablaufOffen = useAblaufOffen();
-  const zeile = zeileNeueVersion({ route, neueVersionWartet: wartet, ablaufOffen, mitLeiste });
+  const zeile = zeileNeueVersion({ route, neueVersionWartet: wartet, ablaufOffen, ladenErlaubt });
   if (!zeile) return null;
   return (
     <div className="hv-neue-version">

@@ -6,6 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { JETZT, messTeile, mitKalibrierung } from '../fixtures/messen.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
+import { sorteWaehlen } from './sortenwahl-hilfe.ts';
 
 const SW = resolve(import.meta.dirname, '../../dist/sw.js');
 const ORIGINAL = readFileSync(SW, 'utf8');
@@ -78,6 +79,23 @@ test('NV-AK2 Säen Schritt 1: Zeile erst mit der neuen Version, «Neu laden» ü
   await expect(page.locator('[data-neue-version="keine"]')).toBeAttached({ timeout: 15_000 });
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await expect(zeile(page)).toHaveCount(0);
+});
+
+test('NV-AK2 Säen mit gewählter Sorte: auch nach «Zurück» aus Schritt 2 kein Knopf, die Wahl bleibt', async ({
+  page,
+}) => {
+  await installiert(page, '/saeen');
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
+  await ausliefern(page);
+  await expect(knopf(page)).toBeVisible();
+  await sorteWaehlen(page, 'Salat', 'Lollo Rossa', undefined, { weiter: true });
+  await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await expect(knopf(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
+  await expect(zeile(page).getByText('In Heute laden', { exact: true })).toBeVisible();
+  await expect(knopf(page)).toHaveCount(0);
+  await expect(page.locator('main')).toContainText('Lollo Rossa');
 });
 
 test('NV-AK3 offener Ablauf: Zeile ohne Knopf in Säen und Heute, der Ablauf bleibt erhalten', async ({

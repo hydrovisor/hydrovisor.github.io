@@ -18,10 +18,10 @@ Der Hinweis stand nur in Heute und nur ohne offenen Ablauf. Nach dem Deploy vom 
 
 ## Umsetzung (A, Lead)
 
-- «Neu laden» steht nur auf Masken mit der Leiste unten (Hauptseiten und Säen Schritt 1). Auf Unterseiten und in Eingaben nennt die Zeile «In Heute laden», damit ein Neuladen keine angefangene Eingabe verwirft.
+- «Neu laden» steht nur auf Masken mit der Leiste unten (Hauptseiten und Säen Schritt 1, solange keine Sorte gewählt ist). Auf Unterseiten und in Eingaben nennt die Zeile «In Heute laden», damit ein Neuladen keine angefangene Eingabe verwirft.
 - In Heute ohne offenen Ablauf bleibt der bisherige Hinweis «Neue Version, neu laden» allein.
-- Ohne Zeile: Messen und Kalibrieren (fester Platz ohne Scrollen), Anmeldung, Etikettendruck, Musterseite; im Druck nie.
+- Ohne Zeile: Messen, Kalibrieren, Gefässprüfung und Stromausfall (gemeinsamer Regal-Rahmen mit festem Platz ohne Scrollen), Anmeldung, Etikettendruck, Musterseite; im Druck nie.
 
 ## Folgen
 
-- Das Konzept bekommt den Nachtrag mit der nächsten Fassung (Anhang B.2).
+- Das Konzept bekommt den Nachtrag mit der nächsten Fassung (Anhang B.2): Zeile in allen Masken und «Neu laden» auch auf den Hauptseiten statt nur in Heute.

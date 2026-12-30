@@ -55,7 +55,7 @@ const LEISTE_ZIELE = LEISTE.map((z) => ({
   symbol: z.ziel,
 }));
 
-function Masken({ imAblauf }: { imAblauf: boolean }) {
+function Masken({ imAblauf, eingabeOffen }: { imAblauf: boolean; eingabeOffen: boolean }) {
   const route = useRoute();
   const { zustand } = useSitzung();
   const { wartet } = useNeueVersion();
@@ -74,7 +74,11 @@ function Masken({ imAblauf }: { imAblauf: boolean }) {
       data-meldung={meldung ? 'sichtbar' : 'keine'}
       className={ziel ? 'hv-rahmen hv-rahmen-leiste' : 'hv-rahmen'}
     >
-      <NeueVersionZeile key={hashZu(maske)} route={maske} mitLeiste={ziel !== undefined} />
+      <NeueVersionZeile
+        key={hashZu(maske)}
+        route={maske}
+        ladenErlaubt={ziel !== undefined && !eingabeOffen}
+      />
       {maske.name === 'info' ? (
         <Info />
       ) : maske.name === 'muster' ? (
@@ -179,7 +183,9 @@ export function App() {
         <BuendelAnbieter>
           <Thema />
           <MeldungAnbieter>
-            <LeisteAnbieter>{(imAblauf) => <Masken imAblauf={imAblauf} />}</LeisteAnbieter>
+            <LeisteAnbieter>
+              {(imAblauf, eingabeOffen) => <Masken imAblauf={imAblauf} eingabeOffen={eingabeOffen} />}
+            </LeisteAnbieter>
           </MeldungAnbieter>
         </BuendelAnbieter>
       </SitzungAnbieter>
