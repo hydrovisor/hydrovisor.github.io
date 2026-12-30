@@ -62,7 +62,7 @@ import { Wuerfelraster } from '../bausteine/Wuerfelraster.tsx';
 import { Anlagenauswahl, useAnlagenwahl } from '../anlagenwahl.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
-import { useLeisteAus } from '../leisteKontext.tsx';
+import { useEingabeOffen, useLeisteAus } from '../leisteKontext.tsx';
 import { hashZu } from '../router.ts';
 import { NachSpeichern } from '../NachSpeichern.tsx';
 
@@ -101,6 +101,7 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
   // Leiste unten nur in Schritt 1; Schritt 2 ist Ablauf (Entscheid 0025, Plan 212 A2)
   useLeisteAus(schritt > 1);
   const [gewaehlt, setGewaehlt] = useState<string[]>([]);
+  useEingabeOffen(gewaehlt.length > 0);
   const [kulturform, setKulturform] = useState<Record<string, string>>({});
   const [zielWahl, setZielWahl] = useState<string>();
   // UX6 (Plan 228 R1): Vorwahl als Zustand, nur beim Übergang von Schritt 1 nach 2 gesetzt
