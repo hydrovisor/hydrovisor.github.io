@@ -8,6 +8,7 @@ import {
   eingabeStart,
   eingabeTippen,
   FELDREGEL,
+  feldWaehlen,
   messwerte,
   messwerteHundertstel,
   vorherUebernehmen,
@@ -36,13 +37,32 @@ describe('NK-AK1 Eingabe', () => {
     const e = tippe(eingabeStart(FELDER), '6', '1', 'weiter');
     expect(e.aktiv).toBe('ec');
     expect(messwerte(e).ph).toBe(6.1);
+    expect(e.text.ph).toBe('6.10');
     expect(messwerteHundertstel(e)).toEqual({ ph: 610 });
+  });
+
+  it('NK-AK1 nach «6», «1», «weiter» ersetzt ein Tipp auf die Kachel den Wert: «6», «2», «0» ergibt 6.20', () => {
+    const e = tippe(eingabeStart(FELDER), '6', '1', 'weiter', '1', '2', '0', '2', '0', '5');
+    expect(tippe(feldWaehlen(e, 'ph'), '6', '2', '0').text).toEqual({
+      ph: '6.20',
+      ec: '1.20',
+      temperatur: '20.5',
+    });
+  });
+
+  it('NK-AK1 Wechsel über die Kachel ergänzt ebenso; eine Ziffer ohne Nachkommastelle bleibt offen', () => {
+    expect(feldWaehlen(tippe(eingabeStart(FELDER), '6', '1'), 'ec').text.ph).toBe('6.10');
+    expect(tippe(eingabeStart(FELDER), '6', 'weiter').text.ph).toBe('6');
+    // Tipp auf dasselbe Feld verlässt es nicht: die nächste Ziffer hängt an
+    expect(tippe(feldWaehlen(tippe(eingabeStart(FELDER), '6', '1'), 'ph'), '2').text.ph).toBe('6.12');
   });
 
   it('NK-AK1 EC hat zwei, °C eine Nachkommastelle', () => {
     expect(FELDREGEL.ph.dezimalen).toBe(2);
     expect(FELDREGEL.ec.dezimalen).toBe(2);
     expect(FELDREGEL.temperatur.dezimalen).toBe(1);
+    const e = tippe(eingabeStart(FELDER), '6', '1', '2', '1', '2', '5', '2', '0', '5', '7');
+    expect(e.text).toEqual({ ph: '6.12', ec: '1.25', temperatur: '20.5' });
   });
 });
 

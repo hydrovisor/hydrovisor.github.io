@@ -16,8 +16,8 @@ Erfassung und Anzeige folgen der Anzeige des Messstifts: pH und EC mit zwei Nach
 
 ## Umsetzung (A, Lead)
 
-- Im pH-Feld springt der Fokus nach der zweiten Nachkommastelle auf EC. «6», «1», «weiter» ergibt weiterhin 6.10.
-- «Vorher», Ergebniszone, Bestätigung, Rückfrage, Rundgang-Abschluss und der pH-Vorschlag («erwartet 6.58») zeigen zwei Nachkommastellen. Zielbänder in der Gefässansicht bleiben kurz («pH 5.8–6.3»).
+- Im pH-Feld springt der Fokus nach der zweiten Nachkommastelle auf EC. «6», «1», «weiter» ergibt weiterhin 6.10; beim Verlassen eines Felds ergänzt die App angefangene Nachkommastellen mit Nullen.
+- «Vorher», Ergebniszone, Bestätigung, Rückfrage, Rundgang-Abschluss und der pH-Vorschlag («erwartet 6.58») zeigen zwei Nachkommastellen. Hinweise nennen das Sollband ebenso («Sollwert deiner Anlage 6.00–6.50», wie bisher schon beim EC). Zielbänder in der Gefässansicht bleiben kurz («pH 5.8–6.3»).
 - Die Tasten ± ändern weiterhin um 0.1.
 - °C bleibt bei einer Stelle, weil der Messstift keine zweite zeigt. Eine zweite Stelle bräuchte zudem eine nicht additive Migration (`temperatur numeric(3,1)`).
 
@@ -25,5 +25,6 @@ Erfassung und Anzeige folgen der Anzeige des Messstifts: pH und EC mit zwei Nach
 
 - Die Bewertung bleibt gleich (R10.2, u_pH 0.10): Die zweite Stelle macht die Anzeige feiner, nicht die Messung genauer. Neu kommen Werte zwischen den Zehnteln vor, zum Beispiel 6.60 grün und 6.61 «Knapp daneben».
 - Eine Messung braucht eine Berührung mehr. Rundgang-AK1a steigt von 10 auf 11, AK1b von 11 auf 12; AK1c hält die 13.
+- Die Wirkung w des pH-Minus (`v_ph_wirkung`, R4.14) mittelt über gemessene pH-Senkungen. Bisher war die kleinste zählende Senkung 0.10, neu sind auch 0.01 bis 0.09 möglich, also weniger als die Messgenauigkeit. Eine solche Korrektur macht w bis zu zehnmal zu gross. Die Schwelle braucht eine eigene Änderung an der Sicht und ist hier nicht enthalten.
 - Ältere Messungen erscheinen mit angehängter Null (6.1 als 6.10).
 - Das Konzept bekommt den Nachtrag als eigene Fassung (Anhang B.2, E52).

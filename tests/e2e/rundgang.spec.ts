@@ -272,7 +272,7 @@ test('R5.2 Rundgang Regal-Maske: data-density regal, Tasten mindestens 68 dp, ke
   await ohneScrollen(page);
 
   // nach drei Werten: Ergebniszone, Knopfpaar weiter sichtbar, ohne Scrollen
-  for (const zeichen of '62120200') {
+  for (const zeichen of '620120200') {
     await taste(page, `Ziffer ${zeichen}`).click();
     await page.waitForTimeout(120);
   }

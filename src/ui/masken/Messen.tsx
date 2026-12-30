@@ -664,9 +664,11 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
     banner = (
       <Notice kompakt tone="warn">
         {`Schon gespeichert mit ${[
-          ergebnis.vorhanden['ph'] != null ? `pH ${String(ergebnis.vorhanden['ph'])}` : '',
-          ergebnis.vorhanden['ec'] != null ? `EC ${String(ergebnis.vorhanden['ec'])}` : '',
-          ergebnis.vorhanden['temperatur'] != null ? `${String(ergebnis.vorhanden['temperatur'])} °C` : '',
+          ergebnis.vorhanden['ph'] != null ? `pH ${Number(ergebnis.vorhanden['ph']).toFixed(2)}` : '',
+          ergebnis.vorhanden['ec'] != null ? `EC ${Number(ergebnis.vorhanden['ec']).toFixed(2)}` : '',
+          ergebnis.vorhanden['temperatur'] != null
+            ? `${Number(ergebnis.vorhanden['temperatur']).toFixed(1)} °C`
+            : '',
         ]
           .filter(Boolean)
           .join(', ')}; deine Änderung ist nicht übernommen.`}

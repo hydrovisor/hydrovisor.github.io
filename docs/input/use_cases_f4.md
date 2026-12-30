@@ -46,7 +46,7 @@ Etappe A umfasst zwölf Use Cases: UC0 bis UC9 und UC14 sind Muss, UC12 ist Soll
 | 2.3  Salate · DWC          [nicht geprüft] [x]|  Kopf 48 dp, Kennung 40 sp
 +---------------+---------------+--------------+
 | pH            | EC mS/cm      | °C           |  Kacheln 132 dp
-|    6.7        |    1.4_       |    __._      |  Werte 40 sp
+|    6.70       |    1.4_       |    __._      |  Werte 40 sp
 | (Symbol)      |               |              |  Statussymbol 32 dp, Wort erst in der Ergebniszone
 | vorher 6.40 ↗ | vorher 1.30   | vorher 20.5  |  Trendzeile, Pfeil ab 0.2 pH / 0.1 EC
 | -[=|==]--o-   | --[===]---    | -[===]--     |  Sollband, | vorher, o neu
@@ -367,7 +367,7 @@ Entfällt in Etappe A und folgt im Folge-CAS KI (Konzept 2.5, 7.5). Etappe A ber
 3. Dann je Ort **messen** (bei Kratky ohne Pumpe zuerst umrühren), dann, falls fällig, **nachfüllen** mit der Dosis nach Formel je Kanne (DWC, Konstantpegel) oder bei Kratky unter einem Drittel «Nachfüllen Kratky»: Die Messung bestimmt die Dosis, und kaltes Nachfüllwasser würde die EC verfälschen.
 4. Alles im grünen Bereich → nach dem Speichern weiter mit der Zeile «Sonde abspülen»; der Kopf der nächsten Maske zeigt die Kennung 1 s bildschirmfüllend; Rückgängig wandert mit.
 5. Abweichung → Halt mit Massnahme: [Am Ende] (vorgewählt) oder [Jetzt korrigieren].
-6. Abschluss: «Fertig: 13 von 13 · 11 im grünen Bereich · 2 korrigieren». Je Abweichung eine Zeile mit Knopf, etwa «1.2 pH 6.7 Knapp daneben → [pH-Minus gegeben]» oder «2.1 EC 1.5 Knapp daneben → [Teilwechsel]» (Massnahme nach R10.5).
+6. Abschluss: «Fertig: 13 von 13 · 11 im grünen Bereich · 2 korrigieren». Je Abweichung eine Zeile mit Knopf, etwa «1.2 pH 6.70 Knapp daneben → [pH-Minus gegeben]» oder «2.1 EC 1.5 Knapp daneben → [Teilwechsel]» (Massnahme nach R10.5).
 
 - **AK:** (1a) [E2E] DWC-Gefäss im grünen Bereich ohne Nachfüllen in höchstens 11 Berührungen, ohne Wischgeste (Konzept 6.2, TE-06). (1b) [E2E] Gefäss mit Betriebsart Kratky belüftet in höchstens 12 Berührungen (Konzept 6.2, TE-06). (1c) [E2E] DWC-Gefäss mit Nachfüllen von 2 Kannen in höchstens 13 Berührungen (Konzept 6.2, TE-06). Seit Entscheid 0052 hat der pH eine Ziffer mehr: 1a und 1b je eine Berührung mehr als zuvor (10, 11). (2) [Unit] Die Abschlussliste enthält genau die Werte «Knapp daneben» oder «Ausserhalb» und alle Kurzprüfungen mit Abweichung. (3) [E2E] «pH-Minus gegeben» startet den Timer 15 min und erzeugt «Nachmessen». (4) [Unit] Ein Kratky-Gefäss mit Füllstand über einem Drittel erzeugt im Rundgang kein «Nachfüllen Kratky». (5) [Unit] Die Abweichung «Pumpe sprudelt nicht» oder «keine Luftzone» in einem Gefäss erzeugt «Belüftung prüfen» und markiert die Gefässe derselben Luftpumpe mit (Konzept 5.3; entschieden von Tim am 31.10.2026, E-F4-8: Gefässe derselben Luftpumpe; R5.2 und R10.5 sind in Konzept v1.1 nachgeführt, Erratum E6).
 
