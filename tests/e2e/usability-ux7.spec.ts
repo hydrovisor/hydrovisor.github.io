@@ -74,7 +74,7 @@ function kleineTexte(page: Page): Promise<string[]> {
   );
 }
 
-test('UX7-AK2 Tipperzahl Messung mit gleicher Temperatur: 2 + 3 Ziffern, «vorher» bei °C, «Speichern» = 7 Tipper', async ({
+test('UX7-AK2 Tipperzahl Messung mit gleicher Temperatur: 3 + 3 Ziffern, «vorher» bei °C, «Speichern» = 8 Tipper', async ({
   page,
 }) => {
   const m = await oeffnen(page, mitKalibrierung(messTeile()), '/#/messen/R-2.3', JETZT);
@@ -82,7 +82,7 @@ test('UX7-AK2 Tipperzahl Messung mit gleicher Temperatur: 2 + 3 Ziffern, «vorhe
   const vorher = /vorher (\d+\.\d)/.exec((await kachel(page, '°C').innerText()).replace(/\s+/g, ' '))?.[1];
   expect(vorher, 'Vorwert der Temperatur in der Kachel').toBeTruthy();
 
-  await ziffern(page, m, '62');
+  await ziffern(page, m, '620');
   await ziffern(page, m, '125');
   // °C ist nach dem EC aktiv und leer: der Tipp auf die Kachel übernimmt «vorher»
   await kachel(page, '°C').click();
@@ -95,7 +95,7 @@ test('UX7-AK2 Tipperzahl Messung mit gleicher Temperatur: 2 + 3 Ziffern, «vorhe
   await page.getByRole('button', { name: /^Speichern/ }).click();
   m.tipper += 1;
   await expect(page.getByText(/Gespeichert/).first()).toBeVisible();
-  expect(m.tipper).toBe(7);
+  expect(m.tipper).toBe(8);
   const messung = m.geschrieben.find(([t]) => t === 'messung')?.[1];
   expect(Number(messung?.['temperatur'])).toBe(Number(vorher));
   expect(Number(messung?.['ph'])).toBe(6.2);

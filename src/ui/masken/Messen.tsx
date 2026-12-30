@@ -575,7 +575,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
 
   if (gespeichert) {
     const werte = [
-      w.ph !== null ? `pH ${w.ph.toFixed(1)}` : undefined,
+      w.ph !== null ? `pH ${w.ph.toFixed(2)}` : undefined,
       w.ec_eingabe !== null ? `EC ${w.ec_eingabe}` : undefined,
       w.temperatur !== null ? `${w.temperatur.toFixed(1)} °C` : undefined,
     ].filter(Boolean);

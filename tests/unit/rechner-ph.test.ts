@@ -1,6 +1,6 @@
 // pH-Ziel und pH-Korrektur (Plan 29 Testliste rechner-ph; UC9-AK7, UC9 Ablauf 6; Konzept R4.14, R4.11, R10.2, R10.4).
 // Rechenbeispiel aus Konzept R4.14 und UC9-AK7: 9 l, pH 6.9, Ziel 6.25, w 0.1 → Vorschlag 5.85 ml, Anzeige «zuerst
-// 2.9 ml, erwartet 6.6, nach 15 min nachmessen». Rein, ohne Uhr.
+// 2.9 ml, erwartet 6.58, nach 15 min nachmessen». Rein, ohne Uhr.
 //
 // Vertrag (Plan 29 «Signaturen», vom Testentwickler präzisiert, wo der Plan offen ist):
 //   src/domain/rechner-ph.ts
@@ -13,8 +13,8 @@
 //                             erwartet: Hundertstel; text }
 //       Vorschlag = w · V · (pHIst − pHZiel) / 0.1; zuerst = Vorschlag / 2 auf die Stufe nach R4.11 ABGERUNDET,
 //       mindestens 0.1 ml («höchstens die Hälfte», R4.14; Prüferbefund Runde 1), oder mengeMl;
-//       erwartet = pHIst − zuerst / (w · V) · 0.1, auf Hundertstel; text «zuerst 2.9 ml, erwartet 6.6, nach 15 min
-//       nachmessen» (pH auf eine Dezimale, A3). pHIst ≤ pHZiel → kein Vorschlag.
+//       erwartet = pHIst − zuerst / (w · V) · 0.1, auf Hundertstel; text «zuerst 2.9 ml, erwartet 6.58, nach 15 min
+//       nachmessen» (pH auf zwei Dezimalen, Entscheid 0052). pHIst ≤ pHZiel → kein Vorschlag.
 //     phKorrekturAngebot(hinweise: readonly Hinweis[]): boolean (nur mit «pH schrittweise senken», A2)
 import { describe, expect, it } from 'vitest';
 import type { Hinweis } from '../../src/domain/bewertung/hinweise.ts';
@@ -44,13 +44,13 @@ const hinweis = (ausloeser: Hinweis['ausloeser'], massnahme: string): Hinweis =>
 const SENKEN = 'pH schrittweise senken, nach 15 min nachmessen';
 
 describe('pH-Korrektur im Betrieb (R4.14)', () => {
-  it('UC9-AK7 9 l, pH 6.9, Ziel 6.25, Wirkung 0.1: Vorschlag 5.85 ml, Anzeige «zuerst 2.9 ml, erwartet 6.6, nach 15 min nachmessen»', () => {
+  it('UC9-AK7 9 l, pH 6.9, Ziel 6.25, Wirkung 0.1: Vorschlag 5.85 ml, Anzeige «zuerst 2.9 ml, erwartet 6.58, nach 15 min nachmessen»', () => {
     const r = vorschlag({ volumen: 900, phIst: 690, phZiel: 625, w: phWirkung(null) });
     expect(alsZahl(r.vorschlagMl)).toBe(58.5);
     expect(r.zuerstMl).toBe(29);
     // 6.9 − 2.9 / (0.1 · 9) · 0.1 = 6.578 → 6.58 (A3)
     expect(r.erwartet).toBe(658);
-    expect(r.text).toBe('zuerst 2.9 ml, erwartet 6.6, nach 15 min nachmessen');
+    expect(r.text).toBe('zuerst 2.9 ml, erwartet 6.58, nach 15 min nachmessen');
   });
 
   it('UC9-AK7 das Ziel der Ersteinstellung ist bei DWC die Bandmitte 6.25 und speist den Vorschlag', () => {
@@ -75,7 +75,7 @@ describe('pH-Korrektur im Betrieb (R4.14)', () => {
     expect(alsZahl(gross.vorschlagMl)).toBe(112.5);
     expect(gross.zuerstMl).toBe(55);
     expect(gross.erwartet).toBe(689);
-    expect(gross.text).toBe('zuerst 5.5 ml, erwartet 6.9, nach 15 min nachmessen');
+    expect(gross.text).toBe('zuerst 5.5 ml, erwartet 6.89, nach 15 min nachmessen');
     // 9 l, pH 6.8, Ziel 6.25: Vorschlag 4.95 ml, die Hälfte 2.475 ml → abgerundet 2.4 ml («höchstens die Hälfte»,
     // R4.14; Prüferbefund 15)
     expect(vorschlag({ volumen: 900, phIst: 680, phZiel: 625, w: phWirkung(null) }).zuerstMl).toBe(24);
@@ -87,7 +87,7 @@ describe('pH-Korrektur im Betrieb (R4.14)', () => {
     expect(alsZahl(r.vorschlagMl)).toBe(58.5);
     expect(r.zuerstMl).toBe(40);
     expect(r.erwartet).toBe(646);
-    expect(r.text).toBe('zuerst 4.0 ml, erwartet 6.5, nach 15 min nachmessen');
+    expect(r.text).toBe('zuerst 4.0 ml, erwartet 6.46, nach 15 min nachmessen');
   });
 
   it('UC9-AK7 Wirkung aus v_ph_wirkung: ohne Wert 0.1, sonst der Mittelwert der Sicht', () => {
@@ -195,12 +195,12 @@ describe('Prüferbefunde Runde 1: Randwerte von Wirkung, Volumen und Station', (
     expect(phZielErsteinstellung({ art: 'kratky_belueftet', phBand: { min: 580, max: 651 } })).toBe(580);
   });
 
-  it('UC9-AK7 Text zeigt den pH auf eine Dezimale und die Menge mit einer Dezimale', () => {
+  it('UC9-AK7 Text zeigt den pH auf zwei Dezimalen und die Menge mit einer Dezimale', () => {
     // 9 l, pH 7.0, Ziel 6.0: Vorschlag 9.0 ml, zuerst 4.5 ml, erwartet 7.0 − 4.5 / 0.9 · 0.1 = 6.5
     const r = vorschlag({ volumen: 900, phIst: 700, phZiel: 600, w: phWirkung(null) });
     expect(r.zuerstMl).toBe(45);
     expect(r.erwartet).toBe(650);
-    expect(r.text).toBe('zuerst 4.5 ml, erwartet 6.5, nach 15 min nachmessen');
+    expect(r.text).toBe('zuerst 4.5 ml, erwartet 6.50, nach 15 min nachmessen');
   });
 
   it('UC9-AK7 Angebot nur, wenn die Massnahme mit «pH schrittweise senken» beginnt', () => {

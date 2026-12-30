@@ -50,7 +50,7 @@ describe('R10.4 Beobachtungsband Kratky (Runde 1 Befunde 1, 4)', () => {
       ZEITZONE,
     );
     expect(r.hinweise.map((h) => h.ausloeser)).toEqual(['ph_trend']);
-    expect(r.hinweise[0]?.massnahme).toBe('Trend beobachten: vorher 6.6, jetzt 6.7');
+    expect(r.hinweise[0]?.massnahme).toBe('Trend beobachten: vorher 6.60, jetzt 6.70');
     expect(r.hinweise[0]?.ton).toBe('info');
     expect(r.alarm).toBe(false);
     // ohne Vorwert kein Trend
@@ -215,6 +215,8 @@ describe('Nachbesserung Runde 2 (Prüferbefunde 1, 2, 3, 4, 7)', () => {
       JETZT,
       ZEITZONE,
     );
-    expect(r.hinweise.find((h) => h.ausloeser === 'eisen')?.sollwert).toBe('Sollwert deiner Anlage 6.0–6.5.');
+    expect(r.hinweise.find((h) => h.ausloeser === 'eisen')?.sollwert).toBe(
+      'Sollwert deiner Anlage 6.00–6.50.',
+    );
   });
 });

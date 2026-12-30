@@ -29,9 +29,9 @@ export interface Feldregel {
   max: number;
 }
 
-/** pH 1 + 1 (A12), EC 1 + 2 (Q12, unter 10), °C 2 + 1 (bis 50) */
+/** pH 1 + 2 (Entscheid 0052), EC 1 + 2 (Q12, unter 10), °C 2 + 1 (bis 50; der Messstift zeigt 0.1 °C) */
 export const FELDREGEL: Readonly<Record<Groesse, Feldregel>> = {
-  ph: { vorkomma: 1, dezimalen: 1, min: 0, max: 1400 },
+  ph: { vorkomma: 1, dezimalen: 2, min: 0, max: 1400 },
   ec: { vorkomma: 1, dezimalen: 2, min: 0, max: 999 },
   temperatur: { vorkomma: 2, dezimalen: 1, min: 0, max: 5000 },
 };
@@ -237,7 +237,7 @@ export function messwerteHundertstel(e: Messeingabe): Partial<Record<Groesse, nu
   return r;
 }
 
-/** alle Dezimalen nach FELDREGEL getippt (pH «6.2», EC «1.25», °C «20.5») */
+/** alle Dezimalen nach FELDREGEL getippt (pH «6.12», EC «1.25», °C «20.5») */
 export function feldVollstaendig(e: Messeingabe, feld: Groesse): boolean {
   return zerlegen(e.text[feld]).nach.length >= FELDREGEL[feld].dezimalen;
 }

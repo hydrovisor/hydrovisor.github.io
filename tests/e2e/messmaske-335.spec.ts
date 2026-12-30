@@ -60,7 +60,7 @@ test('UM-AK1 °C mit «1.4» antippen und «1 9 . 5» tippen: das Feld zeigt 19.
   page,
 }) => {
   await mitDaten(page, mitKalibrierung(messTeile()), 'R-2.3');
-  await ziffern(page, '59');
+  await ziffern(page, '590');
   await ziffern(page, '120');
   await ziffern(page, '1.4');
   await expect(wert(page, '°C')).toHaveText('1.4');
@@ -76,7 +76,7 @@ test('UM-AK1 °C mit «1.4» antippen und «1 9 . 5» tippen: das Feld zeigt 19.
   await expect(kachel(page, '°C')).not.toHaveClass(/hv-tile-ersetzen/);
   await ziffern(page, '9.5');
   await expect(wert(page, '°C')).toHaveText('19.5');
-  await expect(wert(page, 'pH')).toHaveText('5.9');
+  await expect(wert(page, 'pH')).toHaveText('5.90');
   await expect(wert(page, 'EC')).toHaveText('1.20');
   // das letzte Feld ist wieder vollständig: Ergebniszone
   await expect(zone(page)).toBeVisible();
@@ -92,11 +92,11 @@ test('UM-AK1 °C mit «1.4» antippen und «1 9 . 5» tippen: das Feld zeigt 19.
   // +0.1 ändert den bestehenden Wert
   await kachel(page, 'pH').click();
   await taste(page, 'plus 0.1').click();
-  await expect(wert(page, 'pH')).toHaveText('6.0');
+  await expect(wert(page, 'pH')).toHaveText('6.00');
   await ohneScrollen(page);
 });
 
-test('UM-AK2 pH «5 9» und sofort «weiter»: EC ist das aktive Feld, °C bleibt unberührt; nach 600 ms wirkt «weiter» wieder', async ({
+test('UM-AK2 pH «5 9 0» und sofort «weiter»: EC ist das aktive Feld, °C bleibt unberührt; nach 600 ms wirkt «weiter» wieder', async ({
   page,
 }) => {
   await mitDaten(page, mitKalibrierung(messTeile()), 'R-2.3');
@@ -104,7 +104,7 @@ test('UM-AK2 pH «5 9» und sofort «weiter»: EC ist das aktive Feld, °C bleib
     await page.setViewportSize({ width: 360, height: hoehe });
     await page.reload();
     await expect(kachel(page, 'EC')).toBeVisible({ timeout: 15_000 });
-    await ziffern(page, '59');
+    await ziffern(page, '590');
     await taste(page, 'weiter').click();
     await expect(kachel(page, 'EC')).toHaveAttribute('aria-pressed', 'true');
     await expect(kachel(page, '°C')).toHaveAttribute('aria-pressed', 'false');
@@ -124,7 +124,7 @@ test('UM-AK4 überfällige Kalibrierung: die Marke nach dem Speichern nennt den 
 }) => {
   await mitDaten(page, ueberfaellig(), 'R-2.3');
   await expect(page.getByText('Kalibrierung überfällig: Werte unsicher')).toBeVisible();
-  await ziffern(page, '61');
+  await ziffern(page, '610');
   await ziffern(page, '120');
   await ziffern(page, '210');
   await taste(page, 'Speichern').click();
@@ -138,7 +138,7 @@ test('UM-AK4 überfällige Kalibrierung: die Marke nach dem Speichern nennt den 
 
 test('UM-AK4 ohne Kalibrierung nennt die Marke «noch nie kalibriert»', async ({ page }) => {
   await mitDaten(page, messTeile(), 'R-2.3');
-  await ziffern(page, '61');
+  await ziffern(page, '610');
   await ziffern(page, '120');
   await ziffern(page, '210');
   await taste(page, 'Speichern').click();
