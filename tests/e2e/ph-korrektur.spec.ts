@@ -2,11 +2,11 @@
 // Ablauf 6, UC9-AK7; Konzept R4.14, R5.2). Der Rundgang entsteht erst mit I1b-05 und verwendet dieselbe Messmaske.
 // REST nachgebildet (tests/e2e/rest.ts); feste Uhr mit page.clock am 12.1.2027 18:00 Zürich; Regal R aus
 // tests/fixtures/ansatz.ts (v_ph_wirkung ohne Wert → w 0.1; 2.3 DWC 9 l, pH-Ziel 6.25).
-// Rechenbeispiel R4.14: 9 l, pH 6.9, Ziel 6.25, w 0.1 → Vorschlag 5.85 ml, «zuerst 2.9 ml, erwartet 6.6, nach 15 min
+// Rechenbeispiel R4.14: 9 l, pH 6.9, Ziel 6.25, w 0.1 → Vorschlag 5.85 ml, «zuerst 2.9 ml, erwartet 6.58, nach 15 min
 // nachmessen».
 //
 // Erwartete Oberfläche (vom Testentwickler festgelegt, wo Plan 29 offen ist):
-// - Ergebniszone .hv-ergebniszone nach dem dritten Wert mit dem Text «zuerst 2.9 ml, erwartet 6.6, nach 15 min
+// - Ergebniszone .hv-ergebniszone nach dem dritten Wert mit dem Text «zuerst 2.9 ml, erwartet 6.58, nach 15 min
 //   nachmessen» und dem Knopf «pH-Minus gegeben» (exakt).
 // - Nach «pH-Minus gegeben»: Countdown role="timer" mit «15:00».
 // - Heute (#/heute): «2.3 Nachmessen ab 18:15» mit «Messen» (Knopf oder Link) → #/messen/R-2.3?nachmessen=<id>.
@@ -20,7 +20,7 @@ import { zeileAufnehmen } from '../fixtures/sichten.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
 
-const VORSCHLAG = 'zuerst 2.9 ml, erwartet 6.6, nach 15 min nachmessen';
+const VORSCHLAG = 'zuerst 2.9 ml, erwartet 6.58, nach 15 min nachmessen';
 
 interface Mitschnitt {
   daten: Teile;
@@ -83,7 +83,7 @@ test('Rundgang-AK3 «pH-Minus gegeben» startet den Timer 15 min und erzeugt «N
   await expect(kachel(page, 'EC')).toBeVisible({ timeout: 15_000 });
 
   // 1. pH 6.9, EC 1.20, 20.0 °C → Vorschlag pH-Minus in der Ergebniszone
-  await dreiWerte(page, '69', '120', '200');
+  await dreiWerte(page, '690', '120', '200');
   await expect(zone(page)).toBeVisible();
   await expect(zone(page)).toContainText(VORSCHLAG);
 
@@ -120,7 +120,7 @@ test('Rundgang-AK3 «pH-Minus gegeben» startet den Timer 15 min und erzeugt «N
   await expect(page).toHaveURL(new RegExp(`#/messen/R-2\\.3\\?nachmessen=${String(kopf['id'])}$`));
   await expect(kachel(page, 'EC')).toBeVisible({ timeout: 15_000 });
   const vorher = m.geschrieben.length;
-  await dreiWerte(page, '66', '120', '200');
+  await dreiWerte(page, '660', '120', '200');
   await taste(page, 'Speichern').click();
   await expect.poll(() => m.geschrieben.length).toBeGreaterThan(vorher);
   const neu = m.geschrieben.slice(vorher);

@@ -87,6 +87,8 @@
 /* Trendzeile «vorher 1.20 ↗» ganz in der Kachelbreite (drei Kacheln auf 360 dp) */
 .hv-messen .hv-tile:not(.hv-tile-kompakt) .hv-tile-trend {
   font-size: var(--text-caption-size);
+  /* der Pfeil nach «vorher 6.10» darf in den rechten Innenabstand der Kachel ragen (Entscheid 0052) */
+  margin-right: calc(-1 * var(--space-2) + 2px);
 }
 
 /* Kratky: Füllstand und Speichern in einer Zeile (A23) */

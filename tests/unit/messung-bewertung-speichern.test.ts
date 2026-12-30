@@ -69,7 +69,7 @@ function vorgang(e: Messeingabe, sprungBestaetigt?: boolean) {
 
 describe('R2.5 Messung mit Zielbereich und Bewertung', () => {
   it('R2.5 Vorgang mit Bewertung: bewertung_ph, bewertung_ec, bewertung_temp und schnappschuss.zielbereich', () => {
-    const e = tippen(eingabeStart(ALLE), '6', '7', '1', '2', '5', '2', '0', '5');
+    const e = tippen(eingabeStart(ALLE), '6', '7', '0', '1', '2', '5', '2', '0', '5');
     const felder = neu(vorgang(e)).felder;
     expect(felder).toMatchObject({
       ph: 6.7,
@@ -98,7 +98,7 @@ describe('R2.5 Messung mit Zielbereich und Bewertung', () => {
   });
 
   it('R2.5 ohne Sollband Vorgang wie in I0-07 (schnappschuss ohne zielbereich)', () => {
-    const e = tippen(eingabeStart(ALLE), '6', '7', '1', '2', '5', '2', '0', '5');
+    const e = tippen(eingabeStart(ALLE), '6', '7', '0', '1', '2', '5', '2', '0', '5');
     const felder = neu(messungVorgang(e, kontext, bindung)).felder;
     expect(felder).not.toHaveProperty('bewertung_ph');
     expect(felder).not.toHaveProperty('bewertung_ec');
@@ -109,7 +109,7 @@ describe('R2.5 Messung mit Zielbereich und Bewertung', () => {
 
 describe('R10.3 bestätigte Rückfrage', () => {
   it('R10.3 bestätigte Rückfrage setzt schnappschuss.sprung_bestaetigt', () => {
-    const e = tippen(eingabeStart(ALLE), '6', '2', '1', '5', '5', '2', '0', '5');
+    const e = tippen(eingabeStart(ALLE), '6', '2', '0', '1', '5', '5', '2', '0', '5');
     const mit = neu(vorgang(e, true)).felder['schnappschuss'] as Record<string, unknown>;
     expect(mit['sprung_bestaetigt']).toBe(true);
     expect(mit['zielbereich']).toEqual(ZIELBEREICH);
@@ -121,9 +121,9 @@ describe('R10.3 bestätigte Rückfrage', () => {
 
 describe('TO2 Bindung mit Bewertung', () => {
   it('TO2 gleiche Werte ergeben gleichen Vorgang mit gleicher Bewertung', () => {
-    const e = tippen(eingabeStart(ALLE), '6', '8', '1', '4', '1', '2', '0', '5');
+    const e = tippen(eingabeStart(ALLE), '6', '8', '0', '1', '4', '1', '2', '0', '5');
     const erster = vorgang(e);
-    const zweiter = vorgang(tippen(eingabeStart(ALLE), '6', '8', '1', '4', '1', '2', '0', '5'));
+    const zweiter = vorgang(tippen(eingabeStart(ALLE), '6', '8', '0', '1', '4', '1', '2', '0', '5'));
     expect(zweiter).toEqual(erster);
     const felder = neu(erster).felder;
     expect(felder['client_id']).toBe(bindung.clientId);

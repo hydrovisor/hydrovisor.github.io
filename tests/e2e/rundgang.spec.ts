@@ -123,7 +123,7 @@ async function hoeheMindestens(locator: Locator, dp: number, was: string): Promi
 
 const AUFGABE = (typ: string, kennung: string) => `${typ}|${platzId(kennung)}|2027-01-12`;
 
-test('Rundgang-AK1a DWC 1.1 im grünen Bereich ohne Nachfüllen in höchstens 10 Berührungen, ohne Wischgeste', async ({
+test('Rundgang-AK1a DWC 1.1 im grünen Bereich ohne Nachfüllen in höchstens 11 Berührungen, ohne Wischgeste', async ({
   page,
 }) => {
   const m = await mitDaten(page, rundgangTeile({ orte: ['1.1', '2.1'] }));
@@ -134,7 +134,7 @@ test('Rundgang-AK1a DWC 1.1 im grünen Bereich ohne Nachfüllen in höchstens 10
   await expect(kachel(page, 'EC')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('main')).toContainText('1.1');
   await ohneScrollen(page);
-  await ziffern(m, page, '62');
+  await ziffern(m, page, '620');
   await ziffern(m, page, '120');
   await ziffern(m, page, '200');
   await expect(page.locator('.hv-ergebniszone')).toContainText('Im grünen Bereich');
@@ -143,7 +143,7 @@ test('Rundgang-AK1a DWC 1.1 im grünen Bereich ohne Nachfüllen in höchstens 10
 
   // automatischer Übergang (Kennung, «Sonde abspülen») ohne Berührung bis zur Kurzprüfung der Ebene 2
   await expect(kurzpruefung(page, 2)).toBeVisible({ timeout: 10_000 });
-  expect(m.beruehrungen).toBeLessThanOrEqual(10);
+  expect(m.beruehrungen).toBeLessThanOrEqual(11);
   await ohneScrollen(page);
 
   await expect.poll(() => zeilenVon(m, 'messung').length).toBe(1);
@@ -168,7 +168,7 @@ test('Rundgang-AK1a DWC 1.1 im grünen Bereich ohne Nachfüllen in höchstens 10
   expect(zeilenVon(m, 'naehrloesungsansatz')).toHaveLength(0);
 });
 
-test('Rundgang-AK1b Kratky belüftet 3.1 über einem Drittel in höchstens 11 Berührungen', async ({ page }) => {
+test('Rundgang-AK1b Kratky belüftet 3.1 über einem Drittel in höchstens 12 Berührungen', async ({ page }) => {
   const m = await mitDaten(page, rundgangTeile({ orte: ['3.1'] }));
   await starten(page, 1, 3);
   m.beruehrungen = 0;
@@ -176,7 +176,7 @@ test('Rundgang-AK1b Kratky belüftet 3.1 über einem Drittel in höchstens 11 Be
   await tipp(m, allesOk(page));
   await expect(kachel(page, 'EC')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('main')).toContainText('3.1');
-  await ziffern(m, page, '64');
+  await ziffern(m, page, '640');
   await ziffern(m, page, '100');
   await ziffern(m, page, '190');
   await tipp(m, taste(page, 'über ⅓'));
@@ -184,7 +184,7 @@ test('Rundgang-AK1b Kratky belüftet 3.1 über einem Drittel in höchstens 11 Be
   await tipp(m, speichern(page));
 
   await expect(abschluss(page)).toBeVisible({ timeout: 10_000 });
-  expect(m.beruehrungen).toBeLessThanOrEqual(11);
+  expect(m.beruehrungen).toBeLessThanOrEqual(12);
   await expect(page.getByText(/Nachfüllen Kratky/)).toHaveCount(0);
   await expect(page.getByText(/^Fertig: 1 von 1/)).toBeVisible();
 
@@ -207,7 +207,7 @@ test('Rundgang-AK1c DWC 2.1 mit Nachfüllen von 2 Kannen in höchstens 13 Berüh
   await tipp(m, allesOk(page));
   await expect(kachel(page, 'EC')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('main')).toContainText('2.1');
-  await ziffern(m, page, '62');
+  await ziffern(m, page, '620');
   await ziffern(m, page, '120');
   await ziffern(m, page, '200');
   await tipp(m, nachfuellen(page));
@@ -272,7 +272,7 @@ test('R5.2 Rundgang Regal-Maske: data-density regal, Tasten mindestens 68 dp, ke
   await ohneScrollen(page);
 
   // nach drei Werten: Ergebniszone, Knopfpaar weiter sichtbar, ohne Scrollen
-  for (const zeichen of '62120200') {
+  for (const zeichen of '620120200') {
     await taste(page, `Ziffer ${zeichen}`).click();
     await page.waitForTimeout(120);
   }

@@ -105,7 +105,8 @@ export function Schreibprobe() {
       {ergebnis?.status === 'gespeichert' ? <Notice tone="ok" title="Gespeichert" /> : null}
       {ergebnis?.status === 'abweichend' ? (
         <Notice tone="warn" title="Schon gespeichert">
-          Schon gespeichert mit pH {String(ergebnis.vorhanden['ph'])}; deine Änderung ist nicht übernommen.
+          Schon gespeichert mit pH {Number(ergebnis.vorhanden['ph']).toFixed(2)}; deine Änderung ist nicht
+          übernommen.
         </Notice>
       ) : null}
       {fehler ? (

@@ -1,6 +1,6 @@
 // Eingabe der Messmaske über den eigenen Ziffernblock (Plan 12 Testliste und Regeln «Eingabe», «Leeres Feld»;
 // Use Cases F4 UC9 AK2, U1, U2, U3, U13; G3; design-system/components/NumPad.md).
-// Dezimalpunkt automatisch: pH 1 Vorkomma + 1 Dezimale (A12), EC 1 + 2, °C 2 + 1; Rechnung in Hundertsteln.
+// Dezimalpunkt automatisch: pH und EC 1 Vorkomma + 2 Dezimalen (Entscheid 0052), °C 2 + 1; Rechnung in Hundertsteln.
 // Der Prellfilter gehört zum Baustein (DS-01) und ist hier nicht Gegenstand.
 import { describe, expect, it } from 'vitest';
 import {
@@ -77,9 +77,9 @@ describe('UC9-AK2 leere Felder', () => {
 });
 
 describe('UC9-AK3 (Eingabeteil) Dezimalpunkt und ±', () => {
-  it('UC9-AK3 (Eingabeteil) «6», «7» im pH-Feld → 6.7 und Fokus auf EC', () => {
-    const e = tippen(eingabeStart(ALLE), '6', '7');
-    expect(e.text.ph).toBe('6.7');
+  it('UC9-AK3 (Eingabeteil) «6», «7», «0» im pH-Feld → 6.70 und Fokus auf EC', () => {
+    const e = tippen(eingabeStart(ALLE), '6', '7', '0');
+    expect(e.text.ph).toBe('6.70');
     expect(messwerte(e).ph).toBe(6.7);
     expect(e.aktiv).toBe('ec');
   });
@@ -147,7 +147,7 @@ describe('U1 Ziffernblock', () => {
   });
 
   it('U1 Tippen auf eine Kachel wählt das Feld, die Werte der anderen Felder bleiben', () => {
-    const e = tippen(eingabeStart(ALLE), '6', '7', '1', '2', '0');
+    const e = tippen(eingabeStart(ALLE), '6', '7', '0', '1', '2', '0');
     expect(e.aktiv).toBe('temperatur');
     const zurueckZuPh = feldWaehlen(e, 'ph');
     expect(zurueckZuPh.aktiv).toBe('ph');
@@ -157,10 +157,10 @@ describe('U1 Ziffernblock', () => {
 
 describe('U3 harte Grenzen', () => {
   it('U3 pH über 14, EC ab 10, °C über 50 nicht eingebbar', () => {
-    // pH 9.9 (eine Vorkommastelle), EC 9.99, °C: «9» ja, «99» nein
-    const e = tippen(eingabeStart(ALLE), '9', '9', '9', '9', '9', '9', '9', '9');
+    // pH 9.99 (eine Vorkommastelle), EC 9.99, °C: «9» ja, «99» nein
+    const e = tippen(eingabeStart(ALLE), '9', '9', '9', '9', '9', '9', '9', '9', '9');
     const w = messwerte(e);
-    expect(w.ph).toBe(9.9);
+    expect(w.ph).toBe(9.99);
     expect(w.ec).toBe(9.99);
     expect(w.temperatur).toBe(9);
     // °C «5», «1» → 51 nicht angenommen; «0» → 50; «5» → 50.5 nicht angenommen; «0» → 50.0
@@ -198,7 +198,7 @@ describe('G3 Hundertstel', () => {
     const e = tippen(eingabeStart(ALLE), '6', '7');
     const plus = eingabeTippen(feldWaehlen(e, 'ph'), 'plus');
     expect(messwerte(plus).ph).toBe(6.8);
-    expect(plus.text.ph).toBe('6.8');
+    expect(plus.text.ph).toBe('6.80');
     // 0.1 + 0.2 in Gleitkomma wäre 0.30000000000000004
     const ec = tippen(feldWaehlen(imFeld(eingabeStart(ALLE), 'ec', '0', '1', '0'), 'ec'), 'plus', 'plus');
     expect(messwerte(ec).ec).toBe(0.3);

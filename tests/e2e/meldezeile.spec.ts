@@ -517,7 +517,7 @@ test('UX2-AK3 «Alle Ja» einer Phasenkarte unter dem ersten Bildschirm: Meldung
 // UX2-AK4 Tipperzahl «Messung erfassen» mit «Nächste Aufgabe»
 // ---------------------------------------------------------------------------------------------------------------
 
-/** von Heute: «Messen» in R-1.1, 8 Ziffern, Speichern, «Nächste Aufgabe» bis zur Messmaske R-2.1 */
+/** von Heute: «Messen» in R-1.1, 9 Ziffern, Speichern, «Nächste Aufgabe» bis zur Messmaske R-2.1 */
 async function messenBisR21(page: Page, m: Mitschnitt): Promise<void> {
   await tipp(
     m,
@@ -525,7 +525,7 @@ async function messenBisR21(page: Page, m: Mitschnitt): Promise<void> {
   );
   await expect(kachel(page, 'EC')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('heading', { name: 'R-1.1', level: 1 })).toBeVisible();
-  await ziffern(m, page, '62');
+  await ziffern(m, page, '620');
   await ziffern(m, page, '120');
   await ziffern(m, page, '200');
   await tipp(m, taste(page, 'Speichern'));
@@ -541,27 +541,27 @@ async function messenBisR21(page: Page, m: Mitschnitt): Promise<void> {
   await expect(kachel(page, 'EC')).toBeVisible();
 }
 
-test('UX2-AK4 Tipperzahl «Messung erfassen»: Messen in R-1.1, 8 Ziffern, Speichern, «Nächste Aufgabe: Messen und nachfüllen R-2.1» → Messmaske R-2.1 nach 11 Tippern', async ({
+test('UX2-AK4 Tipperzahl «Messung erfassen»: Messen in R-1.1, 9 Ziffern, Speichern, «Nächste Aufgabe: Messen und nachfüllen R-2.1» → Messmaske R-2.1 nach 12 Tippern', async ({
   page,
 }) => {
   const m = await heute(page, rundgangTeile(), RUNDGANG_JETZT, nachRundgang);
   m.tipper = 0;
   await messenBisR21(page, m);
-  expect(m.tipper).toBe(11);
+  expect(m.tipper).toBe(12);
   expect(zeilenVon(m, 'messung')[0]).toMatchObject({ platz_id: platzId('1.1'), ph: 6.2, ec: 1.2 });
   // die Messmaske R-2.1 ist frisch: keine Bestätigung der vorigen Messung
   await expect(naechste(page)).toHaveCount(0);
   await expect(page.getByText(/^Gespeichert \d{2}:\d{2}/)).toHaveCount(0);
 });
 
-test('UX2-AK4 zwei Messungen hintereinander bis zurück in Heute brauchen 21 Tipper, scrollY in Heute bleibt 0', async ({
+test('UX2-AK4 zwei Messungen hintereinander bis zurück in Heute brauchen 23 Tipper, scrollY in Heute bleibt 0', async ({
   page,
 }) => {
   const m = await heute(page, rundgangTeile(), RUNDGANG_JETZT, nachRundgang);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   m.tipper = 0;
   await messenBisR21(page, m);
-  await ziffern(m, page, '62');
+  await ziffern(m, page, '620');
   await ziffern(m, page, '120');
   await ziffern(m, page, '200');
   await tipp(m, taste(page, 'Speichern'));
@@ -573,7 +573,7 @@ test('UX2-AK4 zwei Messungen hintereinander bis zurück in Heute brauchen 21 Tip
   await aktiv(zurueck);
   await tipp(m, zurueck);
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
-  expect(m.tipper).toBe(21);
+  expect(m.tipper).toBe(23);
   await frames(page);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   // beide Messungen erledigt: R-1.1 und R-2.1 ohne «Messen»

@@ -73,11 +73,12 @@ export const TON: Readonly<Record<Bewertung, 'ok' | 'warn' | 'danger'>> = {
 /** Rang für die Reihenfolge der Hinweise: ausserhalb zuerst */
 export const RANG: Readonly<Record<Bewertung, number>> = { ausserhalb: 0, knapp: 1, gruen: 2 };
 
-/** Hundertstel als Text mit den Dezimalen der Eingabe (pH und °C eine, EC zwei; A13) */
+/** Hundertstel als Text mit den Dezimalen der Eingabe (pH und EC zwei, °C eine; Entscheid 0052) */
 export function alsText(groesse: Groesse, wert: Hundertstel): string {
   const vorzeichen = wert < 0 ? '-' : '';
   const b = Math.abs(wert);
-  if (groesse === 'ec') return `${vorzeichen}${Math.floor(b / 100)}.${String(b % 100).padStart(2, '0')}`;
+  if (groesse !== 'temperatur')
+    return `${vorzeichen}${Math.floor(b / 100)}.${String(b % 100).padStart(2, '0')}`;
   const zehntel = Math.round(b / 10);
   return `${vorzeichen}${Math.floor(zehntel / 10)}.${zehntel % 10}`;
 }

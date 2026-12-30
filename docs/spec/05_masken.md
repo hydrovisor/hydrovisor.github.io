@@ -58,7 +58,7 @@ Die neuen Bausteine entstehen im Design-System-Paket vor I1a in `design-system/`
 - Abweichung → Halt mit Massnahme: [Am Ende] (vorgewählt) [Jetzt korrigieren].
 - Abschluss: «Fertig: 13 von 13 · 11 im grünen Bereich · 2 korrigieren», je Abweichung eine Zeile mit Knopf.
 - Seit UX3 (#225; Konzept v1.9, E20): Die Kurzprüfung je Ort gibt es auch ausserhalb des Rundgangs, in Heute und in der Maske Gefäss (`#/kurzpruefung/<Code>`, dieselben Punkte wie im Rundgang); «Nachfüllen Kratky» hat die eigene Route `#/nachfuellen/<Code>` mit demselben Schritt wie im Rundgang (R4.10).
-- **AK:** Rundgang-AK1a bis 1c (10, 11, 13 Berührungen), AK2 bis AK5.
+- **AK:** Rundgang-AK1a bis 1c (11, 12, 13 Berührungen; Entscheid 0052), AK2 bis AK5.
 
 ### 3.3 Gefäss (UC1)
 
@@ -75,7 +75,7 @@ Skizze und Masse nach UC A3, Tasten 68 dp (W14):
 | Element | Höhe (dp) bei 360 × 640 |
 |---|---|
 | Kopf (Kennung 40 sp, Kultur, Betriebsart, «x»; bei Kratky «nach einem Pumpintervall messen» bzw. «zuerst umrühren») | 48 |
-| Drei Kacheln pH, EC, °C (Wert 40 sp, Statussymbol 32 dp, Trendzeile, Sollband als Spur) | 132 |
+| Drei Kacheln pH, EC, °C (pH und EC zwei Nachkommastellen, °C eine, Entscheid 0052; Wert 40 sp, Statussymbol 32 dp, Trendzeile, Sollband als Spur) | 132 |
 | Füllstand «über / unter ⅓» (nur Kratky, Segmentschalter) | 0 oder 48 |
 | Ziffernblock 4 Reihen × 68 dp, 3 × 8 dp Abstand | 296 |
 | Abstand über «Speichern» | 16 |
@@ -144,4 +144,4 @@ Schritte 1 bis 3, je ein Tipp, Bildschirm bleibt an: Scan oder Kennung tippen (�
 
 ## 5 Texte (Auszug)
 
-Buttons beginnen mit dem Verb, keine Ausrufezeichen, Du-Form, Doppel-s. Feste Texte aus dem Konzept werden wörtlich übernommen, u. a.: «Kein Netz, nicht gespeichert, erneut senden», «Neue Version, neu laden», «Neue Version bereit», «Etikett nicht bekannt», «Gefäss 2.3 entfernt am …», «Richtiges Gefäss? Hier wächst: Salate», «Ziel nicht ganz erreichbar», «Leitungswasser zu hoch für dieses Gefäss», «Mehr EC als erwartet: Dosis, Volumen oder Kanne prüfen», «möglicherweise doppelt dosiert», «Wurzeln vermutlich verwachsen, nur innerhalb des Gefässes tauschen», «Satz belegt 18 von höchstens 16 Plätzen», «Saatgut prüfen», «Sollwert nicht belegt», «EC-Basis unklar», «Nachfüllwasser noch nicht ansäuern», «Push nicht eingerichtet». Warnhinweise nennen Messwert und Sollwert: «Gemessen 6.7, Sollwert deiner Anlage 6.0–6.5.»
+Buttons beginnen mit dem Verb, keine Ausrufezeichen, Du-Form, Doppel-s. Feste Texte aus dem Konzept werden wörtlich übernommen, u. a.: «Kein Netz, nicht gespeichert, erneut senden», «Neue Version, neu laden», «Neue Version bereit», «Etikett nicht bekannt», «Gefäss 2.3 entfernt am …», «Richtiges Gefäss? Hier wächst: Salate», «Ziel nicht ganz erreichbar», «Leitungswasser zu hoch für dieses Gefäss», «Mehr EC als erwartet: Dosis, Volumen oder Kanne prüfen», «möglicherweise doppelt dosiert», «Wurzeln vermutlich verwachsen, nur innerhalb des Gefässes tauschen», «Satz belegt 18 von höchstens 16 Plätzen», «Saatgut prüfen», «Sollwert nicht belegt», «EC-Basis unklar», «Nachfüllwasser noch nicht ansäuern», «Push nicht eingerichtet». Warnhinweise nennen Messwert und Sollwert: «Gemessen 6.70, Sollwert deiner Anlage 6.00–6.50.»
