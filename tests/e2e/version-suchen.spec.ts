@@ -53,6 +53,21 @@ test('VS-AK2 Suche findet die ausgelieferte Version, «Neu laden» in Info über
   await expect(neuLaden(page)).toHaveCount(0);
 });
 
+test('VS-AK2 «Neu laden» lädt auch, wenn die gefundene Version nicht mehr wartet (zweites Fenster)', async ({
+  page,
+}) => {
+  await infoInstalliert(page);
+  ausliefern();
+  await suchen(page).click();
+  await expect(neuLaden(page)).toBeVisible({ timeout: 15_000 });
+  // für die Seite wartet keine Version mehr, wie nach der Übernahme in einem zweiten Fenster
+  await page.evaluate(() =>
+    Object.defineProperty(ServiceWorkerRegistration.prototype, 'waiting', { get: () => null }),
+  );
+  await Promise.all([page.waitForEvent('load', { timeout: 5_000 }), neuLaden(page).click()]);
+  await expect(page.getByRole('heading', { name: 'Info', level: 1 })).toBeVisible();
+});
+
 test('VS-AK2 bei offenem Ablauf findet die Suche die Version, aber ohne «Neu laden»', async ({ page }) => {
   await infoInstalliert(page);
   await page.evaluate(

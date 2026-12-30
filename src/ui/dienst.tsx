@@ -48,7 +48,6 @@ export function DienstAnbieter({ children }: { children: ReactNode }) {
   const [gefunden, setGefunden] = useState(false);
   const {
     needRefresh: [gemeldet],
-    updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, registrierung) {
       if (!registrierung) return;
@@ -71,8 +70,10 @@ export function DienstAnbieter({ children }: { children: ReactNode }) {
     return suchErgebnis({ wartet, server, eigener: { commit: APP_COMMIT, gebaut: APP_GEBAUT } });
   };
   const uebernehmen = async () => {
+    dienst.current ??= await navigator.serviceWorker?.getRegistration().catch(() => undefined);
     const wartend = dienst.current?.waiting;
-    if (!wartend) return updateServiceWorker(true);
+    // wartet keine mehr, hat ein zweites Fenster (App und Chrome-Tab) sie schon übernommen: Neuladen genügt
+    if (!wartend) return window.location.reload();
     navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), {
       once: true,
     });
