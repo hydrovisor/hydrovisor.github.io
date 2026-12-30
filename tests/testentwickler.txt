@@ -428,3 +428,10 @@ tests/fixtures/saatgut-ansicht.ts
 # #363 Passung im Atlas: beide Seiten in Wachstum, Liste offen ohne Empfehlung
 tests/unit/passung-atlas.test.ts
 tests/e2e/passung-atlas.spec.ts
+# #369 Nachfüllen am Gefäss (Grundwasser fest, Zeile 3 entfällt, Stadium im Atlas)
+tests/unit/nachfuellen-gefaess.test.ts
+tests/unit/grundwasser.test.ts
+tests/unit/atlas-stadium.test.ts
+tests/e2e/nachfuellen-gefaess.spec.ts
+tests/e2e/grundwasser-fest.spec.ts
+supabase/functions/push-taeglich/grundwasser_test.ts
