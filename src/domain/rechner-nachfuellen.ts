@@ -27,8 +27,8 @@ import {
   type Mengen,
   type Messmittel,
 } from './rechner-zahlen.ts';
-import type { Komponente } from './einstellungen/einstellungen.ts';
-import { kalendertag, type Zeitzone } from './zeit.ts';
+import { KOMPONENTEN, type Komponente } from './einstellungen/einstellungen.ts';
+import { kalendertag, tageZwischen, type Zeitzone } from './zeit.ts';
 
 interface Messung {
   id: string;
@@ -53,6 +53,95 @@ export function messungFuerRechner<M extends Messung>(
   if (kalendertag(new Date(juengste.gilt_ab), zeitzone) !== kalendertag(jetzt, zeitzone))
     return { art: 'neue_messung_noetig', grund: 'nicht_heute' };
   return { art: 'messung', messung: juengste };
+}
+
+export interface MessungEc {
+  id: string;
+  platz_id: string | null;
+  gilt_ab: string;
+  messart?: string | null;
+  ec?: number | string | null;
+  storniert_am?: string | null;
+}
+
+export interface NachfuellKopf {
+  id: string;
+  platz_id: string;
+  typ: string;
+  begonnen_am: string;
+  ec_erwartet_final?: number | string | null;
+  storniert_am?: string | null;
+}
+
+/** EC im Gefäss als Ausgang des Nachfüllens, in Hundertsteln (Entscheid 0051 Punkt 2) */
+export type Ausgang =
+  | { art: 'messung'; ec: number; giltAb: string; alterTage: 0; messungId: string }
+  | {
+      art: 'schaetzung';
+      quelle: 'messung' | 'gerechnet';
+      ec: number;
+      giltAb: string;
+      alterTage: number;
+      messungId?: string;
+    }
+  | { art: 'keine'; grund: 'keine_messung' | 'nachfuellen_ohne_rechnung' };
+
+const ecHundertstel = (x: number | string | null | undefined): number | undefined =>
+  x === null || x === undefined || x === '' ? undefined : Math.round(Number(x) * 100);
+
+/**
+ * Jüngstes Ereignis mit EC am Platz: eine Messung oder ein Nachfüllen mit der dabei gerechneten EC (8.1 Regel 2). Von
+ * heute gemessen ist «Messung», alles andere «Schätzung». Ein jüngeres Nachfüllen ohne gerechnete EC macht die Messung
+ * davor unbrauchbar. Zur selben Zeit gilt die Messung.
+ */
+export function ausgangEc(
+  e: { platzId: string; messungen: readonly MessungEc[]; ansaetze: readonly NachfuellKopf[] },
+  jetzt: Date,
+  zeitzone: Zeitzone,
+): Ausgang {
+  const zaehlt = (z: { platz_id: string | null; storniert_am?: string | null }, zeit: string) =>
+    z.platz_id === e.platzId && (z.storniert_am ?? null) === null && Date.parse(zeit) <= jetzt.getTime();
+  const messung = e.messungen
+    .filter((m) => zaehlt(m, m.gilt_ab) && m.messart !== 'frischwasser' && ecHundertstel(m.ec) !== undefined)
+    .sort((a, b) => Date.parse(b.gilt_ab) - Date.parse(a.gilt_ab))[0];
+  const kopf = e.ansaetze
+    .filter((a) => a.typ === 'nachfuellen' && zaehlt(a, a.begonnen_am))
+    .sort((a, b) => Date.parse(b.begonnen_am) - Date.parse(a.begonnen_am))[0];
+  const alter = (zeit: string) =>
+    tageZwischen(kalendertag(new Date(zeit), zeitzone), kalendertag(jetzt, zeitzone));
+  if (kopf && (!messung || Date.parse(kopf.begonnen_am) > Date.parse(messung.gilt_ab))) {
+    const ec = ecHundertstel(kopf.ec_erwartet_final);
+    if (ec === undefined) return { art: 'keine', grund: 'nachfuellen_ohne_rechnung' };
+    return {
+      art: 'schaetzung',
+      quelle: 'gerechnet',
+      ec,
+      giltAb: kopf.begonnen_am,
+      alterTage: alter(kopf.begonnen_am),
+    };
+  }
+  const ec = ecHundertstel(messung?.ec);
+  if (!messung || ec === undefined) return { art: 'keine', grund: 'keine_messung' };
+  const alterTage = alter(messung.gilt_ab);
+  const gemeinsam = { ec, giltAb: messung.gilt_ab, messungId: messung.id };
+  return alterTage === 0
+    ? { art: 'messung', ...gemeinsam, alterTage }
+    : { art: 'schaetzung', quelle: 'messung', ...gemeinsam, alterTage };
+}
+
+/** EC nach dem Nachfüllen aus den gerundeten Mengen: (EC1 · V1 + ECWasser · V2 + Σ k · Menge) / V (R4.9, R4.11) */
+export function ecNachNachfuellen(e: {
+  volumen: number;
+  nachgefuellt: number;
+  ec1: number;
+  ecWasser: number;
+  k: KSatz;
+  mengen: Mengen;
+}): number {
+  const duenger = KOMPONENTEN.reduce((s, c) => s + e.k[c] * e.mengen[c], 0);
+  return runde(
+    bruch(e.ec1 * (e.volumen - e.nachgefuellt) + e.ecWasser * e.nachgefuellt + duenger, e.volumen),
+  );
 }
 
 /** Nachgefülltes Volumen V2 in Hundertsteln l aus ganzen Kannen und einer Teilkanne (R4.9) */

@@ -32,6 +32,7 @@ import { StatusBadge } from '../bausteine/StatusBadge.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { hashZu } from '../router.ts';
+import { NachfuellBlatt } from './NachfuellBlatt.tsx';
 
 function Kopf({ titel, unter, status }: { titel: string; unter?: string; status?: string | undefined }) {
   return (
@@ -51,7 +52,8 @@ function Kopf({ titel, unter, status }: { titel: string; unter?: string; status?
 
 export function Gefaess({ code }: { code: string }) {
   const { buendel, liest } = useBuendel();
-  const [zeitpunkt] = useState(() => jetzt());
+  const [zeitpunkt, setZeitpunkt] = useState(() => jetzt());
+  const [nachfuellen, setNachfuellen] = useState(false);
   const [werteOffen, setWerteOffen] = useState(false);
   const a = buendel ? gefaessAnsicht(buendel.teile, code, zeitpunkt, ZEITZONE) : undefined;
   if (!a)
@@ -103,6 +105,7 @@ export function Gefaess({ code }: { code: string }) {
                 ) : null}
               </p>
             ) : null}
+            {a.ecGerechnet ? <p className="hv-gefaess-zeile hv-num">{a.ecGerechnet}</p> : null}
           </>
         ) : null}
         {kopf.frist ? (
@@ -140,12 +143,32 @@ export function Gefaess({ code }: { code: string }) {
         ) : null}
       </section>
       {a.hauptknopf && !a.entfernt ? (
-        <a
-          className="hv-btn hv-btn-primary hv-gefaess-haupt"
-          href={hashZu({ name: 'messen', code: a.hauptknopf.code })}
-        >
-          {a.hauptknopf.text}
-        </a>
+        <div className={a.nachfuellen ? 'hv-gefaess-paar' : undefined}>
+          <a
+            className="hv-btn hv-btn-primary hv-btn-block hv-gefaess-haupt"
+            href={hashZu({ name: 'messen', code: a.hauptknopf.code })}
+          >
+            {a.hauptknopf.text}
+          </a>
+          {a.nachfuellen ? (
+            <Button variant="secondary" onClick={() => setNachfuellen(true)}>
+              Nachfüllen
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {nachfuellen && buendel && platzId ? (
+        <NachfuellBlatt
+          code={a.code}
+          kennung={a.kennung}
+          platzId={platzId}
+          teile={buendel.teile}
+          onSchliessen={() => {
+            setNachfuellen(false);
+            // das eben Gespeicherte liegt nach dem Öffnen der Seite; ohne neue Uhr zählt es noch nicht
+            setZeitpunkt(jetzt());
+          }}
+        />
       ) : null}
       {a.nebenknoepfe.length > 0 && buendel ? <Nebenknoepfe a={a} teile={buendel.teile} /> : null}
       {a.rolle === 'anzuchtort' && buendel ? <BoxAnsicht a={a} teile={buendel.teile} /> : null}

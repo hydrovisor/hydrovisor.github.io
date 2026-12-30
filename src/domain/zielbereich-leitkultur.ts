@@ -1,5 +1,6 @@
 // Leitkultur und Herstellerstadium des Ansatzes (Konzept R2.3, R4.3, R4.5; UC7 Rechenbasis 1; Plan 34). Rein: Teile des
 // Bündels, «jetzt» und die Zeitzone als Parameter; Tage als Kalendertage in Zürich (G2).
+import { jeLoch } from './anlage/teile.ts';
 import { umsetzTag } from './pflanzung/belegung.ts';
 import { PHASEN, type Phase } from './phasen/profil.ts';
 import { herstellerstadium, type Stadium, type StadiumEingabe } from './rechner.ts';
@@ -206,13 +207,17 @@ export function stadiumEingabe(
           umgesetztAm: mittag(tag, zeitzone),
         };
   }
+  // Direktsaat je Loch (Atlas): gleiche Teile, bis Wachstum bestätigt ist, statt Wachstum ab dem Saattag (Entscheid
+  // 0051 Punkt 4)
+  const ausLoch = jeLoch(teile, platzId);
+  const istDirektsaat = (satz: Zeile) => !ausLoch && (satz['direktsaat_platz_id'] ?? null) !== null;
   const saetze = saetzeAeltesteZuerst(teile, da);
   const [aeltester, ...uebrige] = saetze as [Zeile, ...Zeile[]];
   const id = text(aeltester['id']);
   const am = umgesetztAm(teile, da, id, zeitzone);
   const eingabe: StadiumEingabe = {
     ort: 'zielgefaess',
-    direktsaat: (aeltester['direktsaat_platz_id'] ?? null) !== null,
+    direktsaat: istDirektsaat(aeltester),
     phaseLeitkultur: phaseVon(da, id),
     ...(am ? { umgesetztAm: am } : {}),
   };
@@ -221,7 +226,7 @@ export function stadiumEingabe(
   return imWachstum
     ? {
         ort: 'zielgefaess',
-        direktsaat: (imWachstum['direktsaat_platz_id'] ?? null) !== null,
+        direktsaat: istDirektsaat(imWachstum),
         phaseLeitkultur: phaseVon(da, text(imWachstum['id'])),
       }
     : eingabe;

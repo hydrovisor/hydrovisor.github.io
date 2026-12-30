@@ -27,7 +27,7 @@ import { keimTermine, type KeimTermin } from './pflanzung/keimung.ts';
 import { aufgabenSchluessel, erfassungOderUebersprungen, type AufschubZeile } from './aufgaben-aufschub.ts';
 import { eigeneAufgaben } from './aufgaben-eigene.ts';
 import { stromausfallAufgaben } from './aufgaben-stromausfall.ts';
-import { kalendertag, tagPlus, tageZwischen, type Zeitzone } from './zeit.ts';
+import { kalendertag, tagKurz, tagPlus, tageZwischen, type Zeitzone } from './zeit.ts';
 import type {
   AufgabenArt,
   AufgabenEinstellungen,
@@ -158,7 +158,7 @@ function neu(
   wo: { anlageId: string; datenart: Rohaufgabe['datenart']; ort?: AufgabenOrt },
   titel: string,
   extra: Partial<
-    Pick<Rohaufgabe, 'gewicht' | 'hinweis' | 'morgenBis' | 'ohneUeberspringen' | 'vorziehbar'>
+    Pick<Rohaufgabe, 'gewicht' | 'hinweis' | 'morgenBis' | 'ohneUeberspringen' | 'vorziehbar' | 'messstelle'>
   > = {},
 ): Rohaufgabe {
   const gewicht: Gewicht = extra.gewicht ?? 'routine';
@@ -603,6 +603,45 @@ export function geraeteregeln(k: Regelkontext): Rohaufgabe[] {
   return aufgaben;
 }
 
+/** Abstand der Wassermessungen in Kalendertagen (Entscheid 0051 Punkt 3: «alle drei Monate») */
+const GRUNDWASSER_TAGE = 90;
+
+/**
+ * Grundwasser messen: 90 Tage nach der jüngsten W-Messung einer echten Anlage, weil ihr Wert für alle Anlagen gilt
+ * (R4.1, Entscheid 0051). Ohne echte W-Messung führt die Einrichtung (Checkliste) dorthin.
+ */
+export function grundwasserMessen(k: Regelkontext): Rohaufgabe[] {
+  const echte = new Map(
+    anlagenAus(k.teile)
+      .filter((a) => a.datenart === 'echt')
+      .map((a) => [a.id, a]),
+  );
+  const letzte = zeilen<{ anlage_id: string; gemessen_am: string | null; herkunft: string }>(
+    k.teile,
+    'v_ec_wasser',
+  )
+    .filter((w) => w.herkunft === 'messung' && w.gemessen_am !== null && echte.has(w.anlage_id))
+    .sort((a, b) => Date.parse(b.gemessen_am ?? '') - Date.parse(a.gemessen_am ?? ''))[0];
+  const anlage = letzte ? echte.get(letzte.anlage_id) : undefined;
+  if (!letzte?.gemessen_am || !anlage) return [];
+  const gemessen = tag(k, letzte.gemessen_am);
+  const stelle = plaetzeAus(k.teile, anlage.id).find((p) => p.rolle === 'messstelle');
+  return [
+    neu(
+      'grundwasser_messen',
+      anlage.id,
+      'anlage',
+      tagPlus(gemessen, GRUNDWASSER_TAGE),
+      { anlageId: anlage.id, datenart: 'echt' },
+      'Grundwasser messen',
+      {
+        hinweis: `zuletzt am ${tagKurz(gemessen)}`,
+        ...(stelle ? { messstelle: `${anlage.kuerzel}-${stelle.kennung}` } : {}),
+      },
+    ),
+  ];
+}
+
 // ---------------------------------------------------------------- Lage und Kontext
 
 /** Lage eines Platzes; undefined für Plätze ohne Aufgaben (Messstelle, Lager, inaktiv, inaktive Anlage) */
@@ -729,6 +768,7 @@ export function rohaufgaben(
   };
   return [
     ...geraeteregeln(k),
+    ...grundwasserMessen(k),
     ...satzregeln(k, orte),
     ...lagen.flatMap((l) => ortAufgaben(k, l)),
     ...stromausfallAufgaben(k, orte),

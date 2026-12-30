@@ -1,6 +1,6 @@
 // Symbolsatz (Plan 342; design-system/components/Symbol.md): Namen der Linien-Symbole und die Tabelle Aufgabenart →
 // Symbol. Rein, ohne Zeichnung: die Pfade stehen im Baustein `Symbol` (src/ui/bausteine/Symbol.tsx), der über
-// `Record<SymbolName, …>` jeden Namen abdecken muss. Die 21 Typen der Tabelle R5.2 Stufe 1 haben paarweise
+// `Record<SymbolName, …>` jeden Namen abdecken muss. Die 22 Typen der Tabelle R5.2 Stufe 1 haben paarweise
 // verschiedene Symbole (VH-AK1); die Aufgaben nach Stromausfall tragen das Symbol der gleichen Tätigkeit (A).
 import type { AufgabenArt } from './aufgaben.ts';
 
@@ -18,6 +18,7 @@ export const SYMBOLE = [
   'temperatur',
   'kalibrieren',
   'ph',
+  'grundwasser',
   'wuerfel',
   'deckel',
   'abdeckung',
@@ -52,6 +53,7 @@ export const AUFGABEN_SYMBOL: Readonly<Record<AufgabenArt, SymbolName>> = {
   waerme_pruefen: 'temperatur',
   kalibrieren: 'kalibrieren',
   ph_kontrolle: 'ph',
+  grundwasser_messen: 'grundwasser',
   wuerfel_feucht: 'wuerfel',
   deckel_oeffnen: 'deckel',
   abdeckung_entfernen: 'abdeckung',
@@ -83,6 +85,7 @@ export const AUFGABEN_NAME: Readonly<Record<AufgabenArt, string>> = {
   waerme_pruefen: 'Wärme prüfen',
   kalibrieren: 'Kalibrieren',
   ph_kontrolle: 'pH-Kontrolle',
+  grundwasser_messen: 'Grundwasser messen',
   wuerfel_feucht: 'Würfel feucht',
   deckel_oeffnen: 'Deckel öffnen',
   abdeckung_entfernen: 'Abdeckung entfernen',

@@ -26,6 +26,7 @@ import {
   kannenWahl,
   kratkyErgebnis,
   kratkySchritt,
+  nachfuellErwartung,
   nachfuellSchritt,
   nachfuellVorgang,
   type MessungZeile,
@@ -290,6 +291,7 @@ export function Rundgang({ kuerzel }: { kuerzel: string }) {
         onNachgefuellt={(liter, r) => {
           const jetzt = uhrJetzt();
           const aufgabe = rOrt.aufgaben.find((a) => a.typ === 'messen_nachfuellen');
+          const ec1 = messung?.ec === null || messung?.ec === undefined ? undefined : Number(messung.ec);
           void senden(
             nachfuellVorgang(
               {
@@ -298,6 +300,10 @@ export function Rundgang({ kuerzel }: { kuerzel: string }) {
                 ...(r ? { ergebnis: r } : {}),
                 ...(aufgabe ? { aufgabe } : {}),
                 volumenL,
+                // gerechnete EC am Kopf, damit das Blatt am Gefäss davon ausgehen kann (Plan 369)
+                ...(r && ec1 !== undefined
+                  ? nachfuellErwartung(teile, rOrt.platzId, Math.round(ec1 * 100), liter, r, jetzt, ZEITZONE)
+                  : {}),
               },
               neueClientId,
               jetzt,

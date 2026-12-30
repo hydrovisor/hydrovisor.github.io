@@ -428,6 +428,29 @@ html:has(.hv-rahmen-leiste .hv-heute-fuss):not(:has(.hv-block)) {
   font-size: var(--text-heading-size);
 }
 
+/* «Messen» und «Nachfüllen» nebeneinander (Plan 369) */
+.hv-gefaess-paar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.hv-gefaess-paar > .hv-btn {
+  min-width: 0;
+  min-height: 72px;
+  font-size: var(--text-heading-size);
+  padding: 0 var(--space-2);
+}
+
+.hv-nachfuellen-jetzt {
+  margin: 0;
+}
+
+.hv-nachfuellen-jetzt > small {
+  display: block;
+  color: var(--ink-muted);
+}
+
 .hv-gefaess-h2 {
   margin: 0 0 var(--space-2);
   font-size: var(--text-heading-size);

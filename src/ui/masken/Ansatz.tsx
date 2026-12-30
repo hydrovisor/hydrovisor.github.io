@@ -10,7 +10,7 @@ import { timerSignal, useWachhalten } from '../../ablauf/wachhalten.ts';
 import { BlockLeiste } from './BlockLeiste.tsx';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { laufendeAnsaetze } from '../../domain/abhakliste/folgen.ts';
-import { erstAnsatzAm, rechnen, rechnungEingaben } from '../../domain/abhakliste/rechnung.ts';
+import { erstAnsatzAm, grundwasserEc, rechnen, rechnungEingaben } from '../../domain/abhakliste/rechnung.ts';
 import {
   abhakbar,
   abhaken,
@@ -270,7 +270,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
   // Hinweise der Frischwassermessung (R4.6 Zeile 3) und des Rechners (Prüferbefund 9)
   const wasserHinweise = ecWasser({
     frischwasser: frischEc,
-    letzteW: hundertstel(teil(teile, 'v_ec_wasser')[0]?.['ec']),
+    letzteW: grundwasserEc(teile, ort.platzId).wert,
   }).hinweise;
 
   /** Ist-Mengen der Zeilen 5, 7, 9 (Teil-Dosis) */
