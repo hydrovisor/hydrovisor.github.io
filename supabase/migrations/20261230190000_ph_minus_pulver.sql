@@ -6,8 +6,8 @@
 --   1. Produkt ph_minus_pulver: Prüfung produkt_produkt_id_check um 'ph_minus_pulver' erweitert (Name ist der
 --      Standardname der namenlosen Spaltenprüfung aus 20261103140000_datenmodell.sql, lokal in pg_constraint
 --      nachgesehen; ein anderer Name liesse die Migration scheitern statt still durchlaufen). Die Produktzeile legt
---      diese Migration an (Plan 370 A2, vom Lead bestätigt), damit die Produktion keinen scharfen Seed braucht;
---      src/domain/w0/konstanten.ts trägt dieselben Werte.
+--      diese Migration an (Plan 370 A2, vom Lead bestätigt), damit die Produktion keinen scharfen Seed braucht; der
+--      Seed kennt sie nicht und lässt sie stehen.
 --   2. k_faktor: kein k für Pulver (k_faktor_nicht_ph_pulver, wie die bestehende Prüfung für ph_minus).
 --   3. ansatz_position.soll_mg und ist_mg (ganze mg, nullable): Pulver-Positionen tragen soll_ml = 0 und ist_ml null,
 --      die Menge steht nur in mg; jedes andere Produkt hat keine Werte in mg (ansatz_position_einheit, PM-AK6).

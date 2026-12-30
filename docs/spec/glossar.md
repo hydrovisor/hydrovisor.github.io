@@ -45,6 +45,7 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Pflichtgrösse, Vollständigkeit, Prüfauftrag | `pflichtgroesse`, `v_vollstaendigkeit` | `vollstaendigkeit()` |
 | Saatempfehlung, Saatmengen-Skala | `saatempfehlung`, `klasse_saatmenge` | `Saatempfehlung` |
 | Produkt (Grow, Micro, Bloom, pH-Minus) | `produkt` | `Produkt` |
+| pH-Minus flüssig (ml), pH-Minus Pulver (mg) (Plan 370) | `ph_minus`, `ph_minus_pulver`; `soll_mg`, `ist_mg`, `ph_minus_mg` | `PhForm`, `PhMenge`, `phMinusPosition()`, `PhFormWahl` |
 | Düngerschema, Herstellerstadium | `duengerschema`, `stadium` | `Duengerschema`, `Stadium` |
 | Wissenseintrag (Wissenskarte) | `wissenseintrag` | `Wissenseintrag` |
 | Phase | `phase` | `Phase` |
@@ -86,7 +87,7 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Inneres Band | – | `inneresBand()` |
 | Frischwasser messen, ECWasser | Messart `frischwasser`, `v_ec_wasser` | `ecWasser` |
 | Gesamt-EC | `ec_gesamt()` | `ecGesamt()` |
-| Säurebedarf, pH-Wirkung | `v_saeurebedarf`, `v_ph_wirkung` | `saeurebedarf()`, `phWirkung()` |
+| Säurebedarf, pH-Wirkung | `v_saeurebedarf`, `v_ph_wirkung` | `saeurebedarf()`, `saeureVorschlag()`, `nachfuellSaeure()`, `phWirkung()` |
 | Nachfüllsumme | `v_nachfuellsumme` | `nachfuellsumme` |
 | Ereignis | `ereignis`, `ereignis_typ` | `Ereignis` |
 | Aufgabe, Aufgabenschlüssel (Plan 27) | – (berechnet), `aufgabe_schluessel` | `Aufgabe`, `Rohaufgabe`, `AufgabenTyp` (Tabelle R5.2 Stufe 1), `AufgabenArt` (mit Stromausfall), `Gewicht`, `faelligeAufgaben()`, `alleAufgaben()`, `naechsteAufgabe()`, `nurEcht()`, `titelNachGewicht()`, `aufgabenSchluessel()`, `schluesselLesen()`, `AUFGABEN_TEILE`, `fehlendeTeile()`, `einstellungenAus()` |
@@ -143,7 +144,7 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Aufgabenzeile, Tasten je Aufgabe (Plan 225) | – | Baustein `Aufgabenzeile`, `useAufgabenAktionen()`, `aufgabenTasten()`, `AufgabenTaste`, `Aktion` |
 | Kurzprüfung eines Orts, «Wurzeln ok» (Plan 225) | Ereignis `kurzpruefung` | `ortKurzpruefung()`, `lichtLuefterHeute()`, `pruefVorgang()`, `pruefFragen()`, `befundZeilen()`, `KURZ_ABWEICHUNG`, Maske `KurzpruefungOrt`, Route `kurzpruefung` |
 | Nachfüllen am Gefäss (Plan 369) | `naehrloesungsansatz` Typ `nachfuellen`, `ec_erwartet_final` | `nachfuellBlatt()`, `ausgangEc()`, `Ausgang` (`messung`, `schaetzung`, `keine`), `ecNachNachfuellen()`, `nachfuellErwartung()`, `NachfuellBlatt` |
-| Grundwasser fest, Grundwasser messen (Plan 369) | `v_ec_wasser` | `grundwasserEc()`, Aufgabentyp `grundwasser_messen`, `messstelle` |
+| Grundwasser fest, Grundwasser messen (Plan 369) | `v_ec_wasser` (Herkunft `messung`, `andere_anlage`, `annahme`) | `grundwasserEc()`, Aufgabentyp `grundwasser_messen`, `messstelle` |
 | Nachfüllen Kratky aus der Aufgabe (Plan 225) | `naehrloesungsansatz` Typ `nachfuellen` | `kratkyNachfuellAufgabe()`, `kratkyAnzeige()`, Maske `NachfuellenOrt`, Route `nachfuellen` |
 | Direktsaat je Loch (Anlage Atlas, E46, Plan 327) | `anlage.direktsaat_je_loch`, Ortsereignis `verschieben` ohne Herkunft | `jeLoch()`, `ohneKeimlinge()`, `stehendeAlle()`, `AnlageEingabe.direktsaatJeLoch` |
 | Hauptanlage (Kürzel R, sonst älteste echte; Plan 327) | `v_auswertung_platz`, `aufgabe_tagesliste.anlage_id` | `hauptanlage()`, `anlagenAus()` |

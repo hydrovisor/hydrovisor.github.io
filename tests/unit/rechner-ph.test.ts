@@ -8,11 +8,11 @@
 //       dwc, konstantpegel → Bandmitte; kratky, kratky_belueftet → unterer Rand; station → 600 ohne Band.
 //     phWirkung(sicht: number | null): Bruch  (ml pH-Minus je l je 0.1 pH; null → 0.1)
 //     phKorrekturVorschlag(e: { volumen: Hundertstel l; phIst: Hundertstel; phZiel: Hundertstel; w: Bruch;
-//                               mengeMl?: Zehntel ml (geänderte Menge «zuerst») })
+//                               menge?: Zehntel ml (geänderte Menge «zuerst») })
 //       → { art: 'kein' } | { art: 'vorschlag'; vorschlagMl: Bruch (Zehntel ml, exakt); zuerstMl: Zehntel ml;
 //                             erwartet: Hundertstel; text }
 //       Vorschlag = w · V · (pHIst − pHZiel) / 0.1; zuerst = Vorschlag / 2 auf die Stufe nach R4.11 ABGERUNDET,
-//       mindestens 0.1 ml («höchstens die Hälfte», R4.14; Prüferbefund Runde 1), oder mengeMl;
+//       mindestens 0.1 ml («höchstens die Hälfte», R4.14; Prüferbefund Runde 1), oder menge;
 //       erwartet = pHIst − zuerst / (w · V) · 0.1, auf Hundertstel; text «zuerst 2.9 ml, erwartet 6.58, nach 15 min
 //       nachmessen» (pH auf zwei Dezimalen, Entscheid 0052). pHIst ≤ pHZiel → kein Vorschlag.
 //     phKorrekturAngebot(hinweise: readonly Hinweis[]): boolean (nur mit «pH schrittweise senken», A2)
@@ -83,7 +83,7 @@ describe('pH-Korrektur im Betrieb (R4.14)', () => {
 
   it('UC9-AK7 mit geänderter Menge rechnet der erwartete Wert neu', () => {
     // 4.0 ml statt 2.9 ml: 6.9 − 4.0 / 0.9 · 0.1 = 6.456 → 6.46
-    const r = vorschlag({ volumen: 900, phIst: 690, phZiel: 625, w: phWirkung(null), mengeMl: 40 });
+    const r = vorschlag({ volumen: 900, phIst: 690, phZiel: 625, w: phWirkung(null), menge: 40 });
     expect(alsZahl(r.vorschlagMl)).toBe(58.5);
     expect(r.zuerstMl).toBe(40);
     expect(r.erwartet).toBe(646);

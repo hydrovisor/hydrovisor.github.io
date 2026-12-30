@@ -5,6 +5,7 @@
 import { gefaessAm, gefaessmodell, zeilen } from '../anlage/teile.ts';
 import type { Teile } from '../teile.ts';
 import { rechnungEingaben } from '../abhakliste/rechnung.ts';
+import { phMinusPosition } from '../abhakliste/vorgaenge.ts';
 import type { AnsatzZeile } from '../bewertung/verlauf.ts';
 import { bewertungsband } from '../bewertung/sollband.ts';
 import type { Schritt, Vorgang } from '../datenpfad/erfassung.ts';
@@ -19,6 +20,8 @@ import {
   neuansatz,
   type Dosis,
 } from '../rechner.ts';
+import type { PhForm, PhMenge } from '../ph-minus.ts';
+import { saeurebedarf, saeureVorschlag, type SaeureVorschlag } from '../rechner-ph.ts';
 import { bruch } from '../rechner-zahlen.ts';
 import {
   ausgangEc,
@@ -195,6 +198,22 @@ export function nachfuellBlatt(
   return { ...blatt, ergebnis, ecErwartet };
 }
 
+/**
+ * pH-Minus für `liter` Nachfüllwasser aus dem Säurebedarf der Anlage in der gewählten Form (R4.13, R4.9). Ohne Wert
+ * dieser Form kein Vorschlag, auch wenn die andere Form einen hat.
+ */
+export function nachfuellSaeure(teile: Teile, platzId: string, form: PhForm, liter: number): SaeureVorschlag {
+  const anlageId = zeilen<{ id: string; anlage_id: string }>(teile, 'platz').find(
+    (p) => p.id === platzId,
+  )?.anlage_id;
+  const z = zeilen<{ anlage_id: string; ml_je_l?: Zahlwert; mg_je_l?: Zahlwert }>(
+    teile,
+    'v_saeurebedarf',
+  ).find((x) => x.anlage_id === anlageId);
+  const s = saeurebedarf(zahlOderLeer(form === 'pulver' ? z?.mg_je_l : z?.ml_je_l));
+  return saeureVorschlag({ form, s, volumen: Math.round(liter * 100) });
+}
+
 /** Kratky belüftet unter ⅓ (R4.10): «nur Wasser» oder halbe Konzentration, höchstens 2.5 cm */
 export function kratkySchritt(
   teile: Teile,
@@ -244,7 +263,8 @@ export function kratkyErgebnis(
 
 /**
  * «Nachgefüllt»: Ansatz `nachfuellen` mit nachgefuellt_l, volumen_l, war_faellig_am und aufgabe_schluessel, danach je
- * Komponente mit Menge eine Position (bezugsvolumen_l = nachgefüllte Liter). «Nur Wasser» ohne Positionen.
+ * Komponente mit Menge eine Position (bezugsvolumen_l = nachgefüllte Liter). «Nur Wasser» ohne Dünger. pH-Minus folgt
+ * als letzte Position, wenn eine Menge eingetragen ist (Plan 370).
  */
 export function nachfuellVorgang(
   e: {
@@ -256,6 +276,7 @@ export function nachfuellVorgang(
     /** Hundertstel, aus nachfuellErwartung() */
     ecErwartet?: number;
     ecWasser?: number;
+    phMinus?: { ist: PhMenge; soll?: PhMenge };
   },
   ids: () => string,
   jetzt: Date,
@@ -300,6 +321,9 @@ export function nachfuellVorgang(
             },
           };
         });
+  const ph = e.phMinus;
+  if (ph && (ph.ist.form === 'pulver' ? ph.ist.mg : ph.ist.zehntelMl) > 0)
+    positionen.push(phMinusPosition({ ansatzId: id, ids, ...ph, bezugsvolumenL: e.liter }).schritt);
   return [kopf, ...positionen];
 }
 

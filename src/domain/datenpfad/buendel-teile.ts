@@ -112,6 +112,8 @@ export const BUENDEL_TEILE: readonly Buendelteil[] = [
   // Plan 29: Schritte der Abhakliste (nach dem Laden nur laufende Neuansätze) und die Wirkung von pH-Minus (R4.14)
   tabelle('ansatz_schritt', { ohneStorno: true }),
   sicht('v_ph_wirkung', ['wirkung_ml_je_l_je_0_1']),
+  // Plan 370: Säurebedarf je Form für das Nachfüllwasser (R4.13)
+  sicht('v_saeurebedarf', ['anlage_id']),
   tabelle('kalibrierung', { ohneStorno: true }),
   sicht('v_kalibrierung_faellig', ['messgeraet_id', 'datenart']),
   tabelle('messgeraet'),

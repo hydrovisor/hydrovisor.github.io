@@ -176,6 +176,10 @@ test('PM-AK4 pH-Korrektur: Form wählen, Einheit und Menge wechseln mit, Wahl bl
   ] as const) {
     await expect(ort).toBeInViewport();
     await regalTaste(ort, was);
+    expect(
+      await ort.evaluate((e) => e.scrollWidth - e.clientWidth),
+      `${was} ganz im Knopf`,
+    ).toBeLessThanOrEqual(0);
   }
 
   // zurück auf flüssig und wieder Pulver: der Text folgt
@@ -400,6 +404,7 @@ test('PM-AK4 Blatt Nachfüllen: Vorschlag flüssig, Pulver ohne Erfahrung, Menge
   await taste(b, 'Menge eintragen').click();
   await mengeTippen(page, '120');
   await expect(b).toContainText('120 mg');
+  await expect(b.getByText('120 mg', { exact: true })).toBeInViewport();
   await expect(nachgefuellt(b)).toBeInViewport();
 
   // Liter ändern löscht die Menge (A7); zurück und neu eintragen

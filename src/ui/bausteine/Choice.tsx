@@ -7,6 +7,8 @@ import { Stufe } from './Stufe.tsx';
 export interface Option {
   wert: string;
   titel: string;
+  /** zugänglicher Name, wenn der Titel abgekürzt ist; enthält den Titel */
+  name?: string;
   zusatz?: string;
   deaktiviert?: boolean;
   /** Einstufung der Passung nach dem Titel als Baustein Stufe (Wort und Symbol, nie Farbe allein) */
@@ -71,6 +73,7 @@ export function Choice({
             type="button"
             className="hv-choice-item"
             aria-pressed={an}
+            {...(o.name ? { 'aria-label': o.name } : {})}
             disabled={o.deaktiviert}
             onClick={() => onWahl(o.wert)}
           >

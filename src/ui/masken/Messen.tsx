@@ -50,6 +50,7 @@ import { StatusBadge } from '../bausteine/StatusBadge.tsx';
 import { Ergebniszone, MesswertKachel, Rueckfrage } from '../bausteine/Tile.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { kalibrierdaten, messgeraet, messungenIm, zustandVon } from '../bundeldaten.ts';
+import { PhFormWahl, usePhForm } from '../phform.tsx';
 import { hashZu, oeffnen } from '../router.ts';
 import { NachSpeichern, useHeuteVorher } from '../NachSpeichern.tsx';
 import '../messen.css';
@@ -231,6 +232,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
   const [fuellstand, setFuellstand] = useState<'ueber_drittel' | 'unter_drittel'>();
   const [ergebnis, setErgebnis] = useState<Schreibergebnis>();
   const [sendet, setSendet] = useState(false);
+  const [phForm, setPhForm] = usePhForm();
   const [gespeichert, setGespeichert] = useState<{
     zeit: string;
     clientId: string;
@@ -489,13 +491,13 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
     const art = (g?.['feste_dosis'] === true ? 'station' : (ort.betriebsart ?? 'dwc')) as string;
     const phArt = (PH_ARTEN.includes(art) ? art : 'dwc') as PhArt;
     const sicht = (teile['v_ph_wirkung'] ?? [])[0] as Record<string, unknown> | undefined;
-    const roh = sicht?.['wirkung_ml_je_l_je_0_1'];
-    const w = phWirkung(roh === null || roh === undefined ? null : Number(roh));
+    const roh = sicht?.[phForm === 'pulver' ? 'wirkung_mg_je_l_je_0_1' : 'wirkung_ml_je_l_je_0_1'];
+    const w = phWirkung(roh === null || roh === undefined ? null : Number(roh), phForm);
     const phZiel = phZielErsteinstellung({
       art: phArt,
       ...(kontext?.sollband ? { phBand: kontext.sollband.ph } : {}),
     });
-    const v = phKorrekturVorschlag({ volumen, phIst: werteH.ph, phZiel, w });
+    const v = phKorrekturVorschlag({ volumen, phIst: werteH.ph, phZiel, w, form: phForm });
     return v.art === 'vorschlag' ? { ...v, volumen } : undefined;
   })();
 
@@ -518,9 +520,10 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
         platzId: ort.platzId,
         phVorher: werteH.ph ?? 0,
         volumenL: phVorschlag.volumen / 100,
-        sollMl: phVorschlag.zuerstMl,
-        istMl: phVorschlag.zuerstMl,
         ids: neueClientId,
+        ...(phVorschlag.form === 'pulver'
+          ? { form: 'pulver', sollMg: phVorschlag.zuerstMg, istMg: phVorschlag.zuerstMg }
+          : { sollMl: phVorschlag.zuerstMl, istMl: phVorschlag.zuerstMl }),
       },
       t,
       ZEITZONE,
@@ -835,14 +838,17 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
                   aktion: {
                     bei: (h: { massnahme: string }) => h.massnahme.startsWith('pH-Minus'),
                     knopf: (
-                      <Button
-                        variant="secondary"
-                        size="compact"
-                        disabled={sendet || (!bereit && !modus.korrektur)}
-                        onClick={() => void phMinusGegeben()}
-                      >
-                        pH-Minus gegeben
-                      </Button>
+                      <>
+                        <PhFormWahl kurz form={phForm} onWahl={setPhForm} gesperrt={sendet} />
+                        <Button
+                          variant="secondary"
+                          size="compact"
+                          disabled={sendet || (!bereit && !modus.korrektur)}
+                          onClick={() => void phMinusGegeben()}
+                        >
+                          pH-Minus gegeben
+                        </Button>
+                      </>
                     ),
                   },
                 }

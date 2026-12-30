@@ -2,6 +2,7 @@
 // JSON-serialisierbar (IndexedDB, Neustart). Jeder Übergang gibt einen neuen Stand zurück; ein unzulässiger Übergang
 // gibt den Stand unverändert zurück. Zeitpunkte als ISO-Text.
 import type { Schritt } from '../datenpfad/erfassung.ts';
+import type { PhForm, PhMenge } from '../ph-minus.ts';
 import type { NeuansatzErgebnis } from '../rechner.ts';
 import { uhrzeit, type Zeitzone } from '../zeit.ts';
 import {
@@ -31,6 +32,9 @@ export interface ZeilenStand {
   teilschritte?: Teilschritt[];
   erledigtAm?: string;
   istMl?: number;
+  /** nur Zeile 12: Form des pH-Minus, ohne Angabe flüssig; Pulver in istMg statt istMl (Plan 370) */
+  phForm?: PhForm;
+  istMg?: number;
   aufzuegeErledigt: number;
   begonnen: boolean;
   schrittClientId?: string;
@@ -217,6 +221,38 @@ export function mengeAendern(stand: AblaufStand, nr: number, istMl: number, jetz
   return ersetze(stand, { ...z, istMl, begonnen: true }, jetzt);
 }
 
+/** Zeile 12 ohne die eingetragene Menge */
+function ohneMenge(z: ZeilenStand): ZeilenStand {
+  const leer = { ...z };
+  delete leer.istMl;
+  delete leer.istMg;
+  return leer;
+}
+
+/** Form des pH-Minus in der aktiven Zeile 12; eine Menge der alten Form entfällt */
+export function phFormWaehlen(stand: AblaufStand, form: PhForm, jetzt: Date): AblaufStand {
+  const z = zeileVon(stand, 12);
+  if (aktiveZeile(stand) !== 12 || !z) return stand;
+  return ersetze(stand, { ...ohneMenge(z), phForm: form }, jetzt);
+}
+
+/** Menge pH-Minus der aktiven Zeile 12 in der Einheit ihrer Form */
+export function phMengeAendern(stand: AblaufStand, menge: PhMenge, jetzt: Date): AblaufStand {
+  const z = zeileVon(stand, 12);
+  const wert = menge.form === 'pulver' ? menge.mg : menge.zehntelMl;
+  if (aktiveZeile(stand) !== 12 || !z || !Number.isInteger(wert) || wert < 0) return stand;
+  return ersetze(
+    stand,
+    {
+      ...ohneMenge(z),
+      phForm: menge.form,
+      ...(menge.form === 'pulver' ? { istMg: wert } : { istMl: wert }),
+      begonnen: true,
+    },
+    jetzt,
+  );
+}
+
 export function messungZuordnen(stand: AblaufStand, nr: number, messung: AblaufMessung): AblaufStand {
   if (aktiveZeile(stand) !== nr || !istMesszeile(nr)) return stand;
   const z = zeileVon(stand, nr) as ZeilenStand;
@@ -250,6 +286,7 @@ export function abwaehlen(stand: AblaufStand, nr: number, jetzt: Date): AblaufSt
   const zuruck: ZeilenStand = { ...z, aufzuegeErledigt: 0, begonnen: z.messungId !== undefined };
   delete zuruck.erledigtAm;
   delete zuruck.istMl;
+  delete zuruck.istMg;
   delete zuruck.schrittClientId;
   delete zuruck.positionClientIds;
   const s = ersetze(stand, zuruck, jetzt);
@@ -407,7 +444,11 @@ export function standAusSchritten(
     code: string;
     ansatzId: string;
     defs: readonly ZeileDef[];
-    schritte: readonly (SchrittZeile & { client_id?: string; ist_ml?: number | string | null })[];
+    schritte: readonly (SchrittZeile & {
+      client_id?: string;
+      ist_ml?: number | string | null;
+      ph_minus_mg?: number | string | null;
+    })[];
     begonnenAm: string;
     volumen: number;
   },
@@ -423,6 +464,9 @@ export function standAusSchritten(
       ...z,
       erledigtAm: new Date(x.erledigt_am).toISOString(),
       ...(ist === undefined ? {} : { istMl: ist }),
+      ...(x.ph_minus_mg === null || x.ph_minus_mg === undefined
+        ? {}
+        : { phForm: 'pulver' as const, istMg: Number(x.ph_minus_mg) }),
       aufzuegeErledigt: z.aufzuege,
       ...(x.client_id ? { schrittClientId: x.client_id } : {}),
       ...(MESSZEILEN[z.nr] ? { messungId: `buendel:${String(z.nr)}` } : {}),

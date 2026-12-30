@@ -71,14 +71,14 @@ isOneToOne: false
                   ]
                 },"ansatz_position": {
                   Row: {
-                    "ansatz_id": string,"app_version": string,"bezugsvolumen_l": number,"client_id": string,"erfasst_am": string,"id": string,"ist_ml": number | null,"produkt_id": string,"soll_ml": number,"storniert_am": string | null
+                    "ansatz_id": string,"app_version": string,"bezugsvolumen_l": number,"client_id": string,"erfasst_am": string,"id": string,"ist_mg": number | null,"ist_ml": number | null,"produkt_id": string,"soll_mg": number | null,"soll_ml": number,"storniert_am": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ansatz_id": string,"app_version": string,"bezugsvolumen_l": number,"client_id": string,"erfasst_am"?: string,"id"?: string,"ist_ml"?: number | null,"produkt_id": string,"soll_ml": number,"storniert_am"?: string | null
+                    "ansatz_id": string,"app_version": string,"bezugsvolumen_l": number,"client_id": string,"erfasst_am"?: string,"id"?: string,"ist_mg"?: number | null,"ist_ml"?: number | null,"produkt_id": string,"soll_mg"?: number | null,"soll_ml": number,"storniert_am"?: string | null
                   }
                   Update: {
-                    "ansatz_id"?: string,"app_version"?: string,"bezugsvolumen_l"?: number,"client_id"?: string,"erfasst_am"?: string,"id"?: string,"ist_ml"?: number | null,"produkt_id"?: string,"soll_ml"?: number,"storniert_am"?: string | null
+                    "ansatz_id"?: string,"app_version"?: string,"bezugsvolumen_l"?: number,"client_id"?: string,"erfasst_am"?: string,"id"?: string,"ist_mg"?: number | null,"ist_ml"?: number | null,"produkt_id"?: string,"soll_mg"?: number | null,"soll_ml"?: number,"storniert_am"?: string | null
                   }
                   Relationships: [
                     {
@@ -97,14 +97,14 @@ isOneToOne: false
                   ]
                 },"ansatz_schritt": {
                   Row: {
-                    "ansatz_id": string,"app_version": string,"client_id": string,"erfasst_am": string,"erledigt_am": string | null,"id": string,"ist_ml": number | null,"nr": number,"ph_minus_ml": number | null,"schritt": Database["public"]['Enums']["ansatz_schritt_typ"],"soll_ml": number | null,"storniert_am": string | null
+                    "ansatz_id": string,"app_version": string,"client_id": string,"erfasst_am": string,"erledigt_am": string | null,"id": string,"ist_ml": number | null,"nr": number,"ph_minus_mg": number | null,"ph_minus_ml": number | null,"schritt": Database["public"]['Enums']["ansatz_schritt_typ"],"soll_ml": number | null,"storniert_am": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ansatz_id": string,"app_version": string,"client_id": string,"erfasst_am"?: string,"erledigt_am"?: string | null,"id"?: string,"ist_ml"?: number | null,"nr": number,"ph_minus_ml"?: number | null,"schritt": Database["public"]['Enums']["ansatz_schritt_typ"],"soll_ml"?: number | null,"storniert_am"?: string | null
+                    "ansatz_id": string,"app_version": string,"client_id": string,"erfasst_am"?: string,"erledigt_am"?: string | null,"id"?: string,"ist_ml"?: number | null,"nr": number,"ph_minus_mg"?: number | null,"ph_minus_ml"?: number | null,"schritt": Database["public"]['Enums']["ansatz_schritt_typ"],"soll_ml"?: number | null,"storniert_am"?: string | null
                   }
                   Update: {
-                    "ansatz_id"?: string,"app_version"?: string,"client_id"?: string,"erfasst_am"?: string,"erledigt_am"?: string | null,"id"?: string,"ist_ml"?: number | null,"nr"?: number,"ph_minus_ml"?: number | null,"schritt"?: Database["public"]['Enums']["ansatz_schritt_typ"],"soll_ml"?: number | null,"storniert_am"?: string | null
+                    "ansatz_id"?: string,"app_version"?: string,"client_id"?: string,"erfasst_am"?: string,"erledigt_am"?: string | null,"id"?: string,"ist_ml"?: number | null,"nr"?: number,"ph_minus_mg"?: number | null,"ph_minus_ml"?: number | null,"schritt"?: Database["public"]['Enums']["ansatz_schritt_typ"],"soll_ml"?: number | null,"storniert_am"?: string | null
                   }
                   Relationships: [
                     {
@@ -1920,7 +1920,7 @@ isOneToOne: false
                   ]
                 },"v_ph_wirkung": {
                   Row: {
-                    "wirkung_ml_je_l_je_0_1": number | null
+                    "wirkung_mg_je_l_je_0_1": number | null,"wirkung_ml_je_l_je_0_1": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -2008,14 +2008,14 @@ isOneToOne: false
                   ]
                 },"v_saeurebedarf": {
                   Row: {
-                    "anlage_id": string,"ml_je_l": number | null
+                    "anlage_id": string,"mg_je_l": number | null,"ml_je_l": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                           "anlage_id"?: string | null,"ml_je_l"?: never
+                           "anlage_id"?: string | null,"mg_je_l"?: never,"ml_je_l"?: never
                          }
                         Update: {
-                           "anlage_id"?: string | null,"ml_je_l"?: never
+                           "anlage_id"?: string | null,"mg_je_l"?: never,"ml_je_l"?: never
                          }
                         Relationships: [
                     
