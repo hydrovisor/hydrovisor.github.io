@@ -40,6 +40,7 @@ import { Tabbar } from './bausteine/Tabbar.tsx';
 import { Erntekalender } from './masken/Erntekalender.tsx';
 import { BuendelAnbieter } from './buendel.tsx';
 import { LEISTE, leisteZiel } from './leiste.ts';
+import { NeueVersionZeile } from './NeueVersion.tsx';
 import { LeisteAnbieter } from './leisteKontext.tsx';
 import { MeldungAnbieter, MeldungZeile, useMeldungSteht } from './meldung.tsx';
 import { hashZu, maskeFuer, useRoute, weiterleiten } from './router.ts';
@@ -73,6 +74,7 @@ function Masken({ imAblauf }: { imAblauf: boolean }) {
       data-meldung={meldung ? 'sichtbar' : 'keine'}
       className={ziel ? 'hv-rahmen hv-rahmen-leiste' : 'hv-rahmen'}
     >
+      <NeueVersionZeile key={hashZu(maske)} route={maske} mitLeiste={ziel !== undefined} />
       {maske.name === 'info' ? (
         <Info />
       ) : maske.name === 'muster' ? (
