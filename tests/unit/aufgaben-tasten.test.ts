@@ -25,6 +25,7 @@ import { ANLAGE, aufgabe as handAufgabe } from './rundgang-fixture.ts';
 const OHNE_ORT: ReadonlySet<AufgabenArt> = new Set<AufgabenArt>([
   'kalibrieren',
   'ph_kontrolle',
+  'grundwasser_messen',
   'strom_pumpen',
   'strom_ac10_licht',
 ]);
@@ -162,6 +163,10 @@ describe('UX3-AK4 aufgabenTasten()', () => {
     const ph = aufgabenTasten(von('ph_kontrolle'), 'heute', false);
     expect(ph[0]).toMatchObject({ art: 'link', text: 'Öffnen', betont: true, ziel: { name: 'kalibrieren' } });
     expect(texte(ph)).toEqual(['Öffnen', 'Morgen', 'Überspringen']);
+    // Grundwasser messen ohne Ort (Plan 369): «Messen» an der Messstelle, «Morgen», kein «Öffnen»
+    const w = aufgabenTasten(von('grundwasser_messen', { messstelle: 'R-W' }), 'heute', false);
+    expect(w[0]).toMatchObject({ text: 'Messen', betont: true, ziel: { name: 'messen', code: 'R-W' } });
+    expect(texte(w)).toEqual(['Messen', 'Morgen']);
   });
 
   it('UX3-AK4 Morgen, Überspringen, Pegel ok nur nach den Flags der Aufgabe; «Pegel ok» nach gesetztem Pegel weg', () => {

@@ -293,6 +293,12 @@ describe('UX2-AK1 aufgabeZiel()', () => {
       delete ohneOrt.ort;
       return { ...ohneOrt, bezugArt: 'messgeraet' };
     }
+    // Plan 369: Bezug Anlage, Ziel die Messstelle
+    if (typ === 'grundwasser_messen') {
+      const ohneOrt: Aufgabe = { ...a, bezugArt: 'anlage', messstelle: 'R-W' };
+      delete ohneOrt.ort;
+      return ohneOrt;
+    }
     return a;
   }
 
@@ -307,6 +313,7 @@ describe('UX2-AK1 aufgabeZiel()', () => {
     if (typ === 'reservierung_pruefen') return umsetzen(SATZ_A1);
     if (typ === 'keimung_pruefen') return { name: 'keimung', satz: SATZ_A1 } as AufgabenZiel;
     if (typ === 'ph_kontrolle') return { name: 'kalibrieren' } as AufgabenZiel;
+    if (typ === 'grundwasser_messen') return messen('R-W');
     if (OEFFNEN.includes(typ)) return { name: 'gefaess', code: 'R-2.1' } as AufgabenZiel;
     return undefined;
   }
@@ -319,6 +326,7 @@ describe('UX2-AK1 aufgabeZiel()', () => {
       'gefaess_pruefen',
       'keimung_pruefen',
       'ph_kontrolle',
+      'grundwasser_messen',
       'kalibrieren',
       'nachfuellen_kratky',
       'reservierung_pruefen',

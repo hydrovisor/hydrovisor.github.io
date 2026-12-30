@@ -283,6 +283,7 @@ describe('R5.3 Grenzen von «Morgen»', () => {
       waerme_pruefen: 'nein',
       kalibrieren: 'ja',
       ph_kontrolle: 'ja',
+      grundwasser_messen: 'ja',
       wuerfel_feucht: 'nein',
       deckel_oeffnen: 'ja',
       abdeckung_entfernen: 'ja',

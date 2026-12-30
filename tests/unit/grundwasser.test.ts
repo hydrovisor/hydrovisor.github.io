@@ -298,11 +298,11 @@ describe('GR-AK8 Regel grundwasserMessen (R5.2, A10, A11)', () => {
     ]);
   });
 
-  it('GR-AK8 Regel grundwasserMessen: Ziel Maske Messen an der Messstelle R-W, Name und Symbol wie Messen (A8)', () => {
+  it('GR-AK8 Regel grundwasserMessen: Ziel Maske Messen an der Messstelle R-W, Name und eigenes Symbol (A8, VH-AK1)', () => {
     const t = aufgabenTeile([messungW(af.ANLAGE.R, 0.45, '2026-10-14T07:00:00.000Z')]);
     const a = grundwasser(faellig(t))[0] as Aufgabe;
     expect(aufgabeZiel(a)).toEqual({ name: 'messen', code: 'R-W' });
     expect((AUFGABEN_NAME as Record<string, string>)['grundwasser_messen']).toBe('Grundwasser messen');
-    expect((AUFGABEN_SYMBOL as Record<string, string>)['grundwasser_messen']).toBe(AUFGABEN_SYMBOL.messen);
+    expect((AUFGABEN_SYMBOL as Record<string, string>)['grundwasser_messen']).toBe('grundwasser');
   });
 });

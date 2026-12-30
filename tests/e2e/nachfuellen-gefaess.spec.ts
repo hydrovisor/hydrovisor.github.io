@@ -188,7 +188,8 @@ test('GR-AK1 Kratky-Gefäss ohne Knopf Nachfüllen, die fällige Aufgabe führt 
 }) => {
   // ohne fällige Aufgabe: kein «Nachfüllen» auf der Seite, «Messen» bleibt
   await oeffnen(page, rundgangTeile(), 'R-3.1');
-  await expect(knopf(page.locator('main'), /^(Jetzt: )?Messen$/)).toBeVisible();
+  // der Hauptknopf; die Aufgabenzeile «Messen» darunter hat denselben Namen
+  await expect(messenKnopf(page).first()).toBeVisible();
   await expect(knopf(page, 'Nachfüllen')).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
