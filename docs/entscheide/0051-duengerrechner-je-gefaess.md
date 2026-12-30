@@ -21,7 +21,9 @@ Der Rechner fürs Nachfüllen steckt im Rundgang und erscheint nur, wenn «Messe
 - Hat eine Anlage eine eigene Wassermessung, geht diese vor; sonst gilt die letzte Wassermessung einer anderen Anlage derselben Datenart.
 - Obergrenzen (R4.4, 1.5 · D_Ansatz) und der Weg für Kratky (R4.10) bleiben unverändert.
 - Wirkung und Säurebedarf werden je Form getrennt gemittelt.
-- Startwert Pulver 10 mg je Liter je 0.1 pH. Herleitung: Der Hersteller nennt 1 g auf 5 bis 6 l (terraaquatica.com, pH Regulators, abgerufen 30.12.2026) ohne pH-Senkung und Wasserhärte; der Startwert erreicht die obere Menge (200 mg je Liter) erst bei einer Senkung um 2.0 pH. Gegeben wird zuerst höchstens die Hälfte, nachgemessen nach 15 min.
+- **Produkte laut Etikett (Fotos von Tim, 30.12.2026):** «pH- Powder» (Terra Aquatica): Stickstoff gesamt 17 %, P₂O₅ 44 % wasserlöslich, 1 g auf 5 bis 6 l für pH 5.0 bis 6.0 in den meisten Wässern. «pH-» flüssig (Terra Aquatica): Salpetersäure unter 3 %, Phosphorsäure unter 10 %, Dichte 1.1, keine feste Menge, sondern mehrmals kleine Mengen mit Messung dazwischen. Beide sind ätzend; das Etikett der flüssigen Form verlangt: Säure immer ins Wasser geben, nicht umgekehrt.
+- Startwert Pulver 10 mg je Liter je 0.1 pH: Er erreicht die obere Menge des Etiketts (200 mg je Liter) erst bei einer Senkung um 2.0 pH. Gegeben wird zuerst höchstens die Hälfte, nachgemessen nach 15 min; das entspricht der Anleitung der flüssigen Form.
+- Bei beiden Formen steht der Hinweis «Säure ins Wasser geben, nie umgekehrt. Handschuhe und Brille tragen.»
 - Pulver wird auf 10 mg gerundet.
 - Die Nummern der Abhakliste bleiben (Lücke 3 wie 6 und 8 nach Entscheid 0027).
 
@@ -32,4 +34,4 @@ Der Rechner fürs Nachfüllen steckt im Rundgang und erscheint nur, wenn «Messe
 
 ## Nicht entschieden
 
-- Welches Pulver Tim genau hat und wie fein die Waage misst; danach richten sich Startwert und Rundung.
+- Wie fein Tims Waage misst; danach richtet sich die Rundung des Pulvers.
