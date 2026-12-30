@@ -575,7 +575,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
 
   if (gespeichert) {
     const werte = [
-      w.ph !== null ? `pH ${w.ph.toFixed(1)}` : undefined,
+      w.ph !== null ? `pH ${w.ph.toFixed(2)}` : undefined,
       w.ec_eingabe !== null ? `EC ${w.ec_eingabe}` : undefined,
       w.temperatur !== null ? `${w.temperatur.toFixed(1)} °C` : undefined,
     ].filter(Boolean);
@@ -664,9 +664,11 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
     banner = (
       <Notice kompakt tone="warn">
         {`Schon gespeichert mit ${[
-          ergebnis.vorhanden['ph'] != null ? `pH ${String(ergebnis.vorhanden['ph'])}` : '',
-          ergebnis.vorhanden['ec'] != null ? `EC ${String(ergebnis.vorhanden['ec'])}` : '',
-          ergebnis.vorhanden['temperatur'] != null ? `${String(ergebnis.vorhanden['temperatur'])} °C` : '',
+          ergebnis.vorhanden['ph'] != null ? `pH ${Number(ergebnis.vorhanden['ph']).toFixed(2)}` : '',
+          ergebnis.vorhanden['ec'] != null ? `EC ${Number(ergebnis.vorhanden['ec']).toFixed(2)}` : '',
+          ergebnis.vorhanden['temperatur'] != null
+            ? `${Number(ergebnis.vorhanden['temperatur']).toFixed(1)} °C`
+            : '',
         ]
           .filter(Boolean)
           .join(', ')}; deine Änderung ist nicht übernommen.`}

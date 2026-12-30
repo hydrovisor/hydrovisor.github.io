@@ -6,8 +6,8 @@
 //   («Salate», «Kräuter und Salate») oder '' ohne Pflanzungen.
 // - Gefäss-Rückfrage: { art: 'gefaess', groesse: 'ec', text: 'Richtiges Gefäss? Hier wächst: Salate' }, ohne
 //   Pflanzungen text = 'Richtiges Gefäss? Hier wächst nichts'.
-// - Wert-Rückfrage: { art: 'wert', groesse, text: 'Ungewöhnlicher Sprung: pH 6.1 → 7.4. Stimmt der Wert?' }
-//   (pH eine, EC zwei Dezimalen).
+// - Wert-Rückfrage: { art: 'wert', groesse, text: 'Ungewöhnlicher Sprung: pH 6.10 → 7.40. Stimmt der Wert?' }
+//   (pH und EC zwei Dezimalen).
 // - `messkontext(...).hierWaechst` = dieselben Namen ohne Doppel, alphabetisch, mit « und » verbunden; '' ohne
 //   aktive Pflanzungen; `messergebnis(...).sprung` = Ergebnis von sprungPruefen für den Kontext.
 import { describe, expect, it } from 'vitest';
@@ -62,7 +62,7 @@ describe('UC9-AK3 Sprung pH (R10.3)', () => {
     expect(pruefe({ ph: 740 }, PH_61)).toEqual({
       art: 'wert',
       groesse: 'ph',
-      text: 'Ungewöhnlicher Sprung: pH 6.1 → 7.4. Stimmt der Wert?',
+      text: 'Ungewöhnlicher Sprung: pH 6.10 → 7.40. Stimmt der Wert?',
     });
     // über die Fixture: 2.3 mit pH 6.1 vom 10.1.
     const k = kontext('2.3');

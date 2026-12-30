@@ -14,7 +14,7 @@ const ALLE: readonly Groesse[] = ['ph', 'ec', 'temperatur'];
 describe('UX7-AK1 «vorher» übernehmen', () => {
   it('UX7-AK1 setzt das aktive, leere Feld auf den Vorwert und aktiviert das nächste', () => {
     const e = vorherUebernehmen(eingabeStart(ALLE), 'ph', 610);
-    expect(e.text.ph).toBe('6.1');
+    expect(e.text.ph).toBe('6.10');
     expect(e.aktiv).toBe('ec');
     const e2 = vorherUebernehmen(e, 'ec', 142);
     expect(e2.text.ec).toBe('1.42');
@@ -26,8 +26,8 @@ describe('UX7-AK1 «vorher» übernehmen', () => {
     expect(messwerteHundertstel(e3)).toEqual({ ph: 610, ec: 142, temperatur: 1970 });
   });
 
-  it('UX7-AK1 rundet auf die Dezimalen des Felds (pH 6.05 → 6.1, °C 19.74 → 19.7)', () => {
-    expect(vorherUebernehmen(eingabeStart(ALLE), 'ph', 605).text.ph).toBe('6.1');
+  it('UX7-AK1 rundet auf die Dezimalen des Felds (pH 6.05 bleibt 6.05, °C 19.74 → 19.7)', () => {
+    expect(vorherUebernehmen(eingabeStart(ALLE), 'ph', 605).text.ph).toBe('6.05');
     const temp = feldWaehlen(eingabeStart(ALLE), 'temperatur');
     expect(vorherUebernehmen(temp, 'temperatur', 1974).text.temperatur).toBe('19.7');
   });

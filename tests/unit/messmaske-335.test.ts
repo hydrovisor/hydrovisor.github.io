@@ -29,17 +29,20 @@ describe('UM-AK1 vollständiges Feld nach dem Antippen überschreiben', () => {
   it('UM-AK1 °C «1.4» antippen, «1 9 . 5» ergibt 19.5 ohne «leeren»', () => {
     const e = tippe(feldWaehlen(voll(), 'temperatur'), '1', '9', '.', '5');
     expect(e.text.temperatur).toBe('19.5');
-    expect(e.text.ph).toBe('5.9');
+    expect(e.text.ph).toBe('5.90');
     expect(e.text.ec).toBe('1.20');
   });
 
-  it('UM-AK1 die erste Ziffer ersetzt, die zweite hängt an (pH 5.9 → «6» → «6.2»)', () => {
+  it('UM-AK1 die erste Ziffer ersetzt, die nächsten hängen an (pH 5.90 → «6» → «6.2» → «6.20»)', () => {
     const eins = tippe(feldWaehlen(voll(), 'ph'), '6');
     expect(eins.text.ph).toBe('6');
     expect(eins.aktiv).toBe('ph');
     const zwei = tippe(eins, '2');
     expect(zwei.text.ph).toBe('6.2');
-    expect(zwei.aktiv).toBe('ec');
+    expect(zwei.aktiv).toBe('ph');
+    const drei = tippe(zwei, '0');
+    expect(drei.text.ph).toBe('6.20');
+    expect(drei.aktiv).toBe('ec');
   });
 
   it('UM-AK1 der Punkt als erste Taste beginnt ebenfalls neu («0.»)', () => {
@@ -54,10 +57,10 @@ describe('UM-AK1 vollständiges Feld nach dem Antippen überschreiben', () => {
 
   it('UM-AK1 −0.1 und +0.1 ändern den bestehenden Wert und heben das Ersetzen auf', () => {
     const minus = tippe(feldWaehlen(voll(), 'ph'), 'minus');
-    expect(minus.text.ph).toBe('5.8');
+    expect(minus.text.ph).toBe('5.80');
     // das Feld ist voll und nicht mehr vorgemerkt: eine Ziffer wird wie bisher nicht angenommen
-    expect(tippe(minus, '3').text.ph).toBe('5.8');
-    expect(tippe(feldWaehlen(voll(), 'ph'), 'plus').text.ph).toBe('6.0');
+    expect(tippe(minus, '3').text.ph).toBe('5.80');
+    expect(tippe(feldWaehlen(voll(), 'ph'), 'plus').text.ph).toBe('6.00');
   });
 
   it('UM-AK1 «leeren» und Rücktaste stellen den alten Wert wieder her', () => {
@@ -67,20 +70,20 @@ describe('UM-AK1 vollständiges Feld nach dem Antippen überschreiben', () => {
   });
 
   it('UM-AK1 ein unvollständiges Feld nimmt Ziffern nach dem Antippen wie bisher an', () => {
-    const e = tippe(eingabeStart(FELDER), '5', '9', '1');
+    const e = tippe(eingabeStart(FELDER), '5', '9', '0', '1');
     expect(e.text.ec).toBe('1');
     expect(tippe(feldWaehlen(e, 'ec'), '2', '5').text.ec).toBe('1.25');
   });
 
   it('UM-AK1 der automatische Wechsel und «weiter» auf ein volles Feld ersetzen nichts', () => {
-    const auto = tippe(feldWaehlen(voll(), 'ph'), '6', '2');
+    const auto = tippe(feldWaehlen(voll(), 'ph'), '6', '2', '0');
     expect(auto.aktiv).toBe('ec');
     expect(tippe(auto, '9').text.ec).toBe('1.20');
     const weiter = tippe(feldWaehlen(voll(), 'ph'), 'weiter');
     expect(weiter.aktiv).toBe('ec');
     expect(tippe(weiter, '9').text.ec).toBe('1.20');
     // und das zuerst angetippte Feld ist nach dem Verlassen nicht mehr vorgemerkt
-    expect(weiter.text.ph).toBe('5.9');
+    expect(weiter.text.ph).toBe('5.90');
   });
 
   it('UM-AK1 eine Ziffer über der Feldgrenze wird nach der ersetzenden nicht angenommen (°C «6» nach «5»)', () => {
