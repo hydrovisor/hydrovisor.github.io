@@ -180,7 +180,7 @@ test('U01-AK3 Messmaske auf 780 dp: Hinweise ganz sichtbar, «Speichern» am unt
   const speichern = page.getByRole('button', { name: /^Speichern/ });
   await expect(page.getByRole('button', { name: /^EC( |$)/ })).toBeVisible({ timeout: 15_000 });
   const eingabe = await box(speichern);
-  await ziffern(page, '68');
+  await ziffern(page, '680');
   await ziffern(page, '160');
   await ziffern(page, '245');
   const zone = page.locator('.hv-ergebniszone');
@@ -209,7 +209,7 @@ test('U01-AK3 Messmaske auf 640 dp bleibt ohne Scrollen, Speichern in beiden Zus
   const speichern = page.getByRole('button', { name: /^Speichern/ });
   await expect(page.getByRole('button', { name: /^EC( |$)/ })).toBeVisible({ timeout: 15_000 });
   await expect(speichern).toBeInViewport({ ratio: 1 });
-  await ziffern(page, '68');
+  await ziffern(page, '680');
   await ziffern(page, '160');
   await ziffern(page, '245');
   await expect(page.locator('.hv-ergebniszone')).toBeVisible();

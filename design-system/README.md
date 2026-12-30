@@ -14,7 +14,7 @@ Dieses System ist die verbindliche Ausgangslage für die App. Werte, Namen und B
 
 - Du-Form, kurze Sätze, aktive Verben: «Miss den pH-Wert nach dem Mischen noch einmal.»
 - Schweizer Rechtschreibung: kein Eszett, immer «ss» (Massnahmen, ausserhalb, Grösse). Anführungszeichen « ».
-- Zahlen nach de-CH: Dezimalpunkt, Apostroph als Tausendertrennzeichen (`Intl.NumberFormat('de-CH')`): pH 6.1, EC 1.4 mS/cm, 1’000 ml. Zwischen Zahl und Einheit ein Leerschlag (22 °C); Bereiche mit Halbgeviertstrich ohne Leerschlag (5.5–6.5).
+- Zahlen nach de-CH: Dezimalpunkt, Apostroph als Tausendertrennzeichen (`Intl.NumberFormat('de-CH')`): gemessener pH und EC mit zwei Nachkommastellen, °C mit einer (pH 6.12, EC 1.40 mS/cm, 20.5 °C), 1’000 ml. Zwischen Zahl und Einheit ein Leerschlag (22 °C); Bereiche mit Halbgeviertstrich ohne Leerschlag (5.5–6.5).
 - Sollwerte sind Werte der eigenen Anlage: «Sollwert deiner Anlage», nie «Herstellerwert» oder Shop-Angaben.
 - Statuswörter sind fix: «Im grünen Bereich», «Knapp daneben», «Ausserhalb»; ebenso die Kennzeichen «veraltet» und «unsicher».
 - Buttons beginnen mit dem Verb: «Messwert speichern», «Nährlösung ansetzen». Kein Ausrufezeichen, keine Emojis.

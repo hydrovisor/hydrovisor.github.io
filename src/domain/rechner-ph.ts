@@ -40,8 +40,9 @@ export type PhVorschlag =
   | { art: 'kein' }
   | { art: 'vorschlag'; vorschlagMl: Bruch; zuerstMl: number; erwartet: Hundertstel; text: string };
 
+/** zwei Nachkommastellen wie die Eingabe (Entscheid 0052) */
 function phText(hundertstel: number): string {
-  return (runde(bruch(hundertstel, 10)) / 10).toFixed(1);
+  return (hundertstel / 100).toFixed(2);
 }
 
 /**

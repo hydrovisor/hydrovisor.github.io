@@ -145,7 +145,7 @@ for (const hoehe of [640, 780]) {
       // 640 dp: die Höhe bleibt wie in der Simulation eine Vorprobe (#94 am Honor), hier zählt nur die Breite
       expect(await maengel(page, hoehe === 780)).toEqual([]);
       // nach drei Werten mit Vorwert und Trend in jeder Kachel
-      for (const folge of ['62', '125', '205'])
+      for (const folge of ['620', '125', '205'])
         for (const z of folge) {
           await page.getByRole('button', { name: `Ziffer ${z}`, exact: true }).click();
           await page.waitForTimeout(120);
