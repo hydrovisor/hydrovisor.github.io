@@ -114,6 +114,9 @@ test('UC0-AK1 der aktive Punkt öffnet seinen Ablauf: Kalibrieren und Leitungswa
   teile['platz'] = einrichtungsTeile(4)['platz'] ?? [];
   await page.goto('/#/heute');
   await page.reload();
+  // die pH-Kontrolle der Fixture (Kalibrierung vom 1.12.2026) ist je nach Datum fällig: dann ist die Liste eingeklappt
+  await expect(page.getByRole('heading', { name: 'Einrichtung · 3 von 9 erledigt' })).toBeVisible();
+  await einrichtungZeigen(page);
   await liste(page).getByRole('link', { name: 'Leitungswasser messen' }).click();
   await expect(page).toHaveURL(/#\/messen\/R-W$/);
 });
@@ -142,6 +145,7 @@ test('UC0-AK1 Punkt 9 öffnet seit I1a-06 Säen', async ({ page }) => {
   // Punkt 9 «Erste Aussaat» seit I1a-06 (Plan 23): kein Punkt zeigt mehr «Ablauf folgt»
   await heuteMit(page, () => einrichtungsTeile(8));
   await expect(page.getByRole('heading', { name: 'Einrichtung · 8 von 9 erledigt' })).toBeVisible();
+  await einrichtungZeigen(page);
   await expect(liste(page).getByText('Ablauf folgt mit einer der nächsten Versionen')).toHaveCount(0);
   await liste(page).getByRole('link', { name: 'Aussaat erfassen' }).click();
   await expect(page).toHaveURL(/#\/saeen$/);
@@ -161,6 +165,7 @@ test('UC0-AK1 Punkt 7 öffnet seit I1a-05 die Etiketten der Anlage', async ({ pa
 test('UC0-AK1 Punkt 5 öffnet seit I1a-03 die Vorlagen', async ({ page }) => {
   await heuteMit(page, () => einrichtungsTeile(4));
   await expect(page.getByRole('heading', { name: 'Einrichtung · 4 von 9 erledigt' })).toBeVisible();
+  await einrichtungZeigen(page);
   await liste(page).getByRole('link', { name: 'Vorlagen erfassen' }).click();
   await expect(page).toHaveURL(/#\/vorlagen$/);
   await expect(page.getByRole('heading', { name: 'Vorlagen', level: 1 })).toBeVisible();
