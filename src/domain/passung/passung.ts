@@ -325,6 +325,35 @@ export function passungText(p: Passung): string {
   return [EINSTUFUNG_NAME[p.einstufung], ...p.texte].join(' · ');
 }
 
+/** Kurzname je Grund für Hinweise über mehrere Sorten, ohne Werte einer Sorte (Plan 363) */
+export const GRUND_KURZ: Readonly<Record<GrundCode, string>> = {
+  P1: 'Betriebsart passt nicht',
+  P2: 'pH oder EC passt nicht zu den stehenden Pflanzen',
+  P3: 'kein freies Loch',
+  P4: 'Schossgefahr beim Licht',
+  P5: 'zu hoch für den Bereich',
+  P6: 'Wasser zu warm',
+  P7: 'beide pythiumanfällig',
+  P8: 'bleibt länger als die Leitkultur',
+  P9: 'wird beschattet',
+  P10: 'EC-Mitte weicht ab',
+  P11: 'zu wenig Liter je Pflanze',
+};
+
+/**
+ * Häufigster erster Grund der «Nicht empfohlen»; bei Gleichstand der Code, der in der Tabelle R3.2 früher steht.
+ * Ohne «Nicht empfohlen» undefined.
+ */
+export function haeufigsterGrund(liste: readonly Passung[]): { code: GrundCode; anzahl: number } | undefined {
+  const erste = liste.filter((p) => p.einstufung === 'nicht_empfohlen').map((p) => p.gruende[0]);
+  return ZEILEN.map(({ code }) => ({ code, anzahl: erste.filter((c) => c === code).length }))
+    .filter((g) => g.anzahl > 0)
+    .reduce<{ code: GrundCode; anzahl: number } | undefined>(
+      (best, g) => (best && best.anzahl >= g.anzahl ? best : g),
+      undefined,
+    );
+}
+
 const STUFE_RANG: Readonly<Record<Einstufung, number>> = { empfohlen: 0, moeglich: 1, nicht_empfohlen: 2 };
 
 /** je Stufe Restbreite EC absteigend, Mittenabstand aufsteigend, Name; Rang 1-basiert über alle Stufen */

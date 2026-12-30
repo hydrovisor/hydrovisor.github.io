@@ -2,7 +2,7 @@
 
 Datum 30.12.2026 · Entscheid von Tim im Chat · ergänzt Entscheid 0043 (dort offen: welche Kräuter Tim im Atlas sät)
 
-**Tims Wortlaut im Chat (30.12.2026):** «Innerhalb der entsprechenden Anlage habe ich grundsätzlich 17 Töpfe. Ich möchte in jedem zweiten jeweils einen vollen Durchgang Basilikum ansehen. Ich möchte, dass dies so aufgenommen wird und ich dies heute direkt so teste, dass ich heute im Atlas eine reine Monokultur Basilikum entsprechend dort anpflanze.» («ansehen» als «ansäen» gelesen, A)
+**Tims Wortlaut im Chat (30.12.2026):** «Innerhalb der entsprechenden Anlage habe ich grundsätzlich 17 Töpfe. Ich möchte in jedem zweiten jeweils einen vollen Durchgang Basilikum ansehen. Ich möchte, dass dies so aufgenommen wird und ich dies heute direkt so teste, dass ich heute im Atlas eine reine Monokultur Basilikum entsprechend dort anpflanze.» (A: «ansehen» als «ansäen» gelesen)
 
 **Nachtrag von Tim am selben Tag:** «die Linke seite der Box möchte ich Basilikum Genoveser und auf der Rechtens basilic pourpre»
 
@@ -31,7 +31,7 @@ Datum 30.12.2026 · Entscheid von Tim im Chat · ergänzt Entscheid 0043 (dort o
 
 - Die Aussaat erfasst Tim in der App; der Lead hat keinen Zugang zur Produktion.
 - Der Atlas zählt nicht in die Projektauswertung (Entscheid 0043, Punkt 13). Der Belegungsplan des Regals (Konzept 14.1) ändert sich nicht.
-- **Befund:** Die App zeigt bei Direktsaat «Ernte ab» am Tag Saat + 18 (`ersteErnteAb()` in `src/domain/pflanzung/belegung.ts`), hier am 17.1.2027. Der W0-Wert zählt ab dem Umsetzen; der Termin ist deshalb rund zwei Wochen zu früh.
+- **Befund:** Die App zeigt bei Direktsaat «Ernte ab» am Tag Saat + 18 (`ersteErnteAb()` in `src/domain/pflanzung/belegung.ts`), hier am 17.1.2027. So ist es in Plan 254 festgelegt. Der W0-Wert zählt aber ab dem Umsetzen; der Termin ist deshalb rund zwei Wochen zu früh.
 
 ## Nicht entschieden
 

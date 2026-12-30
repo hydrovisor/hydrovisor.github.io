@@ -41,7 +41,14 @@ import {
 } from '../../domain/pflanzung/saeen.ts';
 import { mitFreiemLochZuerst, zielliste, zielVorwahl } from '../../domain/pflanzung/zielliste.ts';
 import { sortenPassung, type SortePassung } from '../../domain/passung/kontext.ts';
-import { passungText, type Einstufung, type GrundCode, type Passung } from '../../domain/passung/passung.ts';
+import {
+  GRUND_KURZ,
+  haeufigsterGrund,
+  passungText,
+  type Einstufung,
+  type GrundCode,
+  type Passung,
+} from '../../domain/passung/passung.ts';
 import type { Kulturform } from '../../domain/phasen/profil.ts';
 import { lochbild } from '../../domain/vorlagen/lochbild.ts';
 import { kalendertag, tagKurz, tagPlus, tageZwischen, ZEITZONE } from '../../domain/zeit.ts';
@@ -509,6 +516,12 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
     const nichtEmpfohlen = (passungen ?? [])
       .filter((p) => p.passung.einstufung === 'nicht_empfohlen')
       .map((p) => p.sorteId);
+    // Plan 363 (Entscheid 0048): ist alles «Nicht empfohlen», bleibt die Liste offen und nennt den häufigsten Grund
+    const passungZahl = passungen?.length ?? 0;
+    const alleNichtEmpfohlen = passungZahl > 0 && nichtEmpfohlen.length === passungZahl;
+    const hauptgrund = alleNichtEmpfohlen
+      ? haeufigsterGrund((passungen ?? []).map((p) => p.passung))
+      : undefined;
     const passungVon = (id: string) => passungen?.find((p) => p.sorteId === id)?.passung;
     // Plan 205: im Detail der Sorte keine Leiste «Weiter» und kein «Satz duplizieren»
     const imDetail = ansicht.typ === 'sorte';
@@ -531,7 +544,15 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
         )}
         {schrittText}
         {passungen && zielG ? (
-          <p className="hv-saeen-zeile">Für {zielG.kennung} · gerechnet am Umsetztag der Sorte</p>
+          <p className="hv-saeen-zeile">
+            Für {zielG.kennung} ·{' '}
+            {jeLochAnlage ? 'gerechnet in der Phase Wachstum' : 'gerechnet am Umsetztag der Sorte'}
+          </p>
+        ) : null}
+        {hauptgrund && zielG && !imDetail ? (
+          <Notice tone="warn" title={`Keine Sorte für ${zielG.kennung} empfohlen`}>
+            {`Häufigster Grund: ${GRUND_KURZ[hauptgrund.code]} (${String(hauptgrund.anzahl)} von ${String(passungZahl)}). Säen geht trotzdem.`}
+          </Notice>
         ) : null}
         {/* #174: ohne Sorten (Seed ohne W0) nicht nur eine leere Liste mit gesperrtem «Weiter» */}
         {teile && alleAufgebraucht ? (
@@ -573,7 +594,7 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
             passungText={(id) => passungZusatz(passungVon(id))}
             boxHinweis={(id) => boxHinweise.get(id)}
             {...(vorrang.size > 0 ? { vorrang } : {})}
-            nichtEmpfohlen={nichtEmpfohlen}
+            nichtEmpfohlen={alleNichtEmpfohlen ? [] : nichtEmpfohlen}
             nichtOffen={nichtOffen}
             setNichtOffen={setNichtOffen}
             weiter={zuSchritt2}

@@ -158,6 +158,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0045 Saatgut: Liste verdichtet, Sortenansicht mit Quelle erst auf Tipp](docs/entscheide/0045-saatgut-liste-und-sortenansicht.md)
 - [0046 Regalbild gilt auch in der Maske «Anlage»](docs/entscheide/0046-regalbild-in-der-maske-anlage.md)
 - [0047 Atlas: erster Durchgang als Monokultur Basilikum in jedem zweiten Loch](docs/entscheide/0047-atlas-basilikum-monokultur.md)
+- [0048 Passung im Atlas: beide Seiten in Wachstum, Liste offen ohne Empfehlung](docs/entscheide/0048-passung-atlas-wachstum.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung
