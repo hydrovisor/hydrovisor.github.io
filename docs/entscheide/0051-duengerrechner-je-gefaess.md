@@ -24,14 +24,10 @@ Der Rechner fürs Nachfüllen steckt im Rundgang und erscheint nur, wenn «Messe
 - **Produkte laut Etikett (Fotos von Tim, 30.12.2026):** «pH- Powder» (Terra Aquatica): Stickstoff gesamt 17 %, P₂O₅ 44 % wasserlöslich, 1 g auf 5 bis 6 l für pH 5.0 bis 6.0 in den meisten Wässern. «pH-» flüssig (Terra Aquatica): Salpetersäure unter 3 %, Phosphorsäure unter 10 %, Dichte 1.1, keine feste Menge, sondern mehrmals kleine Mengen mit Messung dazwischen. Beide sind ätzend; das Etikett der flüssigen Form verlangt: Säure immer ins Wasser geben, nicht umgekehrt.
 - Startwert Pulver 10 mg je Liter je 0.1 pH: Er erreicht die obere Menge des Etiketts (200 mg je Liter) erst bei einer Senkung um 2.0 pH. Gegeben wird zuerst höchstens die Hälfte, nachgemessen nach 15 min; das entspricht der Anleitung der flüssigen Form.
 - Die App zeigt keine Sicherheitshinweise zur Säure (Tim, 30.12.2026: «die sind für mich logisch und schaffen nur unnötigen Content in der App»).
-- Pulver wird auf 10 mg gerundet.
+- Pulver wird auf 10 mg gerundet; Tims Waage misst auf 0.01 g (von Tim am 30.12.2026 bestätigt).
 - Die Nummern der Abhakliste bleiben (Lücke 3 wie 6 und 8 nach Entscheid 0027).
 
 ## Folgen
 
 - Das Konzept bekommt den Nachtrag mit der nächsten Fassung (Anhang B.2) nach PR #357.
 - Bis die ersten Korrekturen mit Pulver erfasst sind, ist seine Menge nur ein Startwert.
-
-## Nicht entschieden
-
-- Wie fein Tims Waage misst; danach richtet sich die Rundung des Pulvers.
