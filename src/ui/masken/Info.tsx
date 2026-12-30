@@ -6,6 +6,7 @@ import { Button } from '../bausteine/Button.tsx';
 import { Card } from '../bausteine/Card.tsx';
 import { Logo } from '../bausteine/Logo.tsx';
 import { hashZu } from '../router.ts';
+import { VersionSuchen } from '../NeueVersion.tsx';
 import { useSitzung } from '../sitzung.tsx';
 import { startzeiten } from '../startzeit.ts';
 
@@ -42,6 +43,7 @@ export function Info() {
             {kurzhash(APP_COMMIT)}
           </dd>
         </dl>
+        <VersionSuchen />
       </Card>
       <Card title="Gerät">
         <dl className="hv-angaben">

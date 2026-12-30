@@ -124,13 +124,13 @@ test('NV-AK4 Messmaske ohne Zeile und ohne Scrollen; übrige Masken mit Zeile oh
     await page.evaluate(() => (document.scrollingElement?.scrollHeight ?? 0) - window.innerHeight),
   ).toBeLessThanOrEqual(0);
 
-  // Hauptseiten mit Knopf, Unterseiten mit dem Weg über Heute
+  // Hauptseiten und Info (Entscheid 0050) mit Knopf, Unterseiten mit dem Weg über Heute
   for (const [hash, mitKnopf] of [
     ['/anlagen', true],
     ['/ernte', true],
     ['/saatgut', true],
     ['/mehr', true],
-    ['/info', false],
+    ['/info', true],
     ['/gefaess/R-2.3', false],
     ['/einstellungen', false],
   ] as const) {

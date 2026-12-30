@@ -77,7 +77,7 @@ function Masken({ imAblauf, eingabeOffen }: { imAblauf: boolean; eingabeOffen: b
       <NeueVersionZeile
         key={hashZu(maske)}
         route={maske}
-        ladenErlaubt={ziel !== undefined && !eingabeOffen}
+        ladenErlaubt={(ziel !== undefined || maske.name === 'info') && !eingabeOffen}
       />
       {maske.name === 'info' ? (
         <Info />

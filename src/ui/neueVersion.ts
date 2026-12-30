@@ -17,7 +17,7 @@ const OHNE_ZEILE: readonly Route['name'][] = ['anmelden', 'druck-etiketten', 'mu
 
 /**
  * Zeile «Neue Version bereit» in allen Masken (Entscheid 0049). «laden» trägt den Knopf und gilt nur ohne offenen Ablauf
- * auf Masken mit der Leiste unten und ohne angefangene Eingabe (`ladenErlaubt`), weil ein Neuladen sie verwirft. In Heute ohne Ablauf steht der
+ * auf Masken mit der Leiste unten oder in Info und ohne angefangene Eingabe (`ladenErlaubt`), weil ein Neuladen sie verwirft. In Heute ohne Ablauf steht der
  * Hinweis oben allein.
  */
 export function zeileNeueVersion({
@@ -30,4 +30,25 @@ export function zeileNeueVersion({
   if (ablaufOffen) return 'nach_ablauf';
   if (route.name === 'heute') return undefined;
   return ladenErlaubt ? 'laden' : 'in_heute';
+}
+
+export type SuchErgebnis =
+  { art: 'bereit' } | { art: 'aktuell' } | { art: 'unterwegs'; commit: string } | { art: 'kein_netz' };
+
+/**
+ * Ergebnis von «Nach neuer Version suchen» (Entscheid 0050). `serverCommit` stammt aus version.json und fehlt ohne
+ * Antwort. «unterwegs»: veröffentlicht, aber auf diesem Gerät noch nicht installiert.
+ */
+export function suchErgebnis({
+  wartet,
+  serverCommit,
+  eigenerCommit,
+}: {
+  wartet: boolean;
+  serverCommit: string | undefined;
+  eigenerCommit: string;
+}): SuchErgebnis {
+  if (wartet) return { art: 'bereit' };
+  if (!serverCommit) return { art: 'kein_netz' };
+  return serverCommit === eigenerCommit ? { art: 'aktuell' } : { art: 'unterwegs', commit: serverCommit };
 }

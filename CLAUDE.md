@@ -160,6 +160,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0047 Atlas: erster Durchgang als Monokultur Basilikum in jedem zweiten Loch](docs/entscheide/0047-atlas-basilikum-monokultur.md)
 - [0048 Passung im Atlas: beide Seiten in Wachstum, Liste offen ohne Empfehlung](docs/entscheide/0048-passung-atlas-wachstum.md)
 - [0049 Neue Version: Zeile in allen Masken](docs/entscheide/0049-neue-version-in-allen-masken.md)
+- [0050 Info: nach neuer Version suchen](docs/entscheide/0050-nach-neuer-version-suchen.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung
