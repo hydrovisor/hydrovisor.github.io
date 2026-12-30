@@ -164,7 +164,9 @@ test('GR-AK1 DWC ohne fällige Aufgabe: Nachfüllen öffnet das Blatt, Liter, dr
   expect(fenster).toBe(360);
   const ueberstand = await b.evaluate((e) => e.scrollWidth - e.clientWidth);
   expect(ueberstand, 'Blatt ohne waagrechtes Scrollen').toBeLessThanOrEqual(0);
-  for (const taste of [mehr(b), weniger(b), nachgefuellt(b)]) {
+  const flaschen = b.getByRole('list', { name: 'Mengen' }).getByRole('button');
+  await expect(flaschen).toHaveCount(3);
+  for (const taste of [mehr(b), weniger(b), nachgefuellt(b), ...(await flaschen.all())]) {
     expect(await hoehe(taste)).toBeGreaterThanOrEqual(67.5);
     const box = await taste.boundingBox();
     expect((box?.x ?? -1) >= 0 && (box?.x ?? 0) + (box?.width ?? 0) <= 360, 'Taste in der Breite').toBe(true);
