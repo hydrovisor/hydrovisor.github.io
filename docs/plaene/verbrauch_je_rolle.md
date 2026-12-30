@@ -1,6 +1,6 @@
 # Verbrauch je Rolle seit 14.11.2026 (M0, Bedingung 10)
 
-Stand 30.12.2026, Stichtag 15.12.2026, 12 Uhr (zuerst 28.11.2026, 11 Uhr, Paket RR14, #279; nachgerechnet mit RR20, #360) · Lead · Grundlage Konzept v1.11 Kapitel 12.2 (Rollen, Modelle, Rückfallreihenfolge «Entscheid nach M0 anhand von Verbrauch und bestätigten Prüferbefunden je Rolle»), 12.7 (Pflichtfelder) und 13.5 (M0 Bedingung 10). Die Tabellen «Verbrauch je Rolle» und «Prüferbefunde» zeigen die Endwerte für M0; der Lauf dazu war für den 15.12. geplant und lief am 30.12. (#316). Gezählt ist bis 15.12.2026, 12 Uhr (Wechsel der Kontingentwoche); vom 15. bis 30.12. kamen nur 0.3 Mio. gewichtete Tokens dazu (dieser Lauf).
+Stand 30.12.2026, Stichtag 15.12.2026, 12 Uhr (zuerst 28.11.2026, 11 Uhr, Paket RR14, #279; nachgerechnet mit RR20, #360) · Lead · Grundlage Konzept v1.15 (erste Messung v1.11) Kapitel 12.2 (Rollen, Modelle, Rückfallreihenfolge «Entscheid nach M0 anhand von Verbrauch und bestätigten Prüferbefunden je Rolle»), 12.7 (Pflichtfelder) und 13.5 (M0 Bedingung 10). Die Tabellen «Verbrauch je Rolle» und «Prüferbefunde» zeigen die Endwerte für M0; der Lauf dazu war für den 15.12. geplant und lief am 30.12. (#316). Gezählt ist bis 15.12.2026, 12 Uhr (Wechsel der Kontingentwoche); vom 15. bis 30.12. kamen nur 0.3 Mio. gewichtete Tokens dazu (dieser Lauf).
 
 **Ergebnis 15.12.:** Der Lead verbraucht knapp zwei Drittel (64 %), die Subagents gut ein Drittel (36 %); am 28.11. waren es 67 % und 33 %. Unter den Subagents liegen Testentwickler (10.6 %), Prüfer Fachlogik (7.6 %), W0-Rechercheur (5.1 %) und Planer (4.8 %) vorn; die vier W0-Rollen zusammen 8.6 %, der Routine-Prüfer 3.7 %. Der Anteil von Fable 5.2 am Lead ist von 18 % auf 26 % aller gewichteten Tokens gestiegen (Sitzungen vom 28.11. und vom 6. und 7.12.). Gut drei Viertel des Lead-Verbrauchs (77 %) entstehen durch das wiederholte Lesen des Kontexts langer Sitzungen (Cache-Lesen). Seit 14.11. sind 308 Prüferbefunde bestätigt und 2 verworfen.
 
@@ -51,7 +51,7 @@ Gezählt aus dem Pflichtfeld «Prüferbefunde bestätigt / verworfen» (Wert je 
 | pruefer_sicherheit, 28.11. bis 15.12. | 3: #285, #311, #331 | 13 | nicht gezählt | 0 | – |
 | **Summe seit 14.11.** | 62 Angaben (#331 bei zwei Rollen) | **308** | – | **2** | |
 
-(A) Zählung 28.11. bis 15.12.: Bei mehreren Runden sind die Befunde aller Runden addiert; «offen mit Grund» und «zurückgestellt» zählen nicht als bestätigt und nicht als verworfen. Wo das Feld die Prüferrolle nicht nennt (#291, #293, #300, #329), gilt der Prüfer der Paketklasse. Hinweise sind für diesen Zeitraum nicht gezählt, weil die Felder sie uneinheitlich nennen.
+(A) Zählung 28.11. bis 15.12.: Bei mehreren Runden sind die Befunde aller Runden addiert; «offen mit Grund» und «zurückgestellt» zählen nicht als bestätigt und nicht als verworfen. Wo das Feld die Prüferrolle nicht nennt (#291, #293, #300, #329), gilt der Prüfer der Paketklasse. Hinweise zählen nicht als bestätigte Befunde, auch wo das Feld sie unter «bestätigt» führt (#285 zählt 5, #329 2, #338 3); #351 zählt voll mit 5, weil das Feld Befunde und Hinweise nicht trennt. Die Spalte «Hinweise» ist für diesen Zeitraum nicht gezählt, weil die Felder sie uneinheitlich nennen.
 
 ## Was daraus folgt (zur Kenntnis für den Entscheid nach M0)
 
