@@ -41,7 +41,13 @@
 import { describe, expect, it } from 'vitest';
 import { grundwasserEc } from '../../src/domain/abhakliste/rechnung.ts';
 import * as standModul from '../../src/domain/abhakliste/stand.ts';
-import { abhaken, mengeAendern, standNeu, type AblaufStand } from '../../src/domain/abhakliste/stand.ts';
+import {
+  abhaken,
+  abwaehlen,
+  mengeAendern,
+  standNeu,
+  type AblaufStand,
+} from '../../src/domain/abhakliste/stand.ts';
 import * as vorgaengeModul from '../../src/domain/abhakliste/vorgaenge.ts';
 import { kopfVorgang, schrittVorgang, type KopfAngaben } from '../../src/domain/abhakliste/vorgaenge.ts';
 import { zeilenAus, type ZeileDef } from '../../src/domain/abhakliste/zeilen.ts';
@@ -861,6 +867,18 @@ describe('PM-AK6 Zeile 12 je Form (R4.6, A10)', () => {
       soll_ml: null,
       ist_ml: null,
     });
+  });
+
+  it('PM-AK6 Zeile 12 Pulver abwählen: die Menge ist weg, die Form bleibt', () => {
+    const gehakt = haken(
+      st.phMengeAendern(bisZeile12(zaehler()), { form: 'pulver', mg: 540 }, zeitNach(12)),
+      12,
+    );
+    expect(zeile12(gehakt)).toMatchObject({ phForm: 'pulver', istMg: 540 });
+    const z = zeile12(abwaehlen(gehakt, 12, zeitNach(12)));
+    expect(z['erledigtAm']).toBeUndefined();
+    expect(z['istMg']).toBeUndefined();
+    expect(z['phForm']).toBe('pulver');
   });
 
   it('PM-AK6 Zeile 12 flüssig: Schritt ph_minus_ml ohne Schlüssel ph_minus_mg, Position ph_minus in ml', () => {
