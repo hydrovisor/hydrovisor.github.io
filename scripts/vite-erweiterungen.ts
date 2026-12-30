@@ -25,7 +25,10 @@ function gitHead(): string | undefined {
   }
 }
 
-/** Setzt __APP_VERSION__ und __APP_COMMIT__ und schreibt dist/version.json mit { version, commit } */
+/**
+ * Setzt __APP_VERSION__, __APP_COMMIT__ und __APP_GEBAUT__ und schreibt dist/version.json mit { version, commit, gebaut };
+ * die Bauzeit (ms) sagt der Suche in Info, welche von zwei Fassungen jünger ist (Entscheid 0050)
+ */
 export function buildInfo(): Plugin {
   const paket = JSON.parse(readFileSync(resolve(WURZEL, 'package.json'), 'utf8')) as { version: string };
   const commit = commitBestimmen({
@@ -34,16 +37,21 @@ export function buildInfo(): Plugin {
     gitHead: gitHead(),
   });
   const version = appVersion(paket.version, commit);
+  const gebaut = Date.now();
   return {
     name: 'hydrovisor-build-info',
     config: () => ({
-      define: { __APP_VERSION__: JSON.stringify(version), __APP_COMMIT__: JSON.stringify(commit) },
+      define: {
+        __APP_VERSION__: JSON.stringify(version),
+        __APP_COMMIT__: JSON.stringify(commit),
+        __APP_GEBAUT__: JSON.stringify(gebaut),
+      },
     }),
     generateBundle() {
       this.emitFile({
         type: 'asset',
         fileName: 'version.json',
-        source: JSON.stringify({ version, commit }) + '\n',
+        source: JSON.stringify({ version, commit, gebaut }) + '\n',
       });
     },
   };

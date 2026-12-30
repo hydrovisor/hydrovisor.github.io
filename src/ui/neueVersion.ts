@@ -17,7 +17,7 @@ const OHNE_ZEILE: readonly Route['name'][] = ['anmelden', 'druck-etiketten', 'mu
 
 /**
  * Zeile «Neue Version bereit» in allen Masken (Entscheid 0049). «laden» trägt den Knopf und gilt nur ohne offenen Ablauf
- * auf Masken mit der Leiste unten und ohne angefangene Eingabe (`ladenErlaubt`), weil ein Neuladen sie verwirft. In Heute ohne Ablauf steht der
+ * auf Masken mit der Leiste unten oder in Info und ohne angefangene Eingabe (`ladenErlaubt`), weil ein Neuladen sie verwirft. In Heute ohne Ablauf steht der
  * Hinweis oben allein.
  */
 export function zeileNeueVersion({
@@ -30,4 +30,34 @@ export function zeileNeueVersion({
   if (ablaufOffen) return 'nach_ablauf';
   if (route.name === 'heute') return undefined;
   return ladenErlaubt ? 'laden' : 'in_heute';
+}
+
+/** Fassung der App: Commit und Bauzeit in ms */
+export interface Build {
+  commit: string;
+  gebaut: number;
+}
+
+export type SuchErgebnis =
+  { art: 'bereit' } | { art: 'aktuell' } | { art: 'unterwegs'; commit: string } | { art: 'kein_netz' };
+
+/**
+ * Ergebnis von «Nach neuer Version suchen» (Entscheid 0050). `server` stammt aus version.json und fehlt ohne Antwort.
+ * «unterwegs»: eine jüngere Fassung ist veröffentlicht, aber hier noch nicht installiert. Eine ältere Fassung aus dem
+ * Zwischenspeicher von GitHub Pages gilt als «aktuell».
+ */
+export function suchErgebnis({
+  wartet,
+  server,
+  eigener,
+}: {
+  wartet: boolean;
+  server: Build | undefined;
+  eigener: Build;
+}): SuchErgebnis {
+  if (wartet) return { art: 'bereit' };
+  if (!server) return { art: 'kein_netz' };
+  return server.commit !== eigener.commit && server.gebaut > eigener.gebaut
+    ? { art: 'unterwegs', commit: server.commit }
+    : { art: 'aktuell' };
 }

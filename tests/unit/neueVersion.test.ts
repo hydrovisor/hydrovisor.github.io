@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hinweisNeueVersionZeigen, zeileNeueVersion } from '../../src/ui/neueVersion.ts';
+import { hinweisNeueVersionZeigen, suchErgebnis, zeileNeueVersion } from '../../src/ui/neueVersion.ts';
 import type { Route } from '../../src/ui/router.ts';
 
 describe('Hinweis «Neue Version» (Service Worker «Hinweis statt Automatik»)', () => {
@@ -72,5 +72,32 @@ describe('Zeile «Neue Version bereit» in allen Masken (Entscheid 0049)', () =>
     for (const route of ohneZeile)
       for (const ablaufOffen of [true, false])
         expect(zeileNeueVersion({ ...lage, route, ablaufOffen }), route.name).toBeUndefined();
+  });
+});
+
+describe('Nach neuer Version suchen (Entscheid 0050)', () => {
+  const eigener = { commit: 'a'.repeat(40), gebaut: 1000 };
+  const juenger = { commit: 'b'.repeat(40), gebaut: 2000 };
+  const aelter = { commit: 'c'.repeat(40), gebaut: 500 };
+
+  it('VS-AK1 eine wartende Version geht vor, auch ohne Antwort des Servers', () => {
+    for (const server of [undefined, eigener, juenger, aelter])
+      expect(suchErgebnis({ wartet: true, server, eigener })).toEqual({ art: 'bereit' });
+  });
+
+  it('VS-AK1 ohne wartende Version: aktuell, unterwegs oder kein Netz', () => {
+    expect(suchErgebnis({ wartet: false, server: eigener, eigener })).toEqual({ art: 'aktuell' });
+    expect(suchErgebnis({ wartet: false, server: juenger, eigener })).toEqual({
+      art: 'unterwegs',
+      commit: juenger.commit,
+    });
+    expect(suchErgebnis({ wartet: false, server: undefined, eigener })).toEqual({ art: 'kein_netz' });
+  });
+
+  it('VS-AK1 eine ältere Fassung aus dem Zwischenspeicher ist nicht «unterwegs»', () => {
+    expect(suchErgebnis({ wartet: false, server: aelter, eigener })).toEqual({ art: 'aktuell' });
+    expect(suchErgebnis({ wartet: false, server: { ...aelter, gebaut: 0 }, eigener })).toEqual({
+      art: 'aktuell',
+    });
   });
 });
