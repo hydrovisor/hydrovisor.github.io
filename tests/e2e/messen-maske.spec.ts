@@ -374,3 +374,17 @@ test('NK-AK4 pH 6.12 tippen und speichern: gesendet wird 6.12, Ergebniszone und 
   await expect.poll(() => messungen(m).length).toBe(1);
   expect(da(messungen(m)[0], 'Messung')).toMatchObject({ ph: 6.12, ec: 1.25, temperatur: 20.5 });
 });
+
+test('NK-AK4 Trendzeile mit zwei Nachkommastellen: der Pfeil ist in allen drei Kacheln ganz sichtbar', async ({
+  page,
+}) => {
+  await mitDaten(page, mitKalibrierung(messTeile()), 'R-2.3');
+  await dreiWerte(page, '640', '140', '235');
+  for (const b of ['pH', 'EC', '°C'] as const) {
+    const trend = kachel(page, b).locator('.hv-tile-trend');
+    await expect(trend).toContainText('↗');
+    const [inhalt, breite] = await trend.evaluate((e) => [e.scrollWidth, e.clientWidth]);
+    expect(inhalt, `Trendzeile ${b} abgeschnitten`).toBeLessThanOrEqual(breite ?? 0);
+  }
+  await page.screenshot({ path: 'test-results/nk-ak4-trend.png' });
+});
