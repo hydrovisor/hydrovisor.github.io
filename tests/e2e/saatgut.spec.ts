@@ -237,10 +237,17 @@ test('SG1-AK4 Filter Ohne Foto blendet Sorten mit Foto aus', async ({ page, kont
   }
 });
 
-test('SG1-AK4 Neue Sorte bleibt über #/sorten/neu erreichbar', async ({ page, konto }) => {
+test('SG1-AK4 Neue Sorte ist von Hand erreichbar: Kamera, «Von Hand», «Alle Angaben erfassen»', async ({
+  page,
+  konto,
+}) => {
   await konto.anmelden(page);
   // #380 (Entscheid 0055): «Tüte erfassen» entfällt; die Maske «Neue Sorte» bleibt für alle Angaben (Plan 380 Nicht-Ziele)
-  await page.goto('/#/sorten/neu');
+  await saatgutOeffnen(page);
+  await knopf(page, NEUES_SAATGUT).click();
+  await knopf(page, 'Von Hand').click();
+  await page.getByRole('link', { name: 'Alle Angaben erfassen', exact: true }).click();
+  await expect(page).toHaveURL(/#\/sorten\/neu$/);
   await expect(page.getByRole('heading', { name: 'Neue Sorte', level: 1 })).toBeVisible();
   await expect(page.getByLabel('Bestand in Korn')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Zum Saatgut', exact: true })).toBeVisible();

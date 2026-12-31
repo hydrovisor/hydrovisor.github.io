@@ -701,6 +701,43 @@ test('NS1-AK4 Teilerfolg: erstes Tütenfoto 503 nach Wissen und Packung; erneute
   for (const f of fotos) expect(f['saatgut_id']).toBe(erstePackung['id']);
 });
 
+test('NS1-AK4 Teilerfolg: die Art steht, die Sorte scheitert mit 503; mit nachgeladenem Bündel geht «Speichern» ohne Rückfrage durch, mit einem art_neu', async ({
+  page,
+}) => {
+  const name = 'Probeminze Halb';
+  const s = await appVorbereiten(page, kiOk(name, 'Minze', MINZE));
+  let sorteVersuche = 0;
+  await page.route(`${REST}/rpc/wissen_app_schreiben`, async (route: Route) => {
+    const body = route.request().postDataJSON() as { aktion: string };
+    if (body.aktion !== 'sorte_neu') return route.fallback();
+    sorteVersuche += 1;
+    if (sorteVersuche === 1)
+      return route.fulfill({ status: 503, json: { message: 'Dienst nicht verfügbar', code: '503' } });
+    return route.fallback();
+  });
+  await tipp(s, knopf(page, NEUES_SAATGUT));
+  await beideSeiten(s, page);
+  await expect(stimmtDas(page)).toBeVisible({ timeout: 15_000 });
+  await knopf(page, 'Speichern').click();
+  await expect.poll(() => sorteVersuche, { timeout: 15_000 }).toBe(1);
+  expect(aktionen(s)).toEqual(['art_neu']);
+
+  // das Netz kommt zurück: das Bündel lädt neu und kennt die Art, aber noch keine Sorte dazu
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.locator('main').getByText('neue Art', { exact: true })).toHaveCount(0, {
+    timeout: 15_000,
+  });
+  await expect(wertKnopf(page, 'Gemüse', 'Minze')).toBeVisible();
+
+  await knopf(page, 'Speichern').click();
+  await expect(titel(page, `${name} gespeichert`)).toBeVisible({ timeout: 15_000 });
+  expect(aktionen(s).filter((a) => a === 'art_neu')).toHaveLength(1);
+  const sorten = s.wissen.filter((w) => w.aktion === 'sorte_neu');
+  expect(sorten).toHaveLength(1);
+  expect(sorten[0]?.daten).toMatchObject({ art_id: 'mentha_spicata', kulturtyp: 'blatt' });
+  expect(zeilen(s, 'saatgut')).toHaveLength(1);
+});
+
 // ---------------------------------------------------------------------
 // NS1-AK6 Vorhandene Sorte
 // ---------------------------------------------------------------------

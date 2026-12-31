@@ -5,6 +5,7 @@ import { KULTURFORMEN_JE_TYP, type Kulturtyp } from '../wissen/luecken.ts';
 import type { Artzuordnung } from '../ki/schema.ts';
 import {
   artVorschlagen,
+  kulturtypVorschlagen,
   neueArtId,
   type ArtZeile,
   type KulturgruppeZeile,
@@ -38,7 +39,8 @@ export function nameOhneAutor(name: string): string {
   for (; i < woerter.length; i++) {
     const rang = woerter[i] ?? '';
     const epithet = woerter[i + 1];
-    if (RANG.test(rang) && epithet !== undefined && /^[a-z-]+$/.test(epithet)) {
+    // «L. f. ex Hort.» nennt Autoren (filius, ex), keine Form
+    if (RANG.test(rang) && epithet !== undefined && epithet !== 'ex' && /^[a-z-]+$/.test(epithet)) {
       kern.push(rang.endsWith('.') ? rang : `${rang}.`, epithet);
       i++;
     }
@@ -104,4 +106,26 @@ export function kulturtypFuerGruppe(
   let beste = passend[0];
   for (const typ of passend) if (beste && zahl(typ) > zahl(beste)) beste = typ;
   return beste;
+}
+
+/**
+ * Kulturtyp zur gewählten Art: nach ihren Sorten, sonst nach ihrer Kulturgruppe. Eine bekannte Art ohne Sorten bekommt
+ * damit denselben Wert wie als neue Art; nach einem Teilerfolg (Art steht, Sorte fehlt) bleibt der Vorschlag gleich.
+ */
+export function kulturtypHerleiten(
+  sorten: readonly SorteZeile[],
+  arten: readonly ArtZeile[],
+  gruppen: readonly KulturgruppeZeile[],
+  wahl: { artId?: string | undefined; neueArt?: { kulturgruppeId: string } | undefined },
+): Kulturtyp | undefined {
+  if (wahl.neueArt) return kulturtypFuerGruppe(sorten, arten, gruppen, wahl.neueArt.kulturgruppeId);
+  const eigene = kulturtypVorschlagen(sorten, wahl.artId);
+  if (eigene) return eigene;
+  const art = arten.find((a) => a.art_id === wahl.artId && a.gueltig_bis === null);
+  if (!art) return undefined;
+  const passend = FOLGE.filter((typ) =>
+    KULTURFORMEN_JE_TYP[typ].some((k) => art.kulturformen_erlaubt.includes(k)),
+  );
+  const ausGruppe = kulturtypFuerGruppe(sorten, arten, gruppen, art.kulturgruppe_id);
+  return ausGruppe && passend.includes(ausGruppe) ? ausGruppe : passend[0];
 }

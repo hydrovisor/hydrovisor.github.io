@@ -12,7 +12,6 @@ import {
   erfassungBauen,
   formularNachKi,
   formularPruefen,
-  kulturtypVorschlagen,
   leeresFormular,
   neueArtId,
   vorhandeneSorte,
@@ -22,7 +21,7 @@ import {
   type SortenFormular,
 } from '../../domain/sorten/erfassung.ts';
 import type { TuetenfotoSeite } from '../../domain/sorten/tuetenfoto.ts';
-import { artZuordnen, kulturtypFuerGruppe, nameOhneAutor } from '../../domain/sorten/zuordnung.ts';
+import { artZuordnen, kulturtypHerleiten, nameOhneAutor } from '../../domain/sorten/zuordnung.ts';
 import type { SymbolName } from '../../domain/symbole.ts';
 import { ZEITZONE } from '../../domain/zeit.ts';
 import { APP_VERSION } from '../../konstanten.ts';
@@ -137,11 +136,11 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
       : vorschlag.art === 'bekannt'
         ? vorschlag.artId
         : undefined;
-  const kulturtyp =
-    f.kulturtyp ??
-    (neueArt
-      ? kulturtypFuerGruppe(sorten, alleArten, gruppen, neueArt.kulturgruppeId)
-      : kulturtypVorschlagen(sorten, artId));
+  const kulturtypZu = (wahl: {
+    artId?: string | undefined;
+    neueArt?: { kulturgruppeId: string } | undefined;
+  }) => kulturtypHerleiten(sorten, alleArten, gruppen, wahl);
+  const kulturtyp = f.kulturtyp ?? kulturtypZu({ artId, neueArt });
   const formular: SortenFormular = { ...f, artId, neueArt, kulturtyp };
   const name = (f.tuete.name ?? '').trim();
   // die eigene, eben angelegte Sorte ist keine «vorhandene», sonst verdrängt sie nach einem Teilerfolg das Fortsetzen
@@ -608,6 +607,7 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
                 }
               : undefined
           }
+          kulturtypZu={kulturtypZu}
           fehler={fehler}
           onUebernehmen={uebernehmen}
           onSchliessen={() => setBlatt(undefined)}

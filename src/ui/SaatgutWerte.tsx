@@ -127,6 +127,7 @@ export function SaatgutWerte(p: WerteProps) {
       wert: von === '' ? undefined : von === bis ? monat(von) : `${monat(von)}–${monat(bis)}`,
     },
   ];
+  const id = useId();
   return (
     <ul className="hv-wertliste" aria-label="Angaben der Tüte">
       {zeilen.map((z) => {
@@ -138,7 +139,12 @@ export function SaatgutWerte(p: WerteProps) {
               type="button"
               className="hv-wertzeile"
               data-offen={leer ? (z.pflicht ? 'pflicht' : 'ja') : undefined}
-              aria-label={`${z.begriff}: ${text}${z.marke ? ` (${z.marke})` : ''}, ändern`}
+              aria-label={`${z.begriff}: ${text}, ändern`}
+              aria-describedby={
+                [z.marke && `${id}-${z.id}-marke`, z.zusatz && `${id}-${z.id}-zusatz`]
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
               disabled={p.gesperrt}
               onClick={() => p.onWaehlen(z.id)}
             >
@@ -147,9 +153,17 @@ export function SaatgutWerte(p: WerteProps) {
                 <span className="hv-wertzeile-begriff">{z.begriff}</span>
                 <span className="hv-wertzeile-wert">
                   <span>{text}</span>
-                  {z.marke ? <span className="hv-badge hv-badge-info">{z.marke}</span> : null}
+                  {z.marke ? (
+                    <span id={`${id}-${z.id}-marke`} className="hv-badge hv-badge-info">
+                      {z.marke}
+                    </span>
+                  ) : null}
                 </span>
-                {z.zusatz ? <span className="hv-wertzeile-zusatz">{z.zusatz}</span> : null}
+                {z.zusatz ? (
+                  <span id={`${id}-${z.id}-zusatz`} className="hv-wertzeile-zusatz">
+                    {z.zusatz}
+                  </span>
+                ) : null}
               </span>
               <Symbol name="stift" className="hv-wertzeile-stift" />
             </button>
@@ -166,6 +180,8 @@ interface BlattProps {
   gruppen: readonly GruppeZeile[];
   /** Vorschlag der KI für «Neue Art» */
   vorschlag?: NeueArt | undefined;
+  /** hergeleiteter Kulturtyp zu einer Art, damit das Blatt nach einem Wechsel zeigt, was gilt */
+  kulturtypZu: (wahl: { artId?: string | undefined; neueArt?: NeueArt | undefined }) => Kulturtyp | undefined;
   fehler: readonly Feldfehler[];
   onUebernehmen: (a: Aenderung) => void;
   onSchliessen: () => void;
@@ -264,7 +280,12 @@ function GemueseBlatt(p: BlattProps) {
     start.neueArt ?? p.vorschlag ?? { nameDe: '', nameWiss: '', kulturgruppeId: '' },
   );
   const [kulturtyp, setKulturtyp] = useState<Kulturtyp>();
-  const gezeigt = kulturtyp ?? start.kulturtyp;
+  const startWahl = start.neueArt ? NEU : (start.artId ?? '');
+  const gewechselt =
+    wahl !== startWahl || (wahl === NEU && neu.kulturgruppeId !== (start.neueArt?.kulturgruppeId ?? ''));
+  const gezeigt =
+    kulturtyp ??
+    (gewechselt ? p.kulturtypZu(wahl === NEU ? { neueArt: neu } : { artId: wahl }) : start.kulturtyp);
   const f = (feld: string) => p.fehler.find((x) => x.feld === feld)?.text;
   return (
     <Blatt titel="Gemüse" onSchliessen={p.onSchliessen}>
