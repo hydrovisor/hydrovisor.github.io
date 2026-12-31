@@ -1,9 +1,9 @@
 // UX6 (Issue #228, Usability-Runde vom 14.11.2026; Plan 228 Testliste E2E): Säen Schritt 2 mit Titel, Urteil der
 // Passung und freien Löchern je Ziel, Vorwahl des besten empfohlenen Ziels und «Alle freien wählen» (seit Plan 323
-// im Teil «Ziel jetzt reservieren», vorher «Alle freien wählen und weiter»; UX6-AK2, UX6-AK3); «Tüte erfassen» liest
+// im Teil «Ziel jetzt reservieren», vorher «Alle freien wählen und weiter»; UX6-AK2, UX6-AK3); «Neues Saatgut erfassen» liest
 // nach der Rückseite von selbst (UX6-AK4). REST, Storage und Edge Functions sind über page.route nachgebildet (tests/e2e/rest.ts, wie saeen-passung.spec.ts und kamera.spec.ts); die Claude API
 // wird nie aufgerufen, ki-tuete und ki-recherche antworten aus der Nachbildung und werden gezählt. Feste Uhr ZB_JETZT
-// (Mo 18.1.2027 09:00 Zürich) für Säen, 7.1.2027 für «Tüte erfassen»; 360 × 640 aus der Konfiguration. Keine
+// (Mo 18.1.2027 09:00 Zürich) für Säen, 7.1.2027 für «Neues Saatgut erfassen»; 360 × 640 aus der Konfiguration. Keine
 // Personendaten; der Name der neuen Sorte ist erfunden.
 //
 // Erwartete Oberfläche (Plan 228; vom Testentwickler festgelegt, wo der Plan offen ist):
@@ -17,10 +17,11 @@
 //   empfohlen; freie Löcher 1.1 4, 2.3 0, 3.1 8. Ochsenherz ist überall Nicht empfohlen.
 // - Seit Plan 323 heisst die Taste unter dem Deckel auch bei einer Sorte «Alle freien wählen», ohne Schrittwechsel;
 //   «Säen speichern» steht im Fuss von Schritt 2.
-// - «Tüte erfassen»: nach dem Foto der Rückseite im Fotofeld wechselt die Maske ohne Tipp in den Schritt «Ergebnis»
-//   und ruft ki-tuete genau einmal mit beiden Fotos; kein Knopf «Tüte lesen»; «Ohne Rückseite lesen» bleibt.
+// - «Neues Saatgut erfassen» (seit #380, Entscheid 0055): öffnet sofort den dialog «Kamera: Neues Saatgut»; nach dem
+//   Foto der Rückseite (Auslöser oder Galerie) liest die App ohne Tipp, ruft ki-tuete genau einmal mit beiden Fotos und
+//   zeigt «Stimmt das?»; kein Knopf «Tüte lesen»; «Ohne Rückseite» liest mit einem Foto.
 // - Zählweise: Säen mit Ziel ab der Leiste «Saatgut» (8) bzw. ab «Säen» in Saatgut (7, ein Tipper mehr für
-//   «Ziel jetzt reservieren anzeigen», Plan 323 Abweichung 3); «Tüte erfassen» ab der Seite «Saatgut»
+//   «Ziel jetzt reservieren anzeigen», Plan 323 Abweichung 3); «Neues Saatgut erfassen» ab der Seite «Saatgut»
 //   (A9, ohne die Tipper in der Kamera-App von Android beim Fotofeld).
 import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 import { netztopfId, type Teile } from '../fixtures/regal.ts';
@@ -28,7 +29,18 @@ import { passungTeile, SORTE, ZB_JETZT } from '../fixtures/passung.ts';
 import { saatTeile, saatWissen } from '../fixtures/saeen.ts';
 import { zeileAufnehmen } from '../fixtures/sichten.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
-import { fotoWaehlen, FUNKTIONEN, kiOk, NICHT_EINGERICHTET, SIGNIEREN, testbild } from './lokal-db.ts';
+import {
+  erfassenKamera,
+  FUNKTIONEN,
+  galerieWaehlen,
+  kameraSeite,
+  kiOk,
+  NEUES_SAATGUT,
+  NICHT_EINGERICHTET,
+  SIGNIEREN,
+  testbild,
+  wertKnopf,
+} from './lokal-db.ts';
 import { restNachbilden } from './rest.ts';
 import { sorteOeffnen, sorteWaehlen, zielReservieren, zielTeilOeffnen } from './sortenwahl-hilfe.ts';
 
@@ -351,7 +363,7 @@ test('UX6-AK3 Einklappen behält die gewählten Löcher, «Gesät» zurückdatie
 });
 
 // ---------------------------------------------------------------------
-// UX6-AK4 Tipperzahl «Tüte erfassen»
+// UX6-AK4 Tipperzahl «Neues Saatgut erfassen» (seit #380 vier Tipper)
 // ---------------------------------------------------------------------
 
 const TUETE_JETZT = new Date('2027-01-07T08:00:00Z');
@@ -413,38 +425,44 @@ async function tueteVorbereiten(page: Page, name: string): Promise<Tuete> {
   return s;
 }
 
-const schrittAktiv = (page: Page) => page.locator('ol[aria-label="Schritte"] [aria-current="step"]');
+// #380 (Entscheid 0055): «Neues Saatgut erfassen» öffnet sofort die Kamera; das Dateifeld «Galerie» der Kamera ersetzt
+// das Fotofeld, die Liste «Seiten» die Schrittleiste, «Ohne Rückseite» den Knopf «Ohne Rückseite lesen»
+const seiteAktiv = (page: Page, seite: 'Vorderseite' | 'Rückseite') =>
+  expect(kameraSeite(page, seite)).toHaveAttribute('aria-current', 'step');
+const stimmtDas = (page: Page) => page.getByRole('heading', { name: 'Stimmt das?', level: 1 });
+const gespeichert = (page: Page, name: string) =>
+  page.getByRole('heading', { name: `${name} gespeichert`, level: 1 });
 
-/** Foto über das Fotofeld wählen und als einen Tipper zählen («Foto aufnehmen»; die Kamera-App zählt nicht, A9) */
+/** Foto über die Galerie der Kamera wählen und als einen Tipper zählen («Foto aufnehmen»; A9) */
 async function fotoTipp(s: Tuete, page: Page, seite: 'Vorderseite' | 'Rückseite', farbe: string) {
   const bild = await testbild(page, farbe, seite);
   s.tipper += 1;
-  await fotoWaehlen(page, seite, bild);
+  await galerieWaehlen(page, seite, bild);
 }
 
-test('UX6-AK4 Tüte erfassen über das Fotofeld: nach der Rückseite liest die App ohne weiteren Tipper; von Saatgut bis «Gespeichert» höchstens 6 Tipper', async ({
+test('UX6-AK4 Neues Saatgut über die Galerie: nach der Rückseite liest die App ohne weiteren Tipper; von Saatgut bis «gespeichert» 4 Tipper', async ({
   page,
 }) => {
   const name = 'Testsalat Ux Sechs';
   const s = await tueteVorbereiten(page, name);
-  await tipp(s, knopf(page, 'Tüte erfassen'));
-  await expect(page.getByRole('heading', { name: 'Tüte erfassen', level: 1 })).toBeVisible();
+  await tipp(s, knopf(page, NEUES_SAATGUT));
+  await expect(erfassenKamera(page)).toBeVisible();
   await fotoTipp(s, page, 'Vorderseite', '#2e7d32');
-  await expect(schrittAktiv(page)).toContainText('Rückseite');
-  await expect(knopf(page, 'Ohne Rückseite lesen')).toBeVisible();
+  await seiteAktiv(page, 'Rückseite');
+  await expect(knopf(page, 'Ohne Rückseite')).toBeVisible();
   expect(s.tuete).toHaveLength(0);
 
   await fotoTipp(s, page, 'Rückseite', '#1565c0');
-  // ohne weiteren Tipp: Schritt «Ergebnis», genau eine Anfrage mit beiden Fotos
-  await expect(schrittAktiv(page)).toContainText('Ergebnis', { timeout: 15_000 });
+  // ohne weiteren Tipp: «Stimmt das?», genau eine Anfrage mit beiden Fotos
+  await expect(stimmtDas(page)).toBeVisible({ timeout: 15_000 });
   await expect(knopf(page, 'Tüte lesen')).toHaveCount(0);
-  await expect(page.getByLabel('Name', { exact: true })).toHaveValue(name, { timeout: 15_000 });
+  await expect(wertKnopf(page, 'Sorte', name)).toBeVisible();
   expect(s.tuete).toHaveLength(1);
   expect((s.tuete[0]?.['fotopfade'] as string[] | undefined) ?? []).toHaveLength(2);
   expect(s.hochgeladen).toHaveLength(2);
 
-  await tipp(s, knopf(page, 'Sorte speichern'));
-  await expect(page.getByText(`Gespeichert: ${name} mit Packung`)).toBeVisible({ timeout: 15_000 });
+  await tipp(s, knopf(page, 'Speichern'));
+  await expect(gespeichert(page, name)).toBeVisible({ timeout: 15_000 });
   expect(s.tipper).toBe(4);
   expect(s.tipper).toBeLessThanOrEqual(6);
   // kein zweites Lesen
@@ -452,19 +470,19 @@ test('UX6-AK4 Tüte erfassen über das Fotofeld: nach der Rückseite liest die A
   expect(zeilenVon(s, 'tuetenfoto').map((f) => f['seite'])).toEqual(['vorne', 'hinten']);
 });
 
-test('UX6-AK4 «Ohne Rückseite lesen» bleibt und liest mit einem Foto', async ({ page }) => {
+test('UX6-AK4 «Ohne Rückseite» bleibt und liest mit einem Foto', async ({ page }) => {
   const name = 'Testsalat Ohne Rueckseite';
   const s = await tueteVorbereiten(page, name);
-  await tipp(s, knopf(page, 'Tüte erfassen'));
+  await tipp(s, knopf(page, NEUES_SAATGUT));
   await fotoTipp(s, page, 'Vorderseite', '#33691e');
-  await expect(schrittAktiv(page)).toContainText('Rückseite');
-  await tipp(s, knopf(page, 'Ohne Rückseite lesen'));
-  await expect(schrittAktiv(page)).toContainText('Ergebnis');
-  await expect(page.getByLabel('Name', { exact: true })).toHaveValue(name, { timeout: 15_000 });
+  await seiteAktiv(page, 'Rückseite');
+  await tipp(s, knopf(page, 'Ohne Rückseite'));
+  await expect(stimmtDas(page)).toBeVisible({ timeout: 15_000 });
+  await expect(wertKnopf(page, 'Sorte', name)).toBeVisible();
   expect(s.tuete).toHaveLength(1);
   expect((s.tuete[0]?.['fotopfade'] as string[] | undefined) ?? []).toHaveLength(1);
-  await tipp(s, knopf(page, 'Sorte speichern'));
-  await expect(page.getByText(`Gespeichert: ${name} mit Packung`)).toBeVisible({ timeout: 15_000 });
+  await tipp(s, knopf(page, 'Speichern'));
+  await expect(gespeichert(page, name)).toBeVisible({ timeout: 15_000 });
   expect(s.tipper).toBeLessThanOrEqual(6);
 });
 
@@ -472,43 +490,45 @@ test('UX6-AK4 ein neues Foto der Vorderseite im Schritt Rückseite startet das L
   page,
 }) => {
   const s = await tueteVorbereiten(page, 'Testsalat Vorderseite Neu');
-  await tipp(s, knopf(page, 'Tüte erfassen'));
+  await tipp(s, knopf(page, NEUES_SAATGUT));
   await fotoTipp(s, page, 'Vorderseite', '#2e7d32');
-  await expect(schrittAktiv(page)).toContainText('Rückseite');
-  // Vorderseite ersetzen: bleibt im Schritt «Rückseite», keine Anfrage
+  await seiteAktiv(page, 'Rückseite');
+  // Vorderseite ersetzen: Tipp auf «Vorderseite», neues Foto, zurück in der Rückseite, keine Anfrage
+  await tipp(s, kameraSeite(page, 'Vorderseite'));
+  await seiteAktiv(page, 'Vorderseite');
   await fotoTipp(s, page, 'Vorderseite', '#4e342e');
   await page.waitForTimeout(500);
-  await expect(schrittAktiv(page)).toContainText('Rückseite');
-  await expect(knopf(page, 'Ohne Rückseite lesen')).toBeVisible();
+  await seiteAktiv(page, 'Rückseite');
+  await expect(knopf(page, 'Ohne Rückseite')).toBeVisible();
   expect(s.tuete).toHaveLength(0);
   expect(s.hochgeladen).toHaveLength(0);
   // erst die Rückseite startet das Lesen, genau einmal
   await fotoTipp(s, page, 'Rückseite', '#1565c0');
-  await expect(schrittAktiv(page)).toContainText('Ergebnis', { timeout: 15_000 });
+  await expect(stimmtDas(page)).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => s.tuete.length, { timeout: 15_000 }).toBe(1);
   expect((s.tuete[0]?.['fotopfade'] as string[] | undefined) ?? []).toHaveLength(2);
 });
 
-test('UX6-AK4 Kamera-Weg: «Vorder- und Rückseite aufnehmen», zwei Auslösungen, «Sorte speichern»: 5 Tipper bis «Gespeichert»', async ({
+test('UX6-AK4 Kamera-Weg: «Neues Saatgut erfassen», zwei Auslösungen, «Speichern»: 4 Tipper bis «gespeichert»', async ({
   page,
 }) => {
   const name = 'Testsalat Kamera';
   const s = await tueteVorbereiten(page, name);
-  const kamera = page.getByRole('dialog', { name: /^Kamera: / });
+  const kamera = erfassenKamera(page);
   const ausloeser = kamera.getByRole('button', { name: 'Foto aufnehmen', exact: true });
-  await tipp(s, knopf(page, 'Tüte erfassen'));
-  await tipp(s, knopf(page, 'Vorder- und Rückseite aufnehmen'));
+  await tipp(s, knopf(page, NEUES_SAATGUT));
   await expect(ausloeser).toBeEnabled({ timeout: 15_000 });
   await tipp(s, ausloeser);
-  await expect(kamera.getByText('Rückseite', { exact: true })).toBeVisible();
+  await seiteAktiv(page, 'Rückseite');
   await expect(ausloeser).toBeEnabled({ timeout: 15_000 });
   await tipp(s, ausloeser);
-  await expect(kamera).toHaveCount(0);
-  await expect(page.getByLabel('Name', { exact: true })).toHaveValue(name, { timeout: 15_000 });
+  await expect(kamera).toHaveCount(0, { timeout: 15_000 });
+  await expect(stimmtDas(page)).toBeVisible({ timeout: 15_000 });
+  await expect(wertKnopf(page, 'Sorte', name)).toBeVisible();
   expect(s.tuete).toHaveLength(1);
   expect((s.tuete[0]?.['fotopfade'] as string[] | undefined) ?? []).toHaveLength(2);
-  await tipp(s, knopf(page, 'Sorte speichern'));
-  await expect(page.getByText(`Gespeichert: ${name} mit Packung`)).toBeVisible({ timeout: 15_000 });
-  expect(s.tipper).toBe(5);
+  await tipp(s, knopf(page, 'Speichern'));
+  await expect(gespeichert(page, name)).toBeVisible({ timeout: 15_000 });
+  expect(s.tipper).toBe(4);
   expect(s.tipper).toBeLessThanOrEqual(6);
 });

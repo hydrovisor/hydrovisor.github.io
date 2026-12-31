@@ -16,13 +16,23 @@
 // - #/sorten: Gruppe «Filter» mit «Vorrätig · n», «Ohne Foto · n», «Aufgebraucht · n»; Zusatzzeile «aufgebraucht».
 //
 // #219 NB1-AK6 (Plan 219 Testliste E2E, A12): eigene W0-Sorte Balconi Yellow (sorte-tomate-balconi-yellow), die kein
-// anderer E2E-Test für Vorrat oder Saatgut nutzt. Neue Packung über «Tüte erfassen» unter Saatgut mit nachgebildeter
-// KI wie SG1-AK6 («Packung zu <Name> hinzufügen»); die Claude API wird nie aufgerufen. Im Verlauf steht
+// anderer E2E-Test für Vorrat oder Saatgut nutzt. Neue Packung über «Neues Saatgut erfassen» unter Saatgut mit
+// nachgebildeter KI wie SG1-AK6 («<Name> hast du schon», «Packung hinzufügen»; #380); die Claude API wird nie aufgerufen. Im Verlauf steht
 // «TT.MM.JJJJ · Neue Packung · wieder vorrätig» über «TT.MM.JJJJ · Kein Saatgut mehr» (Issue A5). Im finally storniert
 // der Test die neuen Packungen und Fotos und die Vorrat-Ereignisse der Sorte (die Service-Rolle löscht nicht).
 import { type Locator, type Page, type TestInfo } from '@playwright/test';
 import { expect, test } from './konto.ts';
-import { datenbank, fotoWaehlen, FUNKTIONEN, kiOk, knopf, NICHT_EINGERICHTET, testbild } from './lokal-db.ts';
+import {
+  datenbank,
+  erfassenKamera,
+  FUNKTIONEN,
+  galerieWaehlen,
+  kiOk,
+  knopf,
+  NEUES_SAATGUT,
+  NICHT_EINGERICHTET,
+  testbild,
+} from './lokal-db.ts';
 import { gemueseKachel, sorteOeffnen, sortenZeile } from './sortenwahl-hilfe.ts';
 
 // ---------------------------------------------------------------------
@@ -359,17 +369,21 @@ test('NB1-AK6 neue Packung macht die aufgebrauchte Sorte wieder vorrätig, Verla
     const tag = tagZuerich(start);
     await expect(verlauf(page)).toHaveText([`${tag} · Kein Saatgut mehr`]);
 
-    // neue Packung über «Tüte erfassen» unter Saatgut
+    // neue Packung über «Neues Saatgut erfassen» unter Saatgut (#380, Entscheid 0055)
     await page.goto('/#/saatgut');
     await expect(page.getByRole('heading', { name: 'Saatgut', level: 1 })).toBeVisible({ timeout: 15_000 });
-    await knopf(page, 'Tüte erfassen').click();
-    await expect(page.getByRole('heading', { name: 'Tüte erfassen', level: 1 })).toBeVisible();
-    await fotoWaehlen(page, 'Vorderseite', await testbild(page, '#f9a825', 'Balconi'));
-    await knopf(page, 'Ohne Rückseite lesen').click();
-    await expect(page.getByText(`${sorte.name} gibt es schon`)).toBeVisible({ timeout: 15_000 });
+    await knopf(page, NEUES_SAATGUT).click();
+    await expect(erfassenKamera(page)).toBeVisible();
+    await galerieWaehlen(page, 'Vorderseite', await testbild(page, '#f9a825', 'Balconi'));
+    await knopf(page, 'Ohne Rückseite').click();
+    await expect(page.getByRole('heading', { name: `${sorte.name} hast du schon`, level: 1 })).toBeVisible({
+      timeout: 15_000,
+    });
     expect(tuete).toHaveLength(1);
-    await knopf(page, `Packung zu ${sorte.name} hinzufügen`).click();
-    await expect(page.getByText(`Gespeichert: Packung zu ${sorte.name}`)).toBeVisible({ timeout: 15_000 });
+    await knopf(page, 'Packung hinzufügen').click();
+    await expect(page.getByRole('heading', { name: 'Packung hinzugefügt', level: 1 })).toBeVisible({
+      timeout: 15_000,
+    });
 
     // zurück ins Detail: vorrätig, oberste Verlaufszeile «Neue Packung · wieder vorrätig»
     await detailOeffnen(page, sorte);
