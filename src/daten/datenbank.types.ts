@@ -1859,7 +1859,13 @@ isOneToOne: false
                     "messung_id": string,"unsicher": boolean | null
                   }
                   ComputedFields: never
-                  Relationships: [
+                  Insert: {
+                           "messung_id"?: string | null,"unsicher"?: never
+                         }
+                        Update: {
+                           "messung_id"?: string | null,"unsicher"?: never
+                         }
+                        Relationships: [
                     
                   ]
                 },"v_nachfuellsumme": {
