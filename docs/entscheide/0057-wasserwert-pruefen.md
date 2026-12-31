@@ -22,6 +22,7 @@ Ab 1.00 bleibt der Hinweis «Risiko von Nährstoffblockaden: Ausgangswasser prü
 - Schwellen wie bis Konzept v1.18.
 - Vergleichswert nach R4.1: letzte W-Messung der eigenen, sonst einer anderen Anlage derselben Datenart. Gegen die Annahme 0.5 wird nicht verglichen, sie ist keine Messung.
 - Hinweis statt Sperre: das Wasser kann sich wirklich geändert haben. Er bleibt nach dem Speichern neben «Rückgängig machen» stehen.
+- Vor dem Speichern erscheint er, sobald die EC vollständig getippt ist; bei einer angefangenen EC («0.7») erst mit der Bestätigung.
 
 ## Folgen
 

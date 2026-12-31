@@ -62,14 +62,20 @@ test('WW-AK4 Abweichung: Hinweis vor und nach dem Speichern, Speichern bleibt m�
   await expect(hinweis(page)).toHaveText('EC zuletzt 0.50, jetzt 0.72: Messgerät oder Wasser prüfen');
   await ohneScrollen(page);
 
+  // das Bündel lädt nach dem Schreiben neu und bringt den neuen Wert als Vergleichswert
+  const neuGeladen = page.waitForResponse((r) => r.url().includes('/v_ec_wasser'), { timeout: 15_000 });
   await page.getByRole('button', { name: 'Speichern', exact: true }).click();
   await expect(page.getByText(/^Gespeichert \d{2}:\d{2}/)).toBeVisible();
   expect(gesendet).toHaveLength(1);
   expect(gesendet[0]).toMatchObject({ ec: 0.72, messart: 'w' });
-  // auch nachdem das Bündel den neuen Wert geladen hat
-  await page.waitForTimeout(1_000);
+  expect(await (await neuGeladen).json()).toMatchObject([{ ec: 0.72 }]);
+  await page.waitForTimeout(300);
   await expect(hinweis(page)).toHaveText('EC zuletzt 0.50, jetzt 0.72: Messgerät oder Wasser prüfen');
   await ohneScrollen(page);
+
+  await page.getByRole('button', { name: 'Rückgängig machen', exact: true }).click();
+  await expect(page.getByText('Rückgängig gemacht')).toBeVisible();
+  await expect(hinweis(page)).toHaveCount(0);
 });
 
 test('WW-AK4 unter 0.20 ein Hinweis, ein glaubwürdiger Wert ohne Hinweis', async ({ page }) => {

@@ -140,7 +140,7 @@ export function messkontext(teile: Teile, ort: Ort, jetzt: Date, zeitzone: Zeitz
       };
   }
   const letzte = messungen[0];
-  // ohne Fenster: die letzte W-Messung darf 90 Tage alt sein (R5.2)
+  // ohne Altersgrenze (R4.1); nach 90 Tagen erinnert «Grundwasser messen» (R5.2)
   const wasser = ort.rolle === 'messstelle' ? grundwasserEc(teile, ort.platzId) : undefined;
 
   const geraet = teil(teile, 'messgeraet')[0];
