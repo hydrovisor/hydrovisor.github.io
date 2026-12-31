@@ -5,7 +5,7 @@
 // Fixtures von Heute (tests/unit/aufgaben-fixture.ts, tests/unit/rundgang-fixture.ts): Anlage R echt, Anlage X demo.
 // Erwartete Listen sind von Hand aus den Regeln R5.2 abgeleitet (Kommentare an den Szenarien).
 // Vorausgesetzt (Plan 31 Schnittstellen):
-// - Titel «Hydrovisor heute: 1 Ausserhalb · 2 Wechsel · 13 Routine», Gruppen mit 0 entfallen (A1), bei 0 Aufgaben
+// - Titel «Hydrovisor heute: 1 Ausserhalb · 2 Wechsel · 12 Routine», Gruppen mit 0 entfallen (A1), bei 0 Aufgaben
 //   «Hydrovisor heute: nichts fällig» (A2); erste Zeile des Texts nach Gewicht, gleicher Titel zusammengefasst,
 //   höchstens 120 Zeichen mit «+ n weitere» (A3); weitere Zeilen je Aufgabe «Titel Code».
 // - «Kurzprüfung offen» im Sammel-Lauf zwischen 20:00 und 21:59 Zürich (A4), Nutzlast tag kurzpruefung, Titel
@@ -54,7 +54,8 @@ const ersteZeile = (text: unknown) => String(text).split('\n')[0] ?? '';
 /**
  * Nur echt: R-1.1 mit Lösung, Messung 11.1. (Messen erst 13.1.), Wurzeln am 10.1. geprüft → nur Kurzprüfung R-1.1.
  * Demo X-2.3: Wechsel 12.1., Messung 9.1. ausserhalb → Messen und nachfüllen (Ausserhalb), Lösung wechseln (Wechsel),
- * Kurzprüfung, Wurzeln prüfen. Kalibrierung 1.1. und pH-Kontrolle 11.1. noch nicht fällig.
+ * Kurzprüfung, Wurzeln prüfen. Kalibrierung 1.1. und pH-Kontrolle 11.1. als Altdaten (seit Entscheid 0053 ohne
+ * Aufgabe, Plan 376).
  */
 function nurDemoFaellig(): Teile {
   const t = leer();
@@ -102,12 +103,13 @@ Deno.test('UC8-AK11 TP3 Demo-Gefäss mit fälligen Aufgaben wird im Titel nicht 
 Deno.test(
   'UC8-AK11 TP3 Stromausfall an der Demo-Anlage zählt nicht; an der echten Anlage zählt er als Ausserhalb',
   async () => {
-    // Demo X: die echte Liste des Regals hat 16 Aufgaben, alle Routine; Strom-Aufgaben nur an X (demo)
+    // Demo X: die echte Liste des Regals hat 15 Aufgaben (seit Entscheid 0053 ohne pH-Kontrolle), alle Routine;
+    // Strom-Aufgaben nur an X (demo)
     const demo = new PushSpeicher([abo(1)], mitStromausfall('X'));
     await lauf(SIEBEN, demo, new FakeSender());
     gleich(
       demo.von('sammel').map((v) => [v.titel, v.anzahl_aufgaben]),
-      [['Hydrovisor heute: 16 Routine', 16]],
+      [['Hydrovisor heute: 15 Routine', 15]],
       'Stromausfall an X',
     );
     // echt R: dazu Pumpen, AC10/Licht und Wassertemperatur an 7 Gefässen mit Lösung = 9 Ausserhalb
@@ -116,7 +118,7 @@ Deno.test(
     await lauf(SIEBEN, echt, sender);
     gleich(
       echt.von('sammel').map((v) => [v.titel, v.anzahl_aufgaben]),
-      [['Hydrovisor heute: 9 Ausserhalb · 16 Routine', 25]],
+      [['Hydrovisor heute: 9 Ausserhalb · 15 Routine', 24]],
       'Stromausfall an R',
     );
     wahr(
@@ -146,7 +148,7 @@ Deno.test('UC8-AK11 TP3 Tagesliste enthält keine Aufgabe der Demo- oder Testanl
     [],
     'Zeilen der Demo-Anlage',
   );
-  gleich(daten.tagesliste.length, 16, 'Zeilen = echte Aufgaben des Grundstands');
+  gleich(daten.tagesliste.length, 15, 'Zeilen = echte Aufgaben des Grundstands');
 });
 
 // ---------------------------------------------------------------------------------------------------------
@@ -156,19 +158,20 @@ Deno.test('UC8-AK11 TP3 Tagesliste enthält keine Aufgabe der Demo- oder Testanl
 Deno.test(
   'R5.5 Titel nach Gewicht «Hydrovisor heute: 1 Ausserhalb · 2 Wechsel · 9 Routine»; Gruppen mit 0 entfallen; 0 Aufgaben «nichts fällig»',
   async () => {
-    // Grundstand 12.1.: Wärme prüfen R-2.1 (Ausserhalb), Ansatz R-1.2 und Lösung wechseln R-2.1 (Wechsel), 13 Routine
+    // Grundstand 12.1.: Wärme prüfen R-2.1 (Ausserhalb), Ansatz R-1.2 und Lösung wechseln R-2.1 (Wechsel), 12 Routine
     const voll = new PushSpeicher([abo(1)], grundstand());
     await lauf(SIEBEN, voll, new FakeSender());
     gleich(
       voll.von('sammel').map((v) => [v.titel, v.anzahl_aufgaben]),
-      [['Hydrovisor heute: 1 Ausserhalb · 2 Wechsel · 13 Routine', 16]],
+      // seit Entscheid 0053 (Plan 376) ohne pH-Kontrolle: 12 statt 13 Routine
+      [['Hydrovisor heute: 1 Ausserhalb · 2 Wechsel · 12 Routine', 15]],
       'Grundstand',
     );
     // nur Routine: Gruppen mit 0 entfallen
     const routine = new PushSpeicher([abo(1)], nurDemoFaellig());
     await lauf(SIEBEN, routine, new FakeSender());
     gleich(routine.von('sammel')[0]?.titel, 'Hydrovisor heute: 1 Routine', 'nur Routine');
-    // nichts fällig: Kalibrierung und pH-Kontrolle frisch, kein Gefäss
+    // nichts fällig: kein Gefäss; die Kalibrierung erzeugt seit Entscheid 0053 keine Aufgabe
     const t = leer();
     kalibrierungDazu(t, zh('2027-01-11'));
     const nichts = new PushSpeicher([abo(1)], fertig(t));
@@ -193,7 +196,7 @@ Deno.test(
     const erste = ersteZeile(text);
     wahr(
       erste.startsWith(
-        'Wärme prüfen R-2.1 · Ansatz für Umsetzen R-1.2 · Lösung wechseln R-2.1 · pH-Kontrolle',
+        'Wärme prüfen R-2.1 · Ansatz für Umsetzen R-1.2 · Lösung wechseln R-2.1 · Würfel feucht R-A1, R-A3',
       ),
       `Reihenfolge nach Gewicht: ${erste}`,
     );
@@ -201,9 +204,15 @@ Deno.test(
     wahr(/ \+ \d+ weitere$/.test(erste), `Rest «+ n weitere»: ${erste}`);
     // weitere Zeilen: je Aufgabe «Titel Code»
     const zeilen = text.split('\n').slice(1);
-    gleich(zeilen.length, 16, 'eine Zeile je Aufgabe');
-    for (const z of ['Wärme prüfen R-2.1', 'Kurzprüfung R-3.3', 'Gefäss prüfen R-2.2', 'pH-Kontrolle'])
+    gleich(zeilen.length, 15, 'eine Zeile je Aufgabe');
+    for (const z of [
+      'Wärme prüfen R-2.1',
+      'Kurzprüfung R-3.3',
+      'Gefäss prüfen R-2.2',
+      'Umsetzen · Lollo Rossa R-A1',
+    ])
       wahr(zeilen.includes(z), `Zeile «${z}» in ${JSON.stringify(zeilen)}`);
+    wahr(!/kalibr|pH-Kontrolle/i.test(text), 'keine Geräteaufgabe (Entscheid 0053)');
     wahr(!text.includes('X-1.1'), 'keine Demo-Zeile');
 
     // 60 Aufgaben: 30 Gefässe mit Lösung, je Messen und nachfüllen und Kurzprüfung
@@ -244,7 +253,7 @@ Deno.test('UC8-AK10 Push-Liste gleich nurEcht(faelligeAufgaben()) aus der Fixtur
   const daten = new PushSpeicher([abo(1)], t);
   await lauf(SIEBEN, daten, new FakeSender());
   const erwartet = echteListe(grundstand(), SIEBEN);
-  gleich(erwartet.length, 16, 'echte Aufgaben des Grundstands (Fixture unverändert)');
+  gleich(erwartet.length, 15, 'echte Aufgaben des Grundstands (seit Entscheid 0053 ohne pH-Kontrolle)');
   gleich(
     daten.tageslisteAufrufe[0]?.zeilen.map((z) => z.aufgabe_schluessel),
     erwartet.map((a) => a.schluessel),
@@ -259,7 +268,7 @@ Deno.test(
     const daten = new PushSpeicher([abo(1)], grundstand());
     const sender = new FakeSender();
     await lauf(SIEBEN, daten, sender);
-    gleich(daten.tagesliste.length, 16, 'Zeilen nach dem ersten Lauf');
+    gleich(daten.tagesliste.length, 15, 'Zeilen nach dem ersten Lauf');
     const gefaessPruefen = schluessel('gefaess_pruefen', platzId('R-2.2'), '2027-01-08');
     gleich(
       daten.tagesliste.find((z) => z.aufgabe_schluessel === gefaessPruefen),
@@ -272,12 +281,19 @@ Deno.test(
       },
       'Zeile der überfälligen Aufgabe',
     );
-    const ph = daten.tagesliste.find((z) => z.typ === 'ph_kontrolle');
-    gleich(ph?.platz_id, null, 'platz_id nur bei bezugArt platz');
+    // früher am Beispiel pH-Kontrolle (Messgerät), seit Entscheid 0053 an der Satz-Aufgabe Umsetzen
+    const satz = daten.tagesliste.find((z) => z.typ === 'umsetzen');
+    wahr(satz !== undefined, 'Umsetzen in der Tagesliste');
+    gleich(satz?.platz_id, null, 'platz_id nur bei bezugArt platz');
+    gleich(
+      daten.tagesliste.filter((z) => ['ph_kontrolle', 'kalibrieren'].includes(z.typ as string)),
+      [],
+      'keine Geräteaufgabe',
+    );
 
     await lauf(jetztAm('2027-01-12', '07:05'), daten, sender);
     await lauf(jetztAm('2027-01-12', '09:30'), daten, sender);
-    gleich(daten.tagesliste.length, 16, 'Wiederholung am selben Tag schreibt nichts');
+    gleich(daten.tagesliste.length, 15, 'Wiederholung am selben Tag schreibt nichts');
 
     await lauf(jetztAm('2027-01-13', '07:00'), daten, sender);
     const schluesselListe = daten.tagesliste.map((z) => z.aufgabe_schluessel);
@@ -296,7 +312,7 @@ Deno.test(
     // die Tagesliste wird geschrieben, auch wenn kein Abo besteht (unabhängig vom Kanal)
     const ohneAbo = new PushSpeicher([], grundstand());
     await lauf(SIEBEN, ohneAbo, new FakeSender());
-    gleich(ohneAbo.tagesliste.length, 16, 'Tagesliste ohne Abo');
+    gleich(ohneAbo.tagesliste.length, 15, 'Tagesliste ohne Abo');
   },
 );
 

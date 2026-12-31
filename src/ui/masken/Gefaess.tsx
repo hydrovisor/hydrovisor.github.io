@@ -28,10 +28,10 @@ import { MesswertKachel } from '../bausteine/Tile.tsx';
 import { Verlaufskurven } from '../bausteine/Verlaufskurve.tsx';
 import { Wuerfelraster } from '../bausteine/Wuerfelraster.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
-import { StatusBadge } from '../bausteine/StatusBadge.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { hashZu } from '../router.ts';
+import { NachfuellBlatt } from './NachfuellBlatt.tsx';
 
 function Kopf({ titel, unter, status }: { titel: string; unter?: string; status?: string | undefined }) {
   return (
@@ -51,7 +51,8 @@ function Kopf({ titel, unter, status }: { titel: string; unter?: string; status?
 
 export function Gefaess({ code }: { code: string }) {
   const { buendel, liest } = useBuendel();
-  const [zeitpunkt] = useState(() => jetzt());
+  const [zeitpunkt, setZeitpunkt] = useState(() => jetzt());
+  const [nachfuellen, setNachfuellen] = useState(false);
   const [werteOffen, setWerteOffen] = useState(false);
   const a = buendel ? gefaessAnsicht(buendel.teile, code, zeitpunkt, ZEITZONE) : undefined;
   if (!a)
@@ -69,7 +70,7 @@ export function Gefaess({ code }: { code: string }) {
   const kurven = buendel && platzId ? verlaufskurven(buendel.teile, platzId, zeitpunkt, ZEITZONE) : undefined;
   // Das neueste Ereignis (Ansatz, Tausch, Umsetzen) bleibt sichtbar, auch wenn die Zahlenreihe zu ist (A9, UC6-AK3)
   const ereignis = a.verlauf
-    .map((v) => ({ tag: v.tag, zeit: v.zeit, text: v.marker.filter((m) => m !== 'unsicher').join(' · ') }))
+    .map((v) => ({ tag: v.tag, zeit: v.zeit, text: v.marker.join(' · ') }))
     .find((v) => v.text !== '');
   return (
     <main className="hv-seite hv-gefaess" data-density="regal">
@@ -95,14 +96,9 @@ export function Gefaess({ code }: { code: string }) {
             {kopf.messung ? (
               <p className="hv-gefaess-zeile hv-gefaess-messzeit">
                 <span>{kopf.messung.wann}</span>
-                {kopf.messung.unsicher ? (
-                  <StatusBadge
-                    tone="uncertain"
-                    {...(kopf.messung.grund ? { grund: kopf.messung.grund } : {})}
-                  />
-                ) : null}
               </p>
             ) : null}
+            {a.ecGerechnet ? <p className="hv-gefaess-zeile hv-num">{a.ecGerechnet}</p> : null}
           </>
         ) : null}
         {kopf.frist ? (
@@ -140,12 +136,32 @@ export function Gefaess({ code }: { code: string }) {
         ) : null}
       </section>
       {a.hauptknopf && !a.entfernt ? (
-        <a
-          className="hv-btn hv-btn-primary hv-gefaess-haupt"
-          href={hashZu({ name: 'messen', code: a.hauptknopf.code })}
-        >
-          {a.hauptknopf.text}
-        </a>
+        <div className={a.nachfuellen ? 'hv-gefaess-paar' : undefined}>
+          <a
+            className="hv-btn hv-btn-primary hv-btn-block hv-gefaess-haupt"
+            href={hashZu({ name: 'messen', code: a.hauptknopf.code })}
+          >
+            {a.hauptknopf.text}
+          </a>
+          {a.nachfuellen ? (
+            <Button variant="secondary" onClick={() => setNachfuellen(true)}>
+              Nachfüllen
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {nachfuellen && buendel && platzId ? (
+        <NachfuellBlatt
+          code={a.code}
+          kennung={a.kennung}
+          platzId={platzId}
+          teile={buendel.teile}
+          onSchliessen={() => {
+            setNachfuellen(false);
+            // das eben Gespeicherte liegt nach dem Öffnen der Seite; ohne neue Uhr zählt es noch nicht
+            setZeitpunkt(jetzt());
+          }}
+        />
       ) : null}
       {a.nebenknoepfe.length > 0 && buendel ? <Nebenknoepfe a={a} teile={buendel.teile} /> : null}
       {a.rolle === 'anzuchtort' && buendel ? <BoxAnsicht a={a} teile={buendel.teile} /> : null}

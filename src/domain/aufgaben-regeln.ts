@@ -1,6 +1,6 @@
 // Aufgaben-Rechnung, Teil Regeln (Plan 27 «Tabelle R5.2 nach Stufen»; R5.2, R5.4, G2, G5, 8.1 Regel 7): je Zeile der
 // Stufe 1 eine reine Funktion über die Bündelteile. Fälligkeiten als Kalendertag Zürich (G2), künftige werden
-// mitgeliefert. Bestehende Teil-Fälligkeiten werden aufgerufen, nicht nachgerechnet: messFaelligkeit(), kalibrierStand(),
+// mitgeliefert. Bestehende Teil-Fälligkeiten werden aufgerufen, nicht nachgerechnet: messFaelligkeit(),
 // saatTermine(), keimTermine() (keimPruefTermin()). Füllzustand und Prüfstatus (R5.4) wirken in ortAufgaben() an einer
 // Stelle, nicht in jeder Regel.
 import {
@@ -21,13 +21,12 @@ import {
   type Teile,
 } from './anlage/teile.ts';
 import { saatTermine } from './anzucht/termine.ts';
-import { kalibrierStand, type GeraeteEreignis, type KalibrierZeile } from './kalibrierung/stand.ts';
 import { messFaelligkeit } from './messung/faelligkeit.ts';
 import { keimTermine, type KeimTermin } from './pflanzung/keimung.ts';
 import { aufgabenSchluessel, erfassungOderUebersprungen, type AufschubZeile } from './aufgaben-aufschub.ts';
 import { eigeneAufgaben } from './aufgaben-eigene.ts';
 import { stromausfallAufgaben } from './aufgaben-stromausfall.ts';
-import { kalendertag, tagPlus, tageZwischen, type Zeitzone } from './zeit.ts';
+import { kalendertag, tagKurz, tagPlus, tageZwischen, type Zeitzone } from './zeit.ts';
 import type {
   AufgabenArt,
   AufgabenEinstellungen,
@@ -158,7 +157,7 @@ function neu(
   wo: { anlageId: string; datenart: Rohaufgabe['datenart']; ort?: AufgabenOrt },
   titel: string,
   extra: Partial<
-    Pick<Rohaufgabe, 'gewicht' | 'hinweis' | 'morgenBis' | 'ohneUeberspringen' | 'vorziehbar'>
+    Pick<Rohaufgabe, 'gewicht' | 'hinweis' | 'morgenBis' | 'ohneUeberspringen' | 'vorziehbar' | 'messstelle'>
   > = {},
 ): Rohaufgabe {
   const gewicht: Gewicht = extra.gewicht ?? 'routine';
@@ -564,43 +563,43 @@ export function satzregeln(k: Regelkontext, orte: ReadonlyMap<string, OrtLage>):
   return aufgaben;
 }
 
-/** Messgerät kalibrieren und pH-Kontrolle: nur für die Datenart echt (8.1 Regel 7, RR14) */
-export function geraeteregeln(k: Regelkontext): Rohaufgabe[] {
-  const anlage = anlagenAus(k.teile).find((a) => a.datenart === 'echt');
-  if (!anlage) return [];
-  const wo = { anlageId: anlage.id, datenart: 'echt' as const };
-  const kalibrierungen = zeilen<KalibrierZeile>(k.teile, 'kalibrierung')
-    .filter(offen)
-    .map((z) => ({ ...z, storniert_am: null }));
-  const ereignisse = zeilen<GeraeteEreignis>(k.teile, 'ereignis')
-    .filter((e) => offen(e) && typeof e.daten === 'object' && e.daten !== null)
-    .map((e) => ({ ...e, storniert_am: null }));
-  const daten = { kalibrierungen, ereignisse, festeTermine: k.einstellungen.festeKalibriertermine };
-  const aufgaben: Rohaufgabe[] = [];
-  for (const g of zeilen<{ id: string; storniert_am?: string | null }>(k.teile, 'messgeraet').filter(offen)) {
-    const stand = kalibrierStand(daten, { messgeraetId: g.id, datenart: 'echt' }, k.stichtag, k.zeitzone);
-    aufgaben.push(
-      stand.art === 'erstkalibrierung'
-        ? neu('kalibrieren', g.id, 'messgeraet', k.heute, wo, 'Erstkalibrierung')
-        : neu('kalibrieren', g.id, 'messgeraet', stand.faelligAm, wo, 'Messgerät kalibrieren'),
-    );
-    const kontrollen = zeilen<MessungZeile>(k.teile, 'messung')
-      .filter(
-        (m) => offen(m) && m.messart === 'ph_kontrolle' && m.datenart === 'echt' && m.messgeraet_id === g.id,
-      )
-      .map((m) => m.gilt_ab);
-    const kalibriert = kalibrierungen
-      .filter((z) => z.messgeraet_id === g.id && z.datenart === 'echt')
-      .map((z) => z.gilt_ab);
-    const letzte = [...kontrollen, ...kalibriert]
-      .map((iso) => tag(k, iso))
-      .sort()
-      .at(-1);
-    if (letzte === undefined) continue;
-    const basis = erfassungOderUebersprungen('ph_kontrolle', g.id, letzte, k.aufschuebe) as string;
-    aufgaben.push(neu('ph_kontrolle', g.id, 'messgeraet', tagPlus(basis, 7), wo, 'pH-Kontrolle'));
-  }
-  return aufgaben;
+/** Abstand der Wassermessungen in Kalendertagen (Entscheid 0051 Punkt 3: «alle drei Monate») */
+const GRUNDWASSER_TAGE = 90;
+
+/**
+ * Grundwasser messen: 90 Tage nach der jüngsten W-Messung einer echten Anlage, weil ihr Wert für alle Anlagen gilt
+ * (R4.1, Entscheid 0051). Ohne echte W-Messung führt die Einrichtung (Checkliste) dorthin.
+ */
+export function grundwasserMessen(k: Regelkontext): Rohaufgabe[] {
+  const echte = new Map(
+    anlagenAus(k.teile)
+      .filter((a) => a.datenart === 'echt')
+      .map((a) => [a.id, a]),
+  );
+  const letzte = zeilen<{ anlage_id: string; gemessen_am: string | null; herkunft: string }>(
+    k.teile,
+    'v_ec_wasser',
+  )
+    .filter((w) => w.herkunft === 'messung' && w.gemessen_am !== null && echte.has(w.anlage_id))
+    .sort((a, b) => Date.parse(b.gemessen_am ?? '') - Date.parse(a.gemessen_am ?? ''))[0];
+  const anlage = letzte ? echte.get(letzte.anlage_id) : undefined;
+  if (!letzte?.gemessen_am || !anlage) return [];
+  const gemessen = tag(k, letzte.gemessen_am);
+  const stelle = plaetzeAus(k.teile, anlage.id).find((p) => p.rolle === 'messstelle');
+  return [
+    neu(
+      'grundwasser_messen',
+      anlage.id,
+      'anlage',
+      tagPlus(gemessen, GRUNDWASSER_TAGE),
+      { anlageId: anlage.id, datenart: 'echt' },
+      'Grundwasser messen',
+      {
+        hinweis: `zuletzt am ${tagKurz(gemessen)}`,
+        ...(stelle ? { messstelle: `${anlage.kuerzel}-${stelle.kennung}` } : {}),
+      },
+    ),
+  ];
 }
 
 // ---------------------------------------------------------------- Lage und Kontext
@@ -728,7 +727,7 @@ export function rohaufgaben(
     abweichungen: abweichungenAus({ zeitzone }, lagen),
   };
   return [
-    ...geraeteregeln(k),
+    ...grundwasserMessen(k),
     ...satzregeln(k, orte),
     ...lagen.flatMap((l) => ortAufgaben(k, l)),
     ...stromausfallAufgaben(k, orte),

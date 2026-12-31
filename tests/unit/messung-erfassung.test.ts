@@ -1,9 +1,9 @@
-// Vorgang für schreiben() aus Messung und Kalibrierung (Plan 12 Testliste, Datenfluss «Speichern»; Plan 11 Ü1,
-// Befund 6 Fachlogik; UC9; R4.10, R5.2, R10.3; Konzept 5.6 Gegenprobe; Konzept 8.1 Regel 3, 11.4).
+// Vorgang für schreiben() aus der Messung (Plan 12 Testliste, Datenfluss «Speichern»; Plan 11 Ü1, Befund 6
+// Fachlogik; UC9; R4.10, R5.2; Konzept 8.1 Regel 3, 11.4). Der Vorgang der Kalibrierung mit Gegenprobe entfällt seit
+// Entscheid 0053 (Plan 376).
 // Injizierte Uhr: jetzt als Parameter, Zeitpunkte als UTC-ISO.
 import { describe, expect, it, vi } from 'vitest';
 import { vorgangPruefen, type Schritt } from '../../src/domain/datenpfad/erfassung.ts';
-import { gegenprobeOk, kalibrierungVorgang } from '../../src/domain/kalibrierung/erfassung.ts';
 import {
   eingabeStart,
   eingabeTippen,
@@ -93,7 +93,7 @@ describe('messungVorgang', () => {
   });
 
   it('UC9-AK2 alle drei Werte: ph, ec, temperatur gesetzt', () => {
-    const e = tippen(eingabeStart(ALLE), '6', '1', '1', '4', '5', '2', '0', '5');
+    const e = tippen(eingabeStart(ALLE), '6', '1', '0', '1', '4', '5', '2', '0', '5');
     const felder = neu(messungVorgang(e, kontextGefaess, bindung)).felder;
     expect(felder).toMatchObject({ ph: 6.1, ec: 1.45, ec_eingabe: '1.45', temperatur: 20.5 });
   });
@@ -148,66 +148,16 @@ describe('messungVorgang', () => {
   });
 });
 
-describe('Kalibrierung', () => {
-  it('Konzept 5.6 Gegenprobe u_EC 0.10: 1.31 und 1.51 ok, 1.30 und 1.52 nicht', () => {
-    expect(gegenprobeOk(1.41, 0.1)).toBe(true);
-    // in Gleitkomma wäre 1.51 − 1.41 = 0.10000000000000009 > 0.1
-    expect(gegenprobeOk(1.31, 0.1)).toBe(true);
-    expect(gegenprobeOk(1.51, 0.1)).toBe(true);
-    expect(gegenprobeOk(1.3, 0.1)).toBe(false);
-    expect(gegenprobeOk(1.52, 0.1)).toBe(false);
-    expect(gegenprobeOk(1.55, 0.1)).toBe(false);
-  });
-
-  it('R10.3 Kalibrierung trägt die Datenart der gewählten Anlage', () => {
-    const k = { messgeraetId: MESSGERAET, gegenprobeEc: 1.43, nachReinigung: false };
-    const echt = neu(kalibrierungVorgang({ ...k, datenart: 'echt' }, bindung));
-    expect(echt.tabelle).toBe('kalibrierung');
-    expect(echt.felder).toMatchObject({
-      client_id: ID_1,
-      messgeraet_id: MESSGERAET,
-      datenart: 'echt',
-      gegenprobe_ec: 1.43,
-      nach_reinigung: false,
-    });
-    expect(new Date(echt.felder['gilt_ab'] as string).getTime()).toBe(JETZT.getTime());
-    const test = neu(kalibrierungVorgang({ ...k, datenart: 'test', nachReinigung: true }, bindung));
-    expect(test.felder).toMatchObject({ datenart: 'test', nach_reinigung: true });
-    const demo = neu(kalibrierungVorgang({ ...k, datenart: 'demo' }, bindung));
-    expect(demo.felder['datenart']).toBe('demo');
-  });
-
-  it('R5.2 Kalibrierung: war_faellig_am und dauer_s nur, wenn gegeben', () => {
-    const k = {
-      messgeraetId: MESSGERAET,
-      datenart: 'echt' as const,
-      gegenprobeEc: 1.41,
-      nachReinigung: false,
-    };
-    const faellig = neu(
-      kalibrierungVorgang({ ...k, warFaelligAm: '2027-01-31', dauerS: 95 }, bindung),
-    ).felder;
-    expect(faellig).toMatchObject({ war_faellig_am: '2027-01-31', dauer_s: 95 });
-    const nicht = neu(kalibrierungVorgang(k, bindung)).felder;
-    expect(nicht['war_faellig_am'] ?? null).toBeNull();
-  });
-});
-
 describe('Plan 11 Prüfung vor dem Senden', () => {
-  it('Plan 11 vorgangPruefen() ohne Verstoss für Messung und Kalibrierung', () => {
-    const e = tippen(eingabeStart(ALLE), '6', '1', '1', '4', '5');
+  it('Plan 11 vorgangPruefen() ohne Verstoss für die Messung', () => {
+    const e = tippen(eingabeStart(ALLE), '6', '1', '0', '1', '4', '5');
     const messung = messungVorgang(e, kontextGefaess, bindung);
     const kratky = messungVorgang(
       e,
       { ...kontextGefaess, betriebsart: 'kratky', fuellstand: 'ueber_drittel' },
       { ...bindung, clientId: ID_2 },
     );
-    const kalibrierung = kalibrierungVorgang(
-      { messgeraetId: MESSGERAET, datenart: 'echt', gegenprobeEc: 1.41, nachReinigung: false },
-      bindung,
-    );
     expect(vorgangPruefen([messung])).toEqual([]);
     expect(vorgangPruefen([kratky])).toEqual([]);
-    expect(vorgangPruefen([kalibrierung])).toEqual([]);
   });
 });

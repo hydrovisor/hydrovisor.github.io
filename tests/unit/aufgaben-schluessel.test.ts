@@ -11,23 +11,23 @@
 //   zuerst die Aufgaben am Messgerät (ohne Ort), dann Anzuchtorte, dann Gefässe; Kennung nach nachKennung(); dann
 //   Reihenfolge der Typen wie AufgabenTyp im Plan (= Tabelle R5.2: gefaess_pruefen, messen_nachfuellen, messen,
 //   nachfuellen_kratky, loesung_wechseln, ansatz, kontrolle_folgetag, kurzpruefung, belueftung_pruefen, wurzeln_pruefen,
-//   waerme_pruefen, kalibrieren, ph_kontrolle, wuerfel_feucht, deckel_oeffnen, abdeckung_entfernen, keimung_pruefen,
+//   waerme_pruefen, wuerfel_feucht, deckel_oeffnen, abdeckung_entfernen, keimung_pruefen,
 //   umsetzen, station_echte_blaetter, reservierung_pruefen, reinigen); dann faelligAm. Aufgaben am Satz (Keimung prüfen,
 //   Umsetzen, Reservierung prüfen, Abdeckung entfernen) sortieren beim Ort des Satzes (Anzuchtort bzw.
 //   Direktsaat-Gefäss); ihr `ort` ist dieser Platz.
-// - Aufgaben am Messgerät (Kalibrieren, pH-Kontrolle) gibt es nur, wenn eine Anlage mit Datenart echt besteht; sie
-//   tragen datenart 'echt', anlageId der ersten echten Anlage, bezugArt 'messgeraet' und kein `ort`.
+// - Aufgaben am Messgerät (Kalibrieren, pH-Kontrolle) gibt es seit Entscheid 0053 (Plan 376) nicht mehr; keine Aufgabe
+//   trägt bezugArt 'messgeraet'.
 // - ort = { platzId, code: '<Kürzel>-<Kennung>', kennung, rolle, bereichId }.
 // - Titel (A, je Typ): 'Gefäss prüfen', 'Messen und nachfüllen', 'Messen', 'Nachfüllen Kratky', 'Lösung wechseln',
 //   'Ansatz für Umsetzen' bzw. 'Ansatz für Direktsaat', 'Kontrollmessung am Folgetag', 'Kurzprüfung', 'Belüftung prüfen',
-//   'Wurzeln prüfen', 'Wärme prüfen', 'Messgerät kalibrieren' bzw. 'Erstkalibrierung', 'pH-Kontrolle', 'Würfel feucht',
+//   'Wurzeln prüfen', 'Wärme prüfen', 'Würfel feucht',
 //   'Deckel öffnen', 'Abdeckung entfernen · <Sorte>', 'Keimung prüfen · <Sorte>', 'Umsetzen · <Sorte>',
 //   'Station auf 1. echte Blätter', 'Reservierung prüfen · <Sorte>', 'Reinigen, freie Löcher abdecken'.
 // - Gewicht (R5.5, A): 'ausserhalb' für die Messaufgabe (messen_nachfuellen, messen) eines Orts, dessen letzte Messung
 //   eine Bewertung 'ausserhalb' trägt, sowie für belueftung_pruefen und waerme_pruefen; 'wechsel' für loesung_wechseln
 //   und ansatz; sonst 'routine'.
-// - einstellungenAus(teile) liest einstellung.vorlauf_n und feste_kalibriertermine; ohne Zeile { vorlaufN: 2,
-//   festeKalibriertermine: [] } (Standardwerte der Tabelle).
+// - einstellungenAus(teile) liest einstellung.vorlauf_n; ohne Zeile { vorlaufN: 2 } (Standardwert der Tabelle);
+//   feste_kalibriertermine ist seit Entscheid 0053 ungenutzt.
 // - AUFGABEN_TEILE ⊆ FIXTURE_TEILE (tests/unit/aufgaben-fixture.ts) und ⊆ Namen in BUENDEL_TEILE.
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -157,16 +157,11 @@ describe('R5.1 Zusammenführung', () => {
     expect(von(faellig(k), 'gefaess_pruefen').map((a) => a.ort?.kennung)).toEqual(['1.1', '1.2', '1.10']);
   });
 
-  it('R5.1 Bezug: Platz, Satz oder Messgerät, nie eine Pflanzung; Ort mit Code und Rolle', () => {
+  it('R5.1 Bezug: Platz oder Satz, nie eine Pflanzung und seit Entscheid 0053 nie das Messgerät; Ort mit Code und Rolle', () => {
     const liste = faellig(grundstand());
-    const ph = einzig(von(liste, 'ph_kontrolle'), 'pH-Kontrolle');
-    expect(ph).toMatchObject({
-      bezug: MESSGERAET,
-      bezugArt: 'messgeraet',
-      datenart: 'echt',
-      anlageId: ANLAGE.R,
-    });
-    expect(ph.ort).toBeUndefined();
+    // der Grundstand enthält Kalibrierung und pH-Kontrolle als Altdaten: keine Aufgabe am Messgerät
+    expect(liste.filter((a) => a.bezugArt === 'messgeraet' || a.bezug === MESSGERAET)).toEqual([]);
+    expect(alle(grundstand()).filter((a) => a.bezugArt === 'messgeraet')).toEqual([]);
     const umsetzen = einzig(von(liste, 'umsetzen'), 'Umsetzen');
     expect(umsetzen).toMatchObject({
       bezug: satzId(1),
@@ -215,8 +210,8 @@ describe('R5.1 Zusammenführung', () => {
 
   it('R5.1 fehlender Bündelteil zählt als leer, kein Fehler', () => {
     expect(faellig({})).toEqual([]);
-    expect(faelligeAufgaben(undefined, { vorlaufN: 2, festeKalibriertermine: [] }, JETZT, ZONE)).toEqual([]);
-    expect(naechsteAufgabe({}, { vorlaufN: 2, festeKalibriertermine: [] }, JETZT, ZONE)).toBeUndefined();
+    expect(faelligeAufgaben(undefined, { vorlaufN: 2 }, JETZT, ZONE)).toEqual([]);
+    expect(naechsteAufgabe({}, { vorlaufN: 2 }, JETZT, ZONE)).toBeUndefined();
     for (const name of FIXTURE_TEILE) expect(() => alle(ohne(grundstand(), name))).not.toThrow();
     // ohne Messungen bleibt der Ort mit Lösung fällig (Plan 12 A11, Neuansatz als Grundlage A2), nicht ein Fehler
     const ohneMessung = faellig(ohne(grundstand(), 'messung'));
@@ -232,7 +227,6 @@ describe('R5.1 Zusammenführung', () => {
         ...ERWARTETE_SCHLUESSEL,
         schluessel('messen_nachfuellen', platzId('R-2.1'), '2027-01-13'),
         schluessel('loesung_wechseln', platzId('R-1.1'), '2027-01-16'),
-        schluessel('kalibrieren', MESSGERAET, '2027-01-31'),
         schluessel('reservierung_pruefen', satzId(1), '2027-01-19'),
       ]),
     );
@@ -244,8 +238,10 @@ describe('R5.1 Zusammenführung', () => {
     // überfällig: tageUeberfaellig = heute − faelligAm; künftig und heute fällig: 0
     const gp = einzig(von(f, 'gefaess_pruefen', platzId('R-2.2')), 'Gefäss prüfen 2.2');
     expect(gp).toMatchObject({ faelligAm: '2027-01-08', anzeigeAb: '2027-01-08', tageUeberfaellig: 4 });
-    const kal = einzig(von(a, 'kalibrieren'), 'Kalibrieren');
-    expect(kal).toMatchObject({ faelligAm: '2027-01-31', anzeigeAb: '2027-01-31', tageUeberfaellig: 0 });
+    // künftig: tageUeberfaellig 0 (früher am Beispiel «Messgerät kalibrieren», seit Entscheid 0053 Reservierung prüfen)
+    const res = einzig(von(a, 'reservierung_pruefen', satzId(1)), 'Reservierung prüfen');
+    expect(res).toMatchObject({ faelligAm: '2027-01-19', anzeigeAb: '2027-01-19', tageUeberfaellig: 0 });
+    expect(von(a, 'kalibrieren')).toEqual([]);
   });
 
   it('R5.1 naechsteAufgabe nennt die früheste Aufgabe nach heute (Leer-Text «Heute nichts zu tun · nächste: …»)', () => {
@@ -264,12 +260,12 @@ describe('R5.1 Zusammenführung', () => {
     expect(n?.typ).toBe('messen_nachfuellen');
   });
 
-  it('R5.1 einstellungenAus liest vorlauf_n und feste Kalibriertermine, sonst Standardwerte', () => {
+  it('R5.1 einstellungenAus liest vorlauf_n, sonst den Standardwert; feste Kalibriertermine nicht mehr (Entscheid 0053)', () => {
     expect(
       einstellungenAus({ einstellung: [{ id: 'e', vorlauf_n: 3, feste_kalibriertermine: ['2027-01-31'] }] }),
-    ).toEqual({ vorlaufN: 3, festeKalibriertermine: ['2027-01-31'] });
-    expect(einstellungenAus({})).toEqual({ vorlaufN: 2, festeKalibriertermine: [] });
-    expect(einstellungenAus(grundstand())).toEqual({ vorlaufN: 2, festeKalibriertermine: [] });
+    ).toEqual({ vorlaufN: 3 });
+    expect(einstellungenAus({})).toEqual({ vorlaufN: 2 });
+    expect(einstellungenAus(grundstand())).toEqual({ vorlaufN: 2 });
   });
 });
 
@@ -324,7 +320,7 @@ describe('UC8-AK10 gleiche Liste in Client und Edge Function', () => {
 });
 
 describe('G5 Datenart und R5.5 Gewicht', () => {
-  it('G5 nurEcht entfernt Demo-Aufgaben; Kalibrieren und pH-Kontrolle entstehen nur für echt', () => {
+  it('G5 nurEcht entfernt Demo-Aufgaben; ohne echte Anlage keine echte Aufgabe', () => {
     const liste = faellig(grundstand());
     const echt = nurEcht(liste);
     expect(echt.every((a) => a.datenart === 'echt')).toBe(true);
@@ -352,7 +348,6 @@ describe('G5 Datenart und R5.5 Gewicht', () => {
     expect(gewicht('gefaess_pruefen', 'R-2.2')).toBe('routine');
     expect(gewicht('messen', 'R-3.1')).toBe('routine');
     expect(gewicht('nachfuellen_kratky', 'R-3.3')).toBe('routine');
-    expect(einzig(von(liste, 'ph_kontrolle'), 'pH').gewicht).toBe('routine');
 
     const t = grundstand();
     messungDazu(t, 'R-1.1', { gilt: zh('2027-01-10', '12:00'), ausserhalb: true });
@@ -387,7 +382,7 @@ describe('G5 Datenart und R5.5 Gewicht', () => {
     expect(titelNachGewicht(nurEcht(faellig(grundstand())))).toEqual({
       ausserhalb: 1,
       wechsel: 2,
-      routine: 13,
+      routine: 12,
     });
   });
 });

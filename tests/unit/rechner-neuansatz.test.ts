@@ -156,11 +156,18 @@ describe('ECWasser (R4.1, R4.6 Zeile 3, UC7 Varianten)', () => {
     }
   });
 
-  it('UC7-AK1 Abweichung 0.15 zum letzten W-Wert ohne, 0.16 mit «Kalibrierung prüfen»', () => {
-    expect(codes(ecWasser({ frischwasser: 65, letzteW: 50 }).hinweise)).not.toContain('kalibrierung_pruefen');
-    expect(codes(ecWasser({ frischwasser: 35, letzteW: 50 }).hinweise)).not.toContain('kalibrierung_pruefen');
-    expect(codes(ecWasser({ frischwasser: 66, letzteW: 50 }).hinweise)).toContain('kalibrierung_pruefen');
-    expect(codes(ecWasser({ frischwasser: 34, letzteW: 50 }).hinweise)).toContain('kalibrierung_pruefen');
+  // seit Entscheid 0053 (Plan 376 A8) heisst der Hinweis «Messgerät oder Wasser prüfen»; der Frischwasserwert gilt
+  // weiter und der Hinweis steht einmal
+  it('UC7-AK1 Abweichung 0.15 zum letzten W-Wert ohne, 0.16 mit «Messgerät oder Wasser prüfen»', () => {
+    const M = 'messgeraet_oder_wasser_pruefen';
+    expect(codes(ecWasser({ frischwasser: 65, letzteW: 50 }).hinweise)).not.toContain(M);
+    expect(codes(ecWasser({ frischwasser: 35, letzteW: 50 }).hinweise)).not.toContain(M);
+    for (const fw of [66, 34]) {
+      const r = ecWasser({ frischwasser: fw, letzteW: 50 });
+      expect(r).toMatchObject({ wert: fw, quelle: 'frischwasser' });
+      expect(codes(r.hinweise).filter((c) => c === M)).toHaveLength(1);
+      expect(codes(r.hinweise) as string[]).not.toContain('kalibrierung_pruefen');
+    }
   });
 
   it('UC7-AK1 ECWasser ab 1.00 mit Warnung, 0.99 ohne', () => {

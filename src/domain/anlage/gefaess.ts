@@ -4,9 +4,11 @@ import { laufendeAnsaetze } from '../abhakliste/folgen.ts';
 import type { SchrittZeile } from '../abhakliste/stand.ts';
 import { bewertungsband } from '../bewertung/sollband.ts';
 import type { AnsatzZeile } from '../bewertung/verlauf.ts';
+import { ausgangEc, type MessungEc, type NachfuellKopf } from '../rechner-nachfuellen.ts';
 import { deckelBelegung, type DeckelLoch } from '../pflanzung/topf.ts';
 import { messFaelligkeit } from '../messung/faelligkeit.ts';
 import { ortAufloesen } from '../ort.ts';
+import { istPhMinus, phMengeAusPosition, phMengeText } from '../ph-minus.ts';
 import { pruefStand } from '../etikett/pruefung.ts';
 import { kalendertag, tagKurz, tageZwischen, uhrzeit, type Zeitzone } from '../zeit.ts';
 import { keimungOffen } from '../pflanzung/keimung.ts';
@@ -30,7 +32,6 @@ export interface Gefaessansicht {
     wann: string;
     werte: string;
     ton?: Ton;
-    unsicher: boolean;
     trend?: string;
   };
   /** keimung: Knopf «Keimung prüfen» je Satz in der Anzuchtbox oder im Direktsaat-Gefäss (Plan 24 A12) */
@@ -55,6 +56,11 @@ export interface Gefaessansicht {
   zielbereichKopf?: string;
   dosis: { komponente: string; mlProL: string }[];
   hauptknopf?: { text: string; code: string };
+  /** Knopf «Nachfüllen» neben «Messen» (Entscheid 0051): Lösung im Gefäss, in Betrieb, nicht Kratky (R4.10), kein
+   * laufender Wechsel */
+  nachfuellen?: true;
+  /** «EC 1.30 gerechnet nach dem Nachfüllen am 12.1.», bis zur nächsten Messung */
+  ecGerechnet?: string;
   /** Plan 21: Nebenknöpfe «Prüfen», «Ändern», «Leeren» (nur bei Lösung), «Wiederherstellen» (bis 7 Tage) */
   nebenknoepfe: {
     art: 'pruefen' | 'aendern' | 'leeren' | 'wiederherstellen' | 'saeen' | 'wechseln';
@@ -220,9 +226,6 @@ export function gefaessAnsicht(
   const messungen = zeilen<Messzeile>(teile, 'messung')
     .filter((m) => m.platz_id === ort.platzId && m.storniert_am === null)
     .sort((a, b) => Date.parse(b.gilt_ab) - Date.parse(a.gilt_ab));
-  const unsicher = new Set(
-    zeilen<{ messung_id: string }>(teile, 'v_messung_unsicher').map((u) => u.messung_id),
-  );
   const ansaetze = zeilen<Ansatzzeile>(teile, 'naehrloesungsansatz')
     .filter((a) => a.platz_id === ort.platzId && a.storniert_am === null)
     .sort((a, b) => Date.parse(b.begonnen_am) - Date.parse(a.begonnen_am));
@@ -281,6 +284,13 @@ export function gefaessAnsicht(
           zeilen<AnsatzZeile>(teile, 'naehrloesungsansatz'),
           zeilen<SchrittZeile & { ansatz_id: string }>(teile, 'ansatz_schritt'),
         ).some((l) => l.platzId === ort.platzId);
+        if (
+          roh === 'in_betrieb' &&
+          fuellNeben === 'loesung' &&
+          !laufend &&
+          !g.betriebsart.startsWith('kratky')
+        )
+          ansicht.nachfuellen = true;
         ansicht.nebenknoepfe.push({
           art: 'wechseln',
           text: laufend ? 'Wechsel fortsetzen' : 'Lösung wechseln',
@@ -296,6 +306,17 @@ export function gefaessAnsicht(
       'v_fuellzustand',
     ).find((f) => f.platz_id === ort.platzId);
     ansicht.loesung = fuellText(fuell, g.intervall_wechseln_d, jetzt, zeitzone);
+    const ausgang = ausgangEc(
+      {
+        platzId: ort.platzId,
+        messungen: zeilen<MessungEc>(teile, 'messung'),
+        ansaetze: zeilen<NachfuellKopf>(teile, 'naehrloesungsansatz'),
+      },
+      jetzt,
+      zeitzone,
+    );
+    if (ausgang.art === 'schaetzung' && ausgang.quelle === 'gerechnet')
+      ansicht.ecGerechnet = `EC ${zahl(ausgang.ec / 100, 2)} gerechnet nach dem Nachfüllen am ${tagKurz(kalendertag(new Date(ausgang.giltAb), zeitzone))}`;
   }
 
   // Plan 23: eine Anzuchtbox zeigt «Säen» (05 Abschnitt 2)
@@ -360,7 +381,6 @@ export function gefaessAnsicht(
     ansicht.letzteMessung = {
       wann: `${tagText(zeit, zeitzone)} ${uhrzeit(zeit, zeitzone)}`,
       werte: `pH ${zahl(letzte.ph, 2)} · EC ${zahl(letzte.ec, 2)} · ${zahl(letzte.temperatur, 1)} °C`,
-      unsicher: unsicher.has(letzte.id),
       ...(ton ? { ton } : {}),
       ...(vorher ? { trend: `vorher pH ${zahl(vorher.ph, 2)} · EC ${zahl(vorher.ec, 2)}` } : {}),
     };
@@ -420,7 +440,7 @@ export function gefaessAnsicht(
       bezugsvolumen_l: number | string;
       storniert_am: string | null;
     }>(teile, 'ansatz_position')) {
-      if (pos.ansatz_id !== basis.id || pos.storniert_am !== null || pos.produkt_id === 'ph_minus') continue;
+      if (pos.ansatz_id !== basis.id || pos.storniert_am !== null || istPhMinus(pos.produkt_id)) continue;
       // Summe je Produkt: die Restdosis ergibt eine zweite Position (Plan 29 A10, Risiko 6)
       const ml = Number(pos.ist_ml ?? pos.soll_ml) / Number(pos.bezugsvolumen_l);
       summe.set(pos.produkt_id, (summe.get(pos.produkt_id) ?? 0) + ml);
@@ -451,15 +471,22 @@ export function gefaessAnsicht(
     ansicht.hauptknopf = { text: f.art === 'offen' && f.faellig ? 'Jetzt: Messen' : 'Messen', code };
   }
 
-  // Verlauf als Zahlenreihe, neueste zuerst, mit Ereignismarkern «Ansatz» oder «nachgefüllt» und «unsicher»
+  // Verlauf als Zahlenreihe, neueste zuerst, mit Ereignismarkern «Ansatz» oder «nachgefüllt»
   const eintraege = messungen.map((m) => ({
     zeit: new Date(m.gilt_ab),
     ph: zahl(m.ph, 2),
     ec: zahl(m.ec, 2),
     temp: zahl(m.temperatur, 1),
     fuellstand: m.fuellstand ? (FUELLSTAND[m.fuellstand] ?? m.fuellstand) : '–',
-    marker: unsicher.has(m.id) ? ['unsicher'] : [],
+    marker: [] as string[],
   }));
+  // pH-Minus steht mit Menge und Einheit beim Ansatz, zu dem es gehört (Plan 370)
+  const phMarker = (ansatzId: string) =>
+    zeilen<Record<string, unknown>>(teile, 'ansatz_position')
+      .filter((p) => p['ansatz_id'] === ansatzId && (p['storniert_am'] ?? null) === null)
+      .map(phMengeAusPosition)
+      .filter((m) => m !== undefined)
+      .map((m) => `pH-Minus ${m.form === 'pulver' ? 'Pulver ' : ''}${phMengeText(m)}`);
   for (const a of [ansatz, basis].filter(
     (x, k, l): x is Ansatzzeile => x !== undefined && l.indexOf(x) === k,
   ))
@@ -469,7 +496,7 @@ export function gefaessAnsicht(
       ec: '–',
       temp: '–',
       fuellstand: '–',
-      marker: [ANSATZ_MARKER[a.typ] ?? 'Ansatz'],
+      marker: [ANSATZ_MARKER[a.typ] ?? 'Ansatz', ...phMarker(a.id)],
     });
   for (const m of ortsMarker(teile, ort.platzId))
     eintraege.push({ ...m, ph: '–', ec: '–', temp: '–', fuellstand: '–' });

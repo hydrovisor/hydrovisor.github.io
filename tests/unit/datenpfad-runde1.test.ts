@@ -423,7 +423,8 @@ function speicherNachbilden() {
 }
 
 describe('R1-9 Bündel-Fenster', () => {
-  it('R1-9 v_messung_unsicher nur für geladene Messungen', async () => {
+  // seit Entscheid 0053 (Plan 376 A2) lädt das Bündel v_messung_unsicher nicht mehr; früher nur für geladene Messungen
+  it('R1-9 v_messung_unsicher wird nicht mehr geladen, die Messungen bleiben', async () => {
     const db = datenbank({
       messung: [{ id: 'm1' }, { id: 'm2' }],
       v_messung_unsicher: [{ messung_id: 'm1' }, { messung_id: 'm2' }, { messung_id: 'm3' }],
@@ -432,12 +433,13 @@ describe('R1-9 Bündel-Fenster', () => {
     const ergebnis = await erstelleBuendelLaden(db.adapter, speicher, BINDUNG)(KONTEXT);
     expect(ergebnis.status).toBe('geladen');
     if (ergebnis.status !== 'geladen') return;
-    const unsicher = (ergebnis.buendel.teile['v_messung_unsicher'] ?? []) as { messung_id: string }[];
-    expect(unsicher.map((z) => z.messung_id).sort()).toEqual(['m1', 'm2']);
+    expect(ergebnis.buendel.teile['v_messung_unsicher']).toBeUndefined();
+    expect(db.seite.mock.calls.map(([t]) => t.name)).not.toContain('v_messung_unsicher');
+    const messungen = (ergebnis.buendel.teile['messung'] ?? []) as { id: string }[];
+    expect(messungen.map((z) => z.id).sort()).toEqual(['m1', 'm2']);
     expect(ersetzen).toHaveBeenCalledTimes(1);
     const geschrieben = ersetzen.mock.calls[0]?.[0];
-    const imSpeicher = (geschrieben?.teile['v_messung_unsicher'] ?? []) as { messung_id: string }[];
-    expect(imSpeicher.map((z) => z.messung_id).sort()).toEqual(['m1', 'm2']);
+    expect(geschrieben?.teile['v_messung_unsicher']).toBeUndefined();
   });
 });
 

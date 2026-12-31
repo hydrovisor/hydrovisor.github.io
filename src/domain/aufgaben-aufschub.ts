@@ -1,7 +1,7 @@
 // Aufgaben-Rechnung, Teil Aufschub (Plan 27; R5.1, R5.3, 8.1 Regel 2, 11.4): Tabellen je Aufgabentyp (Reihenfolge der
 // Tabelle R5.2, «Morgen», «Überspringen», «Erledigt»), Schlüssel typ|bezug|faellig_am, Wirkung der Zeilen der Tabelle
 // `aufschub` und die Vorgänge für schreiben(). Rein: jetzt und Zeitzone als Parameter (G1, G2).
-import type { Datenart } from './kalibrierung/stand.ts';
+import type { Datenart } from './datenart.ts';
 import type { Schritt, Vorgang } from './datenpfad/erfassung.ts';
 import { kalendertag, tagPlus, type Zeitzone } from './zeit.ts';
 import type { Aufgabe, AufgabenArt, AufgabenTyp, Rohaufgabe } from './aufgaben.ts';
@@ -21,8 +21,7 @@ export const TYPEN: readonly AufgabenArt[] = [
   'belueftung_pruefen',
   'wurzeln_pruefen',
   'waerme_pruefen',
-  'kalibrieren',
-  'ph_kontrolle',
+  'grundwasser_messen',
   'wuerfel_feucht',
   'deckel_oeffnen',
   'abdeckung_entfernen',
@@ -61,8 +60,7 @@ export const MORGEN: Record<AufgabenTyp, MorgenRegel> = {
   belueftung_pruefen: 'nein',
   wurzeln_pruefen: { max: 1 },
   waerme_pruefen: 'nein',
-  kalibrieren: 'ja',
-  ph_kontrolle: 'ja',
+  grundwasser_messen: 'ja',
   wuerfel_feucht: 'nein',
   deckel_oeffnen: 'ja',
   abdeckung_entfernen: 'ja',
@@ -73,12 +71,8 @@ export const MORGEN: Record<AufgabenTyp, MorgenRegel> = {
   reinigen: 'ja',
 };
 
-/** «Überspringen» nur bei festem Intervall (R5.3): Messen Kratky belüftet, Wurzeln prüfen, pH-Kontrolle */
-export const UEBERSPRINGEN: ReadonlySet<AufgabenArt> = new Set<AufgabenArt>([
-  'messen',
-  'wurzeln_pruefen',
-  'ph_kontrolle',
-]);
+/** «Überspringen» nur bei festem Intervall (R5.3): Messen Kratky belüftet, Wurzeln prüfen */
+export const UEBERSPRINGEN: ReadonlySet<AufgabenArt> = new Set<AufgabenArt>(['messen', 'wurzeln_pruefen']);
 
 /** Knopf «Erledigt» nur ohne eigene Erfassung (8.1 Regel 2: ein eigener Ereignistyp geht vor) */
 export const ERLEDIGT_KNOPF: ReadonlySet<AufgabenArt> = new Set<AufgabenArt>(['wuerfel_feucht', 'reinigen']);

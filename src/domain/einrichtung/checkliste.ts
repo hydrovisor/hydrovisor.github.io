@@ -1,13 +1,12 @@
-// Einrichtungs-Checkliste (UC0, K29, B-04; Plan 18): neun Punkte in fester Reihenfolge, jeder hakt sich aus den
+// Einrichtungs-Checkliste (UC0, K29, B-04; Plan 18): acht Punkte in fester Reihenfolge, jeder hakt sich aus den
 // erfassten Daten selbst ab. Rein: liest nur Teile des Bündels in der Form von PostgREST, jetzt als Parameter.
 // Nur Daten der Datenart echt zählen (Plan 18 A1).
 
 import { hauptanlage } from '../anlage/teile.ts';
 
 export type Punktziel =
-  | { art: 'kalibrieren' }
   | { art: 'anlage-neu' }
-  /** Assistent «Gefäss erfassen», für Punkt 4 ohne W mit Rolle Messstelle (Plan 21) */
+  /** Assistent «Gefäss erfassen», für Punkt 3 ohne W mit Rolle Messstelle (Plan 21) */
   | { art: 'gefaess-neu'; rolle?: 'messstelle' }
   /** Prüfschritte 1 bis 3 eines Gefässes (Plan 21) */
   | { art: 'pruefen'; code: string }
@@ -34,7 +33,7 @@ export interface Punkt {
 
 export interface Einrichtungsstand {
   punkte: Punkt[];
-  /** alle neun Punkte erfüllt */
+  /** alle acht Punkte erfüllt */
   vollstaendig: boolean;
 }
 
@@ -99,16 +98,18 @@ export function einrichtungsStand(teile: Teile, jetzt: Date, einweichenEnde?: nu
 
   const anlageDa = anlagen.length > 0;
 
-  const kalibriert = aktiv(
-    zeilen<{ datenart: string; gegenprobe_ec: number | string | null } & MitStorno>(teile, 'kalibrierung'),
-  ).some((k) => k.datenart === 'echt' && k.gegenprobe_ec !== null);
-
-  const timerLaeuft = einweichenEnde !== undefined && einweichenEnde > jetzt.getTime();
-  const eingeweicht = kalibriert || (einweichenEnde !== undefined && !timerLaeuft);
-
   const wasserGemessen = zeilen<{ anlage_id: string; herkunft: string }>(teile, 'v_ec_wasser').some(
     (w) => anlageIds.has(w.anlage_id) && w.herkunft === 'messung',
   );
+
+  // wer an einer echten Anlage gemessen hat, hat den Messstift eingeweicht (Plan 376 A5)
+  const gemessen =
+    wasserGemessen ||
+    aktiv(zeilen<{ platz_id: string | null } & MitStorno>(teile, 'messung')).some(
+      (m) => m.platz_id !== null && platzIds.has(m.platz_id),
+    );
+  const timerLaeuft = einweichenEnde !== undefined && einweichenEnde > jetzt.getTime();
+  const eingeweicht = gemessen || (einweichenEnde !== undefined && !timerLaeuft);
 
   const vorlagen =
     aktiv(zeilen<MitStorno>(teile, 'gefaessmodell')).length > 0 &&
@@ -147,7 +148,7 @@ export function einrichtungsStand(teile: Teile, jetzt: Date, einweichenEnde?: nu
       (s.direktsaat_platz_id !== null && platzIds.has(s.direktsaat_platz_id)),
   );
 
-  // erstes Gefäss «in Prüfung» nach Code für Punkt 8 (Plan 21)
+  // erstes Gefäss «in Prüfung» nach Code für Punkt 7 (Plan 21)
   const erstesInPruefung = gefaesse
     .filter((g) => (status.get(g.id) ?? 'in_pruefung') === 'in_pruefung')
     .map((g) => {
@@ -175,52 +176,45 @@ export function einrichtungsStand(teile: Teile, jetzt: Date, einweichenEnde?: nu
       knopf: 'Einweichen starten',
       erledigt: eingeweicht,
       ziel: { art: 'einweichen' },
-      ...(timerLaeuft && !kalibriert ? { timerEnde: einweichenEnde } : {}),
+      ...(timerLaeuft && !gemessen ? { timerEnde: einweichenEnde } : {}),
     },
     {
       nr: 3,
-      titel: 'Messgerät kalibrieren mit Gegenprobe',
-      knopf: 'Kalibrieren',
-      erledigt: kalibriert,
-      ziel: { art: 'kalibrieren' },
-    },
-    {
-      nr: 4,
       titel: 'Leitungswasser-EC messen (W)',
       knopf: 'Leitungswasser messen',
       erledigt: wasserGemessen,
       ziel: wCode ? { art: 'messen', code: wCode } : { art: 'gefaess-neu', rolle: 'messstelle' },
     },
     {
-      nr: 5,
+      nr: 4,
       titel: 'Vorlagen für Box, Deckel und Platte',
       knopf: 'Vorlagen erfassen',
       erledigt: vorlagen,
       ziel: { art: 'vorlagen' },
     },
     {
-      nr: 6,
+      nr: 5,
       titel: 'Gefässe, Anzuchtboxen und Messstelle W erfassen',
       knopf: 'Gefässe erfassen',
       erledigt: erfasst,
       ziel: { art: 'gefaess-neu' },
     },
     {
-      nr: 7,
+      nr: 6,
       titel: 'Etiketten drucken und anbringen',
       knopf: 'Etiketten drucken',
       erledigt: etiketten,
       ziel: ersteKuerzel ? { art: 'etiketten', kuerzel: ersteKuerzel } : { art: 'etiketten' },
     },
     {
-      nr: 8,
+      nr: 7,
       titel: 'Gefässe prüfen, Schritte 1 bis 3',
       knopf: 'Gefässe prüfen',
       erledigt: geprueft,
       ziel: erstesInPruefung ? { art: 'pruefen', code: erstesInPruefung } : { art: 'gefaess-neu' },
     },
     {
-      nr: 9,
+      nr: 8,
       titel: 'Erste Aussaat',
       knopf: 'Aussaat erfassen',
       erledigt: gesaet,
@@ -239,7 +233,7 @@ export function einrichtungsStand(teile: Teile, jetzt: Date, einweichenEnde?: nu
   return { punkte, vollstaendig: ersterOffener === undefined };
 }
 
-/** Sichtbar, solange nicht alle neun erfüllt sind und das Gerät den Abschluss nicht kennt (Plan 18 A4) */
+/** Sichtbar, solange nicht alle acht erfüllt sind und das Gerät den Abschluss nicht kennt (Plan 18 A4) */
 export function checklisteZeigen(stand: Einrichtungsstand, abgeschlossenGemerkt: boolean): boolean {
   return !stand.vollstaendig && !abgeschlossenGemerkt;
 }

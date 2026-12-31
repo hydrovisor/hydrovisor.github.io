@@ -1,6 +1,7 @@
 // UX8 (Issue #230), Prüfer Fachlogik Runde 1 Befund 1: Wechselblock und «Wechsel läuft» in Heute lesen den lokalen
 // Stand ohne defsUebernehmen(). Ein alter Stand mit den Spülzeilen 6 und 8 darf dort keine Zeile nennen, die es nicht
-// mehr gibt.
+// mehr gibt. Seit Entscheid 0053 (Plan 376) zählt auch Zeile 0 «Kalibrierung prüfen» zu den entfallenen Zeilen; der
+// alte Stand behält sie als Fall.
 import { describe, expect, it } from 'vitest';
 import { gliedAusStand } from '../../src/domain/abhakliste/block.ts';
 import {
@@ -33,7 +34,7 @@ const SCHRITTE: readonly SchrittTyp[] = [
   'endmessung',
 ];
 
-/** Stand, wie ihn die App vor UX8 gespeichert hat: 18 Zeilen, die ersten `n` abgehakt */
+/** Stand, wie ihn die App vor UX8 gespeichert hat: 18 Zeilen mit Zeile 0, die ersten `n` abgehakt */
 function alterStand(n: number): AblaufStand {
   const defs: ZeileDef[] = SCHRITTE.map((schritt, nr) => ({ nr, schritt, titel: schritt, aufzuege: 1 }));
   const s = standNeu(
@@ -71,7 +72,33 @@ describe('UX8-AK2 alter lokaler Stand ohne defsUebernehmen', () => {
     expect(gliedAusStand(ohneEntfallene(s), ORT)?.zeilenText).toBe('Bloom');
   });
 
+  it('OK-AK5 alter Stand mit offener Zeile 0: aktiv ist 1, der Wechselblock nennt absaugen', () => {
+    const s = alterStand(0);
+    expect(aktiveZeile(s)).toBe(1);
+    const g = gliedAusStand(ohneEntfallene(s), ORT);
+    expect(g?.zeile).toBe(1);
+    expect(g?.zeilenText).toBe('absaugen');
+  });
+
   it('UX8-AK2 alles abgehakt: keine aktive Zeile', () => {
     expect(aktiveZeile(alterStand(18))).toBeUndefined();
+  });
+
+  // Issue #369 (Entscheid 0051 Punkt 3): Zeile 3 «Frischwasser messen» entfällt wie 6 und 8, die Nummern bleiben
+  it('GR-AK8 alter Stand mit offener Zeile 3: aktiv ist 4, ohneEntfallene ohne 0, 3, 6 und 8, der Wechselblock nennt Zeile 4', () => {
+    const s = alterStand(3);
+    expect(aktiveZeile(s)).toBe(4);
+    const ohne = ohneEntfallene(s);
+    expect(ohne.zeilen.map((z) => z.nr)).toEqual([1, 2, 4, 5, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    expect(gliedAusStand(ohne, ORT)?.zeile).toBe(4);
+  });
+
+  it('GR-AK8 alter Stand mit abgehakter Zeile 3: aktiv ist 4', () => {
+    expect(aktiveZeile(alterStand(4))).toBe(4);
+    expect(
+      ohneEntfallene(alterStand(4))
+        .zeilen.filter((z) => z.erledigtAm !== undefined)
+        .map((z) => z.nr),
+    ).toEqual([1, 2]);
   });
 });

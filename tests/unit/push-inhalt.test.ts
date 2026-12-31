@@ -28,7 +28,7 @@ import {
   tageslisteZeilen,
   timerInhalt,
 } from '../../src/domain/push/inhalt.ts';
-import { MESSGERAET, grundstand, jetztAm } from './aufgaben-fixture.ts';
+import { ANLAGE, grundstand, jetztAm } from './aufgaben-fixture.ts';
 import { STICHTAG, TEILE_DREI_ROUTINE, ZONE } from './push-fixture.ts';
 import { aufgabe } from './rundgang-fixture.ts';
 
@@ -44,15 +44,18 @@ function mit(
   return { ...a, gewicht, ...(titel ? { titel } : {}) };
 }
 
-/** Aufgabe am Messgerät (ohne Ort) */
-function geraet(typ: 'kalibrieren' | 'ph_kontrolle', titel: string): Aufgabe {
-  const a: Partial<Aufgabe> = { ...mit(typ, 'R-1.1', 'routine', titel) };
+/**
+ * Aufgabe ohne Ort an der Anlage («Grundwasser messen», Plan 369); bis Entscheid 0053 standen hier die Aufgaben am
+ * Messgerät (Kalibrieren, pH-Kontrolle) als Beispiel (Plan 376)
+ */
+function ohneOrt(titel = 'Grundwasser messen'): Aufgabe {
+  const a: Partial<Aufgabe> = { ...mit('grundwasser_messen', 'R-1.1', 'routine', titel) };
   delete a.ort;
   return {
     ...(a as Aufgabe),
-    bezug: MESSGERAET,
-    bezugArt: 'messgeraet',
-    schluessel: `${typ}|${MESSGERAET}|2027-01-12`,
+    bezug: ANLAGE.R,
+    bezugArt: 'anlage',
+    schluessel: `grundwasser_messen|${ANLAGE.R}|2027-01-12`,
   };
 }
 
@@ -111,14 +114,11 @@ describe('sammelInhalt (R5.5)', () => {
   });
 
   it('R5.5 Aufgabe ohne Ort nur mit Titel; weitere Zeilen je Aufgabe «Titel Code»', () => {
-    const liste = [
-      geraet('kalibrieren', 'Messgerät kalibrieren'),
-      mit('messen', 'R-2.3', 'routine', 'Messen'),
-    ];
+    const liste = [ohneOrt(), mit('messen', 'R-2.3', 'routine', 'Messen')];
     const { text } = sammelInhalt(liste);
     expect(text.split('\n')).toEqual([
-      'Messgerät kalibrieren · Messen R-2.3',
-      'Messgerät kalibrieren',
+      'Grundwasser messen · Messen R-2.3',
+      'Grundwasser messen',
       'Messen R-2.3',
     ]);
   });
@@ -160,15 +160,17 @@ describe('sammelInhalt (R5.5)', () => {
     expect(erste).not.toMatch(/weitere/);
   });
 
-  it('R5.1 G5 Liste aus nurEcht(faelligeAufgaben()) der Push-Fixture: «Hydrovisor heute: 7 Routine»', () => {
+  // seit Entscheid 0053 (Plan 376) ohne «Messgerät kalibrieren» und «pH-Kontrolle»: 5 statt 7
+  it('R5.1 G5 Liste aus nurEcht(faelligeAufgaben()) der Push-Fixture: «Hydrovisor heute: 5 Routine»', () => {
     const liste = nurEcht(
       faelligeAufgaben(TEILE_DREI_ROUTINE, einstellungenAus(TEILE_DREI_ROUTINE), STICHTAG, ZONE),
     );
     const inhalt = sammelInhalt(liste);
-    expect(inhalt.titel).toBe('Hydrovisor heute: 7 Routine');
+    expect(inhalt.titel).toBe('Hydrovisor heute: 5 Routine');
     expect(ersteZeile(inhalt.text)).toBe(
-      'Messgerät kalibrieren · pH-Kontrolle · Messen und nachfüllen R-2.3, R-3.1 · Kurzprüfung R-2.3, R-3.1, R-4.1',
+      'Messen und nachfüllen R-2.3, R-3.1 · Kurzprüfung R-2.3, R-3.1, R-4.1',
     );
+    expect(inhalt.text).not.toMatch(/kalibr|pH-Kontrolle/i);
     expect(inhalt.text).not.toContain('D-');
   });
 });
@@ -227,16 +229,13 @@ describe('timerInhalt (R5.5, A10)', () => {
 
 describe('tageslisteZeilen (EK5)', () => {
   it('EK5 je Aufgabe eine Zeile; platz_id nur bei bezugArt platz', () => {
-    const liste = [
-      geraet('ph_kontrolle', 'pH-Kontrolle'),
-      mit('gefaess_pruefen', 'R-2.2', 'routine', 'Gefäss prüfen', '2027-01-08'),
-    ];
-    const [ph, gefaess] = liste;
+    const liste = [ohneOrt(), mit('gefaess_pruefen', 'R-2.2', 'routine', 'Gefäss prüfen', '2027-01-08')];
+    const [grundwasser, gefaess] = liste;
     expect(tageslisteZeilen(liste, '2027-01-12')).toEqual([
       {
         tag: '2027-01-12',
-        aufgabe_schluessel: ph?.schluessel,
-        typ: 'ph_kontrolle',
+        aufgabe_schluessel: grundwasser?.schluessel,
+        typ: 'grundwasser_messen',
         platz_id: null,
         faellig_am: '2027-01-12',
       },

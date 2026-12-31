@@ -4,6 +4,7 @@
 // Einheiten der Datenbank: ml, l, pH und EC als Dezimalzahl; im Stand Zehntel ml, Hundertstel l, Hundertstel pH.
 import type { Komponente } from '../einstellungen/einstellungen.ts';
 import type { Schritt, Vorgang } from '../datenpfad/erfassung.ts';
+import { PH_PRODUKT, type PhMenge } from '../ph-minus.ts';
 import type { NeuansatzErgebnis, Stadium } from '../rechner.ts';
 import { NACHMESSEN_MIN } from '../rechner-ph.ts';
 import type { Zeitzone } from '../zeit.ts';
@@ -34,9 +35,42 @@ export interface KopfAngaben {
   ecWasser?: number;
   zielEcVorschlag?: number;
   rechnung: NeuansatzErgebnis;
-  /** Messgerät und Unsicherheiten für die Frischwassermessung */
+  /** Messgerät für die Frischwassermessung */
   messgeraetId?: string;
 }
+
+/**
+ * Position pH-Minus, der einzige Weg für beide Formen (Plan 370 Entscheid 3): flüssig in ml ohne die mg-Felder, Pulver
+ * in mg mit soll_ml 0 und ohne ist_ml. Ein Soll fehlt oder gehört zur anderen Form: 0.
+ */
+export function phMinusPosition(e: {
+  ansatzId: string;
+  ids: () => string;
+  ist: PhMenge;
+  soll?: PhMenge;
+  bezugsvolumenL: number;
+}): { id: string; schritt: Schritt } {
+  const id = e.ids();
+  const menge =
+    e.ist.form === 'pulver'
+      ? { soll_ml: 0, soll_mg: e.soll?.form === 'pulver' ? e.soll.mg : 0, ist_mg: e.ist.mg }
+      : { soll_ml: e.soll?.form === 'fluessig' ? e.soll.zehntelMl / 10 : 0, ist_ml: e.ist.zehntelMl / 10 };
+  return {
+    id,
+    schritt: neu('ansatz_position', id, {
+      ansatz_id: e.ansatzId,
+      produkt_id: PH_PRODUKT[e.ist.form],
+      ...menge,
+      bezugsvolumen_l: e.bezugsvolumenL,
+    }),
+  };
+}
+
+/** Menge der Zeile 12; ein Stand ohne Form (vor #370) ist flüssig */
+const phMengeZeile = (z: ZeilenStand): PhMenge =>
+  z.phForm === 'pulver'
+    ? { form: 'pulver', mg: z.istMg ?? 0 }
+    : { form: 'fluessig', zehntelMl: z.istMl ?? 0 };
 
 /** Positionen der Dosierzeilen 5, 7, 9 bzw. der Teilschritte von 15 und pH-Minus in Zeile 12 */
 function positionen(
@@ -61,7 +95,11 @@ function positionen(
   const liste: { id: string; schritt: Schritt }[] = [];
   const zugabe = ZUGABEN.find((x) => x.nr === z.nr);
   if (zugabe) liste.push(pos(zugabe.komponente, z.sollMl, z.istMl));
-  if (z.nr === 12 && (z.istMl ?? 0) > 0) liste.push(pos('ph_minus', 0, z.istMl));
+  if (z.nr === 12) {
+    const ist = phMengeZeile(z);
+    if ((ist.form === 'pulver' ? ist.mg : ist.zehntelMl) > 0)
+      liste.push(phMinusPosition({ ansatzId: stand.ansatzId, ids, ist, bezugsvolumenL: bezug }));
+  }
   if (z.nr === 15) for (const t of z.teilschritte ?? []) liste.push(pos(t.komponente, t.sollMl, t.sollMl));
   return { schritte: liste.map((x) => x.schritt), ids: liste.map((x) => x.id) };
 }
@@ -79,7 +117,10 @@ function schrittZeile(stand: AblaufStand, z: ZeilenStand, id: string): Schritt {
     erledigt_am: z.erledigtAm ?? null,
     soll_ml: z.nr === 12 ? null : ml(z.sollMl),
     ist_ml: z.nr === 12 ? null : ml(z.istMl),
-    ph_minus_ml: z.nr === 12 ? (ml(z.istMl) ?? 0) : null,
+    // ph_minus_mg nur bei Pulver: flüssig schreibt auch gegen eine Datenbank ohne die Spalte
+    ...(z.nr === 12 && z.phForm === 'pulver'
+      ? { ph_minus_ml: null, ph_minus_mg: z.istMg ?? 0 }
+      : { ph_minus_ml: z.nr === 12 ? (ml(z.istMl) ?? 0) : null }),
   });
 }
 
@@ -94,7 +135,7 @@ function mitIds(stand: AblaufStand, nr: number, schrittId: string, positionIds: 
 
 /**
  * Kopf beim Haken von Zeile 4 (A4): naehrloesungsansatz, danach die Frischwassermessung mit ansatz_id, danach die
- * Schritte 0 bis 4 mit ihrem erledigt_am (Reihenfolge der Fremdschlüssel).
+ * Schritte 1 bis 4 mit ihrem erledigt_am (Reihenfolge der Fremdschlüssel).
  */
 export function kopfVorgang(
   stand: AblaufStand,
@@ -166,7 +207,7 @@ export function schrittVorgang(
 
 /**
  * Abwahl (Korrektur = Storno plus neue Zeile): Storno des Schritts und seiner Positionen. Die Abwahl von Zeile 4
- * storniert Kopf, Frischwassermessung und die Schritte 0 bis 4 (A4).
+ * storniert Kopf, Frischwassermessung und die Schritte 1 bis 4 (A4).
  */
 export function abwahlVorgang(vorher: AblaufStand, nr: number): Vorgang {
   const storno = (tabelle: Extract<Schritt, { art: 'storno' }>['tabelle'], clientId: string): Schritt => ({
@@ -258,16 +299,26 @@ export function phKorrekturVorgang(
     platzId: string;
     phVorher: number;
     volumenL: number;
-    sollMl: number;
-    istMl: number;
     ids: () => string;
-  },
+  } & (
+    { form?: 'fluessig'; sollMl: number; istMl: number } | { form: 'pulver'; sollMg: number; istMg: number }
+  ),
   jetzt: Date,
   zeitzone: Zeitzone,
 ): Vorgang {
   void zeitzone;
   const id = e.ids();
-  const pos = e.ids();
+  const [soll, ist]: [PhMenge, PhMenge] =
+    e.form === 'pulver'
+      ? [
+          { form: 'pulver', mg: e.sollMg },
+          { form: 'pulver', mg: e.istMg },
+        ]
+      : [
+          { form: 'fluessig', zehntelMl: e.sollMl },
+          { form: 'fluessig', zehntelMl: e.istMl },
+        ];
+  const position = phMinusPosition({ ansatzId: id, ids: e.ids, ist, soll, bezugsvolumenL: e.volumenL });
   const beginn = jetzt.toISOString();
   return [
     neu('naehrloesungsansatz', id, {
@@ -280,12 +331,6 @@ export function phKorrekturVorgang(
       volumen_l: e.volumenL,
       ist_ersteinstellung: false,
     }),
-    neu('ansatz_position', pos, {
-      ansatz_id: id,
-      produkt_id: 'ph_minus',
-      soll_ml: e.sollMl / 10,
-      ist_ml: e.istMl / 10,
-      bezugsvolumen_l: e.volumenL,
-    }),
+    position.schritt,
   ];
 }

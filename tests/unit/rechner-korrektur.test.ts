@@ -77,7 +77,6 @@ describe('restdosis (R4.7)', () => {
       k: K,
       dosis: W,
       uEc: 10,
-      unsicher: false,
       datenart: 'echt',
     });
     expect(v).toEqual({ art: 'kein', grund: 'abweichung_klein' });
@@ -129,7 +128,6 @@ describe('kVorschlag (R4.7, R4.1, G5)', () => {
     k: K,
     dosis: W,
     uEc: 10,
-    unsicher: false,
     datenart: 'echt' as const,
   };
 
@@ -156,11 +154,9 @@ describe('kVorschlag (R4.7, R4.1, G5)', () => {
     expect(v.kNeu).toEqual(g(300, 225, 150));
   });
 
-  it('UC7-AK3 aus «unsicher» und aus Demo nie ein k-Vorschlag', () => {
-    expect(kVorschlag({ ...basis, kontrolle: 90, unsicher: true })).toEqual({
-      art: 'kein',
-      grund: 'unsicher',
-    });
+  // seit Entscheid 0053 (Plan 376) gibt es kein «unsicher» mehr: jede echte Messung zählt
+  it('UC7-AK3 aus Demo und Test nie ein k-Vorschlag, aus echten Messungen schon', () => {
+    expect(kVorschlag({ ...basis, kontrolle: 90 }).art).toBe('vorschlag');
     expect(kVorschlag({ ...basis, kontrolle: 90, datenart: 'demo' })).toEqual({
       art: 'kein',
       grund: 'nicht_echt',
@@ -269,7 +265,6 @@ describe('kStabil und teilDosis (R4.7, Konzept 9.4)', () => {
     begonnenAm: new Date(Date.UTC(2027, 0, 6, 17) + 3_600_000 * n++),
     kontrolle: abweichung === null ? undefined : 110 + abweichung,
     ecSollIst: 110,
-    unsicher: false,
     datenart: 'echt' as const,
     istStation: false,
     storniert: false,
@@ -339,10 +334,13 @@ describe('kStabil und teilDosis (R4.7, Konzept 9.4)', () => {
     expect(kStabil([vorher, ...reihe(0, 0)], 10, K_AENDERUNG)).toBe(false);
   });
 
-  it('UC7-AK11 ohne Kontrollmessung oder mit «unsicher» bricht die Folge (A13)', () => {
+  // seit Entscheid 0053 (Plan 376) bricht «unsicher» die Folge nicht mehr; es bleibt die fehlende Kontrollmessung
+  it('UC7-AK11 ohne Kontrollmessung bricht die Folge (A13)', () => {
     expect(kStabil(reihe(0, null, 0, 0), 10, K_AENDERUNG)).toBe(false);
-    const unsicher = folge(zeile(0), zeile(0, { unsicher: true }), zeile(0), zeile(0));
-    expect(kStabil(unsicher, 10, K_AENDERUNG)).toBe(false);
+    const ohneKontrolle = folge(zeile(0), zeile(0, { kontrolle: undefined }), zeile(0), zeile(0));
+    expect(kStabil(ohneKontrolle, 10, K_AENDERUNG)).toBe(false);
+    // mit Kontrollmessung in allen drei jüngsten ist die Folge stabil
+    expect(kStabil(folge(zeile(0), zeile(0), zeile(0)), 10, K_AENDERUNG)).toBe(true);
   });
 
   it('UC7-AK11 jüngste nach Beginn, nicht nach Reihenfolge der Eingabe', () => {

@@ -133,7 +133,7 @@ const PRUEFMARKEN: Readonly<Record<string, { art: Pruefmarke; text: string }>> =
   ruht: { art: 'ruht', text: 'ruht' },
 };
 
-/** Kurzwort je Aufgabenart, höchstens 10 Zeichen (A4); Kalibrieren hat keinen Ort und steht nie in einem Feld */
+/** Kurzwort je Aufgabenart, höchstens 10 Zeichen (A4) */
 const KURZWORT: Readonly<Partial<Record<AufgabenArt, string>>> = {
   gefaess_pruefen: 'prüfen',
   messen_nachfuellen: 'messen',
@@ -146,7 +146,6 @@ const KURZWORT: Readonly<Partial<Record<AufgabenArt, string>>> = {
   belueftung_pruefen: 'Belüftung',
   wurzeln_pruefen: 'Wurzeln',
   waerme_pruefen: 'Wärme',
-  ph_kontrolle: 'pH',
   wuerfel_feucht: 'Würfel',
   deckel_oeffnen: 'Deckel',
   abdeckung_entfernen: 'Abdeckung',

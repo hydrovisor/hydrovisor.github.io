@@ -6,7 +6,8 @@
 // (Demo-Daten stehen relativ zum Ladezeitpunkt, Plan 199), 360 × 780. Datenstände:
 // - grundstand() (tests/unit/aufgaben-fixture.ts, 12.1.2027): alle Aufgabentypen; R-2.1 «Lösung wechseln» mit
 //   «Morgen», R-3.1 «Messen» (Kratky belüftet) mit «Überspringen», R-A1 «Würfel feucht» mit «Öffnen», R-A3 «Würfel
-//   feucht» und darunter «Deckel öffnen», Liste «Aufgaben» ohne Ort mit der pH-Kontrolle.
+//   feucht» und darunter «Deckel öffnen». Die Liste «Aufgaben» ohne Ort zeigte die pH-Kontrolle; seit Entscheid 0053
+//   (Plan 376) entfällt sie, mitGrundwasser() hängt dafür «Grundwasser messen» an (letzte Wassermessung 14.10.2026).
 // - rundgangTeile() (tests/fixtures/rundgang.ts, 12.1.2027): «Rundgang starten (3 Orte)», R-1.1 «Kurzprüfung»; ohne die
 //   Wurzelprüfung vom 11.1. in 1.1 zusätzlich «Wurzeln prüfen» R-1.1.
 // - keimTeile({ zweiterSatz, dritterSatz }) (tests/fixtures/keimung.ts, 11.1.2027): Boxzeile «Keimung prüfen · 3 Sätze».
@@ -24,7 +25,7 @@
 //   prüft heute-symbole.spec.ts (VH-AK3), hier nur Überstand und Titelzeile.
 // - Rundgang `nav.hv-heute-fuss` (aria-label «Rundgang»): ohne Wechselblock fest über der Leiste; mit offenem
 //   Wechselblock im Fluss direkt nach `section.hv-block`, vor der ersten Aufgabe, ganz im ersten Bildschirm.
-// - Seite «Mehr»: «Stromausfall» (#/stromausfall) und «Kalibrierung» (#/kalibrieren) zuoberst.
+// - Seite «Mehr»: «Stromausfall» (#/stromausfall) zuoberst; «Kalibrierung» entfällt seit Entscheid 0053 (Plan 376).
 // - Orte-Raster: eingeklappt hinter «Alle Orte · n anzeigen», solange Aufgaben fällig sind (in der Sitzung gemerkt);
 //   aufgeklappt seit #345 je Anlage ein Regalbild (`.hv-regalbild`), Kennung ohne Umbruch, Wort ohne Ellipse.
 // Zählung: jede Berührung über tipp().
@@ -47,7 +48,7 @@ import {
   zeileAufnehmen,
 } from '../fixtures/sichten.ts';
 import { um, wechselblockTeile } from '../fixtures/wechselblock.ts';
-import { grundstand, JETZT as GRUND_JETZT } from '../unit/aufgaben-fixture.ts';
+import { ANLAGE, grundstand, JETZT as GRUND_JETZT } from '../unit/aufgaben-fixture.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { test as mitKonto } from './konto.ts';
 import { restNachbilden } from './rest.ts';
@@ -303,11 +304,24 @@ test('UH-AK1 Boxzeile «Keimung prüfen · 3 Sätze» ebenso einzeilig: «Prüfe
   await ohneWaagrechtesScrollen(page);
 });
 
-test('UH-AK1 Liste «Aufgaben» ohne Ort ebenso einzeilig (pH-Kontrolle im Grundstand)', async ({ page }) => {
-  await heute(page, grundstand(), GRUND_JETZT);
+/** Grundstand mit «Grundwasser messen» ohne Ort: letzte Wassermessung 14.10.2026, am 12.1.2027 genau 90 Tage (Plan 369) */
+function mitGrundwasser(): Teile {
+  const t = grundstand();
+  t['v_ec_wasser'] = [
+    { anlage_id: ANLAGE.R, ec: 0.45, gemessen_am: '2026-10-14T07:00:00.000Z', herkunft: 'messung' },
+  ];
+  return t;
+}
+
+test('UH-AK1 Liste «Aufgaben» ohne Ort ebenso einzeilig (Grundwasser messen statt der früheren pH-Kontrolle)', async ({
+  page,
+}) => {
+  await heute(page, mitGrundwasser(), GRUND_JETZT);
   const liste = page.getByRole('list', { name: 'Aufgaben', exact: true });
   await expect(liste).toBeVisible();
   const zeilen = liste.getByRole('listitem');
+  await expect(zeilen.filter({ hasText: 'Grundwasser messen' })).toHaveCount(1);
+  await expect(liste).not.toContainText(/kalibr|pH-Kontrolle/i);
   const befund = await zeilenBefund(zeilen);
   expect(befund.length, 'Zeilen ohne Ort').toBeGreaterThanOrEqual(1);
   zeilenPruefen(befund, 'Aufgaben');
@@ -763,8 +777,9 @@ mitKonto(
     await konto.anmelden(page);
     await page.goto('/#/heute');
     await expect(page.locator('main section.hv-ortskarte').first()).toBeVisible({ timeout: 20_000 });
-    // die Übersicht ist geladen: Kopf «Messgerät» und das Raster bzw. seine Aufklappzeile
-    await expect(page.getByRole('region', { name: 'Messgerät' })).toBeVisible();
+    // die Übersicht ist geladen: das Raster bzw. seine Aufklappzeile (den Kopf «Messgerät» gibt es seit Entscheid 0053
+    // nicht mehr, Plan 376)
+    await expect(page.getByRole('region', { name: 'Messgerät' })).toHaveCount(0);
     await expect(
       page
         .getByRole('button', { name: /^Alle Orte · \d+ anzeigen$/ })
@@ -801,7 +816,7 @@ mitKonto(
 );
 
 // ---------------------------------------------------------------------------------------------------------------
-// UH-AK4 «Rundgang starten» im ersten Bildschirm, «Mehr» mit Stromausfall und Kalibrierung
+// UH-AK4 «Rundgang starten» im ersten Bildschirm, «Mehr» mit Stromausfall (seit Entscheid 0053 ohne Kalibrierung)
 // ---------------------------------------------------------------------------------------------------------------
 
 test('UH-AK4 ohne Wechselblock steht «Rundgang starten» ganz im ersten Bildschirm über der Leiste, nicht verdeckt (360 × 640)', async ({
@@ -874,7 +889,7 @@ test('UH-AK4 mit offenem Wechselblock steht der Block vor «Rundgang starten», 
   ).toHaveCount(1);
 });
 
-test('UH-AK4 «Mehr» führt zu «Stromausfall» (#/stromausfall) und «Kalibrierung» (#/kalibrieren), beide zuoberst', async ({
+test('UH-AK4 «Mehr» führt zu «Stromausfall» (#/stromausfall) zuoberst, ohne «Kalibrierung»', async ({
   page,
 }) => {
   await heute(page, rundgangTeile(), RUNDGANG_JETZT, nachRundgang);
@@ -882,7 +897,7 @@ test('UH-AK4 «Mehr» führt zu «Stromausfall» (#/stromausfall) und «Kalibrie
   await expect(page.getByRole('heading', { name: 'Mehr', level: 1 })).toBeVisible();
   const eintraege = page.getByRole('list', { name: 'Mehr', exact: true }).getByRole('link');
   await expect(eintraege.nth(0)).toHaveText(/^Stromausfall/);
-  await expect(eintraege.nth(1)).toHaveText(/^Kalibrierung/);
+  await expect(eintraege.filter({ hasText: /Kalibrierung/ })).toHaveCount(0);
 
   await page
     .getByRole('list', { name: 'Mehr', exact: true })
@@ -895,12 +910,10 @@ test('UH-AK4 «Mehr» führt zu «Stromausfall» (#/stromausfall) und «Kalibrie
   await page.locator('main').getByRole('link', { name: 'Zu Heute', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
   await leiste(page).getByRole('link', { name: 'Mehr', exact: true }).click();
-  await page
-    .getByRole('list', { name: 'Mehr', exact: true })
-    .getByRole('link', { name: /^Kalibrierung/ })
-    .click();
-  await expect.poll(() => hash(page)).toBe('#/kalibrieren');
-  await expect(page.getByRole('heading', { name: 'Messgerät kalibrieren' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mehr', level: 1 })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Mehr', exact: true }).getByRole('link').first()).toHaveText(
+    /^Stromausfall/,
+  );
 });
 
 // ---------------------------------------------------------------------------------------------------------------

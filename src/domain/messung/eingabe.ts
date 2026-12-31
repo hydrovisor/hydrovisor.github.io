@@ -29,9 +29,9 @@ export interface Feldregel {
   max: number;
 }
 
-/** pH 1 + 1 (A12), EC 1 + 2 (Q12, unter 10), °C 2 + 1 (bis 50) */
+/** pH 1 + 2 (Entscheid 0052), EC 1 + 2 (Q12, unter 10), °C 2 + 1 (bis 50; der Messstift zeigt 0.1 °C) */
 export const FELDREGEL: Readonly<Record<Groesse, Feldregel>> = {
-  ph: { vorkomma: 1, dezimalen: 1, min: 0, max: 1400 },
+  ph: { vorkomma: 1, dezimalen: 2, min: 0, max: 1400 },
   ec: { vorkomma: 1, dezimalen: 2, min: 0, max: 999 },
   temperatur: { vorkomma: 2, dezimalen: 1, min: 0, max: 5000 },
 };
@@ -92,6 +92,18 @@ function naechstes(e: Messeingabe): Groesse {
   return e.felder[Math.min(i + 1, e.felder.length - 1)] ?? e.aktiv;
 }
 
+/**
+ * verlässt das aktive Feld: angefangene Nachkommastellen werden mit Nullen ergänzt («6.1» → «6.10», Entscheid 0052).
+ * So gilt der Wert als vollständig und lässt sich nach dem Antippen ersetzen (UM-AK1). «6» allein bleibt stehen.
+ */
+function verlassen(e: Messeingabe, ziel: Groesse): Messeingabe {
+  const text = e.text[e.aktiv];
+  const t = zerlegen(text);
+  if (ziel === e.aktiv || t.nach === '') return e;
+  const nach = t.nach.padEnd(FELDREGEL[e.aktiv].dezimalen, '0');
+  return { ...e, text: { ...e.text, [e.aktiv]: `${t.vor}.${nach}` } };
+}
+
 export function eingabeStart(felder: readonly Groesse[]): Messeingabe {
   return { felder, aktiv: felder[0] ?? 'ph', text: { ph: '', ec: '', temperatur: '' } };
 }
@@ -109,7 +121,7 @@ export function eingabeAus(felder: readonly Groesse[], werte: Partial<Record<Gro
 
 export function feldWaehlen(e: Messeingabe, feld: Groesse): Messeingabe {
   if (!e.felder.includes(feld)) return e;
-  const neu: Messeingabe = { ...ohne(e), aktiv: feld };
+  const neu: Messeingabe = { ...ohne(verlassen(e, feld)), aktiv: feld };
   // nur ein vollständiges Feld wird ersetzt: ein unvollständiges nimmt Ziffern ohnehin an (Plan 335 A1)
   return feldVollstaendig(e, feld) ? { ...neu, ersetzen: feld } : neu;
 }
@@ -175,8 +187,10 @@ export function vorherUebernehmen(e: Messeingabe, feld: Groesse, vorher: number 
 
 export function eingabeTippen(e: Messeingabe, taste: Taste): Messeingabe {
   switch (taste) {
-    case 'weiter':
-      return { ...ohne(e), aktiv: naechstes(e) };
+    case 'weiter': {
+      const ziel = naechstes(e);
+      return { ...ohne(verlassen(e, ziel)), aktiv: ziel };
+    }
     case 'leeren':
       return {
         ...ohne(e),
@@ -237,7 +251,7 @@ export function messwerteHundertstel(e: Messeingabe): Partial<Record<Groesse, nu
   return r;
 }
 
-/** alle Dezimalen nach FELDREGEL getippt (pH «6.2», EC «1.25», °C «20.5») */
+/** alle Dezimalen nach FELDREGEL getippt (pH «6.12», EC «1.25», °C «20.5») */
 export function feldVollstaendig(e: Messeingabe, feld: Groesse): boolean {
   return zerlegen(e.text[feld]).nach.length >= FELDREGEL[feld].dezimalen;
 }

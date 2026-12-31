@@ -10,7 +10,7 @@ import { timerSignal, useWachhalten } from '../../ablauf/wachhalten.ts';
 import { BlockLeiste } from './BlockLeiste.tsx';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { laufendeAnsaetze } from '../../domain/abhakliste/folgen.ts';
-import { erstAnsatzAm, rechnen, rechnungEingaben } from '../../domain/abhakliste/rechnung.ts';
+import { erstAnsatzAm, grundwasserEc, rechnen, rechnungEingaben } from '../../domain/abhakliste/rechnung.ts';
 import {
   abhakbar,
   abhaken,
@@ -20,6 +20,8 @@ import {
   aufzugAbhaken,
   defsUebernehmen,
   mengeAendern,
+  phFormWaehlen,
+  phMengeAendern,
   rueckfrage,
   rueckfrageBeantworten,
   standAusSchritten,
@@ -28,6 +30,7 @@ import {
   wachBis,
   type AblaufMessung,
   type AblaufStand,
+  type ZeilenStand,
 } from '../../domain/abhakliste/stand.ts';
 import {
   abbruchVorgang,
@@ -41,12 +44,13 @@ import { zeile4Sperre, zeilenAus, ZUGABEN } from '../../domain/abhakliste/zeilen
 import type { AnsatzZeile } from '../../domain/bewertung/verlauf.ts';
 import type { Schritt } from '../../domain/datenpfad/erfassung.ts';
 import { pruefschritt4Vorgang, volumenVorschlag } from '../../domain/etikett/pruefung.ts';
-import { kalibrierStand } from '../../domain/kalibrierung/stand.ts';
 import { ortAufloesen, type Ort } from '../../domain/ort.ts';
+import { phMengeText, type PhForm } from '../../domain/ph-minus.ts';
 import { ecWasser, type Stadium } from '../../domain/rechner.ts';
 import { phZielErsteinstellung } from '../../domain/rechner-ph.ts';
 import { doppeltDosiert, ecSollIst, kVorschlag, restdosis } from '../../domain/rechner-korrektur.ts';
 import { bruch, ecText, mlText, type Mengen } from '../../domain/rechner-zahlen.ts';
+import { nachfuellSaeure } from '../../domain/rundgang/nachfuellen.ts';
 import type { Teile } from '../../domain/teile.ts';
 import { ZEITZONE } from '../../domain/zeit.ts';
 import { Button } from '../bausteine/Button.tsx';
@@ -54,11 +58,12 @@ import { Card } from '../bausteine/Card.tsx';
 import { Checklist, type Zeile as ChecklistZeile } from '../bausteine/Checklist.tsx';
 import { Choice } from '../bausteine/Choice.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
-import { NumPad, type Taste } from '../bausteine/NumPad.tsx';
 import { Stepper } from '../bausteine/Stepper.tsx';
 import { useBuendel } from '../buendel.tsx';
-import { kalibrierdaten, messgeraet } from '../bundeldaten.ts';
+import { messgeraet } from '../bundeldaten.ts';
+import { PhFormWahl, usePhForm } from '../phform.tsx';
 import { hashZu, oeffnen } from '../router.ts';
+import { ZahlEingabe } from '../zahleingabe.tsx';
 import '../ansatz.css';
 
 type Zeile = Record<string, unknown>;
@@ -134,62 +139,9 @@ function ausBuendel(teile: Teile, platzId: string) {
   };
 }
 
-/** Ziffernblock für «Menge ändern» und die Ziel-EC (R4.6 «öffnet den Ziffernblock», Prüferbefund 8) */
-function ZahlEingabe({
-  titel,
-  start,
-  dezimalen,
-  schritt,
-  onFertig,
-}: {
-  titel: string;
-  start: number;
-  dezimalen: number;
-  schritt: number;
-  onFertig: (wert: number | undefined) => void;
-}) {
-  const [puffer, setPuffer] = useState(start.toFixed(dezimalen));
-  function tippen(t: Taste) {
-    if (t === 'weiter') {
-      const w = Number(puffer);
-      onFertig(puffer === '' || !Number.isFinite(w) ? undefined : w);
-      return;
-    }
-    setPuffer((p) => {
-      if (t === 'leeren') return '';
-      if (t === 'zurueck') return p.slice(0, -1);
-      if (t === 'minus' || t === 'plus') {
-        const w = Math.max(0, (Number(p) || 0) + (t === 'plus' ? schritt : -schritt));
-        return w.toFixed(dezimalen);
-      }
-      if (t === '.') return p.includes('.') || dezimalen === 0 ? p : `${p || '0'}.`;
-      const [, nach = ''] = p.split('.');
-      if (p.includes('.') && nach.length >= dezimalen) return p;
-      return p.length >= 6 ? p : `${p}${t}`;
-    });
-  }
-  return (
-    <div className="hv-ansatz-zahl">
-      <p className="hv-ansatz-zahl-titel">{titel}</p>
-      <NumPad
-        onTaste={tippen}
-        echo={puffer || '–'}
-        schritt={schritt}
-        speichern={
-          <div className="hv-ansatz-frage">
-            <Button variant="secondary" onClick={() => onFertig(undefined)}>
-              Abbrechen
-            </Button>
-            <Button onClick={() => tippen('weiter')}>Übernehmen</Button>
-          </div>
-        }
-      />
-    </div>
-  );
-}
-
 function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
   const { buendel } = useBuendel();
+  const [phFormGeraet, setPhFormGeraet] = usePhForm();
   // Tims Wahl der Leitkultur wirkt sofort, auch ohne Netz (R2.3 Stufe 4; Plan 34 A9): bis das Bündel sie enthält,
   // steht sie als lokale Zeile im Teil ereignis_platz
   const [leitkulturWahl, setLeitkulturWahl] = useState<{ id: string; artId: string; giltAb: string }>();
@@ -257,10 +209,6 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
     [teile, ort.platzId, frischEc, minute, zielEc, stadiumWahl, volumenFest],
   );
   const rechnung = stand?.rechnung ?? rechnen(eingaben);
-  const daten = kalibrierdaten(buendel);
-  const kalibrierung = geraet
-    ? kalibrierStand(daten, { messgeraetId: geraet.id, datenart: ort.datenart }, jetzt, ZEITZONE)
-    : ({ art: 'erstkalibrierung' } as const);
   const phZiel = phZielErsteinstellung({
     art: eingaben.phArt,
     ...(eingaben.phBand ? { phBand: eingaben.phBand } : {}),
@@ -270,7 +218,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
   // Hinweise der Frischwassermessung (R4.6 Zeile 3) und des Rechners (Prüferbefund 9)
   const wasserHinweise = ecWasser({
     frischwasser: frischEc,
-    letzteW: hundertstel(teil(teile, 'v_ec_wasser')[0]?.['ec']),
+    letzteW: grundwasserEc(teile, ort.platzId).wert,
   }).hinweise;
 
   /** Ist-Mengen der Zeilen 5, 7, 9 (Teil-Dosis) */
@@ -309,31 +257,15 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
 
   const defs = useMemo(
     () =>
-      zeilenAus(
-        {
-          rechnung,
-          ersterAnsatz,
-          volumen,
-          kalibrierung,
-          festeTermine: daten.festeTermine,
-          phZiel,
-          ...(folgeKontrolle ? { restdosis: folgeKontrolle.rest } : {}),
-          gerechnetFuer: eingaben.gerechnetFuer,
-        },
-        jetzt,
-        ZEITZONE,
-      ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- die Zeilen hängen nicht an der Sekunde
-    [
-      rechnung,
-      ersterAnsatz,
-      volumen,
-      kalibrierung.art,
-      daten.festeTermine,
-      phZiel,
-      folgeKontrolle,
-      eingaben.gerechnetFuer,
-    ],
+      zeilenAus({
+        rechnung,
+        ersterAnsatz,
+        volumen,
+        phZiel,
+        ...(folgeKontrolle ? { restdosis: folgeKontrolle.rest } : {}),
+        gerechnetFuer: eingaben.gerechnetFuer,
+      }),
+    [rechnung, ersterAnsatz, volumen, phZiel, folgeKontrolle, eingaben.gerechnetFuer],
   );
 
   /** ein Paket senden; danach fällt genau dieses Paket aus `ausstehend` (Prüferbefund 1) */
@@ -483,7 +415,6 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
       k,
       dosis: rechnung.dosisVerwendet,
       uEc,
-      unsicher: kalibrierung.art !== 'gueltig',
       datenart: eingaben.datenart,
     });
     return {
@@ -591,7 +522,9 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
       return;
     }
     if (!abhakbar(aktuell, nr, t)) return;
-    let neu = (z?.aufzuege ?? 1) > 1 ? aufzugAbhaken(aktuell, nr, t) : abhaken(aktuell, nr, t);
+    // Zeile 12 ohne Menge: die angezeigte Form gilt auch für die 0 (Plan 370 A10)
+    const vorHaken = nr === 12 && z ? phFormWaehlenWennOffen(aktuell, z, t) : aktuell;
+    let neu = (z?.aufzuege ?? 1) > 1 ? aufzugAbhaken(vorHaken, nr, t) : abhaken(vorHaken, nr, t);
     setEingabe(undefined);
     const extra: Schritt[] = [];
     // erster Ansatz: Kannen gezählt in Zeile 2 → Prüfschritt 4 und Volumen der Rechnung (R4.4, Plan 21 A2)
@@ -651,6 +584,12 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
     const n = nachziehen(neu);
     void weiter(n.stand, n.vorgang);
   }
+
+  /** Form der Zeile 12: gewählt, sonst flüssig bei einer Menge aus einem alten Stand, sonst die letzte Wahl */
+  const phFormVon = (z: ZeilenStand): PhForm =>
+    z.phForm ?? (z.istMl === undefined ? phFormGeraet : 'fluessig');
+  const phFormWaehlenWennOffen = (s: AblaufStand, z: ZeilenStand, t: Date) =>
+    z.phForm === undefined && z.istMl === undefined ? phFormWaehlen(s, phFormGeraet, t) : s;
 
   function abbrechen() {
     if (!aktuell) return;
@@ -735,6 +674,28 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
   }
 
   const aktivZeile = aktuell.zeilen.find((x) => x.nr === aktiv);
+  if (eingabe === 'menge' && aktivZeile && aktiv === 12) {
+    const pulver = phFormVon(aktivZeile) === 'pulver';
+    return (
+      <main className="hv-seite hv-ansatz" data-density="regal">
+        {kopf}
+        <ZahlEingabe
+          titel={`Ist-Menge Zeile 12 in ${pulver ? 'mg' : 'ml'}`}
+          start={pulver ? (aktivZeile.istMg ?? 0) : (aktivZeile.istMl ?? 0) / 10}
+          dezimalen={pulver ? 0 : 1}
+          schritt={pulver ? 10 : 0.1}
+          onFertig={(w) => {
+            setEingabe(undefined);
+            if (w === undefined) return;
+            const menge = pulver
+              ? { form: 'pulver' as const, mg: Math.round(w) }
+              : { form: 'fluessig' as const, zehntelMl: Math.round(w * 10) };
+            void weiter(phMengeAendern(aktuell, menge, uhrJetzt()), []);
+          }}
+        />
+      </main>
+    );
+  }
   if (eingabe === 'menge' && aktivZeile && aktiv !== undefined)
     return (
       <main className="hv-seite hv-ansatz" data-density="regal">
@@ -769,6 +730,13 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
       </main>
     );
 
+  /** nur ein Anhaltspunkt aus früheren Ansätzen, kein Soll (Plan 370 A6) */
+  function phErfahrung(form: PhForm): string {
+    const s = nachfuellSaeure(teile, ort.platzId, form, (aktuell?.volumen ?? eingaben.volumen) / 100);
+    if (s.art === 'vorschlag') return `Erfahrung: etwa ${phMengeText(s.menge)}`;
+    return s.art === 'nicht_ansaeuern' ? 'Erfahrung: ohne pH-Minus' : s.text;
+  }
+
   const zeilen: ChecklistZeile[] = defs.map((d) => {
     const z = aktuell.zeilen.find((x) => x.nr === d.nr);
     const zustand: ChecklistZeile['zustand'] =
@@ -800,7 +768,21 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
         >
           Stimmt nicht
         </a>
-      ) : istAktiv && (d.sollMl !== undefined || d.nr === 12) && d.nr !== 15 ? (
+      ) : istAktiv && d.nr === 12 && z ? (
+        <span className="hv-ansatz-aktionen">
+          <PhFormWahl
+            form={phFormVon(z)}
+            onWahl={(f) => {
+              setPhFormGeraet(f);
+              if (f !== phFormVon(z)) void weiter(phFormWaehlen(aktuell, f, uhrJetzt()), []);
+            }}
+          />
+          <small className="hv-num">{phErfahrung(phFormVon(z))}</small>
+          <Button variant="secondary" size="compact" onClick={() => setEingabe('menge')}>
+            Menge ändern
+          </Button>
+        </span>
+      ) : istAktiv && d.sollMl !== undefined && d.nr !== 15 ? (
         <span className="hv-ansatz-aktionen">
           {(z?.aufzuege ?? 1) > 1 ? (
             <span className="hv-num">{`Aufzug ${String((z?.aufzuegeErledigt ?? 0) + 1)} von ${String(z?.aufzuege ?? 1)}`}</span>
@@ -834,7 +816,12 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
     ) : (
       d.hinweis
     );
-    const menge = z?.istMl !== undefined && z.istMl !== d.sollMl ? `Ist ${mlText(z.istMl)}` : undefined;
+    const menge =
+      z?.istMg !== undefined
+        ? `Ist ${phMengeText({ form: 'pulver', mg: z.istMg })}`
+        : z?.istMl !== undefined && z.istMl !== d.sollMl
+          ? `Ist ${mlText(z.istMl)}`
+          : undefined;
     return {
       nr: d.nr,
       titel: d.titel,

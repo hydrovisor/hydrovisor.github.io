@@ -117,7 +117,7 @@ function Regalbereich() {
           badge={
             <>
               <StatusBadge tone="ok" />
-              <StatusBadge tone="uncertain" />
+              <StatusBadge tone="stale" />
             </>
           }
         />
@@ -181,7 +181,6 @@ function Thema({ id, name }: { id: 'light' | 'dark'; name: string }) {
         <StatusBadge tone="warn" />
         <StatusBadge tone="danger" />
         <StatusBadge tone="stale" />
-        <StatusBadge tone="uncertain" />
         <StatusBadge tone="info">Erinnerung</StatusBadge>
       </div>
       {/* Symbolsatz (Symbol.md, Plan 342): jedes Symbol mit seinem Namen */}
@@ -201,8 +200,8 @@ function Thema({ id, name }: { id: 'light' | 'dark'; name: string }) {
           <span style={{ color: 'var(--ink-muted)' }}>mS/cm</span>
         </span>
       </Card>
-      <Notice tone="warn" title="Kalibrierung überfällig">
-        Werte gelten als unsicher, bis du das Messgerät kalibrierst.
+      <Notice tone="warn" title="Leitungswasser zu hoch für dieses Gefäss">
+        Nimm weiches Wasser oder wähle ein anderes Gefäss.
       </Notice>
       <TextField label="Kannengrösse" unit="l" hint="1 bis 12 l" defaultValue="10" inputMode="decimal" />
       <Regalbereich />

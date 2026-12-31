@@ -84,9 +84,8 @@ type Ansatzzeile = {
 
 /**
  * Kürzung nach dem Laden, gleich für das Offline-Bündel und push-taeglich (Plan 31 Lösungsweg 1; R5.1): Ansätze je Ort
- * (Pläne 20, 27, 32), Positionen dieser Ansätze, Schritte laufender Neuansätze (Plan 29), Nachfüllen seit dem letzten
- * Neuansatz (Plan 27) und v_messung_unsicher nur im Messfenster (Plan 11 Runde 1 Befund 9). Fehlende Teile bleiben
- * fehlend; die Eingabe wird nicht verändert.
+ * (Pläne 20, 27, 32), Positionen dieser Ansätze, Schritte laufender Neuansätze (Plan 29) und Nachfüllen seit dem
+ * letzten Neuansatz (Plan 27). Fehlende Teile bleiben fehlend; die Eingabe wird nicht verändert.
  */
 export function teileKuerzen(
   eingabe: Record<string, readonly unknown[]>,
@@ -128,10 +127,6 @@ export function teileKuerzen(
         ...nachfuellenSeitNeuansatz(ansaetze),
       ]),
     ];
-  // v_messung_unsicher hat kein gilt_ab: auf die Messungen im Fenster beschränken
-  const imFenster = new Set((teile['messung'] as { id: string }[] | undefined)?.map((m) => m.id));
-  const unsicher = teile['v_messung_unsicher'] as { messung_id: string }[] | undefined;
-  if (unsicher) teile['v_messung_unsicher'] = unsicher.filter((u) => imFenster.has(u.messung_id));
   return teile;
 }
 

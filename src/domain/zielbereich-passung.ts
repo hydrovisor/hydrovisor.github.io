@@ -1,8 +1,10 @@
 // Zielbereich für den Zweck «Passung» (Konzept R2.2 Zeile Passung, R3.1, R3.2; Plan 36) und Band-Hilfen in Hundertsteln
 // (R10.1). Rein: Teile des Bündels, «jetzt» und die Zeitzone als Parameter. Zählend sind die stehenden und alle
-// reservierten Pflanzungen mit ihrer Phase am Stichtag (phaseAm); Direktsaat rechnet in Wachstum (A1).
+// reservierten Pflanzungen mit ihrer Phase am Stichtag (phaseAm); Direktsaat rechnet in Wachstum (A1), im Gefäss je
+// Loch auch die stehenden mindestens in Wachstum (Entscheid 0048, Plan 363).
 import { jeLoch } from './anlage/teile.ts';
 import { inHundertstel, type Band } from './bewertung/bewertung.ts';
+import { PHASEN } from './phasen/profil.ts';
 import { phaseAm } from './phasen/prognose.ts';
 import type { Teile } from './teile.ts';
 import type { Zeitzone } from './zeit.ts';
@@ -61,7 +63,10 @@ export interface ZielbereichPassung {
   schnittmenge: Schnittmenge;
 }
 
-/** stehende und alle reservierten mit Phase am Stichtag; `ohne` nimmt Pflanzungen heraus (R2.2 Zweck Passung) */
+/**
+ * stehende und alle reservierten mit Phase am Stichtag; `ohne` nimmt Pflanzungen heraus (R2.2 Zweck Passung). Die
+ * Phase, mit der die Passung im Gefäss je Loch rechnet, setzt erst mindestensWachstum().
+ */
 export function zaehlendeFuerPassung(
   teile: Teile,
   platzId: string,
@@ -104,6 +109,21 @@ export function zaehlendeFuerPassung(
   return ohneKeimlinge(teile, platzId, amStichtag);
 }
 
+/**
+ * Gefäss mit Direktsaat je Loch (Entscheid 0048, Plan 363): Für die Passung rechnen die zählenden mindestens in der
+ * Phase Wachstum, weil der Kandidat bei Direktsaat in Wachstum rechnet (kontextAus); spätere Phasen bleiben. Andere
+ * Gefässe unverändert. Wer zählt, entscheidet weiter zaehlendeFuerPassung() (R2.2).
+ */
+export function mindestensWachstum(
+  teile: Teile,
+  platzId: string,
+  liste: readonly ZaehlendePflanzung[],
+): ZaehlendePflanzung[] {
+  if (!jeLoch(teile, platzId)) return [...liste];
+  const wachstum = PHASEN.indexOf('wachstum');
+  return liste.map((p) => (PHASEN.indexOf(p.phase) < wachstum ? { ...p, phase: 'wachstum' as const } : p));
+}
+
 /** Zielbereich des Gefässes am Stichtag: Schnittmenge der zählenden (R2.1) */
 export function zielbereichPassung(
   teile: Teile,
@@ -113,6 +133,10 @@ export function zielbereichPassung(
   zeitzone: Zeitzone,
   ohne: readonly string[] = [],
 ): ZielbereichPassung {
-  const zaehlende = zaehlendeFuerPassung(teile, platzId, stichtag, jetzt, zeitzone, ohne);
+  const zaehlende = mindestensWachstum(
+    teile,
+    platzId,
+    zaehlendeFuerPassung(teile, platzId, stichtag, jetzt, zeitzone, ohne),
+  );
   return { platzId, stichtag, zaehlende, schnittmenge: schnittmenge(teile, platzId, zaehlende) };
 }

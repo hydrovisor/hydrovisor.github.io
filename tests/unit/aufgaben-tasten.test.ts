@@ -21,10 +21,9 @@ import { STROM_TYPEN, type StromTyp } from '../../src/domain/aufgaben-stromausfa
 import { satzId } from './aufgaben-fixture.ts';
 import { ANLAGE, aufgabe as handAufgabe } from './rundgang-fixture.ts';
 
-/** Typen ohne Ort: Messgerät bzw. Anlage */
+/** Typen ohne Ort: Anlage (die Typen am Messgerät entfallen seit Entscheid 0053, Plan 376) */
 const OHNE_ORT: ReadonlySet<AufgabenArt> = new Set<AufgabenArt>([
-  'kalibrieren',
-  'ph_kontrolle',
+  'grundwasser_messen',
   'strom_pumpen',
   'strom_ac10_licht',
 ]);
@@ -107,7 +106,7 @@ describe('UX3-AK4 aufgabenTasten()', () => {
     for (const wo of ['heute', 'gefaess'] as const)
       for (const typ of TYPEN) {
         if (wo === 'gefaess' && OHNE_ORT.has(typ)) continue;
-        if (wo === 'heute' && (typ === 'umsetzen' || typ === 'kalibrieren')) continue;
+        if (wo === 'heute' && typ === 'umsetzen') continue;
         for (const p of pegel) {
           const l = aufgabenTasten(von(typ), wo, p);
           if (l.length === 0) continue;
@@ -158,10 +157,14 @@ describe('UX3-AK4 aufgabenTasten()', () => {
       expect(texte(l), typ).toEqual(['Erledigt']);
       expect(aktionVon(l[0])).toBe('erledigt');
     }
-    // pH-Kontrolle ohne Ort: «Öffnen» ist die Haupttaste und führt zum Kalibrieren (unverändert)
-    const ph = aufgabenTasten(von('ph_kontrolle'), 'heute', false);
-    expect(ph[0]).toMatchObject({ art: 'link', text: 'Öffnen', betont: true, ziel: { name: 'kalibrieren' } });
-    expect(texte(ph)).toEqual(['Öffnen', 'Morgen', 'Überspringen']);
+    // pH-Kontrolle ohne Ort mit «Öffnen» zum Kalibrieren entfällt seit Entscheid 0053; kein Typ führt dorthin
+    for (const typ of TYPEN)
+      for (const t of aufgabenTasten(von(typ), 'heute', false))
+        expect(zielVon(t)?.name, typ).not.toBe('kalibrieren');
+    // Grundwasser messen ohne Ort (Plan 369): «Messen» an der Messstelle, «Morgen», kein «Öffnen»
+    const w = aufgabenTasten(von('grundwasser_messen', { messstelle: 'R-W' }), 'heute', false);
+    expect(w[0]).toMatchObject({ text: 'Messen', betont: true, ziel: { name: 'messen', code: 'R-W' } });
+    expect(texte(w)).toEqual(['Messen', 'Morgen']);
   });
 
   it('UX3-AK4 Morgen, Überspringen, Pegel ok nur nach den Flags der Aufgabe; «Pegel ok» nach gesetztem Pegel weg', () => {

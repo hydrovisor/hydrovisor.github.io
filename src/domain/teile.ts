@@ -1,6 +1,5 @@
 // Lesehilfen auf den Teilen des Offline-Bündels (Plan 12, Plan 13): rein, damit Client (Heute, Messen) und
 // Edge Function push-taeglich dieselben Zeilen gleich lesen (R5.1). src/ui/bundeldaten.ts reicht sie weiter.
-import type { GeraeteEreignis, Kalibrierdaten, KalibrierZeile } from './kalibrierung/stand.ts';
 
 export type Teile = Record<string, readonly unknown[]>;
 
@@ -16,16 +15,6 @@ const teil = <T>(t: Teile | undefined, name: string) => (t?.[name] ?? []) as rea
 export function messgeraetAus(t: Teile | undefined): Messgeraet | undefined {
   const g = teil<Messgeraet>(t, 'messgeraet')[0];
   return g ? { id: g.id, u_ec: Number(g.u_ec), u_ph: Number(g.u_ph) } : undefined;
-}
-
-export function kalibrierdatenAus(t: Teile | undefined): Kalibrierdaten {
-  const termine = teil<{ feste_kalibriertermine?: string[] | null }>(t, 'einstellung')[0]
-    ?.feste_kalibriertermine;
-  return {
-    kalibrierungen: teil<KalibrierZeile>(t, 'kalibrierung'),
-    ereignisse: teil<GeraeteEreignis>(t, 'ereignis'),
-    festeTermine: termine ?? [],
-  };
 }
 
 export function messungenAus(t: Teile | undefined) {

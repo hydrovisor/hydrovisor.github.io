@@ -4,8 +4,8 @@
 // - rundgangTeile() (tests/fixtures/rundgang.ts): Laufweg 1.1, 2.1, 3.1; Heute-Folge «Messen und nachfüllen» R-1.1,
 //   Kurzprüfung R-1.1, «Messen und nachfüllen» R-2.1, Kurzprüfung R-2.1, Reinigen R-2.2 und R-2.3, «Messen» R-3.1,
 //   Kurzprüfung R-3.1, «Gefäss prüfen» R-3.3.
-// - grundstand() (tests/unit/aufgaben-fixture.ts): alle Aufgabentypen der Aufgaben-Rechnung, pH-Kontrolle ohne Ort,
-//   zwei Umsetzaufgaben (Satz 2 ohne Zieltopf, Satz 1 mit freiem Zieltopf).
+// - grundstand() (tests/unit/aufgaben-fixture.ts): alle Aufgabentypen der Aufgaben-Rechnung (seit Entscheid 0053 ohne
+//   pH-Kontrolle und Kalibrieren, Plan 376), zwei Umsetzaufgaben (Satz 2 ohne Zieltopf, Satz 1 mit freiem Zieltopf).
 // - umsetzTeile() am 28.1.2027 (tests/fixtures/umsetzen.ts): Umsetzen Rucola (ohne Ziel), Lollo Rossa und Ochsenherz
 //   (beide wie geplant) nach den Ortskarten.
 // Keine Personendaten.
@@ -174,9 +174,9 @@ describe('UX2-AK1 folgeAufgabe() im Rundgang-Stand (Laufweg 1.1, 2.1, 3.1)', () 
 });
 
 describe('UX2-AK1 folgeAufgabe() und heuteFolge() im Grundstand', () => {
-  it('UX2-AK1 Aufgaben ohne eigene Maske (Würfel feucht, Deckel öffnen, Kurzprüfung, pH-Kontrolle, Kalibrieren) werden übersprungen', () => {
+  it('UX2-AK1 Aufgaben ohne eigene Maske (Würfel feucht, Deckel öffnen, Kurzprüfung) werden übersprungen', () => {
     const t = grundstand();
-    // Heute beginnt mit pH-Kontrolle (ohne Ort), Würfel feucht R-A1, Würfel feucht und Deckel öffnen R-A3, Station
+    // Heute beginnt mit Würfel feucht R-A1, Würfel feucht und Deckel öffnen R-A3, Station
     // R-4.4: keine davon hat eine eigene Maske; erste Aufgabe mit Maske ist «Messen» R-3.1
     // seit UX3 (Plan 225 Entscheid 7) führt «Station auf 1. echte Blätter» R-4.4 zum Ansatz und ist damit die erste
     // Aufgabe mit Maske; danach folgt «Messen» R-3.1
@@ -195,15 +195,12 @@ describe('UX2-AK1 folgeAufgabe() und heuteFolge() im Grundstand', () => {
     expect(f?.ziel).toEqual({ name: 'ansatz', code: 'R-1.2' });
     expect(f?.titel).toBe('Ansatz für Umsetzen');
 
-    // Kalibrieren steht nie in der Folge (Kopf «Messgerät»)
+    // Kalibrieren stand nie in der Folge (Kopf «Messgerät»); seit Entscheid 0053 entsteht die Aufgabe gar nicht mehr
     const u = umsetzTeile({ jetzt: UMSETZ_FAELLIG });
-    expect(
-      faellig(u, UMSETZ_FAELLIG).some((a) => a.typ === 'kalibrieren'),
-      'Vorbedingung',
-    ).toBe(true);
+    expect(faellig(u, UMSETZ_FAELLIG).some((a) => (a.typ as string) === 'kalibrieren')).toBe(false);
     const fu = folge(u, UMSETZ_FAELLIG);
     expect(fu.some((e) => e.schluessel.startsWith('kalibrieren|'))).toBe(false);
-    expect(fu.some((e) => e.ziel?.name === 'kalibrieren')).toBe(false);
+    expect(fu.some((e) => (e.ziel?.name as string | undefined) === 'kalibrieren')).toBe(false);
     const erste = folgeAufgabe(u, UMSETZ_FAELLIG, Z);
     expect(erste?.ziel.name).not.toBe('kalibrieren');
   });
@@ -211,7 +208,7 @@ describe('UX2-AK1 folgeAufgabe() und heuteFolge() im Grundstand', () => {
   it('UX2-AK1 Reihenfolge wie Heute: ohne Ort, Ortskarten aus heuteKarten(), dann Umsetzen; heuteFolge() gleich der Folge der Aufgabenliste', () => {
     const t = grundstand();
     const f = faellig(t, GRUND_JETZT);
-    const liste = f.filter((a) => a.typ !== 'umsetzen' && a.typ !== 'kalibrieren');
+    const liste = f.filter((a) => a.typ !== 'umsetzen');
     const erwartet = [...liste.filter((a) => !a.ort), ...heuteKarten(t, liste).flatMap((k) => k.aufgaben)];
     const umsetz = umsetzAufgaben(t, GRUND_JETZT, Z);
     expect(umsetz.length, 'Vorbedingung: zwei Umsetzaufgaben').toBe(2);
@@ -221,9 +218,10 @@ describe('UX2-AK1 folgeAufgabe() und heuteFolge() im Grundstand', () => {
     expect(ist.slice(0, erwartet.length).map((e) => e.schluessel)).toEqual(erwartet.map((a) => a.schluessel));
     expect(ist.slice(0, erwartet.length).map((e) => e.titel)).toEqual(erwartet.map((a) => a.titel));
     for (const [i, a] of erwartet.entries()) expect(ist[i]?.ziel, a.schluessel).toEqual(aufgabeZiel(a));
-    // erste Einträge: pH-Kontrolle ohne Ort, dann die erste Ortskarte R-A1
-    expect(ist[0]?.schluessel.startsWith('ph_kontrolle|')).toBe(true);
-    expect(ist[1]?.schluessel.startsWith('wuerfel_feucht|')).toBe(true);
+    // seit Entscheid 0053 ohne pH-Kontrolle: der Grundstand hat keine Aufgabe ohne Ort, Heute beginnt mit der ersten
+    // Ortskarte R-A1
+    expect(liste.filter((a) => !a.ort)).toEqual([]);
+    expect(ist[0]?.schluessel.startsWith('wuerfel_feucht|')).toBe(true);
     // Umsetzen am Schluss in der Reihenfolge von umsetzAufgaben(); die Aufgabe «umsetzen» der Aufgaben-Rechnung fehlt
     expect(ist.slice(erwartet.length).map((e) => e.ziel?.name)).toEqual(['umsetzen', 'umsetzen']);
     expect(ist.slice(erwartet.length).map((e) => (e.ziel as { satz?: string } | undefined)?.satz)).toEqual(
@@ -281,17 +279,18 @@ describe('UX2-AK1 aufgabeZiel()', () => {
   const SATZ_A1 = satzId(1);
 
   /**
-   * Aufgabe des Typs am Ort R-2.1 (Anzuchtort R-A1 mit Bezug Satz für Keimung, Reservierung und Umsetzen, ohne Ort für
-   * pH-Kontrolle und Kalibrieren)
+   * Aufgabe des Typs am Ort R-2.1 (Anzuchtort R-A1 mit Bezug Satz für Keimung, Reservierung und Umsetzen; Grundwasser
+   * ohne Ort mit Bezug Anlage); pH-Kontrolle und Kalibrieren gibt es seit Entscheid 0053 nicht mehr
    */
   function von(typ: AufgabenArt): Aufgabe {
     const amSatz = typ === 'keimung_pruefen' || typ === 'reservierung_pruefen' || typ === 'umsetzen';
     const a = aufgabe(typ as Parameters<typeof aufgabe>[0], amSatz ? 'R-A1' : 'R-2.1');
     if (amSatz) return { ...a, bezug: SATZ_A1, bezugArt: 'satz' };
-    if (typ === 'ph_kontrolle' || typ === 'kalibrieren') {
-      const ohneOrt: Aufgabe = { ...a };
+    // Plan 369: Bezug Anlage, Ziel die Messstelle
+    if (typ === 'grundwasser_messen') {
+      const ohneOrt: Aufgabe = { ...a, bezugArt: 'anlage', messstelle: 'R-W' };
       delete ohneOrt.ort;
-      return { ...ohneOrt, bezugArt: 'messgeraet' };
+      return ohneOrt;
     }
     return a;
   }
@@ -306,7 +305,7 @@ describe('UX2-AK1 aufgabeZiel()', () => {
       return { name: 'nachfuellen', code: 'R-2.1' } as unknown as AufgabenZiel;
     if (typ === 'reservierung_pruefen') return umsetzen(SATZ_A1);
     if (typ === 'keimung_pruefen') return { name: 'keimung', satz: SATZ_A1 } as AufgabenZiel;
-    if (typ === 'ph_kontrolle') return { name: 'kalibrieren' } as AufgabenZiel;
+    if (typ === 'grundwasser_messen') return messen('R-W');
     if (OEFFNEN.includes(typ)) return { name: 'gefaess', code: 'R-2.1' } as AufgabenZiel;
     return undefined;
   }
@@ -318,8 +317,7 @@ describe('UX2-AK1 aufgabeZiel()', () => {
     for (const t of [
       'gefaess_pruefen',
       'keimung_pruefen',
-      'ph_kontrolle',
-      'kalibrieren',
+      'grundwasser_messen',
       'nachfuellen_kratky',
       'reservierung_pruefen',
     ] as const)
@@ -337,11 +335,10 @@ describe('UX2-AK1 aufgabeZiel()', () => {
     expect(aufgabeZiel(von('umsetzen'))).toEqual(umsetzen(SATZ_A1));
   });
 
-  it('UX2-AK1 aufgabeZiel(): Kalibrieren und reine Tasten ohne Route, pH-Kontrolle ohne Ort öffnet Kalibrieren', () => {
-    expect(aufgabeZiel(von('kalibrieren'))).toBeUndefined();
+  it('UX2-AK1 aufgabeZiel(): reine Tasten ohne Route; kein Ziel «kalibrieren» mehr (Entscheid 0053)', () => {
     expect(aufgabeZiel(von('wuerfel_feucht'))).toBeUndefined();
     expect(aufgabeZiel(von('deckel_oeffnen'))).toBeUndefined();
-    expect(aufgabeZiel(von('ph_kontrolle'))).toEqual({ name: 'kalibrieren' });
+    for (const typ of TYPEN) expect(aufgabeZiel(von(typ))?.name, typ).not.toBe('kalibrieren');
     // ohne Ort keine Route mit Code
     const ohneOrt: Aufgabe = { ...von('messen') };
     delete ohneOrt.ort;

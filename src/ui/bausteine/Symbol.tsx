@@ -46,8 +46,7 @@ const ZEICHNUNG: Readonly<Record<SymbolName, ReactNode>> = {
     'M7 5c2 0 4 1 5 3 1-2 3-3 5-3',
   ),
   temperatur: p('M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z', 'M12 9v8'),
-  kalibrieren: [k(12, 12, 7), ...p('M12 2v4', 'M12 18v4', 'M2 12h4', 'M18 12h4', 'M12 12v.01')],
-  ph: p('M9 3h6', 'M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3', 'M7.5 15h9'),
+  grundwasser: p('M4 10h8a5 5 0 0 1 5 5v1', 'M4 7v6', 'M10 10V5', 'M7 5h6', 'M17 19.5v1.5'),
   wuerfel: p('M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M4 7.5l8 4.5 8-4.5', 'M12 12v9'),
   deckel: [<rect key="box" x={5} y={14} width={14} height={7} rx={1} />, ...p('M3 10h18', 'M10 10V7h4v3')],
   abdeckung: p('M5 19a7 7 0 0 1 14 0', 'M3 19h18', 'M12 8V3', 'M9.5 5.5L12 3l2.5 2.5'),
@@ -83,6 +82,20 @@ const ZEICHNUNG: Readonly<Record<SymbolName, ReactNode>> = {
     'M10.6 14.1L12 15.5l1.4-1.4',
     `M3 19.5${WELLE}`,
   ),
+  kamera: [...p('M4 8h3l2-2.5h6L17 8h3v11H4z'), k(12, 13, 3.5)],
+  bild: p('M4 5h16v14H4z', 'M4 16l5-5 4 4 3-3 4 4'),
+  stift: p('M4 20l1-4L16 5l3 3L8 19z'),
+  etikett: [...p('M4 12V5h7l9 9-7 7z'), k(8.5, 9.5, 1)],
+  dunkel: p('M19 14A8 8 0 1 1 10 5a6 6 0 0 0 9 9z'),
+  dauer: [k(12, 12, 8), ...p('M12 8v4l3 2')],
+  kalender: [
+    <rect key="blatt" x={4} y={5} width={16} height={15} rx={2} />,
+    ...p('M4 10h16', 'M8 3v4', 'M16 3v4'),
+  ],
+  plus: p('M12 5v14', 'M5 12h14'),
+  haken: p('M5 12.5l4.5 4.5L19 7'),
+  unlesbar: p('M4 8h3l2-2.5h6L17 8h3v11H4z', 'M9 11l6 5', 'M15 11l-6 5'),
+  kein_netz: p('M4 10a12 12 0 0 1 16 0', 'M7.5 14a7 7 0 0 1 9 0', 'M12 18h.01', 'M4 4l16 16'),
 };
 
 /**

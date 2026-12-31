@@ -300,18 +300,19 @@ describe('Aufgabe «Gefäss prüfen» (A7)', () => {
 });
 
 describe('Einrichtungs-Checkliste (Punktziele)', () => {
-  it('Checkliste Punkt 6 und 8 öffnen Assistent und erstes Gefäss in Prüfung; Punkt 4 ohne W den Assistenten mit Rolle Messstelle', () => {
+  // seit Entscheid 0053 (Plan 376) acht Punkte: Leitungswasser ist Punkt 3, Gefässe 5, Gefässe prüfen 7
+  it('Checkliste Punkt 5 und 7 öffnen Assistent und erstes Gefäss in Prüfung; Punkt 3 ohne W den Assistenten mit Rolle Messstelle', () => {
     const punkt = (teile: Record<string, readonly unknown[]>, nr: number) =>
       einrichtungsStand(teile, JETZT).punkte.find((p) => p.nr === nr)?.ziel;
-    expect(punkt(einrichtungsTeile(3), 4)).toEqual({ art: 'gefaess-neu', rolle: 'messstelle' });
-    // mit W bleibt Punkt 4 die Messung
-    expect(punkt(einrichtungsTeile(4), 4)).toEqual({ art: 'messen', code: 'R-W' });
-    expect(punkt(einrichtungsTeile(5), 6)).toEqual({ art: 'gefaess-neu' });
-    expect(punkt(einrichtungsTeile(7), 8)).toEqual({ art: 'pruefen', code: 'R-2.3' });
+    expect(punkt(einrichtungsTeile(2), 3)).toEqual({ art: 'gefaess-neu', rolle: 'messstelle' });
+    // mit W bleibt Punkt 3 die Messung
+    expect(punkt(einrichtungsTeile(3), 3)).toEqual({ art: 'messen', code: 'R-W' });
+    expect(punkt(einrichtungsTeile(4), 5)).toEqual({ art: 'gefaess-neu' });
+    expect(punkt(einrichtungsTeile(6), 7)).toEqual({ art: 'pruefen', code: 'R-2.3' });
     // im Regal R: erstes Gefäss in Prüfung nach Kennung
-    expect(punkt(regalTeile(JETZT), 8)).toEqual({ art: 'pruefen', code: 'R-3.3' });
+    expect(punkt(regalTeile(JETZT), 7)).toEqual({ art: 'pruefen', code: 'R-3.3' });
     const t = ereignis(regalTeile(JETZT), 1, 'box_deckel_tausch', '2.1', minuten(-60));
-    expect(punkt(t, 8)).toEqual({ art: 'pruefen', code: 'R-2.1' });
+    expect(punkt(t, 7)).toEqual({ art: 'pruefen', code: 'R-2.1' });
   });
 });
 

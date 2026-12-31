@@ -4,10 +4,8 @@
 import { inHundertstel, type Band } from '../bewertung/bewertung.ts';
 import { bewertungsband } from '../bewertung/sollband.ts';
 import { spurLage } from '../bewertung/verlauf.ts';
-import { unsicherGrund, unsicherText } from '../kalibrierung/stand.ts';
 import { ortAufloesen } from '../ort.ts';
 import { sortenKuerzel } from '../pflanzung/kuerzel.ts';
-import { kalibrierdatenAus } from '../teile.ts';
 import type { Zeitzone } from '../zeit.ts';
 import type { Gefaessansicht, Ton } from './gefaess.ts';
 import { gefaessAm, zeilen, type Teile } from './teile.ts';
@@ -54,8 +52,8 @@ export interface Legendenzeile {
 
 export interface Gefaesskopf {
   anzeigen: Messanzeige[];
-  /** «Fr 4.12. 08:00»; unsicher mit Grund («Kalibrierung überfällig») */
-  messung?: { wann: string; unsicher: boolean; grund?: string };
+  /** «Fr 4.12. 08:00» */
+  messung?: { wann: string };
   frist?: Fristanzeige;
   legende: Legendenzeile[];
   /** «Deckel · 4 von 6 belegt»; fehlt ohne Deckel */
@@ -75,7 +73,6 @@ const STATUSWORT: Record<Ton, string> = {
 interface Messzeile {
   id: string;
   platz_id: string | null;
-  messgeraet_id?: string | null;
   ph: number | string | null;
   ec: number | string | null;
   temperatur: number | string | null;
@@ -199,25 +196,7 @@ export function gefaessKopf(
         ),
       });
     }
-    if (letzte && ansicht.letzteMessung) {
-      const grund =
-        ansicht.letzteMessung.unsicher && letzte.messgeraet_id
-          ? unsicherGrund(
-              {
-                messgeraetId: letzte.messgeraet_id,
-                datenart: ort.datenart,
-                giltAb: new Date(letzte.gilt_ab),
-              },
-              kalibrierdatenAus(teile ?? {}),
-              zeitzone,
-            )
-          : undefined;
-      kopf.messung = {
-        wann: ansicht.letzteMessung.wann,
-        unsicher: ansicht.letzteMessung.unsicher,
-        ...(grund ? { grund: unsicherText(grund) } : {}),
-      };
-    }
+    if (letzte && ansicht.letzteMessung) kopf.messung = { wann: ansicht.letzteMessung.wann };
   }
 
   // Frist der Lösung aus v_fuellzustand und dem Wechselintervall des Gefässes (wie fuellText())

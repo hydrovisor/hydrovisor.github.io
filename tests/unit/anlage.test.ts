@@ -180,7 +180,6 @@ describe('Maske «Gefäss»', () => {
     expect(a?.letzteMessung).toMatchObject({
       werte: 'pH 6.40 · EC 1.45 · 20.5 °C',
       ton: 'warn',
-      unsicher: false,
       trend: 'vorher pH 6.20 · EC 1.32',
     });
     expect(a?.pflanzen).toEqual([
@@ -205,13 +204,15 @@ describe('Maske «Gefäss»', () => {
     ]);
   });
 
-  it('UC1-AK4 Kennzeichen «unsicher» an Messung und Verlauf; Prüfstatus als Wort', () => {
+  // seit Entscheid 0053 (Plan 376) entfällt das Kennzeichen «unsicher»; ein altes Bündel mit v_messung_unsicher wirkt nicht
+  it('UC1-AK4 ohne Kennzeichen «unsicher» an Messung und Verlauf, auch mit v_messung_unsicher im Bündel; Prüfstatus als Wort', () => {
     const teile = regalTeile(JETZT);
     const letzte = (teile['messung'] as { id: string }[])[2];
-    teile['v_messung_unsicher'] = [{ messung_id: letzte?.id }];
+    teile['v_messung_unsicher'] = [{ messung_id: letzte?.id, unsicher: true }];
     const u = gefaessAnsicht(teile, 'R-2.3', JETZT, Z);
-    expect(u?.letzteMessung?.unsicher).toBe(true);
-    expect(u?.verlauf[0]?.marker).toEqual(['unsicher']);
+    expect(u?.letzteMessung).toBeDefined();
+    expect(u?.letzteMessung && 'unsicher' in u.letzteMessung).toBe(false);
+    expect(u?.verlauf[0]?.marker).toEqual([]);
     expect(gefaessAnsicht(teile, 'R-3.3', JETZT, Z)?.pruefstatus).toBe('nicht geprüft');
   });
 

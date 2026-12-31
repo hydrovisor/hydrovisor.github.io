@@ -6,8 +6,8 @@
 //
 // Vertrag (Plan 29 «Signaturen», vom Testentwickler präzisiert, wo der Plan offen ist):
 //   src/domain/abhakliste/zeilen.ts
-//     zeilenAus(e: { rechnung; ersterAnsatz; volumen (Hundertstel l); kalibrierung: Kalibrierstand; festeTermine;
-//                    phZiel; restdosis? }, jetzt, zeitzone): ZeileDef[]
+//     zeilenAus(e: { rechnung; ersterAnsatz; volumen (Hundertstel l); phZiel; restdosis?; gerechnetFuer? }): ZeileDef[]
+//       (seit Entscheid 0053, Plan 376: ohne Kalibrierstand, festeTermine, jetzt und Zeitzone; Zeile 0 entfällt)
 //     ZeileDef = { nr; schritt (Enum ansatz_schritt_typ); titel; sollMl? (Zehntel); messmittel?; aufzuege;
 //                  timerMin?; messfelder?: ('ph' | 'ec' | 'temperatur')[]; hinweis? }
 //   src/domain/abhakliste/stand.ts
@@ -41,7 +41,6 @@ import {
   type AblaufStand,
 } from '../../src/domain/abhakliste/stand.ts';
 import { zeilenAus, type ZeileDef } from '../../src/domain/abhakliste/zeilen.ts';
-import type { Kalibrierstand } from '../../src/domain/kalibrierung/stand.ts';
 import { neuansatz, type NeuansatzErgebnis } from '../../src/domain/rechner.ts';
 import { ZEITZONE } from '../../src/domain/zeit.ts';
 
@@ -67,26 +66,14 @@ function rechnung(): NeuansatzErgebnis {
   return r;
 }
 
-const GUELTIG: Kalibrierstand = {
-  art: 'gueltig',
-  letzte: '2027-01-11T07:00:00.000Z',
-  faelligAm: '2027-01-31',
-};
-
 function defs(extra: Partial<Parameters<typeof zeilenAus>[0]> = {}): ZeileDef[] {
-  return zeilenAus(
-    {
-      rechnung: rechnung(),
-      ersterAnsatz: false,
-      volumen: 900,
-      kalibrierung: GUELTIG,
-      festeTermine: ['2027-01-31', '2027-02-24'],
-      phZiel: 625,
-      ...extra,
-    } as Parameters<typeof zeilenAus>[0],
-    T0,
-    ZEITZONE,
-  );
+  return zeilenAus({
+    rechnung: rechnung(),
+    ersterAnsatz: false,
+    volumen: 900,
+    phZiel: 625,
+    ...extra,
+  } as Parameters<typeof zeilenAus>[0]);
 }
 
 const def = (d: readonly ZeileDef[], nr: number) => {
@@ -133,17 +120,19 @@ function bis(s: AblaufStand, nrs: readonly number[], ab: number): AblaufStand {
 
 const iso = (x: unknown) => (x === undefined || x === null ? undefined : new Date(x as string).toISOString());
 
-describe('Zeilen 0 bis 17 (R4.6)', () => {
-  // UX8 (Plan 230, Entscheid vom 14.11.2026): die Zeilen 6 und 8 «Messbecher spülen» entfallen, die Nummern bleiben
-  it('Loesungswechsel-AK1 Zeilen 0 bis 17 ohne 6 und 8 (UX8) in fester Reihenfolge mit Schritt, Mengen aus dem Rechner, Timern und Messfeldern', () => {
+describe('Zeilen 1 bis 17 (R4.6)', () => {
+  // UX8 (Plan 230, Entscheid vom 14.11.2026): die Zeilen 6 und 8 «Messbecher spülen» entfallen, die Nummern bleiben;
+  // Issue #369 (Entscheid 0051 Punkt 3, GR-AK8): Zeile 3 «Frischwasser messen» entfällt ebenso; seit Entscheid 0053
+  // (Plan 376) auch Zeile 0 «Kalibrierung prüfen»
+  it('Loesungswechsel-AK1 GR-AK8 Zeilen 1 bis 17 ohne 3, 6 und 8 in fester Reihenfolge mit Schritt, Mengen aus dem Rechner, Timern und Messfeldern', () => {
     const d = defs();
-    expect(d.map((z) => z.nr)).toEqual([0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    expect(d.map((z) => z.nr)).toEqual([1, 2, 4, 5, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
     const schritte = d.map((z) => z.schritt);
-    expect(schritte.slice(0, 14)).toEqual([
-      'kalibrierung_pruefen',
+    expect(schritte).not.toContain('frischwasser_messen');
+    expect(schritte).not.toContain('kalibrierung_pruefen');
+    expect(schritte.slice(0, 12)).toEqual([
       'absaugen',
       'frischwasser',
-      'frischwasser_messen',
       'gerechnet_fuer',
       'micro',
       'grow',
@@ -155,34 +144,16 @@ describe('Zeilen 0 bis 17 (R4.6)', () => {
       'kontrollmessung',
       'restdosis',
     ]);
-    expect(['umruehren', 'timer']).toContain(schritte[14]);
-    expect(schritte[15]).toBe('endmessung');
+    expect(['umruehren', 'timer']).toContain(schritte[12]);
+    expect(schritte[13]).toBe('endmessung');
+    expect(def(d, 1).titel).toBe('Alte Lösung absaugen');
     expect(def(d, 2).titel).toBe('Frischwasser 9 l, temperiert');
     expect([def(d, 5).sollMl, def(d, 7).sollMl, def(d, 9).sollMl]).toEqual([70, 105, 35]);
     expect(def(d, 5).messmittel).toBeDefined();
     expect([def(d, 11).timerMin, def(d, 13).timerMin, def(d, 16).timerMin]).toEqual([15, 15, 15]);
-    expect(def(d, 3).messfelder).toEqual(['ec', 'temperatur']);
+    expect(d.find((z) => z.nr === 3)).toBeUndefined();
     expect(def(d, 14).messfelder).toEqual(['ph', 'ec', 'temperatur']);
     expect(def(d, 17).messfelder).toEqual(['ph', 'ec', 'temperatur']);
-    expect(def(d, 0).titel).toMatch(/^Kalibrierung gültig bis \d{2}\.\d{2}\.$/);
-  });
-
-  it('Loesungswechsel-AK1 Zeile 0: Ablauf in 3 Tagen ohne festen Termin → «zuerst kalibrieren, 10 min»; fester Termin am Ablauftag oder Ablauf in 4 Tagen → kein Hinweis', () => {
-    const hinweis = (d: readonly ZeileDef[]) => JSON.stringify(def(d, 0).hinweis ?? '');
-    const in3 = { ...GUELTIG, faelligAm: '2027-01-15' } as Kalibrierstand;
-    const in4 = { ...GUELTIG, faelligAm: '2027-01-16' } as Kalibrierstand;
-    expect(hinweis(defs({ kalibrierung: in3, festeTermine: ['2027-01-31'] }))).toContain(
-      'zuerst kalibrieren, 10 min',
-    );
-    expect(hinweis(defs({ kalibrierung: in3, festeTermine: ['2027-01-15'] }))).not.toContain(
-      'zuerst kalibrieren',
-    );
-    expect(hinweis(defs({ kalibrierung: in4, festeTermine: ['2027-01-31'] }))).not.toContain(
-      'zuerst kalibrieren',
-    );
-    expect(hinweis(defs({ kalibrierung: { art: 'erstkalibrierung' } }))).toContain(
-      'zuerst kalibrieren, 10 min',
-    );
   });
 
   it('Loesungswechsel-AK1 der erste Ansatz zählt in Zeile 2 die Kannen (R4.4, Prüfschritt 4)', () => {
@@ -192,48 +163,54 @@ describe('Zeilen 0 bis 17 (R4.6)', () => {
 });
 
 describe('Haken in fester Reihenfolge (R4.6, U4)', () => {
-  it('Loesungswechsel-AK1 nur die nächste offene Zeile ist abhakbar, Zeilen 0 bis 17 in fester Reihenfolge', () => {
+  it('Loesungswechsel-AK1 nur die nächste offene Zeile ist abhakbar, Zeilen 1 bis 17 in fester Reihenfolge', () => {
     let s = neu();
-    expect(aktiveZeile(s)).toBe(0);
-    expect(abhaken(s, 1, min(1))).toEqual(s);
+    expect(aktiveZeile(s)).toBe(1);
+    expect(abhaken(s, 0, min(1))).toEqual(s);
+    expect(abhaken(s, 2, min(1))).toEqual(s);
     expect(abhaken(s, 17, min(1))).toEqual(s);
-    s = bis(s, [0, 1, 2], 1);
-    expect(erledigt(s)).toEqual([0, 1, 2]);
-    expect(aktiveZeile(s)).toBe(3);
+    s = bis(s, [1, 2], 1);
+    expect(erledigt(s)).toEqual([1, 2]);
+    // GR-AK8: nach Zeile 2 folgt Zeile 4 (Zeile 3 entfällt)
+    expect(aktiveZeile(s)).toBe(4);
+    expect(abhaken(s, 3, min(4))).toEqual(s);
     expect(abhaken(s, 5, min(5))).toEqual(s);
     // ein Haken übernimmt Soll als Ist
-    s = bis(s, [3, 4, 5], 4);
+    s = bis(s, [4, 5], 4);
     expect(zeile(s, 5).istMl).toBe(70);
     // UX8: nach Micro folgt Grow (Zeile 6 entfällt)
     expect(aktiveZeile(s)).toBe(7);
   });
 
   it('Loesungswechsel-AK1 ein Haken ist abwählbar, solange die nächste Zeile nicht begonnen ist', () => {
-    let s = bis(neu(), [0, 1], 1);
-    expect(abwaehlbar(s, 1)).toBe(true);
+    let s = bis(neu(), [1, 2], 1);
+    expect(abwaehlbar(s, 2)).toBe(true);
     // nur die zuletzt erledigte Zeile
-    expect(abwaehlbar(s, 0)).toBe(false);
-    expect(abwaehlen(s, 0, min(3))).toEqual(s);
-    s = abwaehlen(s, 1, min(3));
-    expect(erledigt(s)).toEqual([0]);
-    expect(aktiveZeile(s)).toBe(1);
+    expect(abwaehlbar(s, 1)).toBe(false);
+    expect(abwaehlen(s, 1, min(3))).toEqual(s);
+    s = abwaehlen(s, 2, min(3));
+    expect(erledigt(s)).toEqual([1]);
+    expect(aktiveZeile(s)).toBe(2);
     // ein laufender Timer zählt nicht als Beginn (A8)
-    s = bis(neu(), [0, 1, 2, 3, 4, 5, 7, 9, 10], 1);
+    s = bis(neu(), [1, 2, 4, 5, 7, 9, 10], 1);
     expect(aktiveZeile(s)).toBe(11);
     expect(abwaehlbar(s, 10)).toBe(true);
   });
 
   it('Loesungswechsel-AK1 nach Aufzug, Menge ändern oder Messung der nächsten Zeile nicht mehr abwählbar', () => {
     const d = defs().map((z) => (z.nr === 5 ? { ...z, sollMl: 610, aufzuege: 2 } : z));
-    const vorFuenf = bis(neu(d), [0, 1, 2, 3, 4], 1);
+    const vorFuenf = bis(neu(d), [1, 2, 4], 1);
     expect(abwaehlbar(vorFuenf, 4)).toBe(true);
     expect(abwaehlbar(aufzugAbhaken(vorFuenf, 5, min(7)), 4)).toBe(false);
     expect(abwaehlbar(mengeAendern(vorFuenf, 5, 600, min(7)), 4)).toBe(false);
-    const vorDrei = bis(neu(d), [0, 1, 2], 1);
-    expect(abwaehlbar(vorDrei, 2)).toBe(true);
-    const gemessen = messungZuordnen(vorDrei, 3, MESSUNG[3] as Messung);
-    expect(abwaehlbar(gemessen, 2)).toBe(false);
-    expect(abwaehlen(gemessen, 2, min(5))).toEqual(gemessen);
+    // GR-AK8: die Abwählsperre von Zeile 2 läuft über Zeile 4; eine Messung für Zeile 3 gibt es nicht mehr
+    const vorVier = bis(neu(d), [1, 2], 1);
+    expect(abwaehlbar(vorVier, 2)).toBe(true);
+    expect(messungZuordnen(vorVier, 3, MESSUNG[3] as Messung)).toEqual(vorVier);
+    const nachVier = bis(vorVier, [4], 4);
+    expect(abwaehlbar(nachVier, 2)).toBe(false);
+    expect(abwaehlen(nachVier, 2, min(5))).toEqual(nachVier);
+    expect(abwaehlbar(nachVier, 4)).toBe(true);
   });
 
   it('Loesungswechsel-AK1 pH vor EC: Kontroll- und Endmessung geben EC erst nach dem pH frei', () => {
@@ -249,22 +226,22 @@ describe('Haken in fester Reihenfolge (R4.6, U4)', () => {
 
   it('Loesungswechsel-AK1 «Menge ändern» setzt die Ist-Menge; 61.0 ml in 2 Aufzügen, erst der zweite Tipp hakt ab (R4.11)', () => {
     const d = defs().map((z) => (z.nr === 5 ? { ...z, sollMl: 610, aufzuege: 2 } : z));
-    let s = bis(neu(d), [0, 1, 2, 3, 4], 1);
+    let s = bis(neu(d), [1, 2, 4], 1);
     s = aufzugAbhaken(s, 5, min(7));
     expect(zeile(s, 5).erledigtAm).toBeUndefined();
     expect(zeile(s, 5).aufzuegeErledigt).toBe(1);
     s = aufzugAbhaken(s, 5, min(8));
     expect(zeile(s, 5).erledigtAm).toBeDefined();
     expect(zeile(s, 5).istMl).toBe(610);
-    const geaendert = abhaken(mengeAendern(bis(neu(), [0, 1, 2, 3, 4], 1), 5, 65, min(7)), 5, min(8));
+    const geaendert = abhaken(mengeAendern(bis(neu(), [1, 2, 4], 1), 5, 65, min(7)), 5, min(8));
     expect(zeile(geaendert, 5).istMl).toBe(65);
   });
 });
 
 describe('Timer gegen die absolute Endzeit (R4.6, U7, E-F4-6)', () => {
   it('Loesungswechsel-AK3 Zeile 11 gesperrt bis genau timerEnde = Haken Zeile 10 + 15 min, auch nach einem Neustart', () => {
-    // Zeile 10 um T0 + 10 min
-    const s = bis(neu(), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0);
+    // Zeile 10 um T0 + 10 min (Zeilen 0, 3, 6 und 8 gibt es nicht; ihre Minuten bleiben leer)
+    const s = bis(neu(), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 1);
     expect(abhaken(s, 11, min(10, 1))).toEqual(s);
     expect(abhaken(s, 11, min(24, 59))).toEqual(s);
     expect(zeile(abhaken(s, 11, min(25)), 11).erledigtAm).toBeDefined();
@@ -276,7 +253,7 @@ describe('Timer gegen die absolute Endzeit (R4.6, U7, E-F4-6)', () => {
 });
 
 describe('Rückfrage nach einer Pause (R4.6, A6)', () => {
-  const vorGrow = () => abhaken(bis(neu(), [0, 1, 2, 3, 4], 1), 5, min(12));
+  const vorGrow = () => abhaken(bis(neu(), [1, 2, 4], 1), 5, min(12));
 
   it('Loesungswechsel-AK5 genau 2:00 Pause ohne Rückfrage, 2:01 mit Zeitstempel: Zuletzt bestätigt: Micro 7.0 ml um 18:42. Grow schon im Wasser?', () => {
     const s = vorGrow();
@@ -290,19 +267,19 @@ describe('Rückfrage nach einer Pause (R4.6, A6)', () => {
     const s = vorGrow();
     const ja = rueckfrageBeantworten(s, 'ja', min(15));
     // UX8: ohne Zeile 6, danach Bloom (9) aktiv
-    expect(erledigt(ja)).toEqual([0, 1, 2, 3, 4, 5, 7]);
+    expect(erledigt(ja)).toEqual([1, 2, 4, 5, 7]);
     expect(zeile(ja, 7).istMl).toBe(105);
     expect(aktiveZeile(ja)).toBe(9);
     const nein = rueckfrageBeantworten(s, 'nein', min(15));
-    expect(erledigt(nein)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(erledigt(nein)).toEqual([1, 2, 4, 5]);
     expect(aktiveZeile(nein)).toBe(7);
     expect(rueckfrage(nein, defs(), min(15), ZEITZONE)).toBeUndefined();
   });
 
   it('Loesungswechsel-AK5 Rückfrage nur im Dosierblock: nicht vor Zeile 5 und nicht vor einer Timer- oder Messzeile', () => {
-    const vorMicro = bis(neu(), [0, 1, 2, 3, 4], 1);
+    const vorMicro = bis(neu(), [1, 2, 4], 1);
     expect(rueckfrage(vorMicro, defs(), min(30), ZEITZONE)).toBeUndefined();
-    const vorTimer = bis(neu(), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0);
+    const vorTimer = bis(neu(), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 1);
     expect(rueckfrage(vorTimer, defs(), min(40), ZEITZONE)).toBeUndefined();
   });
 });
@@ -333,26 +310,27 @@ describe('Zustand aus Schritten wie in der Datenbank (8.1 Regel 2, Risiko 11; F�
     const [h, m] = hhmm.split(':').map(Number) as [number, number];
     return new Date(Date.UTC(2027, 0, 10, h - 1, m)).toISOString();
   };
-  const TYP = [
-    'kalibrierung_pruefen',
-    'absaugen',
-    'frischwasser',
-    'frischwasser_messen',
-    'gerechnet_fuer',
-    'micro',
-    'spuelen',
-    'grow',
-    'spuelen',
-    'bloom',
-    'umruehren',
-    'timer',
-    'ph_einstellen',
-    'timer',
-    'kontrollmessung',
-    'restdosis',
-    'timer',
-    'endmessung',
-  ];
+  // Schritt je Nummer; Zeile 3 «Frischwasser messen» gibt es seit Issue #369 nicht mehr (GR-AK8), 6 und 8 sind die
+  // Spülschritte alter Wechsel (UX8), die die Datenbank weiter kennt
+  const TYP: Readonly<Record<number, string>> = {
+    0: 'kalibrierung_pruefen',
+    1: 'absaugen',
+    2: 'frischwasser',
+    4: 'gerechnet_fuer',
+    5: 'micro',
+    6: 'spuelen',
+    7: 'grow',
+    8: 'spuelen',
+    9: 'bloom',
+    10: 'umruehren',
+    11: 'timer',
+    12: 'ph_einstellen',
+    13: 'timer',
+    14: 'kontrollmessung',
+    15: 'restdosis',
+    16: 'timer',
+    17: 'endmessung',
+  };
   const schritt = (nr: number, extra: Record<string, unknown> = {}) => ({
     nr,
     schritt: TYP[nr],
@@ -360,7 +338,7 @@ describe('Zustand aus Schritten wie in der Datenbank (8.1 Regel 2, Risiko 11; F�
     storniert_am: null as string | null,
     ...extra,
   });
-  const bisNr = (n: number) => [...Array(n + 1).keys()].map((nr) => schritt(nr));
+  const bisNr = (n: number) => [...Array(n + 1).keys()].filter((nr) => nr !== 3).map((nr) => schritt(nr));
   type S = Parameters<typeof zustandAusSchritten>[0];
   type M = Parameters<typeof zustandAusSchritten>[1];
   const z = (s: unknown[], m: unknown[] = []) => {
@@ -376,7 +354,7 @@ describe('Zustand aus Schritten wie in der Datenbank (8.1 Regel 2, Risiko 11; F�
 
   it('Loesungswechsel-AK3 vertauschte Reihenfolge ergibt denselben Zustand: abgeschlossen 19:12, timer_ende 19:10', () => {
     const auf = z(bisNr(17));
-    const gemischt = [17, 5, 0, 16, 3, 1, 15, 2, 12, 4, 14, 6, 13, 7, 11, 8, 10, 9].map((nr) => schritt(nr));
+    const gemischt = [17, 5, 0, 16, 1, 15, 2, 12, 4, 14, 6, 13, 7, 11, 8, 10, 9].map((nr) => schritt(nr));
     expect(z(gemischt)).toEqual(auf);
     expect(auf).toMatchObject({
       status: 'abgeschlossen',

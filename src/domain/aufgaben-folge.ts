@@ -18,7 +18,6 @@ export type AufgabenZiel =
   | { name: 'gefaess'; code: string }
   | { name: 'keimung'; satz: string }
   | { name: 'umsetzen'; satz: string; wie?: 'geplant' }
-  | { name: 'kalibrieren' }
   // Plan 225: Kurzprüfung eines Orts und Nachfüllen Kratky; «von» führt nach dem Speichern zurück zur Maske Gefäss
   | { name: 'kurzpruefung'; code: string; von?: 'gefaess' }
   | { name: 'nachfuellen'; code: string; von?: 'gefaess' };
@@ -38,8 +37,8 @@ export interface Folgeaufgabe {
   ziel: AufgabenZiel;
 }
 
-/** in eigener Anzeige: Umsetzen (Liste aus umsetzAufgaben()), Kalibrieren (Kopf «Messgerät») */
-export const ANDERSWO: ReadonlySet<AufgabenArt> = new Set<AufgabenArt>(['umsetzen', 'kalibrieren']);
+/** in eigener Anzeige: Umsetzen (Liste aus umsetzAufgaben()) */
+export const ANDERSWO: ReadonlySet<AufgabenArt> = new Set<AufgabenArt>(['umsetzen']);
 
 type Maske = 'messen' | 'pruefen' | 'ansatz' | 'gefaess' | 'kurzpruefung' | 'nachfuellen';
 
@@ -77,7 +76,8 @@ const EIGENE_MASKE: ReadonlySet<AufgabenZiel['name']> = new Set<AufgabenZiel['na
 /** Route je Aufgabentyp (Tabelle in Plan 224 Entscheid 6); undefined, wenn die Aufgabe nur eine Taste in Heute hat */
 export function aufgabeZiel(a: Aufgabe): AufgabenZiel | undefined {
   if (a.typ === 'keimung_pruefen') return { name: 'keimung', satz: a.bezug };
-  if (a.typ === 'ph_kontrolle') return { name: 'kalibrieren' };
+  if (a.typ === 'grundwasser_messen')
+    return a.messstelle ? { name: 'messen', code: a.messstelle } : undefined;
   // Reservierung prüfen wird durch Umsetzen oder Ausfall erledigt (Konzept R5.2); beide tragen den Satz als Bezug
   if (a.typ === 'reservierung_pruefen' || a.typ === 'umsetzen') return { name: 'umsetzen', satz: a.bezug };
   const maske = AM_ORT[a.typ];
@@ -87,7 +87,7 @@ export function aufgabeZiel(a: Aufgabe): AufgabenZiel | undefined {
 
 /**
  * Reihenfolge von Heute als flache Liste: Aufgaben ohne Ort, die Ortskarten aus heuteKarten() im Laufweg, dann die
- * Umsetzaufgaben; ohne Kalibrieren und ohne das Umsetzen der Aufgaben-Rechnung.
+ * Umsetzaufgaben; ohne das Umsetzen der Aufgaben-Rechnung.
  */
 export function heuteFolge(
   teile: Teile,
@@ -121,7 +121,6 @@ export function heuteFolge(
 
 /** Maske und Bezug (Platz oder Satz) eines Ziels; `wie` zählt nicht */
 function kennungVon(ziel: AufgabenZiel, teile: Teile): string {
-  if (ziel.name === 'kalibrieren') return ziel.name;
   if (ziel.name === 'keimung' || ziel.name === 'umsetzen') return `${ziel.name}|${ziel.satz}`;
   return `${ziel.name}|${(teile ? ortAufloesen(ziel.code, teile)?.platzId : undefined) ?? ziel.code}`;
 }

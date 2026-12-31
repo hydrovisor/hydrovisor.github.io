@@ -376,7 +376,8 @@ describe('Seed Idempotenz', () => {
       expect(await anzahl(tx, 'messgeraet')).toBe(1);
       expect(await anzahl(tx, 'messgeraet', `modell = 'Aquamaster P160 Pro2'`)).toBe(1);
       expect(await anzahl(tx, 'einstellung')).toBe(1);
-      expect(await anzahl(tx, 'produkt')).toBe(4);
+      // vier aus den Seed-Konstanten, pH-Minus Pulver aus der Migration (#370)
+      expect(await anzahl(tx, 'produkt')).toBe(5);
       expect(await anzahl(tx, 'pflichtgroesse')).toBe(30);
       expect(await anzahl(tx, 'pflichtgroesse', 'mindestens_art')).toBe(13);
       expect(await anzahl(tx, 'kulturform_profilende')).toBe(6);

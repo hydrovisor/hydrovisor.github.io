@@ -166,7 +166,7 @@ test('06 Messmaske 2.3 mit Ergebniszone und Rückfrage (wie messen-maske.spec.ts
   await expect(page.getByRole('button', { name: /^EC( |$)/ })).toBeVisible({ timeout: 15_000 });
   await sim.zeige('Messmaske: pH, EC und °C über den Ziffernblock, ohne Komma');
   await sim.regeln('Messmaske Eingabe', { ohneScrollen: true });
-  await sim.ziffern('68', 'pH 6.8');
+  await sim.ziffern('680', 'pH 6.80');
   await sim.ziffern('160', 'EC 1.60');
   await sim.ziffern('245', '°C 24.5');
   await expect(page.locator('.hv-ergebniszone')).toBeVisible();
@@ -190,7 +190,7 @@ test('07 Messmaske bei Systemschrift 130 % auf 780 und 640 dp (Vorprobe zu Issue
   await expect(page.getByRole('button', { name: /^EC( |$)/ })).toBeVisible({ timeout: 15_000 });
   await sim.schrift(1.3);
   await sim.regeln('Messmaske 130 % Eingabe', { ohneScrollen: true });
-  await sim.ziffern('62', 'pH 6.2');
+  await sim.ziffern('620', 'pH 6.20');
   await sim.ziffern('125', 'EC 1.25');
   await sim.ziffern('205', '°C 20.5');
   await expect(page.locator('.hv-ergebniszone')).toBeVisible();
@@ -203,12 +203,12 @@ test('07 Messmaske bei Systemschrift 130 % auf 780 und 640 dp (Vorprobe zu Issue
 
 test('08 Abhakliste Lösungswechsel: Zeilen abhaken (wie abhakliste.spec.ts)', async ({ page, sim }) => {
   await sim.start(ansatzTeile(), '/#/ansatz/R-2.3', um('18:30'));
-  // UX8 (Plan 230): 16 Zeilen, «Messbecher spülen» steht als Hinweis an Micro und Grow
-  await expect(page.locator('ol.hv-checklist li.hv-check-row')).toHaveCount(16, { timeout: 15_000 });
+  // UX8 (Plan 230): «Messbecher spülen» steht als Hinweis an Micro und Grow; Issue #369 (GR-AK8): ohne Zeile 3;
+  // Entscheid 0053 (Plan 376): ohne Zeile 0, 14 Zeilen
+  await expect(page.locator('ol.hv-checklist li.hv-check-row')).toHaveCount(14, { timeout: 15_000 });
   await sim.zeige('Abhakliste 2.3: nur die nächste offene Zeile ist abhakbar');
   await sim.regeln('Abhakliste');
   for (const [nr, uhr] of [
-    [0, '18:30'],
     [1, '18:31'],
     [2, '18:33'],
   ] as const) {
@@ -311,7 +311,7 @@ test('13 Rundgang über zwei Orte bis zur Abschlussliste (wie rundgang.spec.ts)'
     await sim.tippe(knopf(page, 'Alles ok'), `Alles ok (Ebene ${ebene})`);
     await expect(page.getByRole('button', { name: /^EC( |$)/ })).toBeVisible({ timeout: 10_000 });
     await sim.zeige(`Messung ${ort}`);
-    await sim.ziffern('62', 'pH 6.2');
+    await sim.ziffern('620', 'pH 6.20');
     await sim.ziffern('120', 'EC 1.20');
     await sim.ziffern('200', '°C 20.0');
     await sim.regeln(`Rundgang Messung ${ort}`, { ohneScrollen: true });

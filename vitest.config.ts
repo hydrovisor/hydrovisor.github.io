@@ -2,7 +2,11 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify('0.0.0+test'), __APP_COMMIT__: JSON.stringify('unbekannt') },
+  define: {
+    __APP_VERSION__: JSON.stringify('0.0.0+test'),
+    __APP_COMMIT__: JSON.stringify('unbekannt'),
+    __APP_GEBAUT__: '0',
+  },
   test: {
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',

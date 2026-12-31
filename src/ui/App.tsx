@@ -7,7 +7,6 @@ import { Muster } from './masken/Muster.tsx';
 import { Schreibprobe } from './masken/Schreibprobe.tsx';
 import { Messen } from './masken/Messen.tsx';
 import { Ansatz } from './masken/Ansatz.tsx';
-import { Kalibrieren } from './masken/Kalibrieren.tsx';
 import { Push } from './masken/Push.tsx';
 import { Anlage } from './masken/Anlage.tsx';
 import { AnlageNeu } from './masken/AnlageNeu.tsx';
@@ -40,6 +39,7 @@ import { Tabbar } from './bausteine/Tabbar.tsx';
 import { Erntekalender } from './masken/Erntekalender.tsx';
 import { BuendelAnbieter } from './buendel.tsx';
 import { LEISTE, leisteZiel } from './leiste.ts';
+import { NeueVersionZeile } from './NeueVersion.tsx';
 import { LeisteAnbieter } from './leisteKontext.tsx';
 import { MeldungAnbieter, MeldungZeile, useMeldungSteht } from './meldung.tsx';
 import { hashZu, maskeFuer, useRoute, weiterleiten } from './router.ts';
@@ -54,7 +54,7 @@ const LEISTE_ZIELE = LEISTE.map((z) => ({
   symbol: z.ziel,
 }));
 
-function Masken({ imAblauf }: { imAblauf: boolean }) {
+function Masken({ imAblauf, eingabeOffen }: { imAblauf: boolean; eingabeOffen: boolean }) {
   const route = useRoute();
   const { zustand } = useSitzung();
   const { wartet } = useNeueVersion();
@@ -73,6 +73,11 @@ function Masken({ imAblauf }: { imAblauf: boolean }) {
       data-meldung={meldung ? 'sichtbar' : 'keine'}
       className={ziel ? 'hv-rahmen hv-rahmen-leiste' : 'hv-rahmen'}
     >
+      <NeueVersionZeile
+        key={hashZu(maske)}
+        route={maske}
+        ladenErlaubt={(ziel !== undefined || maske.name === 'info') && !eingabeOffen}
+      />
       {maske.name === 'info' ? (
         <Info />
       ) : maske.name === 'muster' ? (
@@ -85,8 +90,6 @@ function Masken({ imAblauf }: { imAblauf: boolean }) {
         />
       ) : maske.name === 'ansatz' ? (
         <Ansatz code={maske.code} />
-      ) : maske.name === 'kalibrieren' ? (
-        <Kalibrieren {...(maske.datenart ? { datenart: maske.datenart } : {})} />
       ) : maske.name === 'gefaess-aendern' ? (
         <GefaessAendern code={maske.code} {...(maske.teil ? { teil: maske.teil } : {})} />
       ) : maske.name === 'gefaess-neu' ? (
@@ -177,7 +180,9 @@ export function App() {
         <BuendelAnbieter>
           <Thema />
           <MeldungAnbieter>
-            <LeisteAnbieter>{(imAblauf) => <Masken imAblauf={imAblauf} />}</LeisteAnbieter>
+            <LeisteAnbieter>
+              {(imAblauf, eingabeOffen) => <Masken imAblauf={imAblauf} eingabeOffen={eingabeOffen} />}
+            </LeisteAnbieter>
           </MeldungAnbieter>
         </BuendelAnbieter>
       </SitzungAnbieter>

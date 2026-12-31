@@ -5,16 +5,17 @@
 //
 // Erwartete Oberfläche (vom Testentwickler festgelegt, wo Plan 26 offen ist):
 // - #/messen/R-2.3, main[data-density="regal"]; Kopf mit «Salate · DWC», bei 3.1 «nach einem Pumpintervall messen».
-// - Kacheln als Buttons, Name beginnt mit «pH», «EC», «°C» (wie I0-07); Kachel mit Trendzeile «vorher 6.1», Spur
+// - Kacheln als Buttons, Name beginnt mit «pH», «EC», «°C» (wie I0-07); Kachel mit Trendzeile «vorher 6.10», Spur
 //   `.hv-tile-spur` und Statussymbol `.hv-status-icon`, nie mit dem Statuswort; veraltet: Kachel enthält «veraltet»
 //   und keinen Pfeil.
 // - Ziffernblock `group` «Ziffernblock» (wie I0-07); die Ergebniszone `.hv-ergebniszone` ersetzt ihn nach dem
-//   dritten Wert und enthält je Wert das Statuswort und den Wert («pH 6.2», «EC 1.25») sowie höchstens zwei
+//   dritten Wert und enthält je Wert das Statuswort und den Wert («pH 6.20», «EC 1.25») sowie höchstens zwei
 //   Hinweiszeilen `.hv-ergebnis-hinweis`.
 // - «Speichern» (Button, exakt) unter Ziffernblock bzw. Ergebniszone; die Rückfrage `.hv-rueckfrage` erscheint erst
 //   nach «Speichern», mit dem Text «Richtiges Gefäss? Hier wächst: Salate» und den Buttons «Wert ändern» und
 //   «Ja, speichern»; solange sie steht, ist «Speichern» ausgeblendet.
-// - Banner «Noch nie kalibriert: Werte unsicher» ohne Kalibrierung, «Veraltet seit Nachfüllen oder Wechsel: neu messen» nach
+// - Banner «Veraltet seit Nachfüllen oder Wechsel: neu messen» nach Nachfüllen (das Banner «Noch nie kalibriert: Werte
+//   unsicher» entfällt seit Entscheid 0053, Plan 376; die Messmaske nennt die Kalibrierung nicht mehr) nach
 //   Nachfüllen; nach dem Speichern «Gespeichert hh:mm …».
 // - Gesendete Messung: bewertung_ph, bewertung_ec, bewertung_temp, schnappschuss.zielbereich in Einheiten,
 //   schnappschuss.sprung_bestaetigt = true nach «Ja, speichern».
@@ -25,7 +26,8 @@ import { zeileAufnehmen } from '../fixtures/sichten.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
 
-const NIE_KALIBRIERT = 'Noch nie kalibriert: Werte unsicher';
+/** früheres Banner ohne Kalibrierung; seit Entscheid 0053 nirgends mehr (Plan 376) */
+const KALIBRIER_TEXT = /kalibriert|unsicher/i;
 const VERALTET = 'Veraltet seit Nachfüllen oder Wechsel: neu messen';
 const GEFAESS = 'Richtiges Gefäss? Hier wächst: Salate';
 const STATUSWORT = /Im grünen Bereich|Knapp daneben|Ausserhalb/;
@@ -130,10 +132,11 @@ async function viewport(page: Page, hoehe: number): Promise<void> {
   await expect(kachel(page, 'EC')).toBeVisible({ timeout: 15_000 });
 }
 
-test('UC9-AK1 Messmaske 2.3 ohne Scrollen auf 360 × 640 und 360 × 780: Eingabe mit Banner, Trendzeilen und Spur, Ergebniszone nach dem dritten Wert, Rückfrage; Tasten 68 dp', async ({
+test('UC9-AK1 Messmaske 2.3 ohne Scrollen auf 360 × 640 und 360 × 780: Eingabe ohne Kalibrier-Banner, Trendzeilen und Spur, Ergebniszone nach dem dritten Wert, Rückfrage; Tasten 68 dp', async ({
   page,
 }) => {
-  // ohne Kalibrierung: Banner «unsicher» als ungünstigster Fall
+  // ohne Kalibrierung: früher Banner «unsicher» als ungünstigster Fall, seit Entscheid 0053 kein Banner (den Fall mit
+  // Banner deckt «R10.3 nach Nachfüllen Banner …» mit ohneScrollen() ab)
   await mitDaten(page, messTeile(), 'R-2.3');
   for (const hoehe of [640, 780]) {
     await viewport(page, hoehe);
@@ -141,8 +144,8 @@ test('UC9-AK1 Messmaske 2.3 ohne Scrollen auf 360 × 640 und 360 × 780: Eingabe
     // Eingabe
     await expect(page.locator('main[data-density="regal"]')).toBeVisible();
     await expect(page.getByText('Salate · DWC')).toBeVisible();
-    await expect(page.getByText(NIE_KALIBRIERT)).toBeVisible();
-    await expect(kachel(page, 'pH')).toContainText('vorher 6.1');
+    await expect(page.getByText(KALIBRIER_TEXT)).toHaveCount(0);
+    await expect(kachel(page, 'pH')).toContainText('vorher 6.10');
     await expect(kachel(page, 'EC')).toContainText('vorher 1.20');
     await expect(kachel(page, '°C')).toContainText('vorher 21.0');
     await expect(kachel(page, 'pH').locator('.hv-tile-spur')).toHaveCount(1);
@@ -153,11 +156,11 @@ test('UC9-AK1 Messmaske 2.3 ohne Scrollen auf 360 × 640 und 360 × 780: Eingabe
     await imViewport(page, speichern(page), 'Speichern');
 
     // Ergebniszone nach dem dritten Wert, mit zwei Hinweisen
-    await dreiWerte(page, '68', '160', '245');
+    await dreiWerte(page, '680', '160', '245');
     await expect(zone(page)).toBeVisible();
     await expect(ziffernblock(page)).toBeHidden();
     await expect(zone(page)).toContainText('Ausserhalb');
-    await expect(zone(page)).toContainText('pH 6.8');
+    await expect(zone(page)).toContainText('pH 6.80');
     await expect(zone(page).locator('.hv-ergebnis-hinweis')).toHaveCount(2);
     await expect(kachel(page, 'EC')).toContainText('↗');
     await ohneScrollen(page);
@@ -176,19 +179,19 @@ test('UC9-AK1 Messmaske 2.3 ohne Scrollen auf 360 × 640 und 360 × 780: Eingabe
   }
 });
 
-test('UC9-AK1 Kratky 3.1 mit Füllstand, Banner und Ergebniszone ohne Scrollen auf 360 × 640 und 360 × 780', async ({
+test('UC9-AK1 Kratky 3.1 mit Füllstand, ohne Kalibrier-Banner, und Ergebniszone ohne Scrollen auf 360 × 640 und 360 × 780', async ({
   page,
 }) => {
   await mitDaten(page, messTeile(), 'R-3.1');
   for (const hoehe of [640, 780]) {
     await viewport(page, hoehe);
-    await expect(page.getByText(NIE_KALIBRIERT)).toBeVisible();
+    await expect(page.getByText(KALIBRIER_TEXT)).toHaveCount(0);
     await expect(page.getByText('nach einem Pumpintervall messen')).toBeVisible();
-    await expect(kachel(page, 'pH')).toContainText('vorher 6.5');
+    await expect(kachel(page, 'pH')).toContainText('vorher 6.50');
     await ohneScrollen(page);
 
     // 6.9 nach 6.5 vor 7 Tagen: Eisenhinweis und Anstieg, beide ohne Alarm
-    await dreiWerte(page, '69', '105', '195');
+    await dreiWerte(page, '690', '105', '195');
     await expect(zone(page)).toBeVisible();
     await expect(ziffernblock(page)).toBeHidden();
     await expect(zone(page).locator('.hv-ergebnis-hinweis')).toHaveCount(2);
@@ -212,7 +215,7 @@ test('UC9-AK1 keine Systemtastatur: kein Eingabefeld und kein editierbares Eleme
 }) => {
   await mitDaten(page, mitKalibrierung(messTeile()), 'R-2.3');
   await ohneTastatur(page);
-  await ziffern(page, '62');
+  await ziffern(page, '620');
   await ohneTastatur(page);
   await ziffern(page, '156205');
   await expect(zone(page)).toBeVisible();
@@ -226,7 +229,7 @@ test('UC9 Ergebniszone ersetzt den Ziffernblock nach dem dritten Wert, Tipp auf 
   page,
 }) => {
   await mitDaten(page, mitKalibrierung(messTeile()), 'R-2.3');
-  await ziffern(page, '62');
+  await ziffern(page, '620');
   await ziffern(page, '125');
   await ziffern(page, '20');
   // der dritte Wert ist noch nicht vollständig
@@ -242,30 +245,30 @@ test('UC9 Ergebniszone ersetzt den Ziffernblock nach dem dritten Wert, Tipp auf 
   await expect(zone(page)).toBeHidden();
   await expect(kachel(page, 'EC')).toHaveAttribute('aria-pressed', 'true');
   await expect(kachel(page, 'EC')).toContainText('1.25');
-  await expect(kachel(page, 'pH')).toContainText('6.2');
+  await expect(kachel(page, 'pH')).toContainText('6.20');
   await expect(kachel(page, '°C')).toContainText('20.5');
 });
 
 test('UC9 Statuswort nur in der Ergebniszone, in der Kachel nur Symbol und Wert', async ({ page }) => {
   await mitDaten(page, mitKalibrierung(messTeile()), 'R-2.3');
-  await dreiWerte(page, '67', '125', '205');
+  await dreiWerte(page, '670', '125', '205');
   await expect(zone(page)).toBeVisible();
   await expect(zone(page)).toContainText('Knapp daneben');
   await expect(zone(page)).toContainText('Im grünen Bereich');
-  await expect(zone(page)).toContainText('pH 6.7');
+  await expect(zone(page)).toContainText('pH 6.70');
   await expect(zone(page)).toContainText('EC 1.25');
   for (const b of ['pH', 'EC', '°C'] as const) {
     await expect(kachel(page, b)).not.toContainText(STATUSWORT);
     await expect(kachel(page, b).locator('.hv-status-icon')).toHaveCount(1);
   }
-  await expect(kachel(page, 'pH')).toContainText('6.7');
+  await expect(kachel(page, 'pH')).toContainText('6.70');
 });
 
 test('R10.3 Rückfrage bei EC-Sprung: «Wert ändern» behält die Eingabe; «Ja, speichern» sendet eine Messung mit bewertung_* und schnappschuss.zielbereich', async ({
   page,
 }) => {
   const m = await mitDaten(page, mitKalibrierung(messTeile()), 'R-2.3');
-  await dreiWerte(page, '62', '156', '205');
+  await dreiWerte(page, '620', '156', '205');
   await expect(zone(page)).toBeVisible();
   // die Rückfrage kommt erst beim Speichern
   await expect(rueckfrage(page)).toBeHidden();
@@ -279,7 +282,7 @@ test('R10.3 Rückfrage bei EC-Sprung: «Wert ändern» behält die Eingabe; «Ja
   await expect(ziffernblock(page)).toBeVisible();
   await expect(kachel(page, 'EC')).toHaveAttribute('aria-pressed', 'true');
   await expect(kachel(page, 'EC')).toContainText('1.56');
-  await expect(kachel(page, 'pH')).toContainText('6.2');
+  await expect(kachel(page, 'pH')).toContainText('6.20');
   await expect(kachel(page, '°C')).toContainText('20.5');
   expect(messungen(m)).toHaveLength(0);
 
@@ -313,7 +316,9 @@ test('R10.3 nach Nachfüllen Banner «Veraltet seit Nachfüllen oder Wechsel: ne
 }) => {
   await mitDaten(page, mitNachfuellen23(mitKalibrierung(messTeile())), 'R-2.3');
   await expect(page.getByText(VERALTET)).toBeVisible();
-  await expect(page.getByText(NIE_KALIBRIERT)).toHaveCount(0);
+  await expect(page.getByText(KALIBRIER_TEXT)).toHaveCount(0);
+  // mit Banner ohne Scrollen (früher am Banner «unsicher» geprüft, Entscheid 0053)
+  await ohneScrollen(page);
   await expect(kachel(page, 'EC')).toContainText('veraltet');
   await expect(kachel(page, 'pH')).toContainText('veraltet');
   // EC 1.20 → 1.40 zeigte sonst «↗»; veraltet ohne Pfeil
@@ -327,10 +332,10 @@ test('R10.3 nach Nachfüllen Banner «Veraltet seit Nachfüllen oder Wechsel: ne
 test('R2.5 Speichern ohne Sprung in einem Tipp aus der Ergebniszone', async ({ page }) => {
   const m = await mitDaten(page, mitKalibrierung(messTeile()), 'R-2.3');
   await expect(page.getByText('Salate · DWC')).toBeVisible();
-  await dreiWerte(page, '62', '125', '205');
+  await dreiWerte(page, '620', '125', '205');
   await expect(zone(page)).toBeVisible();
   await expect(zone(page)).toContainText('Im grünen Bereich');
-  await expect(zone(page)).toContainText('pH 6.2');
+  await expect(zone(page)).toContainText('pH 6.20');
   await expect(zone(page)).toContainText('EC 1.25');
   await expect(zone(page).locator('.hv-ergebnis-hinweis')).toHaveCount(0);
 
@@ -354,4 +359,37 @@ test('R2.5 Speichern ohne Sprung in einem Tipp aus der Ergebniszone', async ({ p
     u_ph: 0.1,
     zielbereich: ZIELBEREICH_23,
   });
+});
+
+test('NK-AK4 pH 6.12 tippen und speichern: gesendet wird 6.12, Ergebniszone und Bestätigung zeigen «pH 6.12»', async ({
+  page,
+}) => {
+  const m = await mitDaten(page, mitKalibrierung(messTeile()), 'R-2.3');
+  await ziffern(page, '61');
+  await expect(kachel(page, 'pH')).toHaveAttribute('aria-pressed', 'true');
+  await ziffern(page, '2');
+  await expect(kachel(page, 'EC')).toHaveAttribute('aria-pressed', 'true');
+  await ziffern(page, '125');
+  await ziffern(page, '205');
+  await expect(zone(page)).toContainText('pH 6.12');
+  await ohneScrollen(page);
+  await speichern(page).click();
+  await expect(page.getByText(/^Gespeichert \d{2}:\d{2}/)).toBeVisible();
+  await expect(page.locator('main')).toContainText('pH 6.12');
+  await expect.poll(() => messungen(m).length).toBe(1);
+  expect(da(messungen(m)[0], 'Messung')).toMatchObject({ ph: 6.12, ec: 1.25, temperatur: 20.5 });
+});
+
+test('NK-AK4 Trendzeile mit zwei Nachkommastellen: der Pfeil ist in allen drei Kacheln ganz sichtbar', async ({
+  page,
+}) => {
+  await mitDaten(page, mitKalibrierung(messTeile()), 'R-2.3');
+  await dreiWerte(page, '640', '140', '235');
+  for (const b of ['pH', 'EC', '°C'] as const) {
+    const trend = kachel(page, b).locator('.hv-tile-trend');
+    await expect(trend).toContainText('↗');
+    const [inhalt, breite] = await trend.evaluate((e) => [e.scrollWidth, e.clientWidth]);
+    expect(inhalt, `Trendzeile ${b} abgeschnitten`).toBeLessThanOrEqual(breite ?? 0);
+  }
+  await page.screenshot({ path: 'test-results/nk-ak4-trend.png' });
 });

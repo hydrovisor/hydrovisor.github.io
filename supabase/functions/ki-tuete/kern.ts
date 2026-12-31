@@ -148,6 +148,7 @@ export async function tueteLesen(
           verworfen: p.verworfen,
           dauerMs: seit(),
           ausweichmodell: ausweich,
+          zuordnung: p.zuordnung,
         };
       }
       if (r.art === 'zeit') {

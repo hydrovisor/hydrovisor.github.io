@@ -42,7 +42,7 @@ function Ruecktaste() {
 
 export function NumPad({ onTaste, echo, schritt = 0.1, ohnePlusMinus, speichern }: NumPadProps) {
   const letzter = useRef<Prellzustand | null>(null);
-  const s = schritt.toFixed(1);
+  const s = Number.isInteger(schritt) ? String(schritt) : schritt.toFixed(1);
   // Zeilen links nach rechts; rechte Spalte von oben «leeren», «−0.1», «+0.1», Rücktaste (R3)
   const tasten: { taste: Taste; text: ReactNode; name: string; aktion?: boolean }[] = [
     { taste: '7', text: '7', name: 'Ziffer 7' },

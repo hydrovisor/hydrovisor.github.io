@@ -1,6 +1,6 @@
 // Push-Stand für Heute (UC0-AK5, R5.5, 11.3, G5; Plan 13): «Letzte Erinnerung: heute 07:00 zugestellt» oder
 // «Push nicht eingerichtet». Eingerichtet ist ein Gerät nur mit aktivem echtem Abo zu seinem eigenen Endpoint.
-import type { Datenart } from '../kalibrierung/stand.ts';
+import type { Datenart } from '../datenart.ts';
 import { kalendertag, tagKurz, tagPlus, uhrzeit, type Zeitzone } from '../zeit.ts';
 
 export type PushStand =

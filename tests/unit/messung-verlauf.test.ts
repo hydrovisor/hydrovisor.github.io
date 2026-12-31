@@ -2,7 +2,7 @@
 // Injizierte Uhr jetzt = 12.1.2027 18:00 Zürich, Teile aus tests/fixtures/messen.ts.
 //
 // Vertrag (vom Testentwickler festgelegt, wo Plan 26 offen ist):
-// - `trendZeile(groesse, vorher, neu, veraltet)`: `text` = «vorher 1.30» (pH und °C eine Dezimale, EC zwei), der
+// - `trendZeile(groesse, vorher, neu, veraltet)`: `text` = «vorher 1.30» (pH und EC zwei Dezimalen, °C eine), der
 //   Pfeil steht nur in `pfeil`, nie im Text; ohne `vorher` undefined. Bei `veraltet` enthält `text` zusätzlich das
 //   Wort «veraltet» und `pfeil` fehlt.
 // - `spurLage(wert, vorher, band)`: Prozent der Spurbreite (0 bis 100), Skala = Band ± eine Bandbreite; fehlender
@@ -57,9 +57,9 @@ describe('UC9-AK5 Trendpfeil EC (R10.2)', () => {
 
 describe('R10.2 Trendzeile', () => {
   it('R10.2 pH 6.2 nach 6.0 «↗», 6.1 nach 6.0 ohne Pfeil', () => {
-    expect(trendZeile('ph', 600, 620, false)).toEqual({ text: 'vorher 6.0', pfeil: '↗' });
+    expect(trendZeile('ph', 600, 620, false)).toEqual({ text: 'vorher 6.00', pfeil: '↗' });
     const ohne = trendZeile('ph', 600, 610, false);
-    expect(ohne?.text).toBe('vorher 6.0');
+    expect(ohne?.text).toBe('vorher 6.00');
     expect(ohne?.pfeil).toBeUndefined();
     expect(trendZeile('ph', 600, 580, false)?.pfeil).toBe('↘');
   });

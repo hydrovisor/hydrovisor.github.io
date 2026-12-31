@@ -1,5 +1,5 @@
 // Einrichtungs-Checkliste und Thema (Plan 18 Testliste; UC0, K29, B-04, W7). Injizierte Uhr, Teile des Bündels
-// in der Form von PostgREST.
+// in der Form von PostgREST. Seit Entscheid 0053 (Plan 376) acht Punkte ohne «Messgerät kalibrieren mit Gegenprobe».
 import { describe, expect, it } from 'vitest';
 import {
   checklisteZeigen,
@@ -17,12 +17,11 @@ const erledigte = (teile: Record<string, readonly unknown[]> | undefined, ende?:
     .map((p) => p.nr);
 
 describe('Einrichtungs-Checkliste', () => {
-  it('UC0-AK1 neun Punkte in fester Reihenfolge, ohne Daten alle offen und Punkt 1 aktiv', () => {
+  it('UC0-AK1 acht Punkte in fester Reihenfolge, ohne Daten alle offen und Punkt 1 aktiv', () => {
     const stand = einrichtungsStand(undefined, JETZT);
     expect(stand.punkte.map((p) => p.titel)).toEqual([
       'Anlage anlegen',
       'Messstift 12 h einweichen',
-      'Messgerät kalibrieren mit Gegenprobe',
       'Leitungswasser-EC messen (W)',
       'Vorlagen für Box, Deckel und Platte',
       'Gefässe, Anzuchtboxen und Messstelle W erfassen',
@@ -30,25 +29,26 @@ describe('Einrichtungs-Checkliste', () => {
       'Gefässe prüfen, Schritte 1 bis 3',
       'Erste Aussaat',
     ]);
-    expect(stand.punkte.map((p) => p.zustand)).toEqual(['aktiv', ...Array(8).fill('offen')]);
+    expect(stand.punkte.map((p) => p.zustand)).toEqual(['aktiv', ...Array(7).fill('offen')]);
     expect(stand.vollstaendig).toBe(false);
     expect(checklisteZeigen(stand, false)).toBe(true);
   });
 
-  it.each([1, 3, 4, 5, 6, 7, 8, 9])('UC0-AK1 nach Punkt %i sind genau die Punkte bis dort erledigt', (n) => {
+  it.each([1, 3, 4, 5, 6, 7, 8])('UC0-AK1 nach Punkt %i sind genau die Punkte bis dort erledigt', (n) => {
     const erwartet = Array.from({ length: n }, (_, i) => i + 1);
     expect(erledigte(einrichtungsTeile(n))).toEqual(erwartet);
   });
 
-  it('UC0-AK1 nach allen neun Punkten ist die Liste vollständig und verschwindet', () => {
-    const stand = einrichtungsStand(einrichtungsTeile(9), JETZT);
+  it('UC0-AK1 nach allen acht Punkten ist die Liste vollständig und verschwindet', () => {
+    const stand = einrichtungsStand(einrichtungsTeile(8), JETZT);
     expect(stand.vollstaendig).toBe(true);
     expect(checklisteZeigen(stand, false)).toBe(false);
   });
 
   it('UC0-AK1 Demo- und Testdaten haken nichts ab (A1)', () => {
-    expect(erledigte(einrichtungsTeile(9, 'demo'))).toEqual([5]);
-    expect(erledigte(einrichtungsTeile(9, 'test'))).toEqual([5]);
+    // die Vorlagen (Punkt 4) haben keine Datenart
+    expect(erledigte(einrichtungsTeile(8, 'demo'))).toEqual([4]);
+    expect(erledigte(einrichtungsTeile(8, 'test'))).toEqual([4]);
   });
 
   it('UC0-AK1 stornierte Zeilen zählen nicht', () => {
@@ -57,17 +57,23 @@ describe('Einrichtungs-Checkliste', () => {
       ...a,
       storniert_am: '2026-12-02T00:00:00Z',
     }));
-    teile['kalibrierung'] = (teile['kalibrierung'] as object[]).map((k) => ({
-      ...k,
-      storniert_am: '2026-12-02T00:00:00Z',
-    }));
     expect(erledigte(teile)).toEqual([]);
-  });
-
-  it('UC0-AK1 Kalibrierung ohne Gegenprobe hakt Punkt 3 nicht ab', () => {
-    const teile = einrichtungsTeile(3);
-    teile['kalibrierung'] = (teile['kalibrierung'] as object[]).map((k) => ({ ...k, gegenprobe_ec: null }));
-    expect(erledigte(teile)).toEqual([1]);
+    // eine stornierte Messung hakt das Einweichen nicht ab
+    const messung = einrichtungsTeile(1);
+    messung['platz'] = einrichtungsTeile(3)['platz'] ?? [];
+    messung['messung'] = [
+      {
+        id: '1a000000-0000-4000-8000-000000000091',
+        platz_id: ID.platzW,
+        messart: 'w',
+        ec: 0.42,
+        gilt_ab: '2026-12-01T09:00:00Z',
+        storniert_am: '2026-12-02T00:00:00Z',
+      },
+    ];
+    expect(erledigte(messung)).toEqual([1]);
+    messung['messung'] = [{ ...(messung['messung'][0] as object), storniert_am: null }];
+    expect(erledigte(messung)).toEqual([1, 2]);
   });
 
   it('UC0-AK1 Einweichen: läuft mit Restzeit, nach 12 Stunden erledigt (injizierte Uhr)', () => {
@@ -82,9 +88,9 @@ describe('Einrichtungs-Checkliste', () => {
     expect(einrichtungsStand(teile, spaeter, ende).punkte[2]?.zustand).toBe('aktiv');
   });
 
-  it('UC0-AK1 Punkt 4 öffnet die Messstelle W, sobald sie erfasst ist', () => {
-    const teile = einrichtungsTeile(3);
-    expect(einrichtungsStand(teile, JETZT).punkte[3]?.ziel).toEqual({
+  it('UC0-AK1 Punkt 3 öffnet die Messstelle W, sobald sie erfasst ist', () => {
+    const teile = einrichtungsTeile(2);
+    expect(einrichtungsStand(teile, JETZT).punkte[2]?.ziel).toEqual({
       art: 'gefaess-neu',
       rolle: 'messstelle',
     });
@@ -98,44 +104,45 @@ describe('Einrichtungs-Checkliste', () => {
         storniert_am: null,
       },
     ];
-    expect(einrichtungsStand(teile, JETZT).punkte[3]?.ziel).toEqual({ art: 'messen', code: 'R-W' });
+    expect(einrichtungsStand(teile, JETZT).punkte[2]?.ziel).toEqual({ art: 'messen', code: 'R-W' });
   });
 
-  it('UC0-AK1 Punkte 7 und 8 verlangen alle Orte bzw. alle Gefässe der echten Anlage', () => {
-    const teile = einrichtungsTeile(8);
+  it('UC0-AK1 Punkte 6 und 7 verlangen alle Orte bzw. alle Gefässe der echten Anlage', () => {
+    const teile = einrichtungsTeile(7);
     teile['etikett'] = (teile['etikett'] as { platz_id: string }[]).filter((e) => e.platz_id !== ID.platzW);
-    expect(erledigte(teile)).toEqual([1, 2, 3, 4, 5, 6, 8]);
-    const ohneStatus = einrichtungsTeile(8);
+    expect(erledigte(teile)).toEqual([1, 2, 3, 4, 5, 7]);
+    const ohneStatus = einrichtungsTeile(7);
     ohneStatus['v_gefaess_status'] = [];
-    expect(erledigte(ohneStatus)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(erledigte(ohneStatus)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
-  it('UC0-AK1 Punkt 8: ruhende Gefässe zählen nicht, ein ruhendes allein reicht nicht', () => {
-    const ruht = einrichtungsTeile(8);
+  it('UC0-AK1 Punkt 7: ruhende Gefässe zählen nicht, ein ruhendes allein reicht nicht', () => {
+    const ruht = einrichtungsTeile(7);
     ruht['v_gefaess_status'] = [{ gefaess_id: ID.gefaess, status: 'ruht' }];
-    expect(erledigte(ruht)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    const betrieb = einrichtungsTeile(8);
+    expect(erledigte(ruht)).toEqual([1, 2, 3, 4, 5, 6]);
+    const betrieb = einrichtungsTeile(7);
     betrieb['v_gefaess_status'] = [{ gefaess_id: ID.gefaess, status: 'in_betrieb' }];
-    expect(erledigte(betrieb)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(erledigte(betrieb)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
   it('UC0-AK1 aktiv ist der erste offene Punkt, auch wenn spätere schon erfüllt sind', () => {
-    const teile = einrichtungsTeile(5);
-    delete teile['kalibrierung'];
+    // früher ohne Kalibrierung; seit Entscheid 0053 ohne gemessenen Wasserwert: Punkt 2 und 3 offen, Punkt 4 erfüllt
+    const teile = einrichtungsTeile(4);
+    teile['v_ec_wasser'] = [{ anlage_id: ID.anlage, ec: 0.5, gemessen_am: null, herkunft: 'annahme' }];
     const stand = einrichtungsStand(teile, JETZT);
     expect(stand.punkte.filter((p) => p.zustand === 'aktiv').map((p) => p.nr)).toEqual([2]);
-    expect(stand.punkte[4]?.zustand).toBe('erledigt');
+    expect(stand.punkte[3]?.zustand).toBe('erledigt');
   });
 
-  it('UC0-AK1 Punkt 9 «Erste Aussaat» öffnet seit I1a-06 Säen (Plan 23)', () => {
-    const punkt = einrichtungsStand(einrichtungsTeile(8), JETZT).punkte[8];
+  it('UC0-AK1 Punkt 8 «Erste Aussaat» öffnet seit I1a-06 Säen (Plan 23)', () => {
+    const punkt = einrichtungsStand(einrichtungsTeile(7), JETZT).punkte[7];
     expect(punkt?.titel).toBe('Erste Aussaat');
     expect(punkt?.zustand).toBe('aktiv');
     expect(punkt?.ziel).toEqual({ art: 'saeen' });
   });
 
   it('UC0-AK1 ein gemerkter Abschluss hält die Liste weg (A4)', () => {
-    expect(checklisteZeigen(einrichtungsStand(einrichtungsTeile(6), JETZT), true)).toBe(false);
+    expect(checklisteZeigen(einrichtungsStand(einrichtungsTeile(5), JETZT), true)).toBe(false);
   });
 });
 

@@ -8,7 +8,17 @@ import { zeileAufnehmen } from '../fixtures/sichten.ts';
 import type { Teile } from '../fixtures/regal.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { expect, test } from './konto.ts';
-import { FUNKTIONEN, kiOk, knopf, NICHT_EINGERICHTET, SIGNIEREN, testbild } from './lokal-db.ts';
+import {
+  erfassenKamera,
+  FUNKTIONEN,
+  kiOk,
+  knopf,
+  NEUES_SAATGUT,
+  NICHT_EINGERICHTET,
+  SIGNIEREN,
+  testbild,
+  wertKnopf,
+} from './lokal-db.ts';
 import { restNachbilden } from './rest.ts';
 
 test.use({
@@ -191,7 +201,9 @@ test('KA1-AK4 Fotos nachtragen: Kamera bleibt offen und springt nach dem Speiche
   expect(s.hochgeladen).toHaveLength(3);
 });
 
-test('KA1-AK5 Tüte erfassen: nach Vorder- und Rückseite liest die App die Tüte ohne weiteren Tipp', async ({
+// #380 (Entscheid 0055): «Neues Saatgut erfassen» öffnet die Kamera sofort, ohne Zwischenseite; nach dem Lesen
+// folgt «Stimmt das?» mit den Werten als Knöpfe statt des Formulars
+test('KA1-AK5 Neues Saatgut erfassen: nach Vorder- und Rückseite liest die App die Tüte ohne weiteren Tipp', async ({
   page,
 }) => {
   const anfragen: Record<string, unknown>[] = [];
@@ -202,15 +214,18 @@ test('KA1-AK5 Tüte erfassen: nach Vorder- und Rückseite liest die App die Tüt
   await page.route(`${FUNKTIONEN}/ki-recherche`, (route) => route.fulfill({ json: NICHT_EINGERICHTET }));
   const s = await appVorbereiten(page);
   await page.goto('/#/sorten');
-  await knopf(page, 'Tüte erfassen').click();
-  await knopf(page, 'Vorder- und Rückseite aufnehmen').click();
+  await knopf(page, NEUES_SAATGUT).click();
+  await expect(erfassenKamera(page)).toBeVisible();
   await ausloesen(page);
   await ausloesen(page);
-  await expect(kamera(page)).toHaveCount(0);
+  await expect(kamera(page)).toHaveCount(0, { timeout: 15_000 });
   await expect.poll(() => anfragen.length, { timeout: 15_000 }).toBe(1);
   expect((anfragen[0]?.['fotopfade'] as string[] | undefined) ?? []).toHaveLength(2);
   expect(s.hochgeladen).toHaveLength(2);
-  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Kameratest', { timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: 'Stimmt das?', level: 1 })).toBeVisible({ timeout: 15_000 });
+  await expect(wertKnopf(page, 'Sorte', 'Kameratest')).toBeVisible();
+  // vor «Speichern» kein Foto in tuetenfoto
+  expect(s.fotos).toEqual([]);
 });
 
 test('KA1-AK2 Beenden vor dem Start der Kamera stoppt ihre Spuren trotzdem (Prüferbefund 1, Runde 1)', async ({

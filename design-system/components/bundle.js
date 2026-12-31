@@ -38,7 +38,7 @@
       props.footer ? h('footer', { className: 'hv-card-foot' }, props.footer) : null);
   }
 
-  var STATUS_WORD = { ok: 'Im grünen Bereich', warn: 'Knapp daneben', danger: 'Ausserhalb', info: 'Hinweis', neutral: '', stale: 'veraltet', uncertain: 'unsicher' };
+  var STATUS_WORD = { ok: 'Im grünen Bereich', warn: 'Knapp daneben', danger: 'Ausserhalb', info: 'Hinweis', neutral: '', stale: 'veraltet' };
   function StatusIcon(props) {
     var t = props.tone, p;
     if (t === 'ok') p = [h('path', { key: 1, d: 'M4.5 8.5l2.2 2.2 4.8-5', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' })];

@@ -13,7 +13,8 @@
 // - ereignis_platz: gefaess_erfasst, gefaesspruefung, ruhe, entfernt, geleert, kurzpruefung, aufgabe_erledigt,
 //   gereinigt, deckel_geoeffnet (mit platz_id);
 // - ereignis_pflanzung: keimung, abschluss, verschieben, umsetzen (mit pflanzung_id), abdeckung_entfernt (mit satz_id);
-// - ereignis: sonde_gereinigt, als_unsicher_markiert (mit messgeraet_id, daten.datenart).
+// - ereignis: sonde_gereinigt, als_unsicher_markiert (mit messgeraet_id, daten.datenart); seit Entscheid 0053
+//   (Plan 376) liest die Aufgaben-Rechnung den Teil nicht mehr, kalibrierung ebenso nicht.
 // Pflanzungen ohne Ortsereignis haben in v_pflanzung_zustand platz_id null: sie stehen am Anzuchtort ihres Satzes bzw.
 // im Direktsaat-Gefäss (Kommentar der Sicht v_pflanzung_zustand).
 //
@@ -753,7 +754,7 @@ export function von<T extends { typ: string; bezug: string }>(
 /**
  * Grundstand für UC8-AK10 und die Push-Vorbereitung (Plan 27 Testliste), Stichtag JETZT (Di 12.1.2027 09:00):
  * Anlage R (echt):
- * - Messgerät: Kalibrierung 1.1. (fällig 31.1.), pH-Kontrolle 5.1. → pH-Kontrolle fällig 12.1.
+ * - Messgerät: Kalibrierung 1.1. und pH-Kontrolle 5.1. als Altdaten; seit Entscheid 0053 (Plan 376) ohne Aufgabe.
  * - A1 Lichtkeimer: Satz 1 Lollo Rossa (Saat 22.12.2026, gekeimt) mit Reservierungen auf 1.2.1 und 1.2.2, geplant
  *   12.1. → Würfel feucht, Umsetzen 12.1. (Saat + 21 + 7 = 19.1.: Reservierung prüfen später, kein «überfällig»);
  *   Satz 2 Lollo Rossa (Saat 20.12.2026, gekeimt) seit 28.12.2026 auf der Station 4.4, ohne Reservierung.
@@ -861,7 +862,6 @@ export function grundstand(): Teile {
 const p = platzId;
 /** fällige Aufgaben des Grundstands am 12.1.2027 in der Reihenfolge von faelligeAufgaben() */
 export const ERWARTETE_SCHLUESSEL: readonly string[] = [
-  schluessel('ph_kontrolle', MESSGERAET, '2027-01-12'),
   schluessel('wuerfel_feucht', p('R-A1'), '2027-01-12'),
   schluessel('umsetzen', satzId(1), '2027-01-12'),
   schluessel('wuerfel_feucht', p('R-A3'), '2027-01-12'),

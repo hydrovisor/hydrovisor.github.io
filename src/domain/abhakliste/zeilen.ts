@@ -1,14 +1,12 @@
-// Zeilen 0 bis 17 der Abhakliste Lösungswechsel (Konzept R4.6, R4.4, R4.7, R4.11; Plan 29 A9, A10). Rein.
+// Zeilen 1 bis 17 der Abhakliste Lösungswechsel (Konzept R4.6, R4.4, R4.7, R4.11; Plan 29 A9, A10). Rein.
 // Mengen in Zehnteln ml, Volumen in Hundertsteln l, pH in Hundertsteln.
-import type { Kalibrierstand } from '../kalibrierung/stand.ts';
 import type { NeuansatzErgebnis } from '../rechner.ts';
 import type { RestdosisErgebnis } from '../rechner-korrektur.ts';
 import { messmittel, type Messmittel } from '../rechner-zahlen.ts';
 import type { Komponente } from '../einstellungen/einstellungen.ts';
-import { kalendertag, tageZwischen, type Zeitzone } from '../zeit.ts';
 import { OHNE_PFLANZEN } from '../zielbereich.ts';
 
-/** gleich dem Enum `ansatz_schritt_typ` der Datenbank */
+/** gleich dem Enum `ansatz_schritt_typ` der Datenbank; `kalibrierung_pruefen` nur noch in früher erfassten Schritten */
 export type SchrittTyp =
   | 'kalibrierung_pruefen'
   | 'absaugen'
@@ -55,9 +53,11 @@ export interface ZeileDef {
 
 /**
  * Zeilen, die es seit Entscheid 0027 (UX8, Issue #230) nicht mehr gibt: «Messbecher spülen» nach Micro und nach Grow
- * steht als Hinweis in der Dosierzeile. Die Nummern der übrigen Zeilen bleiben (Lücken 6 und 8).
+ * steht als Hinweis in der Dosierzeile. Seit Entscheid 0051 (Issue #369) fehlt auch «Frischwasser messen» (Zeile 3):
+ * das Grundwasser hat einen festen Wert. Seit Entscheid 0053 (Issue #376) entfällt Zeile 0 «Kalibrierung prüfen». Die
+ * Nummern der übrigen Zeilen bleiben (ab 1, Lücken 3, 6 und 8).
  */
-export const ENTFALLENE_ZEILEN: readonly number[] = [6, 8];
+export const ENTFALLENE_ZEILEN: readonly number[] = [0, 3, 6, 8];
 /** Hinweis der Dosierzeilen Micro und Grow (Entscheid 0027) */
 export const SPUELHINWEIS = 'danach Messbecher spülen';
 
@@ -75,34 +75,9 @@ export const ZUGABEN: readonly { nr: number; komponente: Komponente; name: strin
   { nr: 7, komponente: 'grow', name: 'Grow', schritt: 'grow' },
   { nr: 9, komponente: 'bloom', name: 'Bloom', schritt: 'bloom' },
 ];
-const KALIBRIER_VORLAUF_TAGE = 3;
-
-function tagText(tag: string): string {
-  const [, m, d] = tag.split('-');
-  return `${d ?? ''}.${m ?? ''}.`;
-}
-
 function literText(volumen: number): string {
   const l = volumen / 100;
   return Number.isInteger(l) ? String(l) : l.toFixed(1);
-}
-
-/** Zeile 0: Hinweis, wenn die Kalibrierung innert 3 Tagen abläuft und kein fester Termin davor liegt (R4.6) */
-function kalibrierZeile(
-  kalibrierung: Kalibrierstand,
-  festeTermine: readonly string[],
-  jetzt: Date,
-  zeitzone: Zeitzone,
-): Pick<ZeileDef, 'titel' | 'hinweis'> {
-  const HINWEIS = 'zuerst kalibrieren, 10 min';
-  if (kalibrierung.art === 'erstkalibrierung') return { titel: 'Kalibrierung fehlt', hinweis: HINWEIS };
-  const titel = `Kalibrierung gültig bis ${tagText(kalibrierung.faelligAm)}`;
-  if (kalibrierung.art === 'ueberfaellig') return { titel, hinweis: HINWEIS };
-  const heute = kalendertag(jetzt, zeitzone);
-  const rest = tageZwischen(heute, kalibrierung.faelligAm);
-  if (rest > KALIBRIER_VORLAUF_TAGE) return { titel };
-  const terminDavor = festeTermine.some((t) => t >= heute && t <= kalibrierung.faelligAm);
-  return terminDavor ? { titel } : { titel, hinweis: HINWEIS };
 }
 
 function teilschritteAus(restdosis: RestdosisErgebnis | undefined): Teilschritt[] {
@@ -113,20 +88,14 @@ function teilschritteAus(restdosis: RestdosisErgebnis | undefined): Teilschritt[
   }));
 }
 
-export function zeilenAus(
-  e: {
-    rechnung: NeuansatzErgebnis | undefined;
-    ersterAnsatz: boolean;
-    volumen: number;
-    kalibrierung: Kalibrierstand;
-    festeTermine: readonly string[];
-    phZiel: number;
-    restdosis?: RestdosisErgebnis;
-    gerechnetFuer?: string;
-  },
-  jetzt: Date,
-  zeitzone: Zeitzone,
-): ZeileDef[] {
+export function zeilenAus(e: {
+  rechnung: NeuansatzErgebnis | undefined;
+  ersterAnsatz: boolean;
+  volumen: number;
+  phZiel: number;
+  restdosis?: RestdosisErgebnis;
+  gerechnetFuer?: string;
+}): ZeileDef[] {
   const zugabe = (z: (typeof ZUGABEN)[number]): ZeileDef => {
     const soll = e.rechnung?.mengenTeil[z.komponente];
     const mm = soll === undefined ? undefined : (e.rechnung?.messmittel[z.komponente] ?? messmittel(soll));
@@ -158,12 +127,6 @@ export function zeilenAus(
   });
   const ph = (e.phZiel / 100).toFixed(2);
   return [
-    {
-      nr: 0,
-      schritt: 'kalibrierung_pruefen',
-      aufzuege: 1,
-      ...kalibrierZeile(e.kalibrierung, e.festeTermine, jetzt, zeitzone),
-    },
     { nr: 1, schritt: 'absaugen', titel: 'Alte Lösung absaugen', aufzuege: 1 },
     {
       nr: 2,
@@ -171,13 +134,6 @@ export function zeilenAus(
       titel: `Frischwasser ${literText(e.volumen)} l, temperiert`,
       aufzuege: 1,
       ...(e.ersterAnsatz ? { hinweis: 'Kannen zählen' } : {}),
-    },
-    {
-      nr: 3,
-      schritt: 'frischwasser_messen',
-      titel: 'Frischwasser messen',
-      aufzuege: 1,
-      messfelder: [...(MESSZEILEN[3] ?? [])],
     },
     {
       nr: 4,

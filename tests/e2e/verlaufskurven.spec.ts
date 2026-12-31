@@ -32,14 +32,15 @@ test('VV-AK1 Gefäss X-2.3 zeigt drei Kurven mit Zielband und zugänglichem Name
     new RegExp(`^Wassertemperatur \\d+\\.\\d °C, ${RICHTUNG}, ${LAGE}$`),
   );
 
-  // Zielband und betonter letzter Punkt in jeder Kurve; unsichere Messungen als hohle Punkte mit Legende
+  // Zielband und betonter letzter Punkt in jeder Kurve; hohle Punkte und Legende «unsicher» entfallen seit Entscheid
+  // 0053 (Plan 376), auch wenn die Demo-Daten Messungen ohne Kalibrierung enthalten
   for (const k of await kurven.all()) {
     await expect(k.locator('.hv-verlaufskurve-band')).toHaveCount(1);
     await expect(k.locator('.hv-verlaufskurve-letzter')).toHaveCount(1);
   }
-  expect(await abschnitt.locator('.hv-verlaufskurve-unsicher').count()).toBeGreaterThan(0);
+  await expect(abschnitt.locator('.hv-verlaufskurve-unsicher')).toHaveCount(0);
   const legende = abschnitt.locator('.hv-verlaufskurve-legende');
-  await expect(legende).toContainText('unsicher');
+  await expect(legende).not.toContainText('unsicher');
   await expect(legende).toContainText('Zielband');
 
   // Die Zahl im Kopf der Kurve ist der letzte Wert der Tabelle
@@ -91,7 +92,8 @@ test('VV-AK2 Die Tabelle ist zu und nach «Alle Werte anzeigen» vollständig', 
   const messzeilen = tabelle.locator('tbody tr').filter({ hasText: /\d\.\d\d/ });
   expect(await messzeilen.count()).toBeGreaterThanOrEqual(5);
   await expect(messzeilen.first().locator('th')).toHaveText(/^(Mo|Di|Mi|Do|Fr|Sa|So) \d+\.\d+\. \d\d:\d\d/);
-  await expect(tabelle.getByText('unsicher').first()).toBeVisible();
+  // seit Entscheid 0053 (Plan 376) ohne Kennzeichen «unsicher» in der Tabelle
+  await expect(tabelle.getByText('unsicher')).toHaveCount(0);
   const ansatz = tabelle
     .locator('tbody tr')
     .filter({ has: page.locator('th', { hasText: / Ansatz$/ }) })

@@ -75,17 +75,31 @@ describe('Heute-Karten', () => {
       for (const a of k.aufgaben) expect(a.ort?.platzId, a.schluessel).toBe(k.platzId);
   });
 
-  it('UC8 Aufgaben ohne Ort (Messgerät) und Umsetzen stehen in keiner Karte', () => {
+  // bis Entscheid 0053 war die pH-Kontrolle am Messgerät das Beispiel ohne Ort; seither «Grundwasser messen» an der
+  // Anlage (Plan 369), hier von Hand angehängt, weil das Regal am 12.1. keine fällige Aufgabe ohne Ort hat (Plan 376)
+  it('UC8 Aufgaben ohne Ort und Umsetzen stehen in keiner Karte', () => {
     const t = regal();
-    const aufgaben = nurR(faellig(t));
-    // Vorbedingung: beide gibt es am 12.1.
-    expect(aufgaben.some((a) => a.typ === 'ph_kontrolle' && a.bezugArt === 'messgeraet')).toBe(true);
-    expect(aufgaben.some((a) => a.typ === 'umsetzen')).toBe(true);
+    const fa = nurR(faellig(t));
+    // Vorbedingung: Umsetzen gibt es am 12.1., keine Aufgabe am Messgerät mehr
+    expect(fa.some((a) => a.typ === 'umsetzen')).toBe(true);
+    expect(fa.some((a) => a.bezugArt === 'messgeraet')).toBe(false);
+    const vorlage = fa[0] as Aufgabe;
+    const ohneOrt: Aufgabe = {
+      ...vorlage,
+      typ: 'grundwasser_messen',
+      bezug: ANLAGE.R,
+      bezugArt: 'anlage',
+      schluessel: `grundwasser_messen|${ANLAGE.R}|2027-01-12`,
+      titel: 'Grundwasser messen',
+    };
+    delete ohneOrt.ort;
+    const aufgaben = [ohneOrt, ...fa];
     const inKarten = heuteKarten(t, aufgaben).flatMap((k) => k.aufgaben);
-    expect(inKarten.some((a) => a.bezugArt === 'messgeraet')).toBe(false);
+    expect(inKarten.some((a) => !a.ort)).toBe(false);
+    expect(inKarten.some((a) => a.schluessel === ohneOrt.schluessel)).toBe(false);
     expect(inKarten.some((a) => a.typ === 'umsetzen')).toBe(false);
     // alle übrigen Aufgaben der Anlage stehen in einer Karte
-    const uebrige = aufgaben.filter((a) => a.bezugArt !== 'messgeraet' && a.typ !== 'umsetzen');
+    const uebrige = aufgaben.filter((a) => a.ort && a.typ !== 'umsetzen');
     expect(inKarten.map((a) => a.schluessel).sort()).toEqual(uebrige.map((a) => a.schluessel).sort());
   });
 

@@ -32,7 +32,8 @@ import {
   RUECK_JETZT,
   rueckdatiertTeile,
 } from '../fixtures/phasen.ts';
-import { platzId, type Teile } from '../fixtures/regal.ts';
+import { ansatzHinzu } from '../fixtures/messen.ts';
+import { platzId, uid, type Teile } from '../fixtures/regal.ts';
 import { JETZT as RUNDGANG_JETZT, rundgangTeile } from '../fixtures/rundgang.ts';
 import { saatTeile } from '../fixtures/saeen.ts';
 import {
@@ -517,7 +518,7 @@ test('UX2-AK3 «Alle Ja» einer Phasenkarte unter dem ersten Bildschirm: Meldung
 // UX2-AK4 Tipperzahl «Messung erfassen» mit «Nächste Aufgabe»
 // ---------------------------------------------------------------------------------------------------------------
 
-/** von Heute: «Messen» in R-1.1, 8 Ziffern, Speichern, «Nächste Aufgabe» bis zur Messmaske R-2.1 */
+/** von Heute: «Messen» in R-1.1, 9 Ziffern, Speichern, «Nächste Aufgabe» bis zur Messmaske R-2.1 */
 async function messenBisR21(page: Page, m: Mitschnitt): Promise<void> {
   await tipp(
     m,
@@ -525,7 +526,7 @@ async function messenBisR21(page: Page, m: Mitschnitt): Promise<void> {
   );
   await expect(kachel(page, 'EC')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByRole('heading', { name: 'R-1.1', level: 1 })).toBeVisible();
-  await ziffern(m, page, '62');
+  await ziffern(m, page, '620');
   await ziffern(m, page, '120');
   await ziffern(m, page, '200');
   await tipp(m, taste(page, 'Speichern'));
@@ -541,27 +542,27 @@ async function messenBisR21(page: Page, m: Mitschnitt): Promise<void> {
   await expect(kachel(page, 'EC')).toBeVisible();
 }
 
-test('UX2-AK4 Tipperzahl «Messung erfassen»: Messen in R-1.1, 8 Ziffern, Speichern, «Nächste Aufgabe: Messen und nachfüllen R-2.1» → Messmaske R-2.1 nach 11 Tippern', async ({
+test('UX2-AK4 Tipperzahl «Messung erfassen»: Messen in R-1.1, 9 Ziffern, Speichern, «Nächste Aufgabe: Messen und nachfüllen R-2.1» → Messmaske R-2.1 nach 12 Tippern', async ({
   page,
 }) => {
   const m = await heute(page, rundgangTeile(), RUNDGANG_JETZT, nachRundgang);
   m.tipper = 0;
   await messenBisR21(page, m);
-  expect(m.tipper).toBe(11);
+  expect(m.tipper).toBe(12);
   expect(zeilenVon(m, 'messung')[0]).toMatchObject({ platz_id: platzId('1.1'), ph: 6.2, ec: 1.2 });
   // die Messmaske R-2.1 ist frisch: keine Bestätigung der vorigen Messung
   await expect(naechste(page)).toHaveCount(0);
   await expect(page.getByText(/^Gespeichert \d{2}:\d{2}/)).toHaveCount(0);
 });
 
-test('UX2-AK4 zwei Messungen hintereinander bis zurück in Heute brauchen 21 Tipper, scrollY in Heute bleibt 0', async ({
+test('UX2-AK4 zwei Messungen hintereinander bis zurück in Heute brauchen 23 Tipper, scrollY in Heute bleibt 0', async ({
   page,
 }) => {
   const m = await heute(page, rundgangTeile(), RUNDGANG_JETZT, nachRundgang);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   m.tipper = 0;
   await messenBisR21(page, m);
-  await ziffern(m, page, '62');
+  await ziffern(m, page, '620');
   await ziffern(m, page, '120');
   await ziffern(m, page, '200');
   await tipp(m, taste(page, 'Speichern'));
@@ -573,7 +574,7 @@ test('UX2-AK4 zwei Messungen hintereinander bis zurück in Heute brauchen 21 Tip
   await aktiv(zurueck);
   await tipp(m, zurueck);
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
-  expect(m.tipper).toBe(21);
+  expect(m.tipper).toBe(23);
   await frames(page);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   // beide Messungen erledigt: R-1.1 und R-2.1 ohne «Messen»
@@ -704,15 +705,21 @@ test('UX2-AK5 Säen bietet nach dem Speichern «Nächste Aufgabe» (erste Aufgab
 // UX2-AK6 «Zu Heute» im Kopf von Messen, Pflanze und Rundgang
 // ---------------------------------------------------------------------------------------------------------------
 
-test('UX2-AK6 Messen vor dem Speichern mit Banner «Kalibrierung überfällig» hat «Zu Heute» im Kopf; 1 Tipper nach Heute, kein POST, Messmaske ohne Scrollen', async ({
+test('UX2-AK6 Messen vor dem Speichern mit Banner «Veraltet» hat «Zu Heute» im Kopf; 1 Tipper nach Heute, kein POST, Messmaske ohne Scrollen', async ({
   page,
 }) => {
   // Honor-Viewport 360 × 780: über einem Banner hat «Zu Heute» mit 68 dp auf 360 × 640 keinen Platz ohne Scrollen
   // (8 + 68 + 4 + 68 + 4 + 122 + 4 + 380 + 8 = 666 dp); dort verdrängt der Banner die Taste wie bisher (Plan 224 A12)
   await page.setViewportSize({ width: 360, height: 780 });
   const t = rundgangTeile();
-  // letzte echte Kalibrierung am 1.12.2026: am 12.1. überfällig, Werte unsicher
-  for (const k of t['kalibrierung'] ?? []) k['gilt_ab'] = '2026-12-01T08:00:00.000Z';
+  // Banner als ungünstigster Fall: früher «Kalibrierung überfällig: Werte unsicher», seit Entscheid 0053 (Plan 376)
+  // «Veraltet …» nach einem Nachfüllen am 11.1. nach der letzten Messung in 1.1 (10.1.)
+  ansatzHinzu(t, {
+    id: uid('21', 76),
+    kennung: '1.1',
+    typ: 'nachfuellen',
+    begonnenAm: '2027-01-11T11:00:00.000Z',
+  });
   const m = await oeffnen(page, {
     teile: t,
     jetzt: RUNDGANG_JETZT,
@@ -721,7 +728,8 @@ test('UX2-AK6 Messen vor dem Speichern mit Banner «Kalibrierung überfällig» 
     nachrechnen: nachRundgang,
   });
   await expect(kachel(page, 'EC')).toBeVisible();
-  await expect(page.getByText('Kalibrierung überfällig: Werte unsicher')).toBeVisible();
+  await expect(page.getByText('Veraltet seit Nachfüllen oder Wechsel: neu messen')).toBeVisible();
+  await expect(page.getByText(/kalibr|unsicher/i)).toHaveCount(0);
   const zurueck = zuHeuteKopf(page);
   await expect(zurueck).toHaveCount(1);
   await ohneScrollenTippbar(zurueck);

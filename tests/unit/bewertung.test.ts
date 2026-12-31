@@ -10,7 +10,7 @@
 // - src/domain/bewertung/sollband.ts: Band und Sollband in Hundertsteln, auch die Temperatur (18 °C = 1800).
 // - src/domain/messung/messkontext.ts und ergebnis.ts: `messkontext(teile, ort, jetzt, zeitzone)` und
 //   `messergebnis(werte, kontext, jetzt, zeitzone)` nach den Signaturen des Plans; `trend.ph.text` beginnt mit
-//   «vorher 6.5» (eine Dezimale bei pH).
+//   «vorher 6.50» (zwei Dezimalen bei pH).
 import { describe, expect, it } from 'vitest';
 import {
   bewerteEc,

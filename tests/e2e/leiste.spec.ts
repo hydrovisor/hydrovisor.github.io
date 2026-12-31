@@ -285,7 +285,8 @@ test('NV1-AK7 Messen ohne Leiste, die Messmaske passt weiter ohne Scrollen auf 3
 
 test('NV1-AK7 Ansatz (Lösung wechseln) ohne Leiste', async ({ page }) => {
   await oeffnen(page, ansatzTeile(), '/#/ansatz/R-2.3', ansatzUm('18:30'));
-  await expect(page.getByRole('button', { name: 'Zeile 0 abhaken', exact: true })).toBeVisible({
+  // seit Entscheid 0053 (Plan 376) beginnt die Abhakliste mit Zeile 1
+  await expect(page.getByRole('button', { name: 'Zeile 1 abhaken', exact: true })).toBeVisible({
     timeout: 15_000,
   });
   await ohneLeiste(page);

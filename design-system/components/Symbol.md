@@ -19,7 +19,7 @@ immer neben einem Wort oder trägt einen zugänglichen Namen; es ersetzt nie den
 | `gefaess` | Wanne mit Wasserlinie | Gefäss prüfen, Gefäss im Regalbild |
 | `messen` | Messskala mit Zeiger | Messen |
 | `messen_nachfuellen` | Messskala mit Tropfen | Messen und nachfüllen |
-| `nachfuellen` | Tropfen mit Plus | Nachfüllen Kratky |
+| `nachfuellen` | Tropfen mit Plus | Nachfüllen am Gefäss, Nachfüllen Kratky |
 | `loesung_wechseln` | Tropfen zwischen zwei Pfeilen | Lösung wechseln |
 | `ansatz` | Messbecher | Ansatz |
 | `kontrolle` | Lupe mit Haken | Kontrolle am Folgetag |
@@ -27,8 +27,7 @@ immer neben einem Wort oder trägt einen zugänglichen Namen; es ersetzt nie den
 | `belueftung` | Luftstein mit Blasen | Belüftung prüfen |
 | `wurzeln` | Spross mit Wurzeln | Wurzeln prüfen |
 | `temperatur` | Thermometer | Wärme prüfen, Wassertemperatur |
-| `kalibrieren` | Fadenkreuz | Kalibrieren |
-| `ph` | Kolben | pH-Kontrolle |
+| `grundwasser` | Wasserhahn mit Tropfen | Grundwasser messen |
 | `wuerfel` | Würfel | Würfel feucht, Würfelplatz |
 | `deckel` | Box mit Deckel | Deckel öffnen |
 | `abdeckung` | Haube mit Pfeil nach oben | Abdeckung entfernen |
@@ -44,6 +43,17 @@ immer neben einem Wort oder trägt einen zugänglichen Namen; es ersetzt nie den
 | `luefter` | Lüfterrad | Kurzprüfung «Lüfter» |
 | `topfboden` | Topf im Wasser | Kurzprüfung «Topfboden» (Pegel berührt den Topfboden) |
 | `luftzone` | Topf über dem Wasser | Kurzprüfung «Luftzone» |
+| `kamera` | Fotoapparat | «Neues Saatgut erfassen», «Neu fotografieren», «Nächste Tüte» |
+| `bild` | Bild mit Hügeln | «Galerie» in der Kamera |
+| `stift` | Stift | Wert ändern (Wertzeile), «Von Hand» |
+| `etikett` | Anhänger mit Loch | Sorte (Wertzeile) |
+| `dunkel` | Mond | Dunkelkeimer (Wertzeile «Keimart») |
+| `dauer` | Uhr | Keimdauer (Wertzeile) |
+| `kalender` | Kalenderblatt | Aussaat (Wertzeile) |
+| `plus` | Plus | Packung hinzufügen |
+| `haken` | Haken | Tüte gespeichert, Seite aufgenommen |
+| `unlesbar` | Fotoapparat mit Kreuz | Tüte nicht lesbar |
+| `kein_netz` | Funkwellen, durchgestrichen | kein Netz beim Hochladen oder Lesen |
 
 - Welche Aufgabenart welches Symbol trägt, steht in der Tabelle `AUFGABEN_SYMBOL` (`src/domain/symbole.ts`); die 21
   Aufgabenarten der Tabelle R5.2 haben je ein eigenes Symbol, die Aufgaben nach Stromausfall das der gleichen

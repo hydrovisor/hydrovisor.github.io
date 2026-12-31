@@ -3,7 +3,8 @@
 // (Import, keine Änderung dort). Uhr wie dort: Di 12.1.2027 09:00 Zürich (JETZT). Keine Personendaten.
 //
 // regal() liefert Anlage R (echt) mit Laufweg A1, 4.4, 4.5, 3.1, 3.2, 3.3, 2.1, 1.1 und Anlage X (demo):
-// - Messgerät u_EC 0.10, u_pH 0.10; Kalibrierung 1.1. (fällig 31.1.), pH-Kontrolle 5.1. → pH-Kontrolle fällig 12.1.
+// - Messgerät u_EC 0.10, u_pH 0.10; Kalibrierung 1.1. und pH-Kontrolle 5.1. als Altdaten, seit Entscheid 0053
+//   (Plan 376) ohne Aufgabe.
 // - Ebene 4: A1 Lichtkeimer mit Satz 1 Lollo Rossa (Saat 22.12.2026, gekeimt, Reservierung auf R-1.9.1 geplant
 //   12.1. → Würfel feucht, Umsetzen 12.1.) und Satz 2 Lollo Rossa (Saat 8.1., ohne Keimprüfung → Keimung prüfen);
 //   A3 Dunkelkeimer ohne Satz (keine Aufgabe); 4.4 Station (Konstantpegel, feste Dosis, P4, 2.3 l): Neuansatz 2.1.,

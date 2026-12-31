@@ -3,7 +3,7 @@
 // importieren dasselbe Modul und liefern für denselben Stand dieselbe Liste (UC8-AK10). Rein: stichtag und Zeitzone als
 // Parameter (G1, G2), relative Importe mit .ts, keine Browser- oder Node-API.
 import { anlagenAus, nachKennung, zeilen, type Teile } from './anlage/teile.ts';
-import type { Datenart } from './kalibrierung/stand.ts';
+import type { Datenart } from './datenart.ts';
 import {
   ERLEDIGT_KNOPF,
   TYPEN,
@@ -33,8 +33,7 @@ export type AufgabenTyp =
   | 'belueftung_pruefen'
   | 'wurzeln_pruefen'
   | 'waerme_pruefen'
-  | 'kalibrieren'
-  | 'ph_kontrolle'
+  | 'grundwasser_messen'
   | 'wuerfel_feucht'
   | 'deckel_oeffnen'
   | 'abdeckung_entfernen'
@@ -80,6 +79,8 @@ export interface Rohaufgabe {
   vorziehbar?: true;
   /** R5.6: frühester Tag beim Vorziehen (Wechsel mit «mit 1. echte Blätter»: Stationstag; Plan 113 Nachtrag 10) */
   fruehestens?: string;
+  /** Code der Messstelle «R-W» bei Grundwasser messen (Plan 369) */
+  messstelle?: string;
 }
 
 export interface Aufgabe {
@@ -111,12 +112,13 @@ export interface Aufgabe {
   vorziehbar?: true;
   /** R5.6: frühester Tag beim Vorziehen (Plan 113 Nachtrag 10) */
   fruehestens?: string;
+  /** Code der Messstelle «R-W» bei Grundwasser messen (Plan 369) */
+  messstelle?: string;
 }
 
 export interface AufgabenEinstellungen {
   /** einstellung.vorlauf_n (Stufe 2, hier durchgereicht) */
   vorlaufN: number;
-  festeKalibriertermine: readonly string[];
 }
 
 /** Namen der Bündelteile, die die Regeln lesen; fehlende Teile zählen als leer */
@@ -140,33 +142,25 @@ export const AUFGABEN_TEILE: readonly string[] = [
   'ereignis_pflanzung',
   'messung',
   'naehrloesungsansatz',
-  'kalibrierung',
   'messgeraet',
   'aufschub',
-  'ereignis',
   'ereignis_platz',
   'einstellung',
 ];
 
 /**
  * Teile, die die Regeln zusätzlich lesen, deren Fehlen aber als leer zählt (Plan 249 A17: eigene Aufgaben); die Edge
- * Function lädt sie mit AUFGABEN_TEILE
+ * Function lädt sie mit AUFGABEN_TEILE. v_ec_wasser: Erinnerung ans Grundwasser (Plan 369)
  */
-export const AUFGABEN_TEILE_ZUSATZ: readonly string[] = ['eigene_aufgabe'];
+export const AUFGABEN_TEILE_ZUSATZ: readonly string[] = ['eigene_aufgabe', 'v_ec_wasser'];
 
 export function fehlendeTeile(teile: Teile): string[] {
   return AUFGABEN_TEILE.filter((n) => teile?.[n] === undefined);
 }
 
 export function einstellungenAus(teile: Teile): AufgabenEinstellungen {
-  const e = zeilen<{ vorlauf_n?: number | null; feste_kalibriertermine?: readonly string[] | null }>(
-    teile,
-    'einstellung',
-  )[0];
-  return {
-    vorlaufN: Number(e?.vorlauf_n ?? 2),
-    festeKalibriertermine: [...(e?.feste_kalibriertermine ?? [])],
-  };
+  const e = zeilen<{ vorlauf_n?: number | null }>(teile, 'einstellung')[0];
+  return { vorlaufN: Number(e?.vorlauf_n ?? 2) };
 }
 
 const RANG_TYP = new Map([...TYPEN, EIGENE_TYP].map((t, i) => [t, i]));

@@ -27,6 +27,12 @@
   gap: var(--space-2);
 }
 
+/* Zeile 12: Formwahl und Anhaltspunkt je auf eigener Zeile (#370) */
+.hv-ansatz-aktionen > .hv-choice,
+.hv-ansatz-aktionen > small {
+  flex: 1 0 100%;
+}
+
 /* Zeile 4 gesperrt: was oben fehlt und «Nach oben springen» (#123) */
 .hv-ansatz-sperre {
   display: flex;

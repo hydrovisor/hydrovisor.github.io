@@ -12,3 +12,14 @@ Sucher in der App für Tütenfotos am Schreibtisch (Plan kamera): Tim nimmt Vord
 - Ohne Freigabe oder ohne Kamera erscheint im Sucher eine Meldung (`role="alert"`) mit dem Weg über `PhotoField` («tipp auf «Beenden» und nimm die Fotos einzeln auf» bzw. «… wähle die Fotos aus der Galerie»).
 - Nur in Schreibtisch-Masken (Saatgut, Detail der Sorte); nicht in Regal-Masken.
 - Status nie nur über Farbe: Schritt, «Vorderseite aufgenommen» und «Fotos werden gespeichert» stehen als Text.
+
+## Mit Seiten (Plan 380, Entscheid 0055)
+
+Für «Neues Saatgut»: Tim sieht beide Seiten und braucht keinen Umweg, wenn die Kamera nicht startet.
+
+- Props zusätzlich: `seiten` (je Seite `name`, `aktuell`, `fertig`, `onClick`) und `fussAktion` (`text`, `symbol`, `onClick`). Ohne `seiten` bleibt der Baustein wie oben.
+- Kopf: Titel, rechts runde Taste mit Kreuz, zugänglicher Name «Schliessen».
+- Unter dem Kopf die Liste «Seiten» (`hv-kamera-seiten`): zwei Pillen 48 px, die aktuelle gefüllt mit `aria-current="step"`, eine aufgenommene mit Häkchen. Tipp auf eine aufgenommene Seite nimmt sie neu auf. Schritt als Text nur für Vorlesehilfen.
+- Fuss in drei Spalten: «Galerie» (Dateifeld, `aria-label` = Name der Seite), Auslöser, `fussAktion`.
+- Nach jedem Foto bleibt der Auslöser 0.7 s gesperrt, damit ein Doppeltipp nicht die nächste Seite aufnimmt.
+- Ohne Freigabe oder Kamera: Meldung im Sucher, und «Foto aufnehmen» ist ein Dateifeld mit `capture="environment"`, öffnet also die Kamera des Handys.

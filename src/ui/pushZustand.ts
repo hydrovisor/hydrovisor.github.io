@@ -2,7 +2,7 @@
 // mit den Teilen push_abo und push_versand des Bündels zu pushStand() verbinden; beim ersten Laden mit Abo den
 // Abgleich mit push_abo anstossen (11.3).
 import { useEffect, useState } from 'react';
-import type { Datenart } from '../domain/kalibrierung/stand.ts';
+import type { Datenart } from '../domain/datenart.ts';
 import { pushStand, type PushStand } from '../domain/push/stand.ts';
 import { ZEITZONE } from '../domain/zeit.ts';
 import { aboAbgleichen, eigenerEndpoint, geraetBeschreibung, pushUnterstuetzt } from '../daten/push.ts';

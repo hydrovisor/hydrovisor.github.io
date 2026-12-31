@@ -33,7 +33,6 @@ import {
   ANLAGE,
   HEUTE,
   JETZT,
-  MESSGERAET,
   ZONE,
   ansatzDazu,
   aufschubDazu,
@@ -42,13 +41,11 @@ import {
   gefaessDazu,
   grundstand,
   jetztAm,
-  kalibrierungDazu,
   keimungDazu,
   kurzpruefungDazu,
   leer,
   messungDazu,
   netztopfDazu,
-  phKontrolleDazu,
   platzEreignisDazu,
   platzId,
   reservierungDazu,
@@ -198,11 +195,12 @@ describe('UC8-AK4 «Messen und nachfüllen» und «Pegel ok»', () => {
 });
 
 describe('UC8-AK12 «Überspringen»', () => {
-  it('UC8-AK12 «Überspringen» nur für messen (Kratky belüftet), wurzeln_pruefen, ph_kontrolle; für messen_nachfuellen leerer Vorgang', () => {
-    expect([...UEBERSPRINGEN].sort()).toEqual(['messen', 'ph_kontrolle', 'wurzeln_pruefen']);
+  // seit Entscheid 0053 (Plan 376) ohne ph_kontrolle
+  it('UC8-AK12 «Überspringen» nur für messen (Kratky belüftet) und wurzeln_pruefen; für messen_nachfuellen leerer Vorgang', () => {
+    expect([...UEBERSPRINGEN].sort()).toEqual(['messen', 'wurzeln_pruefen']);
     const liste = faellig(grundstand());
     const mit = liste.filter((a) => a.ueberspringen).map((a) => a.typ);
-    expect([...new Set(mit)].sort()).toEqual(['messen', 'ph_kontrolle', 'wurzeln_pruefen']);
+    expect([...new Set(mit)].sort()).toEqual(['messen', 'wurzeln_pruefen']);
     const mn = einzig(von(liste, 'messen_nachfuellen', platzId('R-1.1')), 'Messen 1.1');
     expect(mn.ueberspringen).toBe(false);
     expect(aufschubVorgang(mn, 'ueberspringen', 'f0000000-0000-4000-8000-000000000004', JETZT, ZONE)).toEqual(
@@ -221,22 +219,6 @@ describe('UC8-AK12 «Überspringen»', () => {
     fertig(t);
     expect(schluesselVon(von(alle(t, jetztAm('2027-01-15', '10:00')), 'messen'))).toEqual([
       MESSEN_31('2027-01-22'),
-    ]);
-  });
-
-  it('UC8-AK12 Überspringen pH-Kontrolle → heute + 7', () => {
-    const t = leer();
-    kalibrierungDazu(t, zh('2027-01-01'));
-    phKontrolleDazu(t, zh('2027-01-05'));
-    aufschubDazu(t, {
-      schluessel: schluessel('ph_kontrolle', MESSGERAET, HEUTE),
-      art: 'ueberspringen',
-      gesetztAm: HEUTE,
-    });
-    fertig(t);
-    expect(von(faellig(t), 'ph_kontrolle')).toEqual([]);
-    expect(schluesselVon(von(alle(t), 'ph_kontrolle'))).toEqual([
-      schluessel('ph_kontrolle', MESSGERAET, '2027-01-19'),
     ]);
   });
 
@@ -281,8 +263,7 @@ describe('R5.3 Grenzen von «Morgen»', () => {
       belueftung_pruefen: 'nein',
       wurzeln_pruefen: { max: 1 },
       waerme_pruefen: 'nein',
-      kalibrieren: 'ja',
-      ph_kontrolle: 'ja',
+      grundwasser_messen: 'ja',
       wuerfel_feucht: 'nein',
       deckel_oeffnen: 'ja',
       abdeckung_entfernen: 'ja',

@@ -45,6 +45,7 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Pflichtgrösse, Vollständigkeit, Prüfauftrag | `pflichtgroesse`, `v_vollstaendigkeit` | `vollstaendigkeit()` |
 | Saatempfehlung, Saatmengen-Skala | `saatempfehlung`, `klasse_saatmenge` | `Saatempfehlung` |
 | Produkt (Grow, Micro, Bloom, pH-Minus) | `produkt` | `Produkt` |
+| pH-Minus flüssig (ml), pH-Minus Pulver (mg) (Plan 370) | `ph_minus`, `ph_minus_pulver`; `soll_mg`, `ist_mg`, `ph_minus_mg` | `PhForm`, `PhMenge`, `phMinusPosition()`, `PhFormWahl` |
 | Düngerschema, Herstellerstadium | `duengerschema`, `stadium` | `Duengerschema`, `Stadium` |
 | Wissenseintrag (Wissenskarte) | `wissenseintrag` | `Wissenseintrag` |
 | Phase | `phase` | `Phase` |
@@ -71,22 +72,22 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Reservierung, geplantes Umsetzdatum, Vorgabe | `reservierung`, `umsetzen_geplant_am`, `umsetzen_vorgabe_am` | `Reservierung`, `umsetzenGeplantAm`, `umsetzenVorgabeAm` |
 | Demo- oder Testdaten löschen | `datenart_loeschen()` | `datenartLoeschen` (nur Skript) |
 | Direktsaat | `satz.direktsaat_platz_id` | `istDirektsaat()` |
-| Passungs-Empfehlung, Einstufung | `pflanzung.einstufung`, `gruende` | `passung()`, `passungText()`, `Einstufung`, `GrundCode` (P1 bis P11), `LeitkulturBezug`, `passungKontext()`, `sortenPassung()`, `gefaessPassung()` (`src/domain/passung/`) |
+| Passungs-Empfehlung, Einstufung | `pflanzung.einstufung`, `gruende` | `passung()`, `passungText()`, `Einstufung`, `GrundCode` (P1 bis P11), `LeitkulturBezug`, `passungKontext()`, `sortenPassung()`, `gefaessPassung()`, `haeufigsterGrund()`, `GRUND_KURZ` (`src/domain/passung/`) |
 | Zielliste beim Säen (Urteil je Zielgefäss, Vorwahl) | – | `zielliste()`, `ZielUrteil`, `zielVorwahl()`, `freiText()`, `OHNE_URTEIL` (`src/domain/pflanzung/zielliste.ts`) |
-| Zielbereich, Schnittmenge | `v_zielbereich`, Schnappschuss in `schnappschuss` | `zaehlendePflanzungen()`, `schnittmenge()`, `reservierteImGefaess()`; Zweck Passung `zaehlendeFuerPassung()`, `zielbereichPassung()`, Band-Hilfen `bandSchnitt()`, `restbreite()`, `bandmitte()`, `mindestbreiteEc()` (`src/domain/zielbereich*.ts`) |
+| Zielbereich, Schnittmenge | `v_zielbereich`, Schnappschuss in `schnappschuss` | `zaehlendePflanzungen()`, `schnittmenge()`, `reservierteImGefaess()`; Zweck Passung `zaehlendeFuerPassung()`, `mindestensWachstum()`, `zielbereichPassung()`, Band-Hilfen `bandSchnitt()`, `restbreite()`, `bandmitte()`, `mindestbreiteEc()` (`src/domain/zielbereich*.ts`) |
 | Mischentscheid | `mischentscheid` | `Mischentscheid` |
 | Messung, Messart | `messung`, `messart` | `Messung`, `Messart` |
 | Bewertung (grün, knapp, ausserhalb) | `bewertung` | `Bewertung` |
 | Knapp-Zone | – | `knappZone()` |
-| unsicher, veraltet | `v_messung_unsicher`; veraltet nur im Client | `istUnsicher()`, `istVeraltet()` |
-| Kalibrierung | `kalibrierung`, `v_kalibrierung_faellig` | `Kalibrierung` |
+| veraltet | nur im Client («unsicher» entfällt seit Entscheid 0053, `v_messung_unsicher` konstant false) | `istVeraltet()` |
+| Kalibrierung | `kalibrierung`, `v_kalibrierung_faellig` (ungenutzt seit Entscheid 0053) | – |
 | Nährlösungsansatz (Neuansatz, Nachfüllen, pH-Korrektur, Teilwechsel) | `naehrloesungsansatz`, `ansatz_typ` | `Ansatz`, `AnsatzTyp` |
 | Abhakliste | `ansatz_schritt` | `Abhakliste` |
 | Teil-Dosis, Restdosis | `teil_dosis` | `teilDosis()`, `restdosis()` |
 | Inneres Band | – | `inneresBand()` |
 | Frischwasser messen, ECWasser | Messart `frischwasser`, `v_ec_wasser` | `ecWasser` |
 | Gesamt-EC | `ec_gesamt()` | `ecGesamt()` |
-| Säurebedarf, pH-Wirkung | `v_saeurebedarf`, `v_ph_wirkung` | `saeurebedarf()`, `phWirkung()` |
+| Säurebedarf, pH-Wirkung | `v_saeurebedarf`, `v_ph_wirkung` | `saeurebedarf()`, `saeureVorschlag()`, `nachfuellSaeure()`, `phWirkung()` |
 | Nachfüllsumme | `v_nachfuellsumme` | `nachfuellsumme` |
 | Ereignis | `ereignis`, `ereignis_typ` | `Ereignis` |
 | Aufgabe, Aufgabenschlüssel (Plan 27) | – (berechnet), `aufgabe_schluessel` | `Aufgabe`, `Rohaufgabe`, `AufgabenTyp` (Tabelle R5.2 Stufe 1), `AufgabenArt` (mit Stromausfall), `Gewicht`, `faelligeAufgaben()`, `alleAufgaben()`, `naechsteAufgabe()`, `nurEcht()`, `titelNachGewicht()`, `aufgabenSchluessel()`, `schluesselLesen()`, `AUFGABEN_TEILE`, `fehlendeTeile()`, `einstellungenAus()` |
@@ -110,7 +111,6 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Vorgang (Schritte einer Erfassung, je Zeile idempotent) | – | `Vorgang`, `Schritt` (`neu`, `storno`) |
 | Ergebnis des Schreibens | – | `Schreibergebnis` (`gespeichert`, `abweichend`, `nicht_gespeichert`) |
 | Stand des Bündels («Stand: hh:mm») | – | `Buendel.stand`, `standAnzeige()` |
-| Kalibrierstand (Erstkalibrierung, gültig, fällig, überfällig) | `v_kalibrierung_faellig` | `Kalibrierstand`, `kalibrierStand()`, `istUnsicher()` |
 | Messfälligkeit | – | `Messfaelligkeit`, `messFaelligkeit()` |
 | Messeingabe (Ziffernblock) | – | `Messeingabe`, `eingabeTippen()` |
 | Sammel-Push, Lauf der Function | `push_versand` | `pushLauf()`, `sammelFaellig()`, `wiederholungErlaubt()` |
@@ -121,6 +121,7 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Push-Stand in Heute | `push_abo`, `push_versand` | `pushStand()`, `PushStand` |
 | Quittung der Push | `push_versand.angezeigt_am`, `geoeffnet_am` | `quittieren()`, `signaturText()` |
 | Tütenfelder (Schema der Saattüte) | `ki_feld` | `TuetenFelder`, `TUETEN_SCHEMA`, `antwortPruefen()`, `feldTexte()` |
+| Zuordnung der Art (Vorschlag der KI, Entscheid 0055) | `art` | `Artzuordnung`, `ANTWORT_SCHEMA`, `artZuordnen()`, `ArtErgebnis`, `kulturtypFuerGruppe()` |
 | Tüte lesen (KI-Aufruf mit Ausweichmodell) | `ki_aufruf` | `tueteLesen()`, `KiErgebnis`, `ModellRufer` |
 | Übernahme ins Formular, Feldstatus | `ki_feldprotokoll.status` | `kiUebernehmen()`, `feldStatus()` |
 | Bewertung im Eval | `ki_feldprotokoll.bewertung_eval` | `feldBewerten()`, `auswerten()`, `defaultWaehlen()` |
@@ -138,9 +139,12 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Saatgut-Manager (Maske «Saatgut», Plan 211) | `sorte`, `saatgut`, `tuetenfoto`, `v_vollstaendigkeit` | `SaatgutZeile`, `saatgutListe()`, `SaatgutFilter`, `saatgutGruppen()`, `saatgutZahlen()`, `NachtragStand`, `nachtragStarten()`, `nachtragWeiter()`, `nachtragPosition()`, `sorteErkennen()`, `sortennameNormalisieren()`, `kulturtypVorschlagen()`, `SaatgutErfassen`, `SaatgutNachtragen`, `SaatgutEintrag` |
 | Vorrat einer Sorte (Kein Saatgut mehr, Plan 215) | `vorrat_ereignis` | `VorratTyp`, `VorratEreignisZeile`, `VorratStand`, `vorratStand()`, `vorratAus()`, `vorratVerlauf()`, `vorratVorgang()`, `vorratSenden()`, `VorratKarte` |
 | Meldezeile, Meldung mit «Rückgängig machen» (Plan 224) | Storno in `ereignis`, `aufschub` (`storno_grund` `rueckgaengig`) | Baustein `Meldezeile`, `MeldungAnbieter`, `MeldungZeile`, `useMelden()`, `useMeldungSteht()`, `Meldung`, `rueckgaengigVorgang()` |
+| Neue Version bereit (Entscheid 0049) | – | `zeileNeueVersion()`, `NeueVersionZeile`, `hinweisNeueVersionZeigen()`, `suchErgebnis()`, `VersionSuchen` (`src/ui/neueVersion.ts`, `NeueVersion.tsx`) |
 | Reihenfolge von Heute, Folgeaufgabe «Nächste Aufgabe» (Plan 224) | – | `heuteFolge()`, `HeuteEintrag`, `folgeAufgabe()`, `Folgeaufgabe`, `aufgabeZiel()`, `AufgabenZiel`, `NachSpeichern`, `useHeuteVorher()` |
 | Aufgabenzeile, Tasten je Aufgabe (Plan 225) | – | Baustein `Aufgabenzeile`, `useAufgabenAktionen()`, `aufgabenTasten()`, `AufgabenTaste`, `Aktion` |
 | Kurzprüfung eines Orts, «Wurzeln ok» (Plan 225) | Ereignis `kurzpruefung` | `ortKurzpruefung()`, `lichtLuefterHeute()`, `pruefVorgang()`, `pruefFragen()`, `befundZeilen()`, `KURZ_ABWEICHUNG`, Maske `KurzpruefungOrt`, Route `kurzpruefung` |
+| Nachfüllen am Gefäss (Plan 369) | `naehrloesungsansatz` Typ `nachfuellen`, `ec_erwartet_final` | `nachfuellBlatt()`, `ausgangEc()`, `Ausgang` (`messung`, `schaetzung`, `keine`), `ecNachNachfuellen()`, `nachfuellErwartung()`, `NachfuellBlatt` |
+| Grundwasser fest, Grundwasser messen (Plan 369) | `v_ec_wasser` (Herkunft `messung`, `andere_anlage`, `annahme`) | `grundwasserEc()`, Aufgabentyp `grundwasser_messen`, `messstelle` |
 | Nachfüllen Kratky aus der Aufgabe (Plan 225) | `naehrloesungsansatz` Typ `nachfuellen` | `kratkyNachfuellAufgabe()`, `kratkyAnzeige()`, Maske `NachfuellenOrt`, Route `nachfuellen` |
 | Direktsaat je Loch (Anlage Atlas, E46, Plan 327) | `anlage.direktsaat_je_loch`, Ortsereignis `verschieben` ohne Herkunft | `jeLoch()`, `ohneKeimlinge()`, `stehendeAlle()`, `AnlageEingabe.direktsaatJeLoch` |
 | Hauptanlage (Kürzel R, sonst älteste echte; Plan 327) | `v_auswertung_platz`, `aufgabe_tagesliste.anlage_id` | `hauptanlage()`, `anlagenAus()` |

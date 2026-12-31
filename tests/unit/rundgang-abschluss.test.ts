@@ -120,7 +120,7 @@ describe('Abschlussliste', () => {
       'R-1.1 wert temperatur',
     ]);
     expect(z.map((x) => x.bewertung)).toEqual(['knapp', undefined, 'knapp', 'ausserhalb', 'ausserhalb']);
-    expect(z[0]?.text).toBe('3.1 pH 6.7 Knapp daneben');
+    expect(z[0]?.text).toBe('3.1 pH 6.70 Knapp daneben');
     expect(z[2]?.text).toBe('2.1 EC 1.45 Knapp daneben');
     expect(z[3]?.text).toBe('1.1 EC 1.60 Ausserhalb');
     expect(z[4]?.text).toContain('25.0');
@@ -188,7 +188,7 @@ describe('Abschlussliste', () => {
   it('Rundgang-AK2 R10.4 Kratky belüftet 3.1 pH 6.7 «Knapp daneben» steht in der Liste, 6.6 nicht', () => {
     const knapp = liste(rundgang(NUR_31(), { 'R-3.1': { ph: 670 } }));
     expect(kurz(knapp)).toEqual(['R-3.1 wert ph']);
-    expect(knapp[0]).toMatchObject({ bewertung: 'knapp', text: '3.1 pH 6.7 Knapp daneben' });
+    expect(knapp[0]).toMatchObject({ bewertung: 'knapp', text: '3.1 pH 6.70 Knapp daneben' });
     expect(liste(rundgang(NUR_31(), { 'R-3.1': { ph: 660 } }))).toEqual([]);
   });
 

@@ -62,8 +62,53 @@ export const TUETEN_SCHEMA: Readonly<Record<string, unknown>> = Object.freeze({
   additionalProperties: false,
 });
 
+/** Kulturgruppen des Regals (Datenmodell kulturgruppe); die App prüft zusätzlich gegen das Bündel */
+export const KULTURGRUPPEN = [
+  'fruchtgemuese',
+  'blattsalat',
+  'kohl',
+  'kraut_einjaehrig',
+  'kraut_ausdauernd',
+  'fuchsschwanz',
+] as const;
+
+/** Einordnung der Art aus dem Wissen der KI (Entscheid 0055), getrennt von den gedruckten Feldern */
+export interface Artzuordnung {
+  name_de: string;
+  name_wiss: string;
+  kulturgruppe: string;
+}
+
+const ZUORDNUNG: Record<string, unknown> = {
+  type: 'object',
+  properties: {
+    name_de: { type: 'string', description: 'gebräuchlicher deutscher Name der Art, zum Beispiel Minze' },
+    name_wiss: { type: 'string', description: 'botanischer Name «Gattung art» ohne Autorkürzel' },
+    kulturgruppe: { type: 'string', enum: [...KULTURGRUPPEN], description: 'nächstliegende Kulturgruppe' },
+  },
+  required: ['name_de', 'name_wiss', 'kulturgruppe'],
+  additionalProperties: false,
+};
+
+/** Format der Antwort: gedruckte Felder und Einordnung in getrennten Teilen */
+export const ANTWORT_SCHEMA: Readonly<Record<string, unknown>> = Object.freeze({
+  type: 'object',
+  properties: {
+    tuete: TUETEN_SCHEMA,
+    zuordnung: { anyOf: [ZUORDNUNG, { type: 'null' }] },
+  },
+  required: ['tuete', 'zuordnung'],
+  additionalProperties: false,
+});
+
 export type Pruefung =
-  | { ok: true; felder: TuetenFelder; verworfen: readonly string[] }
+  | {
+      ok: true;
+      felder: TuetenFelder;
+      verworfen: readonly string[];
+      /** null, wenn die KI die Art nicht einordnet oder ein Teil ungültig ist */
+      zuordnung: Artzuordnung | null;
+    }
   | { ok: false; grund: 'kein_json' | 'kein_objekt' };
 
 /** Bereiche je Zahlenfeld (A3) */
@@ -101,7 +146,11 @@ const leer = (): TuetenFelder => ({
 /** Ein Wert des Felds oder undefined, wenn er nicht passt (dann null und verworfen) */
 function wert(name: Eigenschaft, roh: unknown): string | number | null | undefined {
   if (roh === null || roh === undefined) return null;
-  if (name === 'keimart') return KEIMARTEN.includes(roh as Keimart) ? (roh as Keimart) : undefined;
+  if (name === 'keimart') {
+    // Structured Outputs sichern bei Haiku 5.5 die Gross- und Kleinschreibung von enum-Werten nicht zu
+    const klein = typeof roh === 'string' ? roh.toLowerCase() : roh;
+    return KEIMARTEN.includes(klein as Keimart) ? (klein as Keimart) : undefined;
+  }
   const bereich = BEREICH[name];
   if (bereich) {
     if (typeof roh !== 'number' || !Number.isFinite(roh)) return undefined;
@@ -113,6 +162,23 @@ function wert(name: Eigenschaft, roh: unknown): string | number | null | undefin
   return text === '' ? null : text;
 }
 
+const istObjekt = (w: unknown): w is Record<string, unknown> =>
+  w !== null && typeof w === 'object' && !Array.isArray(w);
+
+function zuordnungPruefen(roh: unknown): Artzuordnung | null {
+  if (!istObjekt(roh)) return null;
+  const text = (w: unknown): string =>
+    typeof w === 'string' ? w.normalize('NFC').trim().replace(/\s+/g, ' ') : '';
+  const name_de = text(roh['name_de']);
+  const name_wiss = text(roh['name_wiss']);
+  const kulturgruppe = text(roh['kulturgruppe']).toLowerCase();
+  if (name_de === '' || name_de.length > 60 || name_wiss === '' || name_wiss.length > 100) return null;
+  // nur lateinische Buchstaben: keine unsichtbaren oder täuschend ähnlichen Zeichen im Namen der Art (Prüfer Sicherheit 1)
+  if (!/^\p{Script=Latin}[\p{Script=Latin} '’().-]*$/u.test(name_de)) return null;
+  if (!(KULTURGRUPPEN as readonly string[]).includes(kulturgruppe)) return null;
+  return { name_de, name_wiss, kulturgruppe };
+}
+
 /** Antworttext prüfen: nur Schemafelder gelten, fremde und ungültige Felder werden verworfen (04-6, TK1) */
 export function antwortPruefen(text: string): Pruefung {
   let roh: unknown;
@@ -121,9 +187,11 @@ export function antwortPruefen(text: string): Pruefung {
   } catch {
     return { ok: false, grund: 'kein_json' };
   }
-  if (roh === null || typeof roh !== 'object' || Array.isArray(roh))
-    return { ok: false, grund: 'kein_objekt' };
-  const objekt = roh as Record<string, unknown>;
+  if (!istObjekt(roh)) return { ok: false, grund: 'kein_objekt' };
+  // verschachtelt { tuete, zuordnung } seit #380; die flache Form der zwölf Felder bleibt gültig
+  if ('tuete' in roh && !istObjekt(roh['tuete'])) return { ok: false, grund: 'kein_objekt' };
+  const objekt = istObjekt(roh['tuete']) ? roh['tuete'] : roh;
+  const zuordnung = istObjekt(roh['tuete']) ? zuordnungPruefen(roh['zuordnung']) : null;
   const felder = leer();
   const verworfen: string[] = Object.keys(objekt).filter((k) => !(NAMEN as string[]).includes(k));
   const setzen = felder as unknown as Record<Eigenschaft, string | number | null>;
@@ -141,7 +209,7 @@ export function antwortPruefen(text: string): Pruefung {
       verworfen.push(min, max);
     }
   }
-  return { ok: true, felder, verworfen };
+  return { ok: true, felder, verworfen, zuordnung };
 }
 
 function bereichText(min: number | null, max: number | null): string | null {

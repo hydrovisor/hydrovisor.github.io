@@ -1,25 +1,17 @@
-// Zeitregeln der Aufgaben-Rechnung (Plan 27 Testliste «Zeit»; G1, G2, 06_tests.md Abschnitt 5 TZ1 bis TZ4 und TZ9;
-// UC8-AK2, AK5, AK6). Injizierte Uhr, Zeitzone Europe/Zurich mit der Sommerzeit-Umstellung am 28.3.2027 (02:00 MEZ →
-// 03:00 MESZ, 01:00 UTC). Fixture tests/unit/aufgaben-fixture.ts; Vertrag im Kopf von aufgaben-schluessel.test.ts.
+// Zeitregeln der Aufgaben-Rechnung (Plan 27 Testliste «Zeit»; G1, G2, 06_tests.md Abschnitt 5 TZ9; UC8-AK2, AK5).
+// TZ1 bis TZ4 und UC8-AK6 («Messgerät kalibrieren») entfallen seit Entscheid 0053 (Plan 376). Injizierte Uhr,
+// Zeitzone Europe/Zurich mit der Sommerzeit-Umstellung am 28.3.2027 (02:00 MEZ → 03:00 MESZ, 01:00 UTC). Fixture tests/unit/aufgaben-fixture.ts; Vertrag im Kopf von aufgaben-schluessel.test.ts.
 //
 // Abweichung vom Testnamen im Plan: «Stichtag 28.3. 02:30 UTC und 23:30 UTC» läge um 23:30 UTC schon am 29.3. in
 // Zürich; geprüft werden 00:30 UTC (01:30 MEZ, vor der Umstellung) und 21:30 UTC (23:30 MESZ) am selben Kalendertag.
 import { describe, expect, it } from 'vitest';
+import { alleAufgaben, einstellungenAus, faelligeAufgaben, type Aufgabe } from '../../src/domain/aufgaben.ts';
 import {
-  alleAufgaben,
-  einstellungenAus,
-  faelligeAufgaben,
-  naechsteAufgabe,
-  type Aufgabe,
-} from '../../src/domain/aufgaben.ts';
-import {
-  MESSGERAET,
   ZONE,
   ansatzDazu,
   fertig,
   gefaessDazu,
   jetztAm,
-  kalibrierungDazu,
   kurzpruefungDazu,
   leer,
   messungDazu,
@@ -181,64 +173,5 @@ describe('UC8-AK5 Kontrollmessung am Folgetag (TZ9)', () => {
       schluessel: KONTROLLE,
       tageUeberfaellig: 2,
     });
-  });
-});
-
-describe('UC8-AK6 Messgerät kalibrieren (TZ1 bis TZ4)', () => {
-  /** Anlage R ohne Orte, Kalibrierung am 1.1. 09:00 Zürich; ohne feste Termine */
-  function kalibriert(): Teile {
-    const t = leer();
-    kalibrierungDazu(t, zh('2027-01-01'));
-    return fertig(t);
-  }
-  const KAL = (tag: string) => schluessel('kalibrieren', MESSGERAET, tag);
-
-  it('UC8-AK6 TZ2 Kalibrierung vor 30 Tagen → «Messgerät kalibrieren», tageUeberfaellig 0', () => {
-    const a = einzig(von(faellig(kalibriert(), jetztAm('2027-01-31')), 'kalibrieren'), 'Kalibrieren');
-    expect(a).toMatchObject({
-      schluessel: KAL('2027-01-31'),
-      titel: 'Messgerät kalibrieren',
-      faelligAm: '2027-01-31',
-      tageUeberfaellig: 0,
-      datenart: 'echt',
-      gewicht: 'routine',
-    });
-    expect(a.morgen.erlaubt).toBe(true);
-  });
-
-  it('UC8-AK6 TZ3 vor 31 Tagen → tageUeberfaellig 1, grund «seit 1 Tag überfällig»', () => {
-    const a = einzig(von(faellig(kalibriert(), jetztAm('2027-02-01')), 'kalibrieren'), 'Kalibrieren');
-    expect(a).toMatchObject({
-      schluessel: KAL('2027-01-31'),
-      titel: 'Messgerät kalibrieren',
-      tageUeberfaellig: 1,
-      grund: 'seit 1 Tag überfällig',
-    });
-    expect(einzig(von(faellig(kalibriert(), jetztAm('2027-02-03')), 'kalibrieren'), 'K').grund).toBe(
-      'seit 3 Tagen überfällig',
-    );
-  });
-
-  it('UC8-AK6 TZ4 nie kalibriert → titel «Erstkalibrierung», faelligAm heute', () => {
-    const t = fertig(leer());
-    for (const tag of ['2027-01-12', '2027-01-13']) {
-      const a = einzig(von(faellig(t, jetztAm(tag)), 'kalibrieren'), `Erstkalibrierung ${tag}`);
-      expect(a).toMatchObject({
-        schluessel: KAL(tag),
-        titel: 'Erstkalibrierung',
-        faelligAm: tag,
-        tageUeberfaellig: 0,
-      });
-    }
-  });
-
-  it('UC8-AK6 TZ1 Tag 29 → keine Aufgabe, aber naechsteAufgabe nennt Tag 30', () => {
-    const t = kalibriert();
-    const jetzt = jetztAm('2027-01-30');
-    expect(von(faellig(t, jetzt), 'kalibrieren')).toEqual([]);
-    expect(schluesselVon(von(alle(t, jetzt), 'kalibrieren'))).toEqual([KAL('2027-01-31')]);
-    const n = naechsteAufgabe(t, einstellungenAus(t), jetzt, ZONE);
-    expect(n?.schluessel).toBe(KAL('2027-01-31'));
-    expect(n?.anzeigeAb).toBe('2027-01-31');
   });
 });

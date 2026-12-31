@@ -93,6 +93,8 @@ $$;
 
 -- ---------------------------------------------------------------------
 -- TZ1 bis TZ4 gegen v_messung_unsicher und v_kalibrierung_faellig (R10.3, G2)
+-- Seit Entscheid 0053 (Migration 20261231120000_ohne_kalibrierung.sql) meldet v_messung_unsicher immer false;
+-- die Fälle bleiben mit «nicht unsicher», v_kalibrierung_faellig bleibt unverändert (ungenutzt, additiv).
 -- ---------------------------------------------------------------------
 
 insert into public.kalibrierung (client_id, messgeraet_id, datenart, gilt_ab, app_version)
@@ -114,13 +116,14 @@ select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000402'), 'false',
 select is((select faellig_am::text from public.v_kalibrierung_faellig
             where messgeraet_id = 'f3000000-0000-4000-8000-000000000201' and datenart = 'echt'),
           '2027-01-31', 'TZ2 Kalibrierung fällig am 31.1.');
-select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000403'), 'true',
-          'TZ3 Messung 1.2. (Tag 31) unsicher');
+select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000403'), 'false',
+          'TZ3 Messung 1.2. (Tag 31) nicht unsicher (Entscheid 0053)');
 select is(format('unsicher %s, fällig %s', pg_temp.unsicher('f3000000-0000-4000-8000-000000000404'),
                  coalesce((select faellig_am::text from public.v_kalibrierung_faellig
                             where messgeraet_id = 'f3000000-0000-4000-8000-000000000202' and datenart = 'echt'),
                           'Erstkalibrierung')),
-          'unsicher true, fällig Erstkalibrierung', 'TZ4 nie kalibriert: Messung unsicher, Erstkalibrierung');
+          'unsicher false, fällig Erstkalibrierung',
+          'TZ4 nie kalibriert: Messung nicht unsicher (Entscheid 0053), Erstkalibrierung');
 
 -- 30-Tage-Regel (R10.3) und fester Termin (R5.2) getrennt; feste Termine aus der Fixture oben:
 -- 1.1., 31.1., 24.2., 24.3. Gerät …206: Kalibrierung 25.3., kein fester Termin danach → 25.3. + 30 = 24.4.
@@ -148,15 +151,15 @@ select is((select faellig_am::text from public.v_kalibrierung_faellig
           '2027-04-24', 'R10.3 Kalibrierung 25.3. ohne folgenden festen Termin: fällig 24.4. (30 Tage)');
 select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000405'), 'false',
           'R10.3 Kalibrierung 25.3., Messung 24.4. 23:30 (Tag 30) nicht unsicher');
-select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000406'), 'true',
-          'R10.3 Kalibrierung 25.3., Messung 25.4. 00:30 (Tag 31) unsicher');
+select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000406'), 'false',
+          'R10.3 Kalibrierung 25.3., Messung 25.4. 00:30 (Tag 31) nicht unsicher (Entscheid 0053)');
 select is((select faellig_am::text from public.v_kalibrierung_faellig
             where messgeraet_id = 'f3000000-0000-4000-8000-000000000207' and datenart = 'echt'),
           '2027-02-24', 'R5.2 Kalibrierung 2.2.: fällig am festen Termin 24.2., nicht am 4.3.');
 select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000407'), 'false',
           'R5.2 Kalibrierung 2.2., Messung 24.2. 23:30 (fester Termin) nicht unsicher');
-select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000408'), 'true',
-          'R5.2 Kalibrierung 2.2., Messung 25.2. 00:30 nach dem festen Termin unsicher (vor Tag 30)');
+select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000408'), 'false',
+          'R5.2 Kalibrierung 2.2., Messung 25.2. 00:30 nach dem festen Termin nicht unsicher (Entscheid 0053)');
 
 -- ---------------------------------------------------------------------
 -- smoke v_sollwert: Vererbung Sorte → Art → Kulturgruppe → Standard, Klasse D (R1.3)
@@ -235,9 +238,9 @@ insert into public.ereignis (client_id, typ, messgeraet_id, daten, gilt_ab, app_
           '{"seit_kalibrierung_id":"f3000000-0000-4000-8000-000000000601","datenart":"echt"}',
           '2027-01-15 09:05 Europe/Zurich', 'pgtap');
 select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000611') || ', ' || pg_temp.unsicher('f3000000-0000-4000-8000-000000000612'),
-          'true, false', 'smoke2 als unsicher markiert: 10.1. unsicher, 20.1. nach neuer Kalibrierung sicher (R4.7)');
-select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000613'), 'true',
-          'smoke2 G5 Demo-Messung ohne Demo-Kalibrierung unsicher (8.1 Regel 7)');
+          'false, false', 'smoke2 als unsicher markiert: 10.1. und 20.1. nicht unsicher (Entscheid 0053)');
+select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000613'), 'false',
+          'smoke2 G5 Demo-Messung ohne Demo-Kalibrierung nicht unsicher (Entscheid 0053)');
 
 -- ---------------------------------------------------------------------
 -- smoke3 C1: Kalibrierung, Sonde gereinigt und Markierung je Messgerät und Datenart
@@ -260,8 +263,8 @@ insert into public.ereignis (client_id, typ, messgeraet_id, daten, gilt_ab, app_
           '2027-01-05 09:00 Europe/Zurich', 'pgtap');
 select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000711'), 'false',
           'smoke3 C1 Demo-Sonde gereinigt: echte Messung sicher');
-select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000712'), 'true',
-          'smoke3 C1 Demo-Sonde gereinigt: Demo-Messung unsicher');
+select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000712'), 'false',
+          'smoke3 C1 Demo-Sonde gereinigt: Demo-Messung nicht unsicher (Entscheid 0053)');
 select is((select string_agg(datenart || ' ' || coalesce(faellig_am::text, 'nie'), ', ' order by datenart)
              from public.v_kalibrierung_faellig
             where messgeraet_id = 'f3000000-0000-4000-8000-000000000204' and datenart <> 'test'),
@@ -282,8 +285,8 @@ insert into public.ereignis (client_id, typ, messgeraet_id, daten, gilt_ab, app_
   values (gen_random_uuid(), 'als_unsicher_markiert', 'f3000000-0000-4000-8000-000000000204',
           '{"seit_kalibrierung_id":"f3000000-0000-4000-8000-000000000701","datenart":"echt"}',
           '2027-01-12 09:00 Europe/Zurich', 'pgtap');
-select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000711'), 'true',
-          'smoke3 C1 echte Markierung: echte Messung unsicher');
+select is(pg_temp.unsicher('f3000000-0000-4000-8000-000000000711'), 'false',
+          'smoke3 C1 echte Markierung: echte Messung nicht unsicher (Entscheid 0053)');
 
 -- ---------------------------------------------------------------------
 -- smoke3 C2: Gefässstatus ohne gefaess_erfasst (Rückfall) und nach «entfernt»
