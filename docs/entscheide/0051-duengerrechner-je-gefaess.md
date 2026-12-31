@@ -18,6 +18,7 @@ Der Rechner fürs Nachfüllen steckt im Rundgang und erscheint nur, wenn «Messe
 
 ## Umsetzung (A, Lead)
 
+- Fest ist nur die EC. Den pH des Grundwassers führt die App nicht; fürs Nachfüllwasser gilt der Säurebedarf nach R4.13 (Konzept v1.19, R4.1).
 - Hat eine Anlage eine eigene Wassermessung, geht diese vor; sonst gilt die letzte Wassermessung einer anderen Anlage derselben Datenart.
 - Obergrenzen (R4.4, 1.5 · D_Ansatz) und der Weg für Kratky (R4.10) bleiben unverändert.
 - Wirkung und Säurebedarf werden je Form getrennt gemittelt.
