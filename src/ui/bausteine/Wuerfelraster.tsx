@@ -1,9 +1,11 @@
 // Baustein Würfelraster (design-system/components/Wuerfelraster.md, Issue #319): Anzuchtbox als Anzeige ohne
 // Tippfläche. Reihe 1 links (Kärtchen R1 hinten), Platz 1 vorne unten; Lage aus wuerfelplatz() (gleiche Ordnung wie
-// lochbild(), E9). Mit `tipp` (Keimung prüfen, Issue #344) sind die Würfel fälliger Sätze Tasten mit Zustand.
+// lochbild(), E9). Mit `tipp` (Keimung prüfen, Issue #344) sind die Würfel fälliger Sätze Tasten mit Zustand, mit
+// `wahl` (Box und Säen, Issue #388, Entscheid 0058) die wählbaren Würfel.
 import type { ReactNode } from 'react';
 import { keimZustand, wuerfelName, type KeimWuerfel } from '../../domain/anzucht/keimraster.ts';
 import { wuerfelplatz, type Raster, type WuerfelAnzeige } from '../../domain/anzucht/wuerfel.ts';
+import type { WahlWuerfel } from '../../domain/anzucht/wuerfelwahl.ts';
 import { StatusIcon } from './StatusIcon.tsx';
 import { Symbol } from './Symbol.tsx';
 
@@ -17,17 +19,34 @@ export interface WuerfelTipp {
   onTipp: (w: Extract<KeimWuerfel, { art: 'faellig' }>) => void;
 }
 
+export interface WuerfelWahl {
+  wuerfel: readonly WahlWuerfel[];
+  gesperrt?: boolean | undefined;
+  onTipp: (nr: number) => void;
+}
+
+const WAHL_KLASSE: Readonly<Record<WahlWuerfel['art'], string>> = {
+  frei: '',
+  vorschlag: ' hv-wuerfel-neu',
+  wahl: ' hv-wuerfel-wahl',
+  belegt: ' hv-wuerfel-belegt',
+  fremd: ' hv-wuerfel-fremd',
+};
+
 export function Wuerfelraster({
   kennung,
   raster,
   wuerfel = [],
   tipp,
+  wahl,
 }: {
   kennung: string;
   raster: Raster;
   wuerfel?: readonly WuerfelAnzeige[];
   tipp?: WuerfelTipp;
+  wahl?: WuerfelWahl;
 }) {
+  const gross = tipp !== undefined || wahl !== undefined;
   const { reihen, plaetzeJeReihe: plaetze } = raster;
   // Platz 1 vorne = unterste Zeile; Zeilen 1 und 2 sind Kante und Köpfe
   const lageStil = (nr: number) => {
@@ -78,14 +97,47 @@ export function Wuerfelraster({
     );
   }
 
+  function wahlWuerfel(t: WuerfelWahl, w: WahlWuerfel): ReactNode {
+    const { lage, style } = lageStil(w.nr);
+    const gemeinsam = {
+      className: `hv-wuerfel hv-wuerfel-tipp${WAHL_KLASSE[w.art]}${w.art === 'belegt' && w.gedrueckt ? ' hv-wuerfel-gewaehlt' : ''}`,
+      'aria-label': w.name,
+      'data-reihe': lage.reihe,
+      'data-platz': lage.platz,
+      style,
+    };
+    const inhalt = (
+      <>
+        <span>{w.text}</span>
+        {w.marke ? <span className="hv-wuerfel-marke">{w.marke}</span> : null}
+        {w.art === 'wahl' && !w.marke ? <Symbol name="haken" /> : null}
+      </>
+    );
+    return w.antippbar && t.gesperrt !== true ? (
+      <button
+        key={w.nr}
+        type="button"
+        {...gemeinsam}
+        aria-pressed={w.gedrueckt}
+        onClick={() => t.onTipp(w.nr)}
+      >
+        {inhalt}
+      </button>
+    ) : (
+      <div key={w.nr} role="img" {...gemeinsam}>
+        {inhalt}
+      </div>
+    );
+  }
+
   return (
     <div className="hv-deckel-rahmen">
       <div
-        className={tipp ? 'hv-wuerfelraster hv-wuerfelraster-tipp' : 'hv-wuerfelraster'}
+        className={gross ? 'hv-wuerfelraster hv-wuerfelraster-tipp' : 'hv-wuerfelraster'}
         role="group"
         aria-label={`Anzuchtbox ${kennung}`}
         style={{
-          gridTemplateColumns: `repeat(${String(reihen)}, var(${tipp ? '--size-wuerfel-tipp' : '--size-loch'}))`,
+          gridTemplateColumns: `repeat(${String(reihen)}, var(${gross ? '--size-wuerfel-tipp' : '--size-loch'}))`,
         }}
       >
         <p className="hv-wuerfelraster-kante" style={{ gridRow: 1 }}>
@@ -101,8 +153,10 @@ export function Wuerfelraster({
             R{i + 1}
           </span>
         ))}
-        {tipp
-          ? tipp.wuerfel.map((w) => tippWuerfel(tipp, w))
+        {tipp ? tipp.wuerfel.map((w) => tippWuerfel(tipp, w)) : null}
+        {wahl ? wahl.wuerfel.map((w) => wahlWuerfel(wahl, w)) : null}
+        {gross
+          ? null
           : wuerfel.map((w) => {
               const { lage, style } = lageStil(w.nr);
               const belegt = w.sorte !== undefined && w.neu !== true;

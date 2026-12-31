@@ -461,3 +461,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-3);
 }
+
+/* «Säen» unten haftend (Plan 388): die Taste bringt ihren Abstand mit, der Seitenrand darunter entfällt */
+.hv-seite.hv-sorte-seite:has(> .hv-sorte-fuss) {
+  padding-bottom: var(--hv-leiste-hoehe, 0px);
+}

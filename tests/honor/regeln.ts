@@ -8,7 +8,7 @@ export interface Befund {
   text: string;
 }
 
-/** Bedienregeln im Seitenkontext (A): Regal 68 dp, Schreibtisch 48 dp, Löcher der Deckelgrafik 48 dp (UC2-AK3) */
+/** Bedienregeln im Seitenkontext (A): Regal 68 dp, Schreibtisch 48 dp, Löcher der Deckelgrafik 48 dp (UC2-AK3), Würfel 56 dp (Plan 344, 388) */
 export function regelnImBrowser(o: {
   ohneScrollen: boolean;
   druckseite: boolean;
@@ -35,7 +35,9 @@ export function regelnImBrowser(o: {
   for (const el of knoepfe) {
     const h = Math.round(el.getBoundingClientRect().height);
     const loch = /^Loch \d/.test(name(el));
-    const soll = loch ? 48 : mindest;
+    // size-wuerfel-tipp: fünf Reihen à 68 dp passen nicht auf 360 dp (design-system/components/Wuerfelraster.md)
+    const wuerfel = el.classList.contains('hv-wuerfel-tipp');
+    const soll = loch ? 48 : wuerfel ? 56 : mindest;
     if (h + 0.5 >= soll) continue;
     // CLAUDE.md «Oberfläche»: jede Taste einer Regal-Maske 68 dp, also Mangel; am Schreibtisch unter 48 dp ebenso,
     // ausser der Variante «compact» des Design Systems (40 dp, in Listen und Fussleisten), die dort ab 40 dp nur ein

@@ -353,6 +353,16 @@ button.hv-wuerfel-tipp:focus-visible { outline: none; box-shadow: var(--focus-ri
 .hv-wuerfel-fest { background: var(--surface-sunken); border: 2px dashed var(--line-control); color: var(--ink-muted); }
 .hv-wuerfel-leer { background: transparent; border: 1px dashed var(--line-control); color: var(--ink-muted); font-weight: 400; }
 .hv-wuerfel-gewaehlt { border-width: 4px; }
+/* Wählbares Würfelraster (Box und Säen, Issue #388): feste Wahl gefüllt, Würfel einer anderen Sorte gestrichelt gedämpft */
+.hv-wuerfel-wahl { background: var(--brand); border: 3px solid var(--brand); color: var(--on-brand); }
+.hv-wuerfel-fremd { background: var(--surface-sunken); border: 2px dashed var(--line-control); color: var(--ink-muted); }
+/* Leiste unter dem Raster der Box: haftet unten, Handlung zum gewählten Würfel */
+.hv-wuerfelleiste { position: sticky; bottom: 0; z-index: 1; margin-top: auto; padding: var(--space-2) 0 calc(var(--space-2) + env(safe-area-inset-bottom)); background: var(--surface); display: flex; flex-direction: column; gap: var(--space-2); }
+.hv-wuerfelleiste-titel { margin: 0; font-size: var(--text-body-size); line-height: var(--text-body-line); font-weight: 700; }
+.hv-wuerfelleiste-eintrag { display: flex; flex-direction: column; gap: var(--space-2); }
+.hv-wuerfelleiste-eintrag > p { margin: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); }
+.hv-wuerfel-handlungen { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.hv-wuerfelleiste .hv-wuerfel-handlungen > .hv-btn { flex: 1 1 0; padding-inline: var(--space-2); font-size: var(--text-body-size); }
 .hv-wuerfel-zahl { font-size: var(--text-small-size); line-height: 18px; }
 .hv-keimraster-zaehler { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
 .hv-keimraster-zaehler .hv-symbol { --symbol-groesse: 16px; }

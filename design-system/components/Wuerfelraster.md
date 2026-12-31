@@ -1,10 +1,10 @@
 # Würfelraster
 
-Anzeige einer Anzuchtbox mit ihren Würfelplätzen (Issue #319, Entscheid 0041; Konzept 5.8, R6.3). Im Gefäss und beim Säen nur Anzeige; antippbar nur in «Keimung prüfen» (Abschnitt «Antippbar»).
+Anzeige einer Anzuchtbox mit ihren Würfelplätzen (Issue #319, Entscheid 0041; Konzept 5.8, R6.3). Ohne `tipp` und `wahl` reine Anzeige; in «Keimung prüfen» mit `tipp` (Abschnitt «Antippbar»), in der Maske der Box und beim Säen mit `wahl` (Abschnitt «Wählbar»).
 
 - Raster aus Reihen und Plätzen je Reihe. Reihe 1 liegt links, hinten steht je Reihe ein Kärtchen («R1» bis «R5» als Kopf oben). Platz 1 liegt vorne, also unten in der Grafik wie beim Deckel, so wie Tim vor dem Regal steht. Würfelplatz «Reihe.Platz»: 1.1 vorne links, 1.2 dahinter, 2.1 vorne in der zweiten Reihe.
 - Dieselbe Nummernordnung wie die Löcher im `Deckel` (Loch 1 vorne links, spaltenweise von vorne nach hinten, E9): Würfelnummer n hat die Reihe ⌈n/P⌉ und den Platz ((n−1) mod P)+1 (`wuerfelplatz()` in `src/domain/anzucht/wuerfel.ts`).
-- Würfel sind Quadrate `size-loch` (48 dp) mit `radius-sm`, auch in Regal-Masken: Das Raster ist keine Taste, deshalb gilt die 68-dp-Regel nicht (Plan 319 A8). 5 Reihen brauchen 5 × 48 + 4 × 8 + 2 × 8 = 288 dp und passen ohne Scrollen auf 360 dp, auch in einer Satzkarte beim Säen (Plan 323); breitere Raster scrollen waagrecht im Rahmen `hv-deckel-rahmen`.
+- In der Anzeige sind Würfel Quadrate `size-loch` (48 dp) mit `radius-sm`, auch in Regal-Masken: Das Raster ist keine Taste, deshalb gilt die 68-dp-Regel nicht (Plan 319 A8). 5 Reihen brauchen 5 × 48 + 4 × 8 + 2 × 8 = 288 dp und passen ohne Scrollen auf 360 dp, auch in einer Satzkarte beim Säen (Plan 323); breitere Raster scrollen waagrecht im Rahmen `hv-deckel-rahmen`.
 - Zustände nie nur über Farbe: Ein freier Würfel zeigt seine Nummer («1.1») mit Rand `line-control`. Ein belegter Würfel (`hv-wuerfel-belegt`) zeigt die Nummer und darunter die Marke des Satzes («S1», `hv-wuerfel-marke`) auf `brand-soft` mit dickerem Rand `brand`. Die Liste unter dem Raster löst die Marken auf («S1 Lollo Rossa · 1.1 bis 1.4»). Ein doppelt vergebener Würfel (zwei Säen-Vorgänge vor dem Nachladen) zeigt beide Marken («S1·S2») und nennt beide Sorten («Würfel 1.1, Lollo Rossa, Rucola»).
 - Zustand «neu» (Säen, Plan 323): beim Säen vorgemerkte, noch nicht gespeicherte Würfel (`hv-wuerfel-neu`) haben einen gestrichelten Rand `brand` in der Breite des belegten Würfels auf `surface` und die Marke «neu»; der Name lautet «Würfel 1.1, neu für Lollo Rossa».
 - Zugänglich: Die Gruppe heisst «Anzuchtbox A1» (`role="group"`), jeder Würfel ist `role="img"` mit dem Namen «Würfel 1.1, Lollo Rossa» bzw. «Würfel 1.5, frei».
@@ -34,3 +34,25 @@ In `#/keimung/box/<code>` ist jeder Würfel eines fälligen Satzes eine Taste. L
 - Hell und Dunkel nur über die Tokens.
 - Props zusätzlich: `tipp` (`{ wuerfel: KeimWuerfel[], wert(pflanzungId), gewaehlt?, gesperrt?, onTipp(wuerfel) }` aus `keimRasterZuordnung()` in `src/domain/anzucht/keimraster.ts`); mit `tipp` entfällt `wuerfel`.
 - Klassen zusätzlich: `hv-wuerfelraster-tipp`, `hv-wuerfel-tipp`, `hv-wuerfel-gekeimt`, `hv-wuerfel-teils`, `hv-wuerfel-nicht`, `hv-wuerfel-fest`, `hv-wuerfel-leer`, `hv-wuerfel-gewaehlt`, `hv-wuerfel-zahl`.
+
+## Wählbar (Säen und Box, Issue #388)
+
+Zuerst das Feld, dann die Handlung (Entscheid 0058). In der Maske der Anzuchtbox und beim Säen (Schritt 2, je Box ein Raster vor ihren Satzkarten) sind die wählbaren Würfel Tasten. Masse wie «Antippbar»: Quadrat `size-wuerfel-tipp` (56 dp) statt der 68-dp-Regel, weil fünf Reihen sonst nicht auf 360 dp passen.
+
+- Ein Tipp schaltet einen Würfel ein oder aus, mehrere sind wählbar. Beim Säen ersetzt der erste Tipp den Vorschlag der App (`naechsteWahl()`). Keine Wischgeste, kein langes Drücken.
+- Zustände, nie nur über Farbe (Marke oder Haken im Würfel, Wort im Namen):
+
+| Zustand | Klasse | Inhalt | Farben | Name | Taste |
+|---|---|---|---|---|---|
+| frei | – | Platz «1.3» | `surface`, Rand `line-control` | «Würfel 1.3, frei» | ja |
+| gewählt (Box) | `hv-wuerfel-wahl` | Platz, Symbol `haken` | `on-brand` auf `brand` | «Würfel 1.3, frei, gewählt» | ja, `aria-pressed` |
+| gewählt (Säen) | `hv-wuerfel-wahl` | Platz, Marke «S1» | `on-brand` auf `brand` | «Würfel 1.3, gewählt für Prairie Fire» | ja, für die aktive Sorte |
+| Vorschlag (Säen) | `hv-wuerfel-neu` | Platz, Marke «neu» | gestrichelter Rand `brand` auf `surface` | «Würfel 2.1, neu für Prairie Fire» | ja, für die aktive Sorte |
+| andere Sorte des Vorgangs | `hv-wuerfel-fremd` | Platz, Marke | `ink-muted` auf `surface-sunken`, gestrichelter Rand | wie Vorschlag oder gewählt, mit der anderen Sorte | nein |
+| belegt | `hv-wuerfel-belegt` | Platz, Marke «S1» (Box) oder «bel.» (Säen) | wie Anzeige | «Würfel 1.1, Vilma F1» | nur in der Box |
+
+- Belegte Würfel sind beim Säen nie Tasten (`role="img"`). In der Box öffnet der Tipp ihre Handlungen; der gewählte belegte Würfel trägt `hv-wuerfel-gewaehlt` (Rand 4 dp). Es gilt immer nur eine Auswahl: freie Würfel oder ein belegter.
+- Stehen beim Säen mehrere Sorten in derselben Box, wählt ein `Choice` (einzeln, Zeile) «Sorte für die Würfel» über dem Raster, für welche Sorte ein Tipp gilt.
+- Leiste unten in der Box (`hv-wuerfelleiste`, haftet über der Navigation): ohne Wahl «Säen» (sekundär), mit Wahl «2 Würfel säen» (primär), beim belegten Würfel Titel «Würfel 1.1» und je Pflanze ein Eintrag (`hv-wuerfelleiste-eintrag`) mit Sorte, Phase und den Tasten «Keimung prüfen» (solange offen) und «Pflanze öffnen».
+- Props zusätzlich: `wahl` (`{ wuerfel: WahlWuerfel[], gesperrt?, onTipp(nr) }` aus `boxRasterWahl()` bzw. `saatRasterWahl()` in `src/domain/anzucht/wuerfelwahl.ts`); mit `wahl` entfällt `wuerfel`.
+- Klassen zusätzlich: `hv-wuerfel-wahl`, `hv-wuerfel-fremd`, `hv-wuerfelleiste`, `hv-wuerfelleiste-titel`, `hv-wuerfelleiste-eintrag`, `hv-wuerfel-handlungen`.

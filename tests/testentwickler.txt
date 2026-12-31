@@ -448,3 +448,8 @@ tests/unit/artzuordnung.test.ts
 tests/unit/ki-zuordnung.test.ts
 supabase/functions/ki-tuete/zuordnung_test.ts
 tests/e2e/neues-saatgut.spec.ts
+# #388 Würfel im Raster wählen und säen (Entscheid 0058)
+tests/fixtures/wuerfelwahl.ts
+tests/unit/wuerfelwahl.test.ts
+tests/unit/router-saeen-wuerfel.test.ts
+tests/e2e/wuerfel-waehlen.spec.ts

@@ -19,18 +19,17 @@ import { kuerzlichBeendet } from '../../domain/phasen/ende.ts';
 import { pflanzungVonSatz } from '../../domain/phasen/fragen.ts';
 import { PROFILENDE, type Kulturform } from '../../domain/phasen/profil.ts';
 import { deckelReihen, lochArt, lochName, lochText } from '../../domain/pflanzung/topf.ts';
-import { wuerfelRaster } from '../../domain/anzucht/wuerfel.ts';
 import { Aufklappzeile } from '../bausteine/Aufklappzeile.tsx';
 import { Button } from '../bausteine/Button.tsx';
 import { Deckel } from '../bausteine/Deckel.tsx';
 import { Fristbalken } from '../bausteine/Fristbalken.tsx';
 import { MesswertKachel } from '../bausteine/Tile.tsx';
 import { Verlaufskurven } from '../bausteine/Verlaufskurve.tsx';
-import { Wuerfelraster } from '../bausteine/Wuerfelraster.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { hashZu } from '../router.ts';
+import { BoxAnsicht, Wuerfelleiste, type BoxAuswahl } from './GefaessBox.tsx';
 import { NachfuellBlatt } from './NachfuellBlatt.tsx';
 
 function Kopf({ titel, unter, status }: { titel: string; unter?: string; status?: string | undefined }) {
@@ -54,6 +53,8 @@ export function Gefaess({ code }: { code: string }) {
   const [zeitpunkt, setZeitpunkt] = useState(() => jetzt());
   const [nachfuellen, setNachfuellen] = useState(false);
   const [werteOffen, setWerteOffen] = useState(false);
+  // Plan 388: Auswahl im Würfelraster, gilt nur für diese Box
+  const [boxWahl, setBoxWahl] = useState<BoxAuswahl & { code: string }>({ code, gewaehlt: [] });
   const a = buendel ? gefaessAnsicht(buendel.teile, code, zeitpunkt, ZEITZONE) : undefined;
   if (!a)
     return (
@@ -63,6 +64,8 @@ export function Gefaess({ code }: { code: string }) {
       </main>
     );
   const kopf = gefaessKopf(buendel?.teile, a, zeitpunkt, ZEITZONE);
+  const box = a.rolle === 'anzuchtort';
+  const auswahl: BoxAuswahl = boxWahl.code === code ? boxWahl : { gewaehlt: [] };
   // Füllstand nur, wo er gemessen wird (Kratky, R4.10)
   const mitFuellstand = a.verlauf.some((v) => v.fuellstand !== '–');
   // Kurven seit dem letzten Ansatz (VV-AK1); mit weniger als zwei Messungen nur die Zahlenreihe (VV-AK2)
@@ -112,11 +115,20 @@ export function Gefaess({ code }: { code: string }) {
         ) : a.loesung ? (
           <p className="hv-gefaess-zeile">{a.loesung}</p>
         ) : null}
-        {a.deckel.length > 0 && buendel ? (
+        {box && buendel ? (
+          // Plan 388 (Entscheid 0058): das Raster steht zuoberst, die Handlungen in der Leiste unten
+          <BoxAnsicht
+            a={a}
+            kopf={kopf}
+            teile={buendel.teile}
+            auswahl={auswahl}
+            onAuswahl={(neu) => setBoxWahl({ code, ...neu })}
+          />
+        ) : a.deckel.length > 0 && buendel ? (
           <DeckelAnsicht a={a} kopf={kopf} teile={buendel.teile} />
         ) : a.pflanzen.length > 0 && buendel ? (
           <Legende a={a} kopf={kopf} teile={buendel.teile} marken={false} />
-        ) : a.rolle === 'gefaess' || a.rolle === 'anzuchtort' ? (
+        ) : a.rolle === 'gefaess' ? (
           <p className="hv-gefaess-zeile">Keine Pflanzen</p>
         ) : null}
         {a.rolle === 'gefaess' ? (
@@ -163,8 +175,7 @@ export function Gefaess({ code }: { code: string }) {
           }}
         />
       ) : null}
-      {a.nebenknoepfe.length > 0 && buendel ? <Nebenknoepfe a={a} teile={buendel.teile} /> : null}
-      {a.rolle === 'anzuchtort' && buendel ? <BoxAnsicht a={a} teile={buendel.teile} /> : null}
+      {a.nebenknoepfe.length > 0 && !box && buendel ? <Nebenknoepfe a={a} teile={buendel.teile} /> : null}
       {/* Offene Aufgaben dürfen scrollen; Kopf, Zustand mit Lochbild und Hauptknopf bleiben oben (UC1-AK2, VG-AK4) */}
       {buendel ? <OffeneAufgaben code={a.code} teile={buendel.teile} jetzt={zeitpunkt} /> : null}
       {buendel ? <KuerzlichBeendet code={a.code} teile={buendel.teile} jetzt={zeitpunkt} /> : null}
@@ -215,6 +226,7 @@ export function Gefaess({ code }: { code: string }) {
           ) : null}
         </section>
       ) : null}
+      {box && buendel ? <Wuerfelleiste a={a} kopf={kopf} teile={buendel.teile} auswahl={auswahl} /> : null}
     </main>
   );
 }
@@ -259,11 +271,7 @@ function Nebenknoepfe({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
           <a
             key={k.art}
             className="hv-btn hv-btn-secondary"
-            href={hashZu(
-              a.rolle === 'anzuchtort'
-                ? { name: 'saeen', box: a.code, von: 'gefaess' }
-                : { name: 'saeen', ziel: a.code, von: 'gefaess' },
-            )}
+            href={hashZu({ name: 'saeen', ziel: a.code, von: 'gefaess' })}
           >
             {k.text}
           </a>
@@ -371,36 +379,10 @@ function phaseOffen(teile: Teile, satzId: string): boolean {
   return zustand.phase !== (PROFILENDE[satz.kulturform as Kulturform] ?? 'wachstum');
 }
 
-/** Würfelplätze einer Anzuchtbox (Issue #319, Entscheid 0041): Raster, Sorten je Marke, Pflanzungen ohne Würfelplatz */
-function BoxAnsicht({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
-  const platzId = ortAufloesen(a.code, teile as Record<string, readonly unknown[]>)?.platzId;
-  const r = useMemo(() => (platzId ? wuerfelRaster(teile, platzId) : undefined), [teile, platzId]);
-  if (!r) return null;
-  return (
-    <section className="hv-gefaess-deckel" aria-labelledby="wuerfel-titel">
-      <h2 id="wuerfel-titel" className="hv-gefaess-h2">
-        {`Würfelplätze · ${String(r.raster.reihen)} × ${String(r.raster.plaetzeJeReihe)}`}
-      </h2>
-      <Wuerfelraster kennung={a.kennung} raster={r.raster} wuerfel={r.wuerfel} />
-      {r.sorten.length > 0 || r.ohneWuerfel.length > 0 ? (
-        <ul className="hv-gefaess-pflanzen" aria-label="Sorten in der Box">
-          {r.sorten.map((s) => (
-            <li key={s.marke} className="hv-gefaess-zeile">{`S${String(s.marke)} ${s.sorte} · ${s.text}`}</li>
-          ))}
-          {r.ohneWuerfel.length > 0 ? (
-            <li className="hv-gefaess-zeile">
-              {`Ohne Würfelplatz: ${r.ohneWuerfel.map((o) => `${o.sorte} ${String(o.anzahl)}`).join(', ')}`}
-            </li>
-          ) : null}
-        </ul>
-      ) : null}
-    </section>
-  );
-}
-
 /**
  * Legende zum Lochbild je Satz (Plan 343 A6): Marke mit Kürzel, Phasenfarbe und Muster, Sorte, Phase und Tag; dazu die
- * Tasten «Keimung prüfen», «Phase» und «Umsetzen». Ohne Deckel (Anzuchtbox, Plan 343 A9) ohne Marke, mit Anzahl.
+ * Tasten «Keimung prüfen», «Phase» und «Umsetzen». Gefäss ohne Deckel ohne Marke, mit Anzahl; die Anzuchtbox
+ * zeigt das Würfelraster (GefaessBox.tsx, Plan 388).
  */
 function Legende({
   a,
