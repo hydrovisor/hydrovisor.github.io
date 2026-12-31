@@ -23,7 +23,7 @@ exception when check_violation then raise notice 'ok: Standard-EC abgelehnt'; en
 do $$ begin update profilwert set wert_min = 5.9 where zeile_id = 'pw.lactuca_sativa.wachstum.ph';
   raise notice 'FEHLER: überschrieben';
 exception when raise_exception then raise notice 'ok: Überschreiben abgelehnt'; end $$;
--- TZ1 bis TZ4
+-- TZ1 bis TZ4: seit Entscheid 0053 viermal «nicht unsicher» (f), Fälligkeit unverändert 31.1.
 insert into messgeraet (modell, app_version) values ('P160 Pro2','t');
 insert into anlage (name, kuerzel, app_version) values ('Regal','R','t');
 insert into platz (anlage_id, kennung, rolle, app_version) select id,'2.3','gefaess','t' from anlage;
