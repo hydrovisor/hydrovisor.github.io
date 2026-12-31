@@ -43,6 +43,7 @@ const ZU_GROESSE: Readonly<Record<Hinweis['ausloeser'], Groesse | undefined>> = 
   temp_hoch: 'temperatur',
   temp_tief: 'temperatur',
   leitungswasser: undefined,
+  wasser_pruefen: undefined,
 };
 
 /** Abweichungen der Kurzprüfung (R10.5 «Pumpe sprudelt nicht oder keine Luftzone») */

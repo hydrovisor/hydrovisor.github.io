@@ -1,5 +1,6 @@
 // Kontext der Messmaske für einen Ort (Plan 26 «Datenfluss in der Maske»; UC9 Ablauf 1, R2.2, R10.2, R10.3;
 // A11, A17). Rein: liest die Teile des Bündels in der Form von PostgREST, `jetzt` als Parameter.
+import { grundwasserEc } from '../abhakliste/rechnung.ts';
 import { inHundertstel, type Hundertstel } from '../bewertung/bewertung.ts';
 import { istKratky, type Messart } from '../bewertung/hinweise.ts';
 import { bewertungsband, type Sollband } from '../bewertung/sollband.ts';
@@ -28,6 +29,8 @@ export interface Messkontext {
   ansaetze: AnsatzZeile[];
   uEc: Hundertstel;
   uPh: Hundertstel;
+  /** Messstelle W: letzte gemessene EC des Grundwassers (R4.1), nicht die Annahme (Entscheid 0057) */
+  letzteW?: Hundertstel;
 }
 
 type Zeile = Record<string, unknown>;
@@ -137,6 +140,8 @@ export function messkontext(teile: Teile, ort: Ort, jetzt: Date, zeitzone: Zeitz
       };
   }
   const letzte = messungen[0];
+  // ohne Altersgrenze (R4.1); nach 90 Tagen erinnert «Grundwasser messen» (R5.2)
+  const wasser = ort.rolle === 'messstelle' ? grundwasserEc(teile, ort.platzId) : undefined;
 
   const geraet = teil(teile, 'messgeraet')[0];
   const name = BETRIEBSART_NAME[art] ?? art;
@@ -157,5 +162,6 @@ export function messkontext(teile: Teile, ort: Ort, jetzt: Date, zeitzone: Zeitz
     ansaetze,
     uEc: geraet ? inHundertstel(geraet['u_ec'] as number | string) : 10,
     uPh: geraet ? inHundertstel(geraet['u_ph'] as number | string) : 10,
+    ...(wasser && wasser.quelle !== 'annahme' ? { letzteW: wasser.wert } : {}),
   };
 }

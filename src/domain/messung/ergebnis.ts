@@ -45,6 +45,7 @@ export function messergebnis(
       ansaetze: k.ansaetze,
       uPh: k.uPh,
       uEc: k.uEc,
+      ...(k.letzteW !== undefined ? { letzteW: k.letzteW } : {}),
     },
     jetzt,
     zeitzone,

@@ -31,6 +31,7 @@ import {
   type Groesse,
   type Messeingabe,
 } from '../../domain/messung/eingabe.ts';
+import type { Hinweis } from '../../domain/bewertung/hinweise.ts';
 import { messergebnis } from '../../domain/messung/ergebnis.ts';
 import { messkontext } from '../../domain/messung/messkontext.ts';
 import { erfassungBinden, messungVorgang, type Erfassungsbindung } from '../../domain/messung/erfassung.ts';
@@ -228,6 +229,8 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
     zeit: string;
     clientId: string;
     bewertung?: Bewertung;
+    /** vom Zeitpunkt des Speicherns: danach ist der neue Wert selbst der Vergleichswert (Entscheid 0057) */
+    wasserHinweis?: Hinweis;
   }>();
   const [rueckgaengig, setRueckgaengig] = useState(false);
   const vorher = useHeuteVorher();
@@ -255,10 +258,10 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
   // im Ablauf (Zeilen 3, 14, 17) entfällt der Füllstand (Plan 29, Kommentar zu messung)
   const kratky = ort.betriebsart !== undefined && MIT_FUELLSTAND.has(ort.betriebsart) && !modus.zeile;
   const bereit = geraet !== undefined && speichernMoeglich(eingabe) && (!kratky || fuellstand !== undefined);
-  // Messstelle W: keine Bewertung und keine Ergebniszone; der Leitungswasser-Hinweis steht im Bannerplatz (A9)
+  // Messstelle W: keine Bewertung und keine Ergebniszone; der Hinweis zum Wasserwert steht im Bannerplatz (A9)
   const messstelle = ort.rolle === 'messstelle';
-  const leitungswasser = messstelle
-    ? auswertung?.hinweise.find((h) => h.ausloeser === 'leitungswasser')
+  const wasserHinweis = messstelle
+    ? auswertung?.hinweise.find((h) => h.ausloeser === 'leitungswasser' || h.ausloeser === 'wasser_pruefen')
     : undefined;
 
   function tippen(t: Taste) {
@@ -437,6 +440,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
         zeit: uhrzeit(giltAb, ZEITZONE),
         clientId: bindung.current.clientId,
         ...(schlecht ? { bewertung: schlecht } : {}),
+        ...(wasserHinweis ? { wasserHinweis } : {}),
       });
       return true;
     }
@@ -567,9 +571,9 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
             ]}
           />
         ) : null}
-        {!rueckgaengig && leitungswasser ? (
+        {!rueckgaengig && gespeichert.wasserHinweis ? (
           <Notice kompakt tone="warn">
-            {`${leitungswasser.folge}: ${leitungswasser.massnahme}`}
+            {`${gespeichert.wasserHinweis.folge}: ${gespeichert.wasserHinweis.massnahme}`}
           </Notice>
         ) : null}
         {fehler ? (
@@ -599,7 +603,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
     );
   }
 
-  // höchstens ein Banner: Fehler, «Schon gespeichert», dann Leitungswasser oder «veraltet» (A15, A9)
+  // höchstens ein Banner: Fehler, «Schon gespeichert», dann Wasserwert oder «veraltet» (A15, A9)
   let banner: ReactNode = null;
   if (fehler)
     banner = (
@@ -636,10 +640,10 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
           .join(', ')}; deine Änderung ist nicht übernommen.`}
       </Notice>
     );
-  else if (leitungswasser)
+  else if (wasserHinweis && feldVollstaendig(eingabe, 'ec'))
     banner = (
       <Notice kompakt tone="warn">
-        {`${leitungswasser.folge}: ${leitungswasser.massnahme}`}
+        {`${wasserHinweis.folge}: ${wasserHinweis.massnahme}`}
       </Notice>
     );
   else if (kontext?.letzteVeraltet)

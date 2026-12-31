@@ -19,7 +19,8 @@ export interface Hinweis {
     | 'temp_tief'
     | 'eisen'
     | 'ph_anstieg'
-    | 'leitungswasser';
+    | 'leitungswasser'
+    | 'wasser_pruefen';
   text: string;
   /** nur der Sollwert («Sollwert deiner Anlage 6.0–6.5.») für die Ergebniszone, die den Messwert schon zeigt */
   sollwert?: string;
@@ -33,6 +34,11 @@ export type Messart = Betriebsart | 'station' | 'messstelle';
 /** R10.4 Beobachtungsband Kratky pH 5.50 bis 6.80: steuert nur Hinweis und Massnahme */
 const KRATKY_PH_MIN = 550;
 const KRATKY_PH_MAX = 680;
+/** R10.5 Wasserwert an der Messstelle W (Entscheid 0057): glaubwürdig ab 0.20 und bis 0.15 neben der letzten Messung */
+const WASSER_MIN = 20;
+const WASSER_ABWEICHUNG = 15;
+/** R10.5 Risiko von Nährstoffblockaden ab 1.00 */
+const WASSER_HOCH = 100;
 /** R10.4 Anstieg je Woche über 0.20 */
 const ANSTIEG_JE_WOCHE = 20;
 
@@ -80,6 +86,8 @@ export function hinweise(
     uPh?: Hundertstel;
     /** u_EC in Hundertsteln (für die ungekappte Bewertung beim Mischentscheid, Runde 2 Befund 2) */
     uEc?: Hundertstel;
+    /** letzte gemessene EC des Grundwassers (R4.1), Vergleichswert an der Messstelle W */
+    letzteW?: Hundertstel;
   },
   jetzt: Date,
   zeitzone: Zeitzone,
@@ -236,18 +244,21 @@ export function hinweise(
       );
   }
 
-  // Leitungswasser an der Messstelle W ab EC 1.00 (R10.5; A9)
-  if (e.betriebsart === 'messstelle' && ec !== undefined && ec >= 100)
-    nachher(
-      {
-        ausloeser: 'leitungswasser',
-        text: `Leitungswasser EC ${alsText('ec', ec)}.`,
-        folge: 'Risiko von Nährstoffblockaden',
-        massnahme: 'Ausgangswasser prüfen',
-        ton: 'warn',
-      },
-      'ec',
-    );
+  // Leitungswasser an der Messstelle W: ab EC 1.00 (R10.5; A9), sonst unglaubwürdige Werte (Entscheid 0057). Der Wert
+  // gilt bis zur nächsten Messung für alle Dosen (R4.1); höchstens ein Hinweis
+  if (e.betriebsart === 'messstelle' && ec !== undefined) {
+    const wasser = (ausloeser: Hinweis['ausloeser'], folge: string, massnahme: string) =>
+      nachher(
+        { ausloeser, text: `Leitungswasser EC ${alsText('ec', ec)}.`, folge, massnahme, ton: 'warn' },
+        'ec',
+      );
+    const pruefen = 'Messgerät oder Wasser prüfen';
+    if (ec >= WASSER_HOCH) wasser('leitungswasser', 'Risiko von Nährstoffblockaden', 'Ausgangswasser prüfen');
+    else if (ec < WASSER_MIN)
+      wasser('wasser_pruefen', `EC unter ${alsText('ec', WASSER_MIN)} ist ungewöhnlich`, pruefen);
+    else if (e.letzteW !== undefined && Math.abs(ec - e.letzteW) > WASSER_ABWEICHUNG)
+      wasser('wasser_pruefen', `EC zuletzt ${alsText('ec', e.letzteW)}, jetzt ${alsText('ec', ec)}`, pruefen);
+  }
 
   const auswahl = kandidaten
     .map((k, i) => ({ ...k, i }))
