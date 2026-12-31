@@ -121,6 +121,7 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Push-Stand in Heute | `push_abo`, `push_versand` | `pushStand()`, `PushStand` |
 | Quittung der Push | `push_versand.angezeigt_am`, `geoeffnet_am` | `quittieren()`, `signaturText()` |
 | Tütenfelder (Schema der Saattüte) | `ki_feld` | `TuetenFelder`, `TUETEN_SCHEMA`, `antwortPruefen()`, `feldTexte()` |
+| Zuordnung der Art (Vorschlag der KI, Entscheid 0055) | `art` | `Artzuordnung`, `ANTWORT_SCHEMA`, `artZuordnen()`, `ArtErgebnis`, `kulturtypFuerGruppe()` |
 | Tüte lesen (KI-Aufruf mit Ausweichmodell) | `ki_aufruf` | `tueteLesen()`, `KiErgebnis`, `ModellRufer` |
 | Übernahme ins Formular, Feldstatus | `ki_feldprotokoll.status` | `kiUebernehmen()`, `feldStatus()` |
 | Bewertung im Eval | `ki_feldprotokoll.bewertung_eval` | `feldBewerten()`, `auswerten()`, `defaultWaehlen()` |

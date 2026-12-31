@@ -1,6 +1,6 @@
 // Ergebnis des KI-Aufrufs, Übernahme ins Formular und Feldstatus (UC4-AK2, Varianten; Konzept 8.2, 11.3; Plan 14).
 // Die Maske folgt mit I2-05; hier nur reine Funktionen. Getippte Eingaben bleiben immer stehen.
-import { KI_FELDER, feldTexte, type KiFeld, type TuetenFelder } from './schema.ts';
+import { KI_FELDER, feldTexte, type Artzuordnung, type KiFeld, type TuetenFelder } from './schema.ts';
 
 export type VonHandGrund = 'zeit' | 'fehler' | 'ungueltig' | 'grenze' | 'nicht_eingerichtet';
 
@@ -12,6 +12,8 @@ export type KiErgebnis =
       verworfen: readonly string[];
       dauerMs: number;
       ausweichmodell: boolean;
+      /** Einordnung der Art (Entscheid 0055); fehlt bei einer älteren Edge Function */
+      zuordnung?: Artzuordnung | null;
     }
   | { ergebnis: 'von_hand'; grund: VonHandGrund; hinweis: string; dauerMs: number };
 
