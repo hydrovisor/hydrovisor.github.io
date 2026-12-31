@@ -168,6 +168,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0055 Neues Saatgut erfassen: vier Tipps, neue Art als KI-Vorschlag](docs/entscheide/0055-neues-saatgut-erfassen.md)
 - [0056 Keimart geklärt: Tomate dunkel, Petersilie und Pak Choi licht](docs/entscheide/0056-keimart-geklaert.md)
 - [0057 Messstelle W prüft den Wasserwert](docs/entscheide/0057-wasserwert-pruefen.md)
+- [0058 Zuerst das Feld wählen, dann die Handlung](docs/entscheide/0058-feld-zuerst.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung
