@@ -27,8 +27,8 @@ ist «Saatgut» das aktive Ziel.
   anlagen, ernte, saatgut, mehr; Strich 2 dp, `currentColor`). «ernte» ist die Weizenähre (Lucide `wheat`), das Wort
   «Ernte» passt ungekürzt in eine Spalte von 72 dp; der Seitentitel lautet «Erntekalender».
 
-- `anfangsSperre` (Issue #390, U13): Erscheint die Leiste an der Stelle einer eben getippten Taste (Übergang aus Box oder
-  Gefäss nach Säen), bleiben ihre Ziele die ersten 400 ms ohne Wirkung. Ein Doppeltipp verlässt die Maske so nicht.
+- `anfangsSperre` (Issue #390, U13): Die Ziele bleiben die ersten 400 ms nach dem Erscheinen der Leiste ohne Wirkung. Gilt
+  in Säen aus Box oder Gefäss (`von=gefaess`), wo die Leiste an der Stelle einer eben getippten Taste erscheint. Ein Doppeltipp verlässt die Maske so nicht.
 
 ## Navigationsliste
 

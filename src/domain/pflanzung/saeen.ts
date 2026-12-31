@@ -1130,8 +1130,8 @@ export function gueltigeWahl(
 
 /**
  * In der Maske «Gefäss» gewählte Löcher als Zieltöpfe (Issue #390, R6.1, R8.2), in Lochfolge. Nur bei Direktsaat am
- * Ziel; inzwischen belegte und reservierte Löcher und Löcher ohne Topf fallen mit Hinweis weg, Nummern ausserhalb des
- * Lochbilds still.
+ * Ziel; inzwischen belegte und reservierte Löcher und Löcher, deren Topf anderswo steht, fallen mit Hinweis weg, Nummern
+ * ausserhalb des Lochbilds still.
  */
 export function gueltigeLoecher(
   teile: Teile,
