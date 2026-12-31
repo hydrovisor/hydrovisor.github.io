@@ -594,6 +594,8 @@ test('NS1-AK4 Minze unbekannt: Vorschlag «neue Art», vorher nichts geschrieben
     wert_final: 'Minze',
     status: 'uebernommen',
   });
+  // «gespeichert» steht vor der Anfrage der Recherche: zuerst auf ihr Ergebnis warten
+  await expect(page.getByText(/noch nicht eingerichtet/)).toBeVisible({ timeout: 15_000 });
   expect(s.recherche).toHaveLength(1);
 });
 
