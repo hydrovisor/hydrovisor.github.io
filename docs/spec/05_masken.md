@@ -83,7 +83,7 @@ Skizze und Masse nach UC A3, Tasten 68 dp (W14):
 | **Summe ohne Kratky und ohne Banner** | **564** |
 | Reserve für genau ein Hinweisbanner (z. B. «Leitungswasser zu hoch für dieses Gefäss») | 56 |
 
-Bei Kratky ersetzt der Füllstand das Banner, wenn beide anstehen; das Banner wandert dann in die Ergebniszone (A). Bei Systemschrift 130 % wachsen nur Schriften; Kacheln und Tasten behalten ihre Höhe, Texte kürzen mit Ellipse (A, Prüfung [Gerät] UC9-AK1). Nach dem dritten Wert ersetzt die Ergebniszone den Ziffernblock: Statuswort je Wert in voller Breite, Folge und Massnahme je Betriebsart (R10.5), bei pH über Ziel der Vorschlag pH-Minus nach R4.14 mit «pH-Minus gegeben» (startet Timer 15 min). Felder starten leer; ein leeres Feld wird nicht gespeichert (U2). **AK:** UC9-AK1 bis AK13.
+Bei Kratky ersetzt der Füllstand das Banner, wenn beide anstehen; das Banner wandert dann in die Ergebniszone (A). Bei Systemschrift 130 % wachsen nur Schriften; Kacheln und Tasten behalten ihre Höhe, Texte kürzen mit Ellipse (A, Prüfung [Gerät] UC9-AK1). Nach dem dritten Wert ersetzt die Ergebniszone den Ziffernblock: Statuswort je Wert in voller Breite, Folge und Massnahme je Betriebsart (R10.5), bei pH über Ziel der Vorschlag pH-Minus nach R4.14 mit «pH-Minus gegeben» (startet Timer 15 min). Felder starten leer; ein leeres Feld wird nicht gespeichert (U2). An der Messstelle W steht im Bannerplatz der Hinweis zum Wasserwert (R10.5, Entscheid 0057), sobald die EC vollständig ist; er bleibt nach dem Speichern stehen. **AK:** UC9-AK1 bis AK13, WW-AK4.
 
 ### 3.5 Ansatz: Rechner und Abhakliste (UC7)
 

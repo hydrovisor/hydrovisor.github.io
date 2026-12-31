@@ -145,6 +145,7 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Kurzprüfung eines Orts, «Wurzeln ok» (Plan 225) | Ereignis `kurzpruefung` | `ortKurzpruefung()`, `lichtLuefterHeute()`, `pruefVorgang()`, `pruefFragen()`, `befundZeilen()`, `KURZ_ABWEICHUNG`, Maske `KurzpruefungOrt`, Route `kurzpruefung` |
 | Nachfüllen am Gefäss (Plan 369) | `naehrloesungsansatz` Typ `nachfuellen`, `ec_erwartet_final` | `nachfuellBlatt()`, `ausgangEc()`, `Ausgang` (`messung`, `schaetzung`, `keine`), `ecNachNachfuellen()`, `nachfuellErwartung()`, `NachfuellBlatt` |
 | Grundwasser fest, Grundwasser messen (Plan 369) | `v_ec_wasser` (Herkunft `messung`, `andere_anlage`, `annahme`) | `grundwasserEc()`, Aufgabentyp `grundwasser_messen`, `messstelle` |
+| Wasserwert prüfen (Plan 386) | keine | Auslöser `wasser_pruefen` in `hinweise()`, `Messkontext.letzteW` |
 | Nachfüllen Kratky aus der Aufgabe (Plan 225) | `naehrloesungsansatz` Typ `nachfuellen` | `kratkyNachfuellAufgabe()`, `kratkyAnzeige()`, Maske `NachfuellenOrt`, Route `nachfuellen` |
 | Direktsaat je Loch (Anlage Atlas, E46, Plan 327) | `anlage.direktsaat_je_loch`, Ortsereignis `verschieben` ohne Herkunft | `jeLoch()`, `ohneKeimlinge()`, `stehendeAlle()`, `AnlageEingabe.direktsaatJeLoch` |
 | Hauptanlage (Kürzel R, sonst älteste echte; Plan 327) | `v_auswertung_platz`, `aufgabe_tagesliste.anlage_id` | `hauptanlage()`, `anlagenAus()` |
