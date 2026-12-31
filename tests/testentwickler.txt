@@ -439,3 +439,7 @@ supabase/functions/push-taeglich/grundwasser_test.ts
 tests/unit/ph-minus.test.ts
 tests/e2e/ph-minus-form.spec.ts
 supabase/tests/database/27_ph_minus_pulver.test.sql
+# #376 Messgerät ohne Kalibrierung in der App (Entscheid 0053)
+tests/unit/ohne-kalibrierung.test.ts
+tests/e2e/ohne-kalibrierung.spec.ts
+supabase/tests/database/28_ohne_kalibrierung.test.sql
