@@ -91,7 +91,9 @@ test('UC0-AK1 acht Punkte in fester Reihenfolge, jeder hakt sich selbst ab, dana
   await expect(page.getByRole('heading', { name: /^Einrichtung ·/ })).toHaveCount(0);
 });
 
-// seit Entscheid 0053 (Plan 376) folgt auf das Einweichen direkt «Leitungswasser messen» (früher «Kalibrieren»)
+// seit Entscheid 0053 (Plan 376) folgt auf das Einweichen direkt Punkt 3 «Leitungswasser-EC messen (W)» (früher
+// «Kalibrieren»): ohne Messstelle W öffnet er den Assistenten mit Rolle Messstelle («Messstelle W erfassen»), mit W die
+// Messmaske von W («Leitungswasser messen»), checkliste.ts Punkt 3
 test('UC0-AK1 der aktive Punkt öffnet seinen Ablauf: Einweichen und Leitungswasser messen', async ({
   page,
 }) => {
@@ -104,13 +106,16 @@ test('UC0-AK1 der aktive Punkt öffnet seinen Ablauf: Einweichen und Leitungswas
   await page.clock.fastForward('06:00:00');
   await expect(liste(page).getByRole('timer')).toHaveText(/^6:00:0\d$/);
   await page.clock.fastForward('06:00:01');
-  await expect(liste(page).getByRole('link', { name: 'Leitungswasser messen' })).toBeVisible();
+  // einrichtungsTeile(1) hat noch keine Messstelle W
+  const messstelle = liste(page).getByRole('link', { name: 'Messstelle W erfassen' });
+  await expect(messstelle).toBeVisible();
+  await expect(messstelle).toHaveAttribute('href', /#\/gefaess-neu\?rolle=messstelle$/);
   await expect(liste(page).getByRole('link', { name: /Kalibrier/ })).toHaveCount(0);
   await aufklappen(page);
   expect((await zustaende(page)).slice(0, 3)).toEqual(['erledigt', 'erledigt', 'aktiv']);
   // der Timer überlebt das Neuladen (absolute Endzeit im Gerätespeicher)
   await page.reload();
-  await expect(liste(page).getByRole('link', { name: 'Leitungswasser messen' })).toBeVisible();
+  await expect(liste(page).getByRole('link', { name: 'Messstelle W erfassen' })).toBeVisible();
 
   // mit erfasster Messstelle W führt Punkt 3 in die Messmaske von W
   teile = einrichtungsTeile(2);

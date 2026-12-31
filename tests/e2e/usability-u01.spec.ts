@@ -260,7 +260,7 @@ test('U01-AK7 Einrichtung: die Taste im aktiven Punkt bleibt in der Textspalte u
 }) => {
   await oeffnen(page, rundgangTeile(), '/#/heute', RUNDGANG_JETZT);
   // UX1: mit fälligen Aufgaben ist die Einrichtung eingeklappt, ein Tipper zeigt sie
-  await expect(page.getByRole('heading', { name: /^Einrichtung · \d von 9 erledigt/ })).toBeVisible({
+  await expect(page.getByRole('heading', { name: /^Einrichtung · \d von 8 erledigt/ })).toBeVisible({
     timeout: 15_000,
   });
   await einrichtungZeigen(page);
