@@ -4,7 +4,7 @@
 // Konfiguration, Uhr mit page.clock.setFixedTime(). Erfundene Sorten, keine Personendaten.
 //
 // Erwartete Oberfläche (Plan 37 Maskenablauf; wo der Plan offen ist, vom Testentwickler festgelegt, A):
-// - #/sorten (Plan 211): h1 «Saatgut», Link «Von Hand erfassen»; je Gemüse eine region mit dem Namen der Art, darin je
+// - #/sorten (Plan 211): h1 «Saatgut» (die Maske «Neue Sorte» direkt über #/sorten/neu, #380); je Gemüse eine region mit dem Namen der Art, darin je
 //   Sorte ein Link, der mit dem Sortennamen beginnt, und dem Status als Wort «vollständig» oder «Recherche offen»; kein
 //   waagrechtes Scrollen.
 // - #/sorten/neu Schritt «Tüte»: mehrzeiliges Feld «Text der Tüte einfügen», Knöpfe «Tüte lesen» und «Ohne KI weiter».
@@ -186,12 +186,9 @@ async function ohneWaagrechtesScrollen(page: Page): Promise<void> {
 }
 
 async function tuetentextLesen(page: Page, text: string): Promise<void> {
-  await page.goto('/#/sorten');
-  await expect(page.getByRole('heading', { name: 'Saatgut', level: 1 })).toBeVisible();
-  // #353 (Entscheid 0045): «Von Hand erfassen» steht im ersten Schritt von «Tüte erfassen»
-  await knopf(page, 'Tüte erfassen').click();
-  await knopf(page, 'Von Hand erfassen').click();
-  await expect(page).toHaveURL(/#\/sorten\/neu$/);
+  // #380 (Entscheid 0055): «Tüte erfassen» entfällt; die Maske «Neue Sorte» bleibt direkt unter #/sorten/neu
+  await page.goto('/#/sorten/neu');
+  await expect(page.getByRole('heading', { name: 'Neue Sorte', level: 1 })).toBeVisible();
   await page.getByLabel('Text der Tüte einfügen').fill(text);
   await knopf(page, 'Tüte lesen').click();
 }

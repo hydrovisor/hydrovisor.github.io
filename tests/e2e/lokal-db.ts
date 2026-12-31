@@ -196,8 +196,20 @@ export async function geladen(bild: Locator): Promise<void> {
 export const knopf = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).or(page.getByRole('link', { name, exact: true }));
 
-export function kiOk(name: string, art: string) {
+/** Zuordnung der Art in der Antwort von ki-tuete (Plan 380, Entscheid 0055) */
+export interface KiZuordnung {
+  name_de: string;
+  name_wiss: string;
+  kulturgruppe: string;
+}
+
+/**
+ * Antwort «ok» von ki-tuete; mit `zuordnung` (auch null) wie die Function seit #380, ohne wie eine ältere Function
+ * (flache Antwort, Plan 380 Risiken)
+ */
+export function kiOk(name: string | null, art: string | null, zuordnung?: KiZuordnung | null) {
   return {
+    ...(zuordnung === undefined ? {} : { zuordnung }),
     ergebnis: 'ok',
     modell: 'claude-haiku-5-5',
     felder: {
@@ -225,4 +237,36 @@ export const NICHT_EINGERICHTET = {
   grund: 'nicht_eingerichtet',
   hinweis: 'Die Recherche ist noch nicht eingerichtet. Lege die Saatempfehlung von Hand an.',
   dauerMs: 0,
+};
+
+// ---------------------------------------------------------------------
+// «Neues Saatgut erfassen» (Issue #380, Plan 380 Oberfläche)
+// ---------------------------------------------------------------------
+
+export const NEUES_SAATGUT = 'Neues Saatgut erfassen';
+
+/** Kamera des Ablaufs «Neues Saatgut erfassen» */
+export const erfassenKamera = (page: Page) => page.getByRole('dialog', { name: 'Kamera: Neues Saatgut' });
+
+/** Knopf der Seite in der Liste «Seiten» der Kamera (aktuelle Seite mit aria-current="step") */
+export const kameraSeite = (page: Page, seite: Seite) =>
+  erfassenKamera(page)
+    .getByRole('list', { name: 'Seiten' })
+    .getByRole('button', { name: seite, exact: true });
+
+/** Foto der Seite über das Dateifeld «Galerie» in der Kamera wählen */
+export async function galerieWaehlen(page: Page, seite: Seite, bild: Buffer): Promise<void> {
+  await erfassenKamera(page)
+    .locator(`input[type=file][aria-label="${seite}"]`)
+    .setInputFiles({ name: `${seite}.jpg`, mimeType: 'image/jpeg', buffer: bild });
+}
+
+const regexText = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Knopf eines Werts in «Stimmt das?»: «<Begriff>: <Wert>, ändern»; ohne Wert jeder Wert */
+export const wertKnopf = (page: Page, begriff: string, wert?: string | RegExp) => {
+  if (typeof wert === 'string')
+    return page.getByRole('button', { name: `${begriff}: ${wert}, ändern`, exact: true });
+  const mitte = wert === undefined ? '.+' : wert.source;
+  return page.getByRole('button', { name: new RegExp(`^${regexText(begriff)}: ${mitte}, ändern$`) });
 };

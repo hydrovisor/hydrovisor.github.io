@@ -443,3 +443,8 @@ tests/e2e/ohne-kalibrierung.spec.ts
 supabase/tests/database/28_ohne_kalibrierung.test.sql
 # #378 Wirkung des pH-Minus zählt nur Senkungen ab 0.10 (Entscheid 0054)
 supabase/tests/database/29_ph_wirkung_ab_0_10.test.sql
+# #380 Neues Saatgut erfassen (Entscheid 0055)
+tests/unit/artzuordnung.test.ts
+tests/unit/ki-zuordnung.test.ts
+supabase/functions/ki-tuete/zuordnung_test.ts
+tests/e2e/neues-saatgut.spec.ts

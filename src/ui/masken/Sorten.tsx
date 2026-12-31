@@ -1,9 +1,8 @@
 // Maske «Saatgut» (Saatgut-Manager, Issue #211, Plan 211; bisher «Sorten», UC4; Schreibtisch, Standarddichte): Liste
-// nach Gemüse. Seit Plan 353 (Entscheid 0045): Kopf in einer Zeile mit «Tüte erfassen», «Säen» als oberste Taste
-// (Entscheid 0026), Filter als eine Zeile Segmente (ein Filter ohne Treffer fehlt, solange er nicht gewählt ist; bleibt
-// nur «Vorrätig», steht «n Sorten vorrätig»), «Fotos nachtragen» nur im Filter «Ohne Foto», je Gemüse eine Karte mit
-// dichten Zeilen. Die Abläufe «Tüte erfassen» und «Fotos nachtragen» sind Ansichten dieser Maske ohne eigene Route
-// (Plan 211 A1); «Von Hand erfassen» steht im ersten Schritt von «Tüte erfassen».
+// nach Gemüse. Oben «Säen» (Entscheid 0026) und darunter «Neues Saatgut erfassen» (Entscheid 0055), dann der Filter als
+// eine Zeile Segmente (Entscheid 0045; ein Filter ohne Treffer fehlt, solange er nicht gewählt ist; bleibt nur
+// «Vorrätig», steht «n Sorten vorrätig»), «Fotos nachtragen» nur im Filter «Ohne Foto», je Gemüse eine Karte mit dichten
+// Zeilen. Die Abläufe «Neues Saatgut» und «Fotos nachtragen» sind Ansichten dieser Maske ohne eigene Route (Plan 211 A1).
 import { useState } from 'react';
 import {
   nachtragStarten,
@@ -15,7 +14,7 @@ import {
 } from '../../domain/sorten/saatgut.ts';
 import { Button } from '../bausteine/Button.tsx';
 import { Segmente, type Segment } from '../bausteine/Segmente.tsx';
-import { KameraSymbol } from '../bausteine/Sortenzeile.tsx';
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { useBuendel } from '../buendel.tsx';
 import { useLeisteAus } from '../leisteKontext.tsx';
@@ -60,15 +59,18 @@ export function Sorten() {
     <main className="hv-seite hv-saatgut-seite">
       <header className="hv-seite-kopf hv-saatgut-kopf">
         <h1 className="hv-seite-titel">Saatgut</h1>
-        <Button variant="secondary" onClick={() => setAnsicht({ art: 'erfassen' })}>
-          <KameraSymbol />
-          Tüte erfassen
-        </Button>
       </header>
-      {/* Säen führt in einen Regal-Ablauf: Taste in Regal-Grösse 68 dp (Plan 232, A) */}
-      <a className="hv-btn hv-btn-primary hv-btn-block" data-density="regal" href={hashZu({ name: 'saeen' })}>
-        Säen
-      </a>
+      {/* beide Tasten führen in einen Ablauf am Regal: 68 dp mit Symbol (Plan 232, Entscheid 0055) */}
+      <div className="hv-saatgut-tasten">
+        <a className="hv-btn hv-btn-primary hv-btn-block" href={hashZu({ name: 'saeen' })}>
+          <Symbol name="keimung" />
+          Säen
+        </a>
+        <Button variant="secondary" block onClick={() => setAnsicht({ art: 'erfassen' })}>
+          <Symbol name="kamera" />
+          Neues Saatgut erfassen
+        </Button>
+      </div>
       {liest && !buendel ? <p>Saatgut wird geladen.</p> : null}
       {buendel && liste.length === 0 ? <p>Noch keine Sorte erfasst.</p> : null}
       {liste.length > 0 && segmente.length > 1 ? (

@@ -8,7 +8,16 @@ import type { Teile } from '../fixtures/regal.ts';
 import { zeileAufnehmen } from '../fixtures/sichten.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { expect, test } from './konto.ts';
-import { FUNKTIONEN, knopf, NICHT_EINGERICHTET, SIGNIEREN, SIGNIERTER_LINK, testbild } from './lokal-db.ts';
+import {
+  erfassenKamera,
+  FUNKTIONEN,
+  knopf,
+  NEUES_SAATGUT,
+  NICHT_EINGERICHTET,
+  SIGNIEREN,
+  SIGNIERTER_LINK,
+  testbild,
+} from './lokal-db.ts';
 import { restNachbilden } from './rest.ts';
 
 interface Stand {
@@ -113,40 +122,42 @@ async function zuKleineTippflaechen(page: Page, wurzel: string): Promise<string[
 // Liste «Saatgut»
 // ---------------------------------------------------------------------
 
-test('SV-AK1 Kopf in einer Zeile, Säen 68 dp, erste Sortenzeile höchstens 280 px unter dem Rand, Von Hand erfassen im ersten Schritt von Tüte erfassen', async ({
+// #380 (Entscheid 0055 Punkt 1, ersetzt 0045 Punkt 5): Kopf ohne Taste; unter «Säen» steht «Neues Saatgut erfassen»
+// (68 dp), die erste Sortenzeile rutscht eine Taste tiefer (höchstens 360 px); «Von Hand» steht in der Kamera
+test('SV-AK1 Kopf ohne Taste, Säen und Neues Saatgut erfassen je 68 dp, erste Sortenzeile höchstens 360 px unter dem Rand, Von Hand in der Kamera', async ({
   page,
 }, testInfo) => {
   await appVorbereiten(page);
   await listeOeffnen(page);
 
   const titel = await kasten(page.getByRole('heading', { name: 'Saatgut', level: 1 }));
-  const erfassen = await kasten(knopf(page, 'Tüte erfassen'));
-  // eine Zeile: die Mitten liegen innerhalb der Höhe des anderen, die Taste steht rechts vom Titel
-  expect(Math.abs(titel.y + titel.height / 2 - (erfassen.y + erfassen.height / 2))).toBeLessThanOrEqual(8);
-  expect(erfassen.x).toBeGreaterThan(titel.x + titel.width);
-  expect(erfassen.height).toBeGreaterThanOrEqual(48);
+  await expect(knopf(page, 'Tüte erfassen')).toHaveCount(0);
 
   const saeen = await kasten(page.getByRole('link', { name: 'Säen', exact: true }));
   expect(saeen.height).toBeGreaterThanOrEqual(68);
-  expect(saeen.y).toBeGreaterThanOrEqual(erfassen.y + erfassen.height);
+  expect(saeen.y).toBeGreaterThanOrEqual(titel.y + titel.height);
+  const erfassen = await kasten(knopf(page, NEUES_SAATGUT));
+  expect(erfassen.height).toBeGreaterThanOrEqual(68);
+  expect(erfassen.y).toBeGreaterThanOrEqual(saeen.y + saeen.height);
 
   await expect(filterGruppe(page)).toBeVisible();
   const ersteZeile = await kasten(page.locator('a.hv-sortenzeile').first());
-  expect(ersteZeile.y).toBeLessThanOrEqual(280);
+  expect(ersteZeile.y).toBeLessThanOrEqual(360);
   await bildschirm(page, testInfo, 'saatgut-liste', false);
 
-  // «Von Hand erfassen» steht nicht mehr in der Liste, sondern im ersten Schritt von «Tüte erfassen»
+  // «Von Hand erfassen» steht nicht in der Liste; «Von Hand» steht in der Kamera von «Neues Saatgut erfassen»
   await expect(page.getByRole('link', { name: 'Von Hand erfassen', exact: true })).toHaveCount(0);
-  await knopf(page, 'Tüte erfassen').click();
-  await expect(page.getByRole('heading', { name: 'Tüte erfassen', level: 1 })).toBeVisible();
-  await expect(page.locator('ol[aria-label="Schritte"] [aria-current="step"]')).toContainText('Vorderseite');
-  const vonHand = page.getByRole('link', { name: 'Von Hand erfassen', exact: true });
+  await knopf(page, NEUES_SAATGUT).click();
+  await expect(erfassenKamera(page)).toBeVisible();
+  await expect(
+    erfassenKamera(page).getByRole('list', { name: 'Seiten' }).locator('[aria-current="step"]'),
+  ).toContainText('Vorderseite');
+  const vonHand = erfassenKamera(page).getByRole('button', { name: 'Von Hand', exact: true });
   await expect(vonHand).toBeVisible();
   expect((await kasten(vonHand)).height).toBeGreaterThanOrEqual(48);
-  await bildschirm(page, testInfo, 'tuete-erfassen-schritt-1');
+  await bildschirm(page, testInfo, 'neues-saatgut-kamera');
   await vonHand.click();
-  await expect(page).toHaveURL(/#\/sorten\/neu$/);
-  await expect(page.getByRole('heading', { name: 'Neue Sorte', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Angaben zur Tüte', level: 1 })).toBeVisible();
 });
 
 test('SV-AK2 Filter als eine Zeile mit aria-pressed und den Namen «Vorrätig · n», «Ohne Foto · n», «Aufgebraucht · n»; Fotos nachtragen nur im Filter Ohne Foto', async ({

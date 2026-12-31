@@ -32,6 +32,18 @@ export const SYMBOLE = [
   'luefter',
   'topfboden',
   'luftzone',
+  // Erfassen von Saatgut (Plan 380)
+  'kamera',
+  'bild',
+  'stift',
+  'etikett',
+  'dunkel',
+  'dauer',
+  'kalender',
+  'plus',
+  'haken',
+  'unlesbar',
+  'kein_netz',
 ] as const;
 
 export type SymbolName = (typeof SYMBOLE)[number];
