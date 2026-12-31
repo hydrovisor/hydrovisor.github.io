@@ -27,4 +27,4 @@ Ab 1.00 bleibt der Hinweis «Risiko von Nährstoffblockaden: Ausgangswasser prü
 ## Folgen
 
 - Keine Migration, der Rechner ändert nicht.
-- Die nächste Fassung des Konzepts führt R10.5 (Zeile «Frischwasser-EC»), RR11 und den offenen Punkt aus E54 nach, mit Eintrag in Anhang B.2. Die Nummer 0056 gehört zu #384.
+- Konzept v1.23 mit E58 führt UC9, R4.1, die Warnhinweise in 7.5, RR11 und das Glossar nach und schliesst den offenen Punkt aus E54. Die Nummer 0056 gehört zu #384.
