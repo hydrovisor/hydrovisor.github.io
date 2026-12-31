@@ -66,14 +66,19 @@ const EC_WASSER_START = 50;
 /**
  * Fester Grundwasserwert der Anlage des Platzes (R4.1, Entscheid 0051 Punkt 3): die letzte W-Messung der eigenen
  * Anlage; fehlt sie, die jüngste W-Messung einer anderen Anlage derselben Datenart (8.1 Regel 7, gleiches Wasser im
- * Haus); sonst der Startwert der eigenen Anlage.
+ * Haus); sonst der Startwert der eigenen Anlage. Die Sicht trägt denselben Rückfall seit Plan 370 (Herkunft
+ * `andere_anlage`); er gilt, wenn die Zeile der messenden Anlage im Bündel fehlt.
  */
 export function grundwasserEc(teile: Teile, platzId: string): Grundwasser {
   const anlageId = teil(teile, 'platz').find((p) => p['id'] === platzId)?.['anlage_id'];
   const zeilen = teil(teile, 'v_ec_wasser');
   const eigene = zeilen.find((z) => z['anlage_id'] === anlageId);
-  const gemessen = (z: Zeile | undefined, quelle: Grundwasser['quelle']): Grundwasser | undefined => {
-    const wert = z?.['herkunft'] === 'messung' ? hundertstel(z['ec']) : undefined;
+  const gemessen = (
+    z: Zeile | undefined,
+    quelle: 'eigene' | 'andere_anlage',
+    herkunft = 'messung',
+  ): Grundwasser | undefined => {
+    const wert = z?.['herkunft'] === herkunft ? hundertstel(z['ec']) : undefined;
     return wert === undefined ? undefined : { wert, quelle, gemessenAm: text(z?.['gemessen_am']) };
   };
   const selbst = gemessen(eigene, 'eigene');
@@ -89,7 +94,13 @@ export function grundwasserEc(teile: Teile, platzId: string): Grundwasser {
     .map((z) => gemessen(z, 'andere_anlage'))
     .filter((g): g is Grundwasser => g !== undefined)
     .sort((a, b) => Date.parse(b.gemessenAm ?? '') - Date.parse(a.gemessenAm ?? ''))[0];
-  return andere ?? { wert: hundertstel(eigene?.['ec']) ?? EC_WASSER_START, quelle: 'annahme' };
+  return (
+    andere ??
+    gemessen(eigene, 'andere_anlage', 'andere_anlage') ?? {
+      wert: hundertstel(eigene?.['ec']) ?? EC_WASSER_START,
+      quelle: 'annahme',
+    }
+  );
 }
 
 function datenartAm(teile: Teile, platzId: string): Datenart {

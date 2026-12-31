@@ -637,7 +637,7 @@ comment on table public.saatempfehlung is 'Saatmenge je Art oder Sorte und Kultu
 
 create table public.produkt (
   id uuid primary key default gen_random_uuid(),
-  produkt_id text not null unique check (produkt_id in ('grow', 'micro_hard_water', 'bloom', 'ph_minus')),
+  produkt_id text not null unique check (produkt_id in ('grow', 'micro_hard_water', 'bloom', 'ph_minus', 'ph_minus_pulver')),
   name text not null,
   variante text,
   gehalt text,
@@ -645,7 +645,8 @@ create table public.produkt (
   erfasst_am timestamptz not null default now(),
   app_version text not null
 );
-comment on table public.produkt is 'Grow 3-1-6, Micro Hard Water 5-0-1, Bloom 0-5-4, pH-Minus (5.6); Seed-Konstante.';
+comment on table public.produkt is
+  'Grow 3-1-6, Micro Hard Water 5-0-1, Bloom 0-5-4, pH-Minus flüssig (5.6); Seed-Konstante. pH-Minus Pulver (ph_minus_pulver, pH- Powder 17-44-0, Menge in mg) legt 20261230190000_ph_minus_pulver.sql an (Plan 370 A2).';
 
 create table public.duengerschema (
   id uuid primary key default gen_random_uuid(),
@@ -712,9 +713,11 @@ create table public.k_faktor (
   erfasst_am timestamptz not null default now(),
   app_version text not null,
   storniert_am timestamptz,
-  check (produkt_id <> 'ph_minus')
+  check (produkt_id <> 'ph_minus'),
+  constraint k_faktor_nicht_ph_pulver check (produkt_id <> 'ph_minus_pulver')
 );
-comment on table public.k_faktor is 'k je Komponente in mS/cm je ml/L (R4.1); gültig ist je Produkt die jüngste Zeile; Startwert 0.3. Die Grenze 0.2 bis 0.45 für k_wirksam prüft src/domain beim Übernehmen.';
+comment on table public.k_faktor is
+  'k je Komponente in mS/cm je ml/L (R4.1); gültig ist je Produkt die jüngste Zeile; Startwert 0.3. Die Grenze 0.2 bis 0.45 für k_wirksam prüft src/domain beim Übernehmen. Kein k für pH-Minus flüssig oder Pulver.';
 
 -- ---------------------------------------------------------------------
 -- 5 Bereich Betrieb
@@ -942,9 +945,17 @@ create table public.ansatz_position (
   bezugsvolumen_l numeric(5,2) not null check (bezugsvolumen_l > 0),
   erfasst_am timestamptz not null default now(),
   app_version text not null,
-  storniert_am timestamptz
+  storniert_am timestamptz,
+  soll_mg integer check (soll_mg >= 0),
+  ist_mg integer check (ist_mg >= 0),
+  constraint ansatz_position_einheit check (
+    case when produkt_id = 'ph_minus_pulver'
+         then soll_mg is not null and ist_mg is not null and soll_ml = 0 and ist_ml is null
+         else soll_mg is null and ist_mg is null
+    end)
 );
-comment on table public.ansatz_position is 'Dünger und pH-Minus je Ansatz mit Soll- und Ist-Menge (UC7 «Nach dem Ansatz»).';
+comment on table public.ansatz_position is
+  'Dünger und pH-Minus je Ansatz mit Soll- und Ist-Menge (UC7 «Nach dem Ansatz»). Dünger und pH-Minus flüssig in ml; pH-Minus Pulver in mg (soll_mg, ist_mg) mit soll_ml = 0 (Plan 370).';
 
 create table public.ansatz_schritt (
   id uuid primary key default gen_random_uuid(),
@@ -958,10 +969,13 @@ create table public.ansatz_schritt (
   ph_minus_ml numeric(6,2),
   erfasst_am timestamptz not null default now(),
   app_version text not null,
-  storniert_am timestamptz
+  storniert_am timestamptz,
+  ph_minus_mg integer check (ph_minus_mg >= 0),
+  constraint ansatz_schritt_eine_form check (ph_minus_ml is null or ph_minus_mg is null)
 );
 create unique index ansatz_schritt_nr on public.ansatz_schritt (ansatz_id, nr) where storniert_am is null;
-comment on table public.ansatz_schritt is 'Abhakliste Zeilen 0 bis 17 (R4.6); Haken zuerst lokal (IndexedDB), dann idempotent hier.';
+comment on table public.ansatz_schritt is
+  'Abhakliste Zeilen 0 bis 17 (R4.6); Haken zuerst lokal (IndexedDB), dann idempotent hier. Zeile 12 trägt pH-Minus flüssig in ph_minus_ml oder Pulver in ph_minus_mg.';
 
 create table public.ereignis (
   id uuid primary key default gen_random_uuid(),
@@ -1552,16 +1566,28 @@ comment on function public.wissen_app_schreiben(text, jsonb) is
 
 create view public.v_ec_wasser with (security_invoker = true) as
 select a.id as anlage_id,
-       coalesce(w.ec, a.ec_wasser_annahme) as ec,
-       w.gilt_ab as gemessen_am,
-       case when w.ec is null then 'annahme' else 'messung' end as herkunft
+       coalesce(w.ec, aw.ec, a.ec_wasser_annahme) as ec,
+       coalesce(w.gilt_ab, aw.gilt_ab) as gemessen_am,
+       case when w.ec is not null then 'messung'
+            when aw.ec is not null then 'andere_anlage'
+            else 'annahme' end as herkunft
   from public.anlage a
   left join lateral (
        select m.ec, m.gilt_ab
          from public.messung m join public.platz p on p.id = m.platz_id
         where p.anlage_id = a.id and m.messart = 'w' and m.ec is not null and m.storniert_am is null
         order by m.gilt_ab desc limit 1) w on true
+  left join lateral (
+       select m.ec, m.gilt_ab
+         from public.messung m
+         join public.platz p on p.id = m.platz_id
+         join public.anlage q on q.id = p.anlage_id
+        where q.id <> a.id and q.datenart = a.datenart and q.storniert_am is null
+          and m.messart = 'w' and m.ec is not null and m.storniert_am is null
+        order by m.gilt_ab desc, m.id limit 1) aw on true
  where a.storniert_am is null;
+comment on view public.v_ec_wasser is
+  'EC des Grundwassers je Anlage (R4.1): eigene jüngste W-Messung (Herkunft messung), sonst die jüngste W-Messung einer anderen, nicht stornierten Anlage derselben Datenart (andere_anlage, gemessen_am der Quellmessung; Plan 369 A1, Plan 370 A11), sonst ec_wasser_annahme der Anlage (annahme).';
 
 create view public.v_sollwert with (security_invoker = true) as
 with s as (
@@ -1855,14 +1881,34 @@ comment on view public.v_folgesatz is 'Folgesatz = früherer Satz derselben Sort
 -- Seit Plan 29 (Migration 20261108120100, A23): pH nachher = coalesce(ph_nachher, pH der jüngsten gültigen Messung
 -- nachmessen mit dieser ansatz_id); die pH-Korrektur braucht kein Update von ph_nachher.
 create view public.v_ph_wirkung with (security_invoker = true) as
-select avg(w) as wirkung_ml_je_l_je_0_1
-  from (select pos.ist_ml / (a.volumen_l * (a.ph_vorher - a.ph_nachher) / 0.1) as w
-          from public.naehrloesungsansatz a
-          join public.ansatz_position pos on pos.ansatz_id = a.id and pos.produkt_id = 'ph_minus' and pos.storniert_am is null
-          join public.platz p on p.id = a.platz_id join public.anlage an on an.id = p.anlage_id and an.datenart = 'echt'
-         where a.typ = 'ph_korrektur' and a.storniert_am is null and a.ph_vorher > a.ph_nachher
-         order by a.begonnen_am desc limit 5) x;
-comment on view public.v_ph_wirkung is 'Mittel der letzten fünf protokollierten pH-Korrekturen (R4.14); ohne Daten null, dann Startwert 0.1 in src/domain.';
+select (select avg(w)
+          from (select pos.ist_ml / (a.volumen_l * (a.ph_vorher - n.ph_nachher) / 0.1) as w
+                  from public.naehrloesungsansatz a
+                  cross join lateral (
+                    select coalesce(a.ph_nachher,
+                                    (select m.ph from public.messung m
+                                      where m.ansatz_id = a.id and m.messart = 'nachmessen' and m.storniert_am is null
+                                        and m.ph is not null
+                                      order by m.gilt_ab desc, m.erfasst_am desc limit 1)) as ph_nachher) n
+                  join public.ansatz_position pos on pos.ansatz_id = a.id and pos.produkt_id = 'ph_minus' and pos.storniert_am is null
+                  join public.platz p on p.id = a.platz_id join public.anlage an on an.id = p.anlage_id and an.datenart = 'echt'
+                 where a.typ = 'ph_korrektur' and a.storniert_am is null and a.ph_vorher > n.ph_nachher
+                 order by a.begonnen_am desc limit 5) x) as wirkung_ml_je_l_je_0_1,
+       (select avg(w)
+          from (select pos.ist_mg / (a.volumen_l * (a.ph_vorher - n.ph_nachher) / 0.1) as w
+                  from public.naehrloesungsansatz a
+                  cross join lateral (
+                    select coalesce(a.ph_nachher,
+                                    (select m.ph from public.messung m
+                                      where m.ansatz_id = a.id and m.messart = 'nachmessen' and m.storniert_am is null
+                                        and m.ph is not null
+                                      order by m.gilt_ab desc, m.erfasst_am desc limit 1)) as ph_nachher) n
+                  join public.ansatz_position pos on pos.ansatz_id = a.id and pos.produkt_id = 'ph_minus_pulver' and pos.storniert_am is null
+                  join public.platz p on p.id = a.platz_id join public.anlage an on an.id = p.anlage_id and an.datenart = 'echt'
+                 where a.typ = 'ph_korrektur' and a.storniert_am is null and a.ph_vorher > n.ph_nachher
+                 order by a.begonnen_am desc limit 5) y) as wirkung_mg_je_l_je_0_1;
+comment on view public.v_ph_wirkung is
+  'Mittel der letzten fünf protokollierten pH-Korrekturen je Form (R4.14): wirkung_ml_je_l_je_0_1 aus pH-Minus flüssig (ist_ml), wirkung_mg_je_l_je_0_1 aus pH-Minus Pulver (ist_mg, Plan 370); pH nachher aus ph_nachher, sonst aus der jüngsten gültigen Messung nachmessen des Ansatzes (Plan 29 A23); nur echt; ohne Daten null, dann Startwert 0.1 ml bzw. 10 mg in src/domain.';
 
 create view public.v_saeurebedarf with (security_invoker = true) as
 select an.id as anlage_id,
@@ -1872,10 +1918,18 @@ select an.id as anlage_id,
             join public.ansatz_schritt st on st.ansatz_id = a.id and st.schritt = 'ph_einstellen' and st.storniert_am is null
             join public.platz p on p.id = a.platz_id
            where p.anlage_id = an.id and a.typ = 'neuansatz' and a.storniert_am is null and st.ph_minus_ml is not null
-           order by a.begonnen_am desc limit 5) x) as ml_je_l
+           order by a.begonnen_am desc limit 5) x) as ml_je_l,
+       (select avg(y.s) from (
+          select st.ph_minus_mg / a.volumen_l as s
+            from public.naehrloesungsansatz a
+            join public.ansatz_schritt st on st.ansatz_id = a.id and st.schritt = 'ph_einstellen' and st.storniert_am is null
+            join public.platz p on p.id = a.platz_id
+           where p.anlage_id = an.id and a.typ = 'neuansatz' and a.storniert_am is null and st.ph_minus_mg is not null
+           order by a.begonnen_am desc limit 5) y) as mg_je_l
   from public.anlage an
  where an.datenart = 'echt' and an.storniert_am is null;
-comment on view public.v_saeurebedarf is 'Mittel der ml pH-Minus je Liter Frischwasser aus den letzten fünf Ersteinstellungen (R4.13); null = «Nachfüllwasser noch nicht ansäuern».';
+comment on view public.v_saeurebedarf is
+  'Mittel pH-Minus je Liter Frischwasser aus den letzten fünf Ersteinstellungen je Form (R4.13): ml_je_l flüssig (ph_minus_ml), mg_je_l Pulver (ph_minus_mg, Plan 370); nur echt; null = noch keine Erfahrung mit dieser Form.';
 
 -- R2.2-Zeile «Gefäss mit Direktsaat je Loch» (E46, Plan 327 A4): je_loch = Anlage mit direktsaat_je_loch und aktives
 -- Gefäss ohne feste Dosis; dort zählt Keimung nicht neben einer späteren Phase, nur Keimlinge zählen als anzucht.

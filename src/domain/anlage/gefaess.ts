@@ -8,6 +8,7 @@ import { ausgangEc, type MessungEc, type NachfuellKopf } from '../rechner-nachfu
 import { deckelBelegung, type DeckelLoch } from '../pflanzung/topf.ts';
 import { messFaelligkeit } from '../messung/faelligkeit.ts';
 import { ortAufloesen } from '../ort.ts';
+import { istPhMinus, phMengeAusPosition, phMengeText } from '../ph-minus.ts';
 import { pruefStand } from '../etikett/pruefung.ts';
 import { kalendertag, tagKurz, tageZwischen, uhrzeit, type Zeitzone } from '../zeit.ts';
 import { keimungOffen } from '../pflanzung/keimung.ts';
@@ -444,7 +445,7 @@ export function gefaessAnsicht(
       bezugsvolumen_l: number | string;
       storniert_am: string | null;
     }>(teile, 'ansatz_position')) {
-      if (pos.ansatz_id !== basis.id || pos.storniert_am !== null || pos.produkt_id === 'ph_minus') continue;
+      if (pos.ansatz_id !== basis.id || pos.storniert_am !== null || istPhMinus(pos.produkt_id)) continue;
       // Summe je Produkt: die Restdosis ergibt eine zweite Position (Plan 29 A10, Risiko 6)
       const ml = Number(pos.ist_ml ?? pos.soll_ml) / Number(pos.bezugsvolumen_l);
       summe.set(pos.produkt_id, (summe.get(pos.produkt_id) ?? 0) + ml);
@@ -484,6 +485,13 @@ export function gefaessAnsicht(
     fuellstand: m.fuellstand ? (FUELLSTAND[m.fuellstand] ?? m.fuellstand) : '–',
     marker: unsicher.has(m.id) ? ['unsicher'] : [],
   }));
+  // pH-Minus steht mit Menge und Einheit beim Ansatz, zu dem es gehört (Plan 370)
+  const phMarker = (ansatzId: string) =>
+    zeilen<Record<string, unknown>>(teile, 'ansatz_position')
+      .filter((p) => p['ansatz_id'] === ansatzId && (p['storniert_am'] ?? null) === null)
+      .map(phMengeAusPosition)
+      .filter((m) => m !== undefined)
+      .map((m) => `pH-Minus ${m.form === 'pulver' ? 'Pulver ' : ''}${phMengeText(m)}`);
   for (const a of [ansatz, basis].filter(
     (x, k, l): x is Ansatzzeile => x !== undefined && l.indexOf(x) === k,
   ))
@@ -493,7 +501,7 @@ export function gefaessAnsicht(
       ec: '–',
       temp: '–',
       fuellstand: '–',
-      marker: [ANSATZ_MARKER[a.typ] ?? 'Ansatz'],
+      marker: [ANSATZ_MARKER[a.typ] ?? 'Ansatz', ...phMarker(a.id)],
     });
   for (const m of ortsMarker(teile, ort.platzId))
     eintraege.push({ ...m, ph: '–', ec: '–', temp: '–', fuellstand: '–' });

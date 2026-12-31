@@ -1,16 +1,17 @@
 // Blatt «Nachfüllen» auf der Gefässseite (Entscheid 0051, Plan 369; Konzept R4.9, R4.11, 8.1 Regel 2, 11.4): Liter
 // wählen, Micro, Grow und Bloom abmessen, «Nachgefüllt». Geht jederzeit; mit einer Messung, die nicht von heute ist,
-// heisst das Ergebnis «Schätzung». Eine fällige Aufgabe «Messen und nachfüllen» erledigt nur die Messung.
-import { useMemo, useRef, useState } from 'react';
+// heisst das Ergebnis «Schätzung». pH-Minus ist freiwillig und beginnt leer (Plan 370 A7). Eine fällige Aufgabe «Messen und nachfüllen» erledigt nur die Messung.
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import type { Teile } from '../../domain/teile.ts';
 import { einstellungenAus } from '../../domain/aufgaben.ts';
 import { verteilteAufgaben } from '../../domain/aufgaben-verteilung.ts';
 import { rueckgaengigVorgang, type Vorgang } from '../../domain/datenpfad/erfassung.ts';
 import type { Komponente } from '../../domain/einstellungen/einstellungen.ts';
+import { phMengeText, type PhMenge } from '../../domain/ph-minus.ts';
 import { HINWEIS } from '../../domain/rechner.ts';
 import type { Ausgang } from '../../domain/rechner-nachfuellen.ts';
-import { nachfuellBlatt, nachfuellVorgang } from '../../domain/rundgang/nachfuellen.ts';
+import { nachfuellBlatt, nachfuellSaeure, nachfuellVorgang } from '../../domain/rundgang/nachfuellen.ts';
 import { kalendertag, tagKurz, uhrzeit, ZEITZONE } from '../../domain/zeit.ts';
 import { Blatt } from '../bausteine/Blatt.tsx';
 import { Button } from '../bausteine/Button.tsx';
@@ -18,7 +19,9 @@ import { Notice } from '../bausteine/Notice.tsx';
 import { Stepper } from '../bausteine/Stepper.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { useMelden } from '../meldung.tsx';
+import { PhFormWahl, usePhForm } from '../phform.tsx';
 import { hashZu } from '../router.ts';
+import { ZahlEingabe } from '../zahleingabe.tsx';
 import { aufgabenSicher } from './Aufgabenliste.tsx';
 
 /** Reihenfolge der Zugabe (R4.6): Micro, Grow, Bloom */
@@ -55,6 +58,16 @@ export function NachfuellBlatt({
   const [zeit] = useState(() => jetzt());
   const [gewaehlt, setGewaehlt] = useState(START);
   const [haken, setHaken] = useState<ReadonlySet<Komponente>>(new Set());
+  const [phForm, setPhForm] = usePhForm();
+  const [phMenge, setPhMenge] = useState<PhMenge>();
+  const [phEingabe, setPhEingabe] = useState(false);
+  const phZeile = useRef<HTMLDivElement>(null);
+  const warPhEingabe = useRef(false);
+  // nach dem Ziffernblock steht die pH-Zeile mit der Menge im Bild statt der Kopf des Blatts
+  useEffect(() => {
+    if (warPhEingabe.current && !phEingabe) phZeile.current?.scrollIntoView({ block: 'center' });
+    warPhEingabe.current = phEingabe;
+  }, [phEingabe]);
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<string>();
   // derselbe Vorgang bis zum Erfolg: die Wiederholung sendet dieselben Client-UUIDs (TO2)
@@ -80,6 +93,13 @@ export function NachfuellBlatt({
     [teile, platzId, zeit],
   );
   const { ausgang, ergebnis } = b;
+  const saeure = useMemo(
+    () => nachfuellSaeure(teile, platzId, phForm, liter),
+    [teile, platzId, phForm, liter],
+  );
+  const phSoll = saeure.art === 'vorschlag' ? saeure.menge : undefined;
+  // nach einem Fehlversuch bleiben die Mengen fest, sonst passen sie nicht mehr zum gesendeten Vorgang
+  const gesperrt = sendet || fehler !== undefined;
 
   async function speichern() {
     if (sperre.current || !ergebnis) return;
@@ -97,6 +117,7 @@ export function NachfuellBlatt({
             volumenL: maxLiter,
             ecWasser: b.ecWasser,
             ...(b.ecErwartet !== undefined ? { ecErwartet: b.ecErwartet } : {}),
+            ...(phMenge ? { phMinus: { ist: phMenge, ...(phSoll ? { soll: phSoll } : {}) } } : {}),
           },
           neueClientId,
           t,
@@ -122,6 +143,32 @@ export function NachfuellBlatt({
   );
   const schaetzung = ausgang.art === 'schaetzung';
 
+  if (phEingabe) {
+    const start = phMenge ?? phSoll;
+    const pulver = phForm === 'pulver';
+    return (
+      <Blatt titel={`Nachfüllen · ${kennung}`} onSchliessen={onSchliessen}>
+        <div data-density="regal">
+          <ZahlEingabe
+            titel={`pH-Minus für ${liter.toFixed(1)} l in ${pulver ? 'mg' : 'ml'}`}
+            start={
+              start === undefined ? undefined : start.form === 'pulver' ? start.mg : start.zehntelMl / 10
+            }
+            dezimalen={pulver ? 0 : 1}
+            schritt={pulver ? 10 : 0.1}
+            onFertig={(w) => {
+              setPhEingabe(false);
+              if (w === undefined) return;
+              const wert = Math.round(pulver ? w : w * 10);
+              if (wert === 0) setPhMenge(undefined);
+              else setPhMenge(pulver ? { form: 'pulver', mg: wert } : { form: 'fluessig', zehntelMl: wert });
+            }}
+          />
+        </div>
+      </Blatt>
+    );
+  }
+
   return (
     <Blatt titel={`Nachfüllen · ${kennung}`} onSchliessen={onSchliessen}>
       <div className="hv-dosis-liter">
@@ -130,11 +177,11 @@ export function NachfuellBlatt({
           wert={halbe}
           min={1}
           max={max}
-          // nach einem Fehlversuch bleibt die Menge fest, sonst passt sie nicht mehr zum gesendeten Vorgang
-          gesperrt={sendet || fehler !== undefined}
+          gesperrt={gesperrt}
           onWert={(neu) => {
             setGewaehlt(neu);
             setHaken(new Set());
+            setPhMenge(undefined);
           }}
           anzeige={(w) => `${(w / 2).toFixed(1)} l`}
         />
@@ -214,6 +261,29 @@ export function NachfuellBlatt({
             );
           })}
         </ul>
+      ) : null}
+      {ergebnis ? (
+        <div ref={phZeile} className="hv-dosis-ph" data-density="regal">
+          <p className="hv-dosis-ph-kopf">
+            <span className="hv-dosis-flasche">
+              pH-Minus <span className="hv-dosis-spritze">{saeure.text}</span>
+            </span>
+            {phMenge ? <span className="hv-dosis-menge">{phMengeText(phMenge)}</span> : null}
+          </p>
+          <div className="hv-dosis-ph-wahl">
+            <PhFormWahl
+              form={phForm}
+              gesperrt={gesperrt}
+              onWahl={(f) => {
+                if (f !== phForm) setPhMenge(undefined);
+                setPhForm(f);
+              }}
+            />
+            <Button variant="secondary" size="compact" disabled={gesperrt} onClick={() => setPhEingabe(true)}>
+              {phMenge ? 'Menge ändern' : 'Menge eintragen'}
+            </Button>
+          </div>
+        </div>
       ) : null}
       {ergebnis?.hinweise
         .filter((h) => h.code !== 'nur_wasser')
