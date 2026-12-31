@@ -458,3 +458,8 @@ tests/fixtures/wuerfelort.ts
 tests/unit/wuerfelort.test.ts
 tests/e2e/wuerfel-verschieben.spec.ts
 supabase/tests/database/30_wuerfel_verschieben.test.sql
+# #390 Löcher in Gefässen und im Atlas wählen und säen (Entscheid 0058 Punkt 8)
+tests/fixtures/lochwahl.ts
+tests/unit/lochwahl.test.ts
+tests/unit/router-saeen-loecher.test.ts
+tests/e2e/loecher-waehlen.spec.ts
