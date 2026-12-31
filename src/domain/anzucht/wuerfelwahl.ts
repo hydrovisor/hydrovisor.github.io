@@ -59,6 +59,8 @@ export interface WahlWuerfel {
   marke?: string;
   antippbar: boolean;
   gedrueckt?: boolean;
+  /** Quelle beim Verschieben in der Box (Plan 389) */
+  quelle?: true;
   name: string;
 }
 
@@ -143,6 +145,25 @@ export function boxRasterWahl(e: {
   });
 }
 
+/**
+ * Raster der Box beim Verschieben (Plan 389, Entscheid 0058 Punkt 7): nur freie Würfel sind antippbar; die Quelle trägt
+ * «wird verschoben» im Namen, belegte Würfel sind nur Anzeige.
+ */
+export function verschiebRasterWahl(e: { basis: WuerfelRaster; von: number | undefined }): WahlWuerfel[] {
+  return boxRasterWahl({ basis: e.basis, gewaehlt: [], markiert: undefined }).map((w): WahlWuerfel => {
+    if (w.art === 'frei') return w;
+    if (w.nr !== e.von) return { ...w, antippbar: false };
+    return {
+      ...w,
+      art: 'wahl',
+      antippbar: false,
+      gedrueckt: true,
+      quelle: true,
+      name: `${w.name}, wird verschoben`,
+    };
+  });
+}
+
 export type BoxLeiste =
   | { art: 'saeen' }
   | { art: 'waehlen'; nummern: number[]; text: string }
@@ -150,7 +171,15 @@ export type BoxLeiste =
       art: 'belegt';
       nr: number;
       titel: string;
-      pflanzungen: { pflanzungId: string; satzId: string; sorte: string }[];
+      pflanzungen: { pflanzungId: string; satzId: string; sorte: string; verschiebbar: boolean }[];
+    }
+  | {
+      art: 'verschieben';
+      pflanzungId: string;
+      sorte: string;
+      von: number;
+      titel: string;
+      text: string;
     };
 
 /** Inhalt der Leiste unten; gewählte Würfel, die inzwischen belegt oder ausserhalb sind, fallen weg (Plan 388 A8) */
@@ -158,17 +187,35 @@ export function boxLeiste(e: {
   belegung: WuerfelBelegung;
   gewaehlt: readonly number[];
   markiert: number | undefined;
+  /** Pflanzung, für die ein freier Würfel gesucht wird; steht sie nicht mehr in der Box, gilt der Zustand nicht */
+  verschieben?: { pflanzungId: string } | undefined;
 }): BoxLeiste {
   const { raster, belegt } = e.belegung;
+  const besetzt = new Set(belegt.map((b) => b.nr));
+  const voll = besetzt.size >= wuerfelZahl(raster);
+  const quelle = belegt.find((b) => b.pflanzungId === e.verschieben?.pflanzungId);
+  if (quelle)
+    return {
+      art: 'verschieben',
+      pflanzungId: quelle.pflanzungId,
+      sorte: quelle.sorte,
+      von: quelle.nr,
+      titel: `${quelle.sorte} von ${wuerfelplatz(quelle.nr, raster).text} verschieben`,
+      text: voll ? 'Kein freier Würfel' : 'Freien Würfel antippen',
+    };
   const am = e.markiert === undefined ? [] : belegt.filter((b) => b.nr === e.markiert);
   if (e.markiert !== undefined && am.length > 0)
     return {
       art: 'belegt',
       nr: e.markiert,
       titel: `Würfel ${wuerfelplatz(e.markiert, raster).text}`,
-      pflanzungen: am.map(({ pflanzungId, satzId, sorte }) => ({ pflanzungId, satzId, sorte })),
+      pflanzungen: am.map(({ pflanzungId, satzId, sorte }) => ({
+        pflanzungId,
+        satzId,
+        sorte,
+        verschiebbar: !voll,
+      })),
     };
-  const besetzt = new Set(belegt.map((b) => b.nr));
   const nummern = aufsteigend(e.gewaehlt.filter((n) => imRaster(n, raster) && !besetzt.has(n)));
   return nummern.length > 0
     ? { art: 'waehlen', nummern, text: `${String(nummern.length)} Würfel säen` }

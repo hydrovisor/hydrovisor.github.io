@@ -100,7 +100,7 @@ export function Wuerfelraster({
   function wahlWuerfel(t: WuerfelWahl, w: WahlWuerfel): ReactNode {
     const { lage, style } = lageStil(w.nr);
     const gemeinsam = {
-      className: `hv-wuerfel hv-wuerfel-tipp${WAHL_KLASSE[w.art]}${w.art === 'belegt' && w.gedrueckt ? ' hv-wuerfel-gewaehlt' : ''}`,
+      className: `hv-wuerfel hv-wuerfel-tipp${w.quelle ? ' hv-wuerfel-quelle' : WAHL_KLASSE[w.art]}${w.art === 'belegt' && w.gedrueckt ? ' hv-wuerfel-gewaehlt' : ''}`,
       'aria-label': w.name,
       'data-reihe': lage.reihe,
       'data-platz': lage.platz,
@@ -109,7 +109,8 @@ export function Wuerfelraster({
     const inhalt = (
       <>
         <span>{w.text}</span>
-        {w.marke ? <span className="hv-wuerfel-marke">{w.marke}</span> : null}
+        {w.marke && !w.quelle ? <span className="hv-wuerfel-marke">{w.marke}</span> : null}
+        {w.quelle ? <Symbol name="umsetzen" /> : null}
         {w.art === 'wahl' && !w.marke ? <Symbol name="haken" /> : null}
       </>
     );

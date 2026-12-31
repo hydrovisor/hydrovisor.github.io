@@ -6,14 +6,24 @@ import type { Gefaessansicht } from '../../domain/anlage/gefaess.ts';
 import type { Gefaesskopf } from '../../domain/anlage/gefaesskopf.ts';
 import type { Teile } from '../../domain/anlage/teile.ts';
 import { wuerfelBelegung, wuerfelRaster } from '../../domain/anzucht/wuerfel.ts';
-import { boxLeiste, boxRasterWahl, naechsteWahl } from '../../domain/anzucht/wuerfelwahl.ts';
+import {
+  boxLeiste,
+  boxRasterWahl,
+  naechsteWahl,
+  verschiebRasterWahl,
+} from '../../domain/anzucht/wuerfelwahl.ts';
 import { ortAufloesen } from '../../domain/ort.ts';
+import { Button } from '../bausteine/Button.tsx';
+import { Notice } from '../bausteine/Notice.tsx';
 import { Wuerfelraster } from '../bausteine/Wuerfelraster.tsx';
 import { hashZu } from '../router.ts';
+import type { WuerfelVerschieben } from './wuerfelVerschieben.ts';
 
 export interface BoxAuswahl {
   gewaehlt: readonly number[];
   markiert?: number;
+  /** Pflanzung, für die ein freier Würfel gesucht wird (Plan 389) */
+  verschieben?: { pflanzungId: string };
 }
 
 const platzVon = (a: Gefaessansicht, teile: Teile) =>
@@ -25,12 +35,15 @@ function Handlungen({
   kopf,
   satzId,
   pflanzungId,
+  onVerschieben,
   children,
 }: {
   a: Gefaessansicht;
   kopf: Gefaesskopf;
   satzId: string;
   pflanzungId: string;
+  /** nur in der Leiste eines belegten Würfels, solange ein Würfel frei ist */
+  onVerschieben?: (() => void) | undefined;
   children: (phase: string) => ReactNode;
 }) {
   const i = a.pflanzen.findIndex((p) => p.satzId === satzId);
@@ -45,6 +58,11 @@ function Handlungen({
           >
             Keimung prüfen
           </a>
+        ) : null}
+        {onVerschieben ? (
+          <Button variant="secondary" size="compact" onClick={onVerschieben}>
+            Verschieben
+          </Button>
         ) : null}
         <a
           className="hv-btn hv-btn-secondary hv-btn-compact"
@@ -64,12 +82,14 @@ export function BoxAnsicht({
   teile,
   auswahl,
   onAuswahl,
+  wuerfel,
 }: {
   a: Gefaessansicht;
   kopf: Gefaesskopf;
   teile: Teile;
   auswahl: BoxAuswahl;
   onAuswahl: (neu: BoxAuswahl) => void;
+  wuerfel: WuerfelVerschieben;
 }) {
   // Mit einem belegten Würfel wird die Leiste höher: der getippte Würfel rollt darüber (scroll-padding in app.css)
   useEffect(() => {
@@ -80,7 +100,12 @@ export function BoxAnsicht({
   if (!platzId) return null;
   const r = wuerfelRaster(teile, platzId);
   const belegung = wuerfelBelegung(teile, platzId);
-  const leiste = boxLeiste({ belegung, gewaehlt: auswahl.gewaehlt, markiert: auswahl.markiert });
+  const leiste = boxLeiste({
+    belegung,
+    gewaehlt: auswahl.gewaehlt,
+    markiert: auswahl.markiert,
+    verschieben: auswahl.verschieben,
+  });
   const gewaehlt = leiste.art === 'waehlen' ? leiste.nummern : [];
   const markiert = leiste.art === 'belegt' ? leiste.nr : undefined;
   const belegt = new Set(belegung.belegt.map((b) => b.nr));
@@ -94,15 +119,26 @@ export function BoxAnsicht({
       <Wuerfelraster
         kennung={a.kennung}
         raster={r.raster}
-        wahl={{
-          wuerfel: boxRasterWahl({ basis: r, gewaehlt, markiert }),
-          onTipp: (nr) =>
-            onAuswahl(
-              belegt.has(nr)
-                ? { gewaehlt: [], ...(nr === markiert ? {} : { markiert: nr }) }
-                : { gewaehlt: naechsteWahl(gewaehlt, nr) },
-            ),
-        }}
+        wahl={
+          leiste.art === 'verschieben'
+            ? {
+                wuerfel: verschiebRasterWahl({ basis: r, von: leiste.von }),
+                gesperrt: wuerfel.sendet,
+                onTipp: (nr) =>
+                  void wuerfel
+                    .verschieben({ pflanzungId: leiste.pflanzungId, boxPlatzId: platzId, nachNr: nr })
+                    .then((ok) => (ok ? onAuswahl({ gewaehlt: [] }) : undefined)),
+              }
+            : {
+                wuerfel: boxRasterWahl({ basis: r, gewaehlt, markiert }),
+                onTipp: (nr) =>
+                  onAuswahl(
+                    belegt.has(nr)
+                      ? { gewaehlt: [], ...(nr === markiert ? {} : { markiert: nr }) }
+                      : { gewaehlt: naechsteWahl(gewaehlt, nr) },
+                  ),
+              }
+        }
       />
       {r.sorten.length > 0 || ohne.size > 0 ? (
         <ul className="hv-gefaess-pflanzen" aria-label="Sorten in der Box">
@@ -129,17 +165,24 @@ export function BoxAnsicht({
   );
 }
 
-/** Leiste unten: ohne Wahl «Säen» (Vorschlag nach R6.4), mit Wahl «2 Würfel säen», belegt die Pflanze des Würfels */
+/**
+ * Leiste unten: ohne Wahl «Säen» (Vorschlag nach R6.4), mit Wahl «2 Würfel säen», belegt die Pflanze des Würfels, beim
+ * Verschieben «Freien Würfel antippen» mit «Abbrechen» (Plan 389)
+ */
 export function Wuerfelleiste({
   a,
   kopf,
   teile,
   auswahl,
+  onAuswahl,
+  wuerfel,
 }: {
   a: Gefaessansicht;
   kopf: Gefaesskopf;
   teile: Teile;
   auswahl: BoxAuswahl;
+  onAuswahl: (neu: BoxAuswahl) => void;
+  wuerfel: WuerfelVerschieben;
 }) {
   const platzId = platzVon(a, teile);
   if (!platzId) return null;
@@ -147,6 +190,7 @@ export function Wuerfelleiste({
     belegung: wuerfelBelegung(teile, platzId),
     gewaehlt: auswahl.gewaehlt,
     markiert: auswahl.markiert,
+    verschieben: auswahl.verschieben,
   });
   return (
     <section className="hv-wuerfelleiste" aria-label="Auswahl">
@@ -155,11 +199,47 @@ export function Wuerfelleiste({
           <h2 className="hv-wuerfelleiste-titel">{l.titel}</h2>
           {l.pflanzungen.map((p) => (
             <div key={p.pflanzungId} className="hv-wuerfelleiste-eintrag">
-              <Handlungen a={a} kopf={kopf} satzId={p.satzId} pflanzungId={p.pflanzungId}>
+              <Handlungen
+                a={a}
+                kopf={kopf}
+                satzId={p.satzId}
+                pflanzungId={p.pflanzungId}
+                onVerschieben={
+                  p.verschiebbar
+                    ? () => {
+                        wuerfel.fehlerLeeren();
+                        onAuswahl({ gewaehlt: [], verschieben: { pflanzungId: p.pflanzungId } });
+                      }
+                    : undefined
+                }
+              >
                 {(phase) => <p>{[p.sorte, phase].filter(Boolean).join(' · ')}</p>}
               </Handlungen>
             </div>
           ))}
+        </>
+      ) : l.art === 'verschieben' ? (
+        <>
+          <h2 className="hv-wuerfelleiste-titel">{l.titel}</h2>
+          {wuerfel.fehler ? (
+            <Notice kompakt tone="danger">
+              {wuerfel.fehler}
+            </Notice>
+          ) : null}
+          <div className="hv-wuerfelleiste-eintrag">
+            <p role="status">{l.text}</p>
+            <Button
+              variant="secondary"
+              block
+              disabled={wuerfel.sendet}
+              onClick={() => {
+                wuerfel.fehlerLeeren();
+                onAuswahl({ gewaehlt: [], markiert: l.von });
+              }}
+            >
+              Abbrechen
+            </Button>
+          </div>
         </>
       ) : (
         <a

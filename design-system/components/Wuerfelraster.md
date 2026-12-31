@@ -53,6 +53,19 @@ Zuerst das Feld, dann die Handlung (Entscheid 0058). In der Maske der Anzuchtbox
 
 - Belegte Würfel sind beim Säen nie Tasten (`role="img"`). In der Box öffnet der Tipp ihre Handlungen; der gewählte belegte Würfel trägt `hv-wuerfel-gewaehlt` (Rand 4 dp). Es gilt immer nur eine Auswahl: freie Würfel oder ein belegter.
 - Stehen beim Säen mehrere Sorten in derselben Box, wählt ein `Choice` (einzeln, Zeile) «Sorte für die Würfel» über dem Raster, für welche Sorte ein Tipp gilt.
-- Leiste unten in der Box (`hv-wuerfelleiste`, haftet über der Navigation): ohne Wahl «Säen» (sekundär), mit Wahl «2 Würfel säen» (primär), beim belegten Würfel Titel «Würfel 1.1» und je Pflanze ein Eintrag (`hv-wuerfelleiste-eintrag`) mit Sorte, Phase und den Tasten «Keimung prüfen» (solange offen) und «Pflanze öffnen».
+- Leiste unten in der Box (`hv-wuerfelleiste`, haftet über der Navigation): ohne Wahl «Säen» (sekundär), mit Wahl «2 Würfel säen» (primär), beim belegten Würfel Titel «Würfel 1.1» und je Pflanze ein Eintrag (`hv-wuerfelleiste-eintrag`) mit Sorte, Phase und den Tasten «Keimung prüfen» (solange offen), «Verschieben» (solange ein Würfel frei ist) und «Pflanze öffnen». Die Tasten stehen in einer Zeile, ihr Text bricht um und bleibt im Rand.
 - Props zusätzlich: `wahl` (`{ wuerfel: WahlWuerfel[], gesperrt?, onTipp(nr) }` aus `boxRasterWahl()` bzw. `saatRasterWahl()` in `src/domain/anzucht/wuerfelwahl.ts`); mit `wahl` entfällt `wuerfel`.
 - Klassen zusätzlich: `hv-wuerfel-wahl`, `hv-wuerfel-fremd`, `hv-wuerfelleiste`, `hv-wuerfelleiste-titel`, `hv-wuerfelleiste-eintrag`, `hv-wuerfel-handlungen`.
+
+## Verschieben (Box, Issue #389)
+
+«Verschieben» in der Leiste eines belegten Würfels sucht einen freien Würfel derselben Box (Entscheid 0058 Punkt 7). Raster und Masse wie «Wählbar»; `wahl.wuerfel` kommt aus `verschiebRasterWahl()`.
+
+| Zustand | Klasse | Inhalt | Farben | Name | Taste |
+|---|---|---|---|---|---|
+| Quelle | `hv-wuerfel-quelle` | Platz, Symbol `umsetzen` | `ink` auf `brand-soft`, Rand 4 dp gestrichelt `brand` | «Würfel 1.1, Vilma F1, wird verschoben» | nein |
+| frei (Ziel) | – | Platz «2.4» | wie «Wählbar» | «Würfel 2.4, frei» | ja |
+| belegt | `hv-wuerfel-belegt` | Platz, Marke «S1» | wie Anzeige | «Würfel 1.2, Vilma F1» | nein |
+
+- Leiste: Titel «Vilma F1 von 1.1 verschieben», Zeile «Freien Würfel antippen» (volle Box «Kein freier Würfel»), «Abbrechen» (sekundär, volle Breite); ein Fehler steht als `Notice` dazwischen, der Zustand bleibt.
+- Der Tipp auf einen freien Würfel speichert sofort; die `Meldezeile` zeigt «Vilma F1 auf 2.4 verschoben» mit «Rückgängig machen».

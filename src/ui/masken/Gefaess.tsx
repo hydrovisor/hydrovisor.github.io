@@ -30,6 +30,7 @@ import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { hashZu } from '../router.ts';
 import { BoxAnsicht, Wuerfelleiste, type BoxAuswahl } from './GefaessBox.tsx';
+import { useWuerfelVerschieben } from './wuerfelVerschieben.ts';
 import { NachfuellBlatt } from './NachfuellBlatt.tsx';
 
 function Kopf({ titel, unter, status }: { titel: string; unter?: string; status?: string | undefined }) {
@@ -55,6 +56,7 @@ export function Gefaess({ code }: { code: string }) {
   const [werteOffen, setWerteOffen] = useState(false);
   // Plan 388: Auswahl im Würfelraster, gilt nur für diese Box
   const [boxWahl, setBoxWahl] = useState<BoxAuswahl & { code: string }>({ code, gewaehlt: [] });
+  const wuerfel = useWuerfelVerschieben(buendel?.teile, zeitpunkt);
   const a = buendel ? gefaessAnsicht(buendel.teile, code, zeitpunkt, ZEITZONE) : undefined;
   if (!a)
     return (
@@ -120,9 +122,10 @@ export function Gefaess({ code }: { code: string }) {
           <BoxAnsicht
             a={a}
             kopf={kopf}
-            teile={buendel.teile}
+            teile={wuerfel.teile}
             auswahl={auswahl}
             onAuswahl={(neu) => setBoxWahl({ code, ...neu })}
+            wuerfel={wuerfel}
           />
         ) : a.deckel.length > 0 && buendel ? (
           <DeckelAnsicht a={a} kopf={kopf} teile={buendel.teile} />
@@ -226,7 +229,16 @@ export function Gefaess({ code }: { code: string }) {
           ) : null}
         </section>
       ) : null}
-      {box && buendel ? <Wuerfelleiste a={a} kopf={kopf} teile={buendel.teile} auswahl={auswahl} /> : null}
+      {box && buendel ? (
+        <Wuerfelleiste
+          a={a}
+          kopf={kopf}
+          teile={wuerfel.teile}
+          auswahl={auswahl}
+          onAuswahl={(neu) => setBoxWahl({ code, ...neu })}
+          wuerfel={wuerfel}
+        />
+      ) : null}
     </main>
   );
 }

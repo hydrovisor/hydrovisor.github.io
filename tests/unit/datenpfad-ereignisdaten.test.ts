@@ -61,7 +61,7 @@ const GUELTIG = {
   beobachtung: { kategorie: 'mehltau', text: 'Weisser Belag an zwei Blättern' },
   // Plan 389: aktueller Würfel in der Anzuchtbox, kein Ort (R6.3, R8.3)
   [WV]: { box_platz_id: U1, von_wuerfel_nr: 1, nach_wuerfel_nr: 9 },
-} as Record<EreignisTyp, Record<string, unknown>>;
+} as unknown as Record<EreignisTyp, Record<string, unknown>>;
 
 const TYPEN = Object.keys(GUELTIG) as EreignisTyp[];
 

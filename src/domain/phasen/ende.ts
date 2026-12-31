@@ -6,6 +6,7 @@
 // Speichern ohne neues Bündel stimmt (A1); bleibt Spiegel der Sicht; `zielbereich*.ts` rechnet die Zwecke in Hundertsteln (Plan 36).
 import { wiederherstellbar } from '../anlage/entfernen.ts';
 import { jeLoch, kuerzelVon, ms, zeilen, type Teile } from '../anlage/teile.ts';
+import { rasterDerBox, wuerfelplatz } from '../anzucht/wuerfel.ts';
 import type { Schritt, Vorgang } from '../datenpfad/erfassung.ts';
 import { kulturEntscheide } from '../pflanzung/belegung.ts';
 import { reservierungVergeben, wiederherstellenVorgang } from '../pflanzung/keimung.ts';
@@ -240,6 +241,8 @@ export function teileNach(
   let reservierungen = liste('reservierung');
   let aktiv = liste('v_reservierung_aktiv');
   const betroffen = new Set<string>();
+  // Pflanzungen, deren Ortsereignis storniert wurde: ohne ein früheres haben sie wie in der Sicht keinen Ort
+  const ortStorniert = new Set<string>();
   const phasenSaetze = new Set<string>();
   const schluessel = (z: Zeile) => String(z['client_id'] ?? z['id']);
   const iso = jetzt.toISOString();
@@ -264,6 +267,8 @@ export function teileNach(
     } else if (s.art === 'storno' && s.tabelle === 'ereignis') {
       const alt = [...pflanzungTeil, ...satzTeil].find((z) => schluessel(z) === s.clientId);
       if (alt?.['pflanzung_id']) betroffen.add(String(alt['pflanzung_id']));
+      if (alt?.['pflanzung_id'] && ORTSEREIGNIS.has(String(alt['typ'])))
+        ortStorniert.add(String(alt['pflanzung_id']));
       if (alt?.['typ'] === 'phase_antwort' && alt['satz_id']) phasenSaetze.add(String(alt['satz_id']));
       pflanzungTeil = pflanzungTeil.filter((z) => schluessel(z) !== s.clientId);
       satzTeil = satzTeil.filter((z) => schluessel(z) !== s.clientId);
@@ -318,7 +323,9 @@ export function teileNach(
             platz_id: datenVon(ort)['nach_platz_id'] ?? null,
             loch_nr: datenVon(ort)['nach_loch_nr'] ?? null,
           }
-        : {}),
+        : ortStorniert.has(p)
+          ? { netztopf_id: null, platz_id: null, loch_nr: null }
+          : {}),
     };
     for (const x of [z, neuerZustand]) {
       const pl = platzVon(x);
@@ -510,6 +517,12 @@ export function pflanzenVerlauf(
           ? `Gesät in Loch ${String(d['nach_loch_nr'])}`
           : 'Verschoben';
     else if (e.typ === 'tausch') text = 'Getauscht';
+    // Plan 389 A9: Würfel in der Anzuchtbox
+    else if (e.typ === 'wuerfel_verschieben') {
+      const raster = rasterDerBox(teile, String(d['box_platz_id']));
+      const platz = (nr: unknown) => wuerfelplatz(Number(nr), raster).text;
+      text = `Würfel ${platz(d['von_wuerfel_nr'])} auf ${platz(d['nach_wuerfel_nr'])}`;
+    }
     if (!text) continue;
     zeilenListe.push({
       tag,

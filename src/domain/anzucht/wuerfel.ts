@@ -2,7 +2,7 @@
 // nach rechts, je Reihe ein Kärtchen) und Plätzen je Reihe (von vorne nach hinten). Würfel n liegt in Reihe ⌈n/P⌉ auf
 // Platz ((n−1) mod P)+1, Anzeige «Reihe.Platz», 1.1 vorne links. Das ist dieselbe Ordnung wie die Lochnummern der
 // Deckel (Konzept E9): Tims Reihe = Spalte des Lochbilds, Tims Platz = Lochbild-Reihe von vorne. Rein, ohne Uhr.
-import { zeilen, type Teile } from '../anlage/teile.ts';
+import { ms, zeilen, type Teile } from '../anlage/teile.ts';
 import { sorteDesSatzes } from '../pflanzung/topf.ts';
 import { pflanzungenInBox } from './kapazitaet.ts';
 
@@ -50,19 +50,61 @@ export function wuerfelLochbild(r: Raster): number[] {
 
 interface PflanzungZeile {
   id: string;
+  satz_id: string;
   wuerfel_nr?: number | null;
 }
 
-/** Nummer einer Pflanzung in der Box, nur wenn sie im Raster liegt */
+interface WuerfelEreignis {
+  id: string;
+  typ: string;
+  pflanzung_id: string | null;
+  gilt_ab: string;
+  storniert_am?: string | null;
+  daten?: Record<string, unknown> | null;
+}
+
+/**
+ * Aktueller Würfel je Pflanzung (R6.3, Plan 389): `nach_wuerfel_nr` des jüngsten nicht stornierten Ereignisses
+ * `wuerfel_verschieben` in der Box ihres Satzes (bei gleichem gilt_ab gewinnt die höhere id), sonst der Startplatz
+ * `pflanzung.wuerfel_nr`, der nie geändert wird.
+ */
+export function aktuelleWuerfel(teile: Teile): ReadonlyMap<string, number | undefined> {
+  const boxVon = new Map(
+    zeilen<{ id: string; anzuchtort_platz_id: string | null }>(teile, 'satz').map((s) => [
+      s.id,
+      s.anzuchtort_platz_id,
+    ]),
+  );
+  const juengstes = new Map<string, WuerfelEreignis>();
+  for (const e of zeilen<WuerfelEreignis>(teile, 'ereignis_pflanzung')) {
+    if (e.typ !== 'wuerfel_verschieben' || !e.pflanzung_id || (e.storniert_am ?? null) !== null) continue;
+    juengstes.set(`${e.pflanzung_id} ${String(e.daten?.['box_platz_id'])}`, spaeteres(e, juengstes));
+  }
+  return new Map(
+    zeilen<PflanzungZeile>(teile, 'pflanzung').map((p) => {
+      const e = juengstes.get(`${p.id} ${String(boxVon.get(p.satz_id))}`);
+      return [p.id, ganz(e ? e.daten?.['nach_wuerfel_nr'] : p.wuerfel_nr)];
+    }),
+  );
+}
+
+function spaeteres(e: WuerfelEreignis, bisher: ReadonlyMap<string, WuerfelEreignis>): WuerfelEreignis {
+  const alt = bisher.get(`${String(e.pflanzung_id)} ${String(e.daten?.['box_platz_id'])}`);
+  if (!alt) return e;
+  const abstand = ms(e.gilt_ab) - ms(alt.gilt_ab);
+  return abstand > 0 || (abstand === 0 && e.id > alt.id) ? e : alt;
+}
+
+/** aktuelle Nummer einer Pflanzung in der Box, nur wenn sie im Raster liegt */
 function nummerIn(teile: Teile, r: Raster): (pflanzungId: string) => number | undefined {
-  const nr = new Map(zeilen<PflanzungZeile>(teile, 'pflanzung').map((p) => [p.id, ganz(p.wuerfel_nr)]));
+  const nr = aktuelleWuerfel(teile);
   return (id) => {
     const n = nr.get(id);
     return n !== undefined && n <= wuerfelZahl(r) ? n : undefined;
   };
 }
 
-function rasterDerBox(teile: Teile, boxPlatzId: string): Raster {
+export function rasterDerBox(teile: Teile, boxPlatzId: string): Raster {
   const box = zeilen<{
     platz_id: string;
     storniert_am: string | null;

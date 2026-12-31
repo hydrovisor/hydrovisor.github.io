@@ -275,6 +275,40 @@ test('WV-AK1 Säen nach dem Verschieben: «Würfel 1.1, frei» ist in der Box w�
   expect(zeilenVon(m, 'ereignis')).toHaveLength(1);
 });
 
+// Lead, Sichtprüfung vom 31.12.2026: echter Mausklick an der Stelle der Taste, ohne das Rollen von locator.click()
+test('WV-AK1 «Verschieben» lässt das Raster stehen: alle freien Würfel bleiben im Bild; der Text der drei Tasten bleibt in seinem Rand', async ({
+  page,
+}) => {
+  const m = await boxOeffnen(page);
+  await tipp(m, wuerfelKnopf(page, 'Würfel 1.1, Vilma F1'));
+  const taste = knopf(eintrag(page), 'Verschieben');
+  await expect(taste).toBeInViewport();
+  const tasten = eintrag(page).locator('.hv-btn');
+  await expect(tasten).toHaveCount(3);
+  for (const b of await tasten.all())
+    expect(
+      await b.evaluate((x) => {
+        const text = document.createRange();
+        text.selectNodeContents(x);
+        const t = text.getBoundingClientRect();
+        const r = x.getBoundingClientRect();
+        return t.left >= r.left && t.right <= r.right && t.top >= r.top && t.bottom <= r.bottom;
+      }),
+      `${(await b.textContent()) ?? ''} im Rand`,
+    ).toBe(true);
+
+  const vorher = await page.evaluate(() => window.scrollY);
+  const r = await rahmen(taste);
+  await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+  await expect(leiste(page)).toContainText('Freien Würfel antippen');
+  const oben = (await rahmen(leiste(page))).y;
+  expect(await page.evaluate(() => window.scrollY), 'Seite rollt nicht').toBe(vorher);
+  for (const name of ['Würfel 1.5, frei', 'Würfel 5.5, frei', 'Würfel 5.1, frei']) {
+    const w = await rahmen(wuerfelKnopf(page, name));
+    expect(w.y >= 0 && w.y + w.height <= oben, `${name} im Bild`).toBe(true);
+  }
+});
+
 // ---------------------------------------------------------------------
 // WV-AK1 360 × 640 hell und dunkel
 // ---------------------------------------------------------------------
