@@ -112,7 +112,7 @@ Zusätzlich [Unit]: UC8-AK1 bis AK6, AK10, AK12, AK13; R5.6 (vier fällige Ansä
 | TO4 | Warteschlange | Kalibrierung am Messtag überfällig, Abgleich nach Kalibrierung | bleibt «unsicher» |
 | TO5 | Warteschlange | älteste wartende Messung > 24 h | Hinweis in Heute |
 | TO6 | I0 | Heute online laden, offline neu laden | sichtbar mit «Stand: hh:mm» |
-| TO7 | I0 | neue Version während Ablauf | Hinweis nur in Heute ohne Ablauf, nichts verloren |
+| TO7 | I0 | neue Version während Ablauf | Hinweis «Neue Version, neu laden» nur in Heute ohne Ablauf, nichts verloren; Zeile «Neue Version bereit» siehe NV-AK1 bis NV-AK4 (Entscheid 0049) |
 | TO8 | I0 | Speichern ohne Netz | «nicht gespeichert», Eingaben bleiben |
 
 ## 8 Edge Functions TP1 bis TP4, TK1 bis TK3 ([Unit] Deno test)
@@ -138,6 +138,8 @@ Zusätzlich [Unit]: UC8-AK1 bis AK6, AK10, AK12, AK13; R5.6 (vier fällige Ansä
 - **Zugriff (UC0-AK2):** Schleife über `information_schema.tables` (Schema public): RLS aktiv, keine Policy mit `using (true)` ausser der benannten Ausnahme `backup_lesen` (nur `select`, nur `to backup_leser`, `04_architektur.md` Abschnitt 9); ohne Anmeldung 0 Zeilen und jedes Insert scheitert; zweites Testkonto sieht keine Zeile von Tim und kann nicht einfügen; Wissenstabellen für Tim nur lesbar; Bucket privat.
 - **Eindeutigkeit:** Kennung je Anlage unter aktiven Plätzen (UC1-AK7); ein aktives Gefäss je Platz; Netztopf-Kennung unter aktiven, `topf_neu_beschriften` tauscht in einer Transaktion; Etikett-Code unveränderlich, Kürzel nach dem ersten Druck fest (UC1-AK6).
 - **Atlas (`26_atlas`, #327):** AT-AK1 Topfgrösse 40 angenommen, 50 und 80 gültig, 30 abgelehnt; AT-AK4 `v_zielbereich` ohne Keimlinge im Gefäss mit Direktsaat je Loch, gleich `zielbereichZeile()`; AT-AK6 Messungen, Aufgaben und Pflanzungen einer zweiten echten Anlage ändern keine Zeile von `v_ek6_messdauer`, `v_termintreue`, `v_sollbereichsquote` und `v_pflegezeit`; Zeilen ohne `anlage_id` zählen wie bisher.
+- **Passung im Atlas (#363, ohne SQL):** PA-AK1 bis PA-AK4 in `tests/unit/passung-atlas.test.ts`, PA-AK5 und PA-AK6 in `tests/e2e/passung-atlas.spec.ts`.
+- **Neue Version in allen Masken (#365, ohne SQL):** NV-AK1 in `tests/unit/neueVersion.test.ts`, NV-AK2 bis NV-AK4 in `tests/e2e/neue-version-zeile.spec.ts`. **Suche in Info (#367):** VS-AK1 in derselben Unit-Datei und in `tests/unit/dienstSuche.test.ts`, VS-AK2 und VS-AK3 in `tests/e2e/version-suchen.spec.ts`.
 - **Checks:** Topfgrösse 40/50/80 (40 seit #327), Volumen < L × B × H (UC3-AK2), Standardprofil nur pH, Wassertemperatur, Lichtstunden, Validator 9.4, Überschreiben einer Wissenszeile scheitert.
 - **Sichten:** `v_sollwert` (Vererbung und Klasse D), `v_vollstaendigkeit` (UC4-AK4), `v_messung_unsicher` und `v_kalibrierung_faellig` (TZ1 bis TZ4), `v_fuellzustand` (UC3-AK9), `v_gefaess_status` (UC3-AK5), `v_reservierung_aktiv` (UC6-AK9), `v_keimrate` (nur echt, nur eingehaltene Keimtemperatur), `v_klima` (Fenster 18:00 bis 21:30), Auswertungssichten nur echt im Fenster (C4-AK1, C4-AK3).
 - **Ereignisreihenfolge:** dieselben Ereignisse in vertauschter Erfassungsreihenfolge ergeben denselben Zustand (8.1 Regel 2).

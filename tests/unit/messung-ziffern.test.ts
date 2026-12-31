@@ -4,7 +4,7 @@
 // Vertrag (vom Testentwickler festgelegt, wo Plan 26 offen ist):
 // - `messwerteHundertstel(e)`: nur Felder aus `e.felder` mit Text; Wert als Ganzzahl in Hundertsteln; leeres Feld
 //   fehlt als Schlüssel.
-// - `feldVollstaendig(e, feld)`: wahr, wenn alle Dezimalen nach FELDREGEL getippt sind (pH «6.2», EC «1.25»,
+// - `feldVollstaendig(e, feld)`: wahr, wenn alle Dezimalen nach FELDREGEL getippt sind (pH «6.12», EC «1.25»,
 //   °C «20.5»).
 // - `eingabeAbgeschlossen(vorher, nachher, taste)`: wahr, wenn die Taste das letzte Feld von `felder` vollständig
 //   machte, oder bei «weiter» auf dem letzten Feld mit mindestens einem Wert; sonst falsch.
@@ -122,14 +122,14 @@ describe('U13 Prellfilter', () => {
 
 describe('U1 Übergang zur Ergebniszone (A21)', () => {
   it('U1 eingabeAbgeschlossen: dritter Wert vollständig ergibt Ergebniszone; «weiter» auf dem letzten Feld mit einem Wert auch; leere Eingabe nicht', () => {
-    const voll = ablauf(eingabeStart(ALLE), ['6', '2', '1', '2', '5', '2', '0', '5']);
-    expect(voll.abgeschlossen).toEqual([false, false, false, false, false, false, false, true]);
+    const voll = ablauf(eingabeStart(ALLE), ['6', '2', '0', '1', '2', '5', '2', '0', '5']);
+    expect(voll.abgeschlossen).toEqual([false, false, false, false, false, false, false, false, true]);
     expect(messwerteHundertstel(voll.stand)).toEqual({ ph: 620, ec: 125, temperatur: 2050 });
 
     // nur pH, dann «weiter» bis °C (EC bleibt leer) und noch einmal «weiter» auf dem letzten Feld
-    const teil = ablauf(eingabeStart(ALLE), ['6', '2', 'weiter']);
+    const teil = ablauf(eingabeStart(ALLE), ['6', '2', '0', 'weiter']);
     expect(teil.stand.aktiv).toBe('temperatur');
-    expect(teil.abgeschlossen).toEqual([false, false, false]);
+    expect(teil.abgeschlossen).toEqual([false, false, false, false]);
     const weiter = eingabeTippen(teil.stand, 'weiter');
     expect(eingabeAbgeschlossen(teil.stand, weiter, 'weiter')).toBe(true);
 
@@ -153,7 +153,7 @@ describe('U1 Übergang zur Ergebniszone (A21)', () => {
   });
 
   it('U1 feldVollstaendig nach FELDREGEL', () => {
-    const e = tippen(eingabeStart(ALLE), ['6', '2', '1', '2']);
+    const e = tippen(eingabeStart(ALLE), ['6', '2', '0', '1', '2']);
     expect(feldVollstaendig(e, 'ph')).toBe(true);
     expect(feldVollstaendig(e, 'ec')).toBe(false);
     expect(feldVollstaendig(e, 'temperatur')).toBe(false);
@@ -162,6 +162,7 @@ describe('U1 Übergang zur Ergebniszone (A21)', () => {
     expect(feldVollstaendig(mehr, 'temperatur')).toBe(false);
     expect(feldVollstaendig(eingabeTippen(mehr, '5'), 'temperatur')).toBe(true);
     expect(feldVollstaendig(eingabeTippen(eingabeStart(ALLE), '6'), 'ph')).toBe(false);
+    expect(feldVollstaendig(tippen(eingabeStart(ALLE), ['6', '2']), 'ph')).toBe(false);
   });
 });
 

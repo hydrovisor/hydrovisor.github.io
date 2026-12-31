@@ -71,9 +71,9 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Reservierung, geplantes Umsetzdatum, Vorgabe | `reservierung`, `umsetzen_geplant_am`, `umsetzen_vorgabe_am` | `Reservierung`, `umsetzenGeplantAm`, `umsetzenVorgabeAm` |
 | Demo- oder Testdaten löschen | `datenart_loeschen()` | `datenartLoeschen` (nur Skript) |
 | Direktsaat | `satz.direktsaat_platz_id` | `istDirektsaat()` |
-| Passungs-Empfehlung, Einstufung | `pflanzung.einstufung`, `gruende` | `passung()`, `passungText()`, `Einstufung`, `GrundCode` (P1 bis P11), `LeitkulturBezug`, `passungKontext()`, `sortenPassung()`, `gefaessPassung()` (`src/domain/passung/`) |
+| Passungs-Empfehlung, Einstufung | `pflanzung.einstufung`, `gruende` | `passung()`, `passungText()`, `Einstufung`, `GrundCode` (P1 bis P11), `LeitkulturBezug`, `passungKontext()`, `sortenPassung()`, `gefaessPassung()`, `haeufigsterGrund()`, `GRUND_KURZ` (`src/domain/passung/`) |
 | Zielliste beim Säen (Urteil je Zielgefäss, Vorwahl) | – | `zielliste()`, `ZielUrteil`, `zielVorwahl()`, `freiText()`, `OHNE_URTEIL` (`src/domain/pflanzung/zielliste.ts`) |
-| Zielbereich, Schnittmenge | `v_zielbereich`, Schnappschuss in `schnappschuss` | `zaehlendePflanzungen()`, `schnittmenge()`, `reservierteImGefaess()`; Zweck Passung `zaehlendeFuerPassung()`, `zielbereichPassung()`, Band-Hilfen `bandSchnitt()`, `restbreite()`, `bandmitte()`, `mindestbreiteEc()` (`src/domain/zielbereich*.ts`) |
+| Zielbereich, Schnittmenge | `v_zielbereich`, Schnappschuss in `schnappschuss` | `zaehlendePflanzungen()`, `schnittmenge()`, `reservierteImGefaess()`; Zweck Passung `zaehlendeFuerPassung()`, `mindestensWachstum()`, `zielbereichPassung()`, Band-Hilfen `bandSchnitt()`, `restbreite()`, `bandmitte()`, `mindestbreiteEc()` (`src/domain/zielbereich*.ts`) |
 | Mischentscheid | `mischentscheid` | `Mischentscheid` |
 | Messung, Messart | `messung`, `messart` | `Messung`, `Messart` |
 | Bewertung (grün, knapp, ausserhalb) | `bewertung` | `Bewertung` |
@@ -138,6 +138,7 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Saatgut-Manager (Maske «Saatgut», Plan 211) | `sorte`, `saatgut`, `tuetenfoto`, `v_vollstaendigkeit` | `SaatgutZeile`, `saatgutListe()`, `SaatgutFilter`, `saatgutGruppen()`, `saatgutZahlen()`, `NachtragStand`, `nachtragStarten()`, `nachtragWeiter()`, `nachtragPosition()`, `sorteErkennen()`, `sortennameNormalisieren()`, `kulturtypVorschlagen()`, `SaatgutErfassen`, `SaatgutNachtragen`, `SaatgutEintrag` |
 | Vorrat einer Sorte (Kein Saatgut mehr, Plan 215) | `vorrat_ereignis` | `VorratTyp`, `VorratEreignisZeile`, `VorratStand`, `vorratStand()`, `vorratAus()`, `vorratVerlauf()`, `vorratVorgang()`, `vorratSenden()`, `VorratKarte` |
 | Meldezeile, Meldung mit «Rückgängig machen» (Plan 224) | Storno in `ereignis`, `aufschub` (`storno_grund` `rueckgaengig`) | Baustein `Meldezeile`, `MeldungAnbieter`, `MeldungZeile`, `useMelden()`, `useMeldungSteht()`, `Meldung`, `rueckgaengigVorgang()` |
+| Neue Version bereit (Entscheid 0049) | – | `zeileNeueVersion()`, `NeueVersionZeile`, `hinweisNeueVersionZeigen()`, `suchErgebnis()`, `VersionSuchen` (`src/ui/neueVersion.ts`, `NeueVersion.tsx`) |
 | Reihenfolge von Heute, Folgeaufgabe «Nächste Aufgabe» (Plan 224) | – | `heuteFolge()`, `HeuteEintrag`, `folgeAufgabe()`, `Folgeaufgabe`, `aufgabeZiel()`, `AufgabenZiel`, `NachSpeichern`, `useHeuteVorher()` |
 | Aufgabenzeile, Tasten je Aufgabe (Plan 225) | – | Baustein `Aufgabenzeile`, `useAufgabenAktionen()`, `aufgabenTasten()`, `AufgabenTaste`, `Aktion` |
 | Kurzprüfung eines Orts, «Wurzeln ok» (Plan 225) | Ereignis `kurzpruefung` | `ortKurzpruefung()`, `lichtLuefterHeute()`, `pruefVorgang()`, `pruefFragen()`, `befundZeilen()`, `KURZ_ABWEICHUNG`, Maske `KurzpruefungOrt`, Route `kurzpruefung` |

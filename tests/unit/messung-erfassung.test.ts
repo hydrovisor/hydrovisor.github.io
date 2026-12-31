@@ -93,7 +93,7 @@ describe('messungVorgang', () => {
   });
 
   it('UC9-AK2 alle drei Werte: ph, ec, temperatur gesetzt', () => {
-    const e = tippen(eingabeStart(ALLE), '6', '1', '1', '4', '5', '2', '0', '5');
+    const e = tippen(eingabeStart(ALLE), '6', '1', '0', '1', '4', '5', '2', '0', '5');
     const felder = neu(messungVorgang(e, kontextGefaess, bindung)).felder;
     expect(felder).toMatchObject({ ph: 6.1, ec: 1.45, ec_eingabe: '1.45', temperatur: 20.5 });
   });
@@ -195,7 +195,7 @@ describe('Kalibrierung', () => {
 
 describe('Plan 11 Prüfung vor dem Senden', () => {
   it('Plan 11 vorgangPruefen() ohne Verstoss für Messung und Kalibrierung', () => {
-    const e = tippen(eingabeStart(ALLE), '6', '1', '1', '4', '5');
+    const e = tippen(eingabeStart(ALLE), '6', '1', '0', '1', '4', '5');
     const messung = messungVorgang(e, kontextGefaess, bindung);
     const kratky = messungVorgang(
       e,

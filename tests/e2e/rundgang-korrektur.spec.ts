@@ -93,7 +93,7 @@ test('Rundgang-AK3 Jetzt korrigieren direkt zu pH-Minus gegeben', async ({ page 
   await bisMessung11(page);
 
   // pH 6.9 über dem Ziel 6.0–6.5, EC 1.20, 20.0 °C → Halt
-  await ziffern(page, '69');
+  await ziffern(page, '690');
   await ziffern(page, '120');
   await ziffern(page, '200');
   await speichern(page).click();
@@ -137,7 +137,7 @@ test('Rundgang-AK3 Jetzt korrigieren ohne pH-Vorschlag öffnet Gefäss', async (
   await bisMessung11(page);
 
   // pH 6.2 im Ziel, EC 1.80 über dem Ziel 1.0–1.4 → Halt ohne pH-Vorschlag
-  await ziffern(page, '62');
+  await ziffern(page, '620');
   await ziffern(page, '180');
   await ziffern(page, '200');
   await speichern(page).click();

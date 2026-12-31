@@ -425,3 +425,6 @@ tests/e2e/heute-symbole.spec.ts
 tests/unit/sorten-ansicht.test.ts
 tests/e2e/saatgut-ansicht.spec.ts
 tests/fixtures/saatgut-ansicht.ts
+# #363 Passung im Atlas: beide Seiten in Wachstum, Liste offen ohne Empfehlung
+tests/unit/passung-atlas.test.ts
+tests/e2e/passung-atlas.spec.ts

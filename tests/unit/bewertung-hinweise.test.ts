@@ -7,7 +7,7 @@
 //   Partial<Record<Groesse, { wert: Hundertstel; giltAb: string }>>, `ansaetze` sind die Ansätze am Platz.
 // - Folge und Massnahme stehen wörtlich (Teiltext) in `folge` bzw. `massnahme`; «Wurzeln und Lösung prüfen»
 //   darf in Folge oder Massnahme stehen.
-// - `text` der Bandhinweise: «Gemessen 6.8, Sollwert deiner Anlage 6.0–6.5.» (pH und °C eine Dezimale, EC zwei,
+// - `text` der Bandhinweise: «Gemessen 6.80, Sollwert deiner Anlage 6.00–6.50.» (pH und EC zwei Dezimalen, °C eine,
 //   Halbgeviertstrich).
 // - Ton: DWC, Konstantpegel und Station `danger` bei «Ausserhalb», `warn` bei «Knapp daneben»; Kratky (belüftet und
 //   ohne Pumpe) immer `info` und `alarm` falsch. `alarm` ist wahr, sobald ein Hinweis den Ton warn oder danger hat.
@@ -252,9 +252,9 @@ describe('R10.5 Warnhinweise je Auslöser und Betriebsart', () => {
     expect(ausloeser(rechne('dwc', { ph: 560, ec: 160 }))).toEqual(['ph_tief', 'ec_hoch']);
   });
 
-  it('R10.5 Text nennt Messwert und Sollwert «Gemessen 6.8, Sollwert deiner Anlage 6.0–6.5.»', () => {
+  it('R10.5 Text nennt Messwert und Sollwert «Gemessen 6.80, Sollwert deiner Anlage 6.00–6.50.»', () => {
     expect(von(rechne('dwc', { ph: 680 }), 'ph_hoch')?.text).toBe(
-      'Gemessen 6.8, Sollwert deiner Anlage 6.0–6.5.',
+      'Gemessen 6.80, Sollwert deiner Anlage 6.00–6.50.',
     );
     expect(von(rechne('dwc', { ec: 160 }), 'ec_hoch')?.text).toBe(
       'Gemessen 1.60, Sollwert deiner Anlage 1.00–1.40.',
