@@ -1,8 +1,11 @@
 // Baustein Kamera (design-system/components/Kamera.md): Sucher in der App über getUserMedia (Rückkamera), Auslöser,
 // Schritt als Text, Vorschau des letzten Fotos. Die Maske führt die Reihe (Vorderseite, Rückseite, nächste Sorte); der
 // Baustein bleibt dabei offen, damit die Kamera nicht für jedes Foto neu startet (Plan kamera A2).
-import { useEffect, useRef, useState } from 'react';
+// Mit `seiten` (Plan 380) führt der Fuss Galerie, Auslöser und eine Aktion; ohne Freigabe ist der Auslöser ein Dateifeld
+// mit capture, damit der Weg nicht endet.
+import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { Button } from './Button.tsx';
+import { Symbol } from './Symbol.tsx';
 
 export type KameraFehler = 'verweigert' | 'fehlt' | 'unbekannt';
 
@@ -20,6 +23,17 @@ export const KAMERA_FEHLER_TEXT: Record<KameraFehler, string> = {
   fehlt: 'Keine Kamera gefunden. Tipp auf «Beenden» und wähle die Fotos aus der Galerie.',
   unbekannt: 'Die Kamera startet nicht. Tipp auf «Beenden» und nimm die Fotos einzeln auf.',
 };
+
+/** Meldung mit `seiten`: der Auslöser öffnet dann die Kamera des Handys */
+export const KAMERA_FEHLER_SEITEN: Record<KameraFehler, string> = {
+  verweigert:
+    'Die Kamera ist für Hydrovisor nicht freigegeben. «Foto aufnehmen» öffnet die Kamera deines Handys.',
+  fehlt: 'Keine Kamera gefunden. Wähle das Foto aus der Galerie.',
+  unbekannt: 'Die Kamera startet nicht. «Foto aufnehmen» öffnet die Kamera deines Handys.',
+};
+
+/** Pause nach einem Foto: ein Doppeltipp nimmt nicht gleich die nächste Seite auf (Plan 380) */
+const PAUSE_MS = 700;
 
 /** Auflösung des Suchers; die Maske verkleinert jedes Foto danach auf BILD_KANTE_MAX (Plan kamera A3) */
 const VIDEO: MediaTrackConstraints = {
@@ -46,7 +60,19 @@ export interface KameraAktion {
   onClick: () => void;
 }
 
+export interface KameraSeite {
+  name: string;
+  aktuell: boolean;
+  fertig: boolean;
+  /** Tipp auf die Seite, z. B. um sie neu aufzunehmen */
+  onClick?: (() => void) | undefined;
+}
+
 interface KameraProps {
+  /** Seiten als Pillen über dem Sucher statt des Schritts als Text; Fuss mit Galerie und Aktion (Plan 380) */
+  seiten?: readonly KameraSeite[] | undefined;
+  /** rechts im Fuss, nur mit `seiten`, z. B. «Von Hand» oder «Ohne Rückseite» */
+  fussAktion?: (KameraAktion & { symbol: 'stift' | 'haken' }) | undefined;
   /** z. B. «3 von 22: Genoveser» oder «Tüte erfassen» */
   titel: string;
   /** Zusatz unter dem Titel, z. B. das Gemüse */
@@ -67,6 +93,8 @@ interface KameraProps {
 }
 
 export function Kamera({
+  seiten,
+  fussAktion,
   titel,
   untertitel,
   schritt,
@@ -78,6 +106,7 @@ export function Kamera({
   onFoto,
   onSchliessen,
 }: KameraProps) {
+  const id = useId();
   const video = useRef<HTMLVideoElement>(null);
   const [bereit, setBereit] = useState(false);
   const [nimmt, setNimmt] = useState(false);
@@ -132,6 +161,7 @@ export function Kamera({
     try {
       const bild = await standbild(v);
       onFoto(new File([bild], `tuete-${String(Date.now())}.jpg`, { type: 'image/jpeg' }));
+      if (seiten) await new Promise((r) => setTimeout(r, PAUSE_MS));
     } catch {
       setAufnahmeFehler(true);
     } finally {
@@ -140,6 +170,11 @@ export function Kamera({
   }
 
   const gesperrt = status !== undefined;
+  const gewaehlt = (ev: ChangeEvent<HTMLInputElement>) => {
+    const datei = ev.target.files?.[0];
+    if (datei) onFoto(datei);
+    ev.target.value = '';
+  };
   return (
     <div className="hv-kamera" role="dialog" aria-modal="true" aria-label={`Kamera: ${titel}`}>
       <header className="hv-kamera-kopf">
@@ -147,23 +182,52 @@ export function Kamera({
           <p className="hv-kamera-titel">{titel}</p>
           {untertitel ? <p className="hv-kamera-untertitel">{untertitel}</p> : null}
         </div>
-        <Button variant="secondary" size="compact" onClick={onSchliessen}>
-          Beenden
-        </Button>
+        {seiten ? (
+          <button
+            type="button"
+            className="hv-kamera-schliessen"
+            aria-label="Schliessen"
+            onClick={onSchliessen}
+          >
+            <Symbol name="plus" />
+          </button>
+        ) : (
+          <Button variant="secondary" size="compact" onClick={onSchliessen}>
+            Beenden
+          </Button>
+        )}
       </header>
+      {seiten ? (
+        <ol className="hv-kamera-seiten" aria-label="Seiten">
+          {seiten.map((s) => (
+            <li key={s.name}>
+              <button
+                type="button"
+                className="hv-kamera-seite"
+                aria-current={s.aktuell ? 'step' : undefined}
+                disabled={gesperrt || (!s.aktuell && !s.onClick)}
+                onClick={s.onClick}
+              >
+                {s.fertig ? <Symbol name="haken" /> : null}
+                {s.name}
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : null}
       <div className="hv-kamera-sucher">
         <video ref={video} className="hv-kamera-video" playsInline muted autoPlay aria-hidden="true" />
         {bereit && !fehler ? <div className="hv-kamera-rahmen" aria-hidden="true" /> : null}
         {!bereit && !fehler ? <p className="hv-kamera-startet">Kamera startet</p> : null}
         {fehler ? (
           <p className="hv-kamera-fehler" role="alert">
-            {KAMERA_FEHLER_TEXT[fehler]}
+            {(seiten ? KAMERA_FEHLER_SEITEN : KAMERA_FEHLER_TEXT)[fehler]}
           </p>
         ) : null}
       </div>
       <div className="hv-kamera-anleitung">
-        <p className="hv-kamera-schritt" aria-live="polite">
-          {schritt}
+        <p className={seiten ? 'hv-visually-hidden' : 'hv-kamera-schritt'} aria-live="polite">
+          {seiten ? `Aufnahme: ${schritt}` : schritt}
         </p>
         {aufnahmeFehler ? (
           <p className="hv-kamera-hinweis" role="alert">
@@ -188,24 +252,73 @@ export function Kamera({
         </div>
       ) : null}
       <footer className="hv-kamera-fuss">
-        <div className="hv-kamera-vorschau">
-          {vorschau ? (
-            <>
-              <img src={vorschau} alt={vorschauText ?? 'Letztes Foto'} />
-              {vorschauText ? <span>{vorschauText}</span> : null}
-            </>
-          ) : null}
-        </div>
-        <button
-          type="button"
-          className="hv-kamera-ausloeser"
-          disabled={!bereit || !!fehler || nimmt || gesperrt}
-          onClick={() => void aufnehmen()}
-        >
-          <span className="hv-kamera-ausloeser-kreis" aria-hidden="true" />
-          <span className="hv-kamera-ausloeser-text">Foto aufnehmen</span>
-        </button>
-        <span aria-hidden="true" />
+        {seiten ? (
+          <span className="hv-kamera-fuss-platz">
+            <input
+              id={`${id}-galerie`}
+              className="hv-photo-input"
+              type="file"
+              accept="image/*"
+              aria-label={schritt}
+              disabled={gesperrt}
+              onChange={gewaehlt}
+            />
+            <label htmlFor={`${id}-galerie`} className="hv-kamera-fuss-aktion">
+              <Symbol name="bild" />
+              Galerie
+            </label>
+          </span>
+        ) : (
+          <div className="hv-kamera-vorschau">
+            {vorschau ? (
+              <>
+                <img src={vorschau} alt={vorschauText ?? 'Letztes Foto'} />
+                {vorschauText ? <span>{vorschauText}</span> : null}
+              </>
+            ) : null}
+          </div>
+        )}
+        {seiten && fehler ? (
+          <span className="hv-kamera-fuss-platz">
+            <input
+              id={`${id}-kamera`}
+              className="hv-photo-input"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              aria-label="Foto aufnehmen"
+              disabled={gesperrt}
+              onChange={gewaehlt}
+            />
+            <label htmlFor={`${id}-kamera`} className="hv-kamera-ausloeser">
+              <span className="hv-kamera-ausloeser-kreis" aria-hidden="true" />
+              <span className="hv-kamera-ausloeser-text">Foto aufnehmen</span>
+            </label>
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="hv-kamera-ausloeser"
+            disabled={!bereit || !!fehler || nimmt || gesperrt}
+            onClick={() => void aufnehmen()}
+          >
+            <span className="hv-kamera-ausloeser-kreis" aria-hidden="true" />
+            <span className="hv-kamera-ausloeser-text">Foto aufnehmen</span>
+          </button>
+        )}
+        {fussAktion && seiten ? (
+          <button
+            type="button"
+            className="hv-kamera-fuss-aktion"
+            disabled={gesperrt || nimmt}
+            onClick={fussAktion.onClick}
+          >
+            <Symbol name={fussAktion.symbol} />
+            {fussAktion.text}
+          </button>
+        ) : (
+          <span aria-hidden="true" />
+        )}
       </footer>
     </div>
   );

@@ -117,17 +117,6 @@
   min-height: var(--size-touch);
 }
 
-.hv-saatgut-kopf .hv-btn {
-  flex: none;
-  padding: 0 var(--space-4);
-  font-size: var(--text-label-size);
-}
-
-.hv-saatgut-kopf .hv-btn svg {
-  width: 20px;
-  height: 20px;
-}
-
 .hv-saatgut-seite .hv-saatgut-gruppe-titel {
   margin-top: var(--space-1);
 }
@@ -335,4 +324,140 @@
 /* jede Tippfläche der Sortenansicht mindestens 48 dp (SV-AK10): auch «Aus Galerie wählen» und «Aus Dateien wählen» */
 .hv-sorte-seite .hv-photo-quellen .hv-btn {
   min-height: var(--size-touch);
+}
+
+/* Ablauf «Neues Saatgut» (Plan 380): Inhalt oben, Tasten unten fest im Bild */
+.hv-seite.hv-erfassen {
+  gap: var(--space-3);
+  padding-bottom: 0;
+}
+
+.hv-erfassen-inhalt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hv-erfassen-mitte {
+  justify-content: center;
+  align-items: center;
+}
+
+.hv-erfassen-fuss {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-2) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  background: var(--surface);
+}
+
+.hv-erfassen-fuss .hv-btn,
+.hv-saatgut-tasten .hv-btn,
+.hv-wertblatt .hv-btn {
+  min-height: var(--size-touch-regal);
+  gap: var(--space-3);
+  font-size: var(--text-text-regal-size);
+  line-height: var(--text-text-regal-line);
+}
+
+.hv-erfassen-fuss .hv-btn-ghost {
+  min-height: var(--size-touch);
+}
+
+.hv-saatgut-tasten {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.hv-tuetenpaar {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.hv-tuetenpaar img {
+  width: 64px;
+  height: 84px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.hv-erfassen-mitte .hv-tuetenpaar img {
+  width: 96px;
+  height: 128px;
+}
+
+.hv-mitte {
+  margin: 0;
+  text-align: center;
+}
+
+.hv-zeichen {
+  --symbol-groesse: 44px;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius-full);
+}
+
+.hv-zeichen-ok {
+  background: var(--status-ok-soft);
+  color: var(--status-ok);
+}
+
+.hv-zeichen-warn {
+  background: var(--status-warn-soft);
+  color: var(--status-warn);
+}
+
+.hv-laufbalken {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--line);
+}
+
+.hv-laufbalken::after {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+  animation: hv-lauf 1.4s ease-in-out infinite;
+}
+
+@keyframes hv-lauf {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-laufbalken::after {
+    width: 100%;
+    animation: none;
+  }
+}
+
+.hv-wertblatt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hv-wertblatt-paar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
 }
