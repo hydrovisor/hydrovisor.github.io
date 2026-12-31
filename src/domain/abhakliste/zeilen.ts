@@ -55,9 +55,10 @@ export interface ZeileDef {
 
 /**
  * Zeilen, die es seit Entscheid 0027 (UX8, Issue #230) nicht mehr gibt: «Messbecher spülen» nach Micro und nach Grow
- * steht als Hinweis in der Dosierzeile. Die Nummern der übrigen Zeilen bleiben (Lücken 6 und 8).
+ * steht als Hinweis in der Dosierzeile. Seit Entscheid 0051 (Issue #369) fehlt auch «Frischwasser messen» (Zeile 3):
+ * das Grundwasser hat einen festen Wert. Die Nummern der übrigen Zeilen bleiben (Lücken 3, 6 und 8).
  */
-export const ENTFALLENE_ZEILEN: readonly number[] = [6, 8];
+export const ENTFALLENE_ZEILEN: readonly number[] = [3, 6, 8];
 /** Hinweis der Dosierzeilen Micro und Grow (Entscheid 0027) */
 export const SPUELHINWEIS = 'danach Messbecher spülen';
 
@@ -171,13 +172,6 @@ export function zeilenAus(
       titel: `Frischwasser ${literText(e.volumen)} l, temperiert`,
       aufzuege: 1,
       ...(e.ersterAnsatz ? { hinweis: 'Kannen zählen' } : {}),
-    },
-    {
-      nr: 3,
-      schritt: 'frischwasser_messen',
-      titel: 'Frischwasser messen',
-      aufzuege: 1,
-      messfelder: [...(MESSZEILEN[3] ?? [])],
     },
     {
       nr: 4,

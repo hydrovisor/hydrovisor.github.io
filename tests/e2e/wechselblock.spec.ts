@@ -59,7 +59,8 @@ const abhaken = (page: Page, nr: number) =>
 
 async function listeGeladen(page: Page): Promise<void> {
   await expect(page.locator('main[data-density="regal"]')).toBeVisible({ timeout: 15_000 });
-  await expect(zeilen(page)).toHaveCount(16, { timeout: 15_000 });
+  // 15 Zeilen: ohne 6 und 8 (UX8) und ohne 3 «Frischwasser messen» (Issue #369, GR-AK8)
+  await expect(zeilen(page)).toHaveCount(15, { timeout: 15_000 });
 }
 
 async function hash(page: Page, ziel: string): Promise<void> {
@@ -193,7 +194,7 @@ test('WB-AK5 Schritt je Gefäss abhaken und weiter im Block', async ({ page }) =
 
   await hash(page, '#/heute');
   await heuteNachZweiSchritten(page);
-  // bis Zeile 3 sendet die App nichts
+  // vor dem Kopf (Zeile 4) sendet die App nichts
   expect(ansatzSchreiben(m)).toEqual([]);
 });
 

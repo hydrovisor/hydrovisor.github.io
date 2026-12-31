@@ -78,6 +78,8 @@ const EIGENE_MASKE: ReadonlySet<AufgabenZiel['name']> = new Set<AufgabenZiel['na
 export function aufgabeZiel(a: Aufgabe): AufgabenZiel | undefined {
   if (a.typ === 'keimung_pruefen') return { name: 'keimung', satz: a.bezug };
   if (a.typ === 'ph_kontrolle') return { name: 'kalibrieren' };
+  if (a.typ === 'grundwasser_messen')
+    return a.messstelle ? { name: 'messen', code: a.messstelle } : undefined;
   // Reservierung prüfen wird durch Umsetzen oder Ausfall erledigt (Konzept R5.2); beide tragen den Satz als Bezug
   if (a.typ === 'reservierung_pruefen' || a.typ === 'umsetzen') return { name: 'umsetzen', satz: a.bezug };
   const maske = AM_ORT[a.typ];

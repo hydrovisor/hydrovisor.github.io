@@ -53,6 +53,45 @@ function gefaessAm(teile: Teile, platzId: string): Zeile | undefined {
   return teil(teile, 'gefaess').find((g) => g['platz_id'] === platzId && gueltig(g));
 }
 
+export interface Grundwasser {
+  /** EC in Hundertsteln */
+  wert: number;
+  quelle: 'eigene' | 'andere_anlage' | 'annahme';
+  gemessenAm?: string;
+}
+
+/** ECWasser ohne Messung und ohne Startwert der Anlage: 0.50 mS/cm (R4.1) */
+const EC_WASSER_START = 50;
+
+/**
+ * Fester Grundwasserwert der Anlage des Platzes (R4.1, Entscheid 0051 Punkt 3): die letzte W-Messung der eigenen
+ * Anlage; fehlt sie, die jüngste W-Messung einer anderen Anlage derselben Datenart (8.1 Regel 7, gleiches Wasser im
+ * Haus); sonst der Startwert der eigenen Anlage.
+ */
+export function grundwasserEc(teile: Teile, platzId: string): Grundwasser {
+  const anlageId = teil(teile, 'platz').find((p) => p['id'] === platzId)?.['anlage_id'];
+  const zeilen = teil(teile, 'v_ec_wasser');
+  const eigene = zeilen.find((z) => z['anlage_id'] === anlageId);
+  const gemessen = (z: Zeile | undefined, quelle: Grundwasser['quelle']): Grundwasser | undefined => {
+    const wert = z?.['herkunft'] === 'messung' ? hundertstel(z['ec']) : undefined;
+    return wert === undefined ? undefined : { wert, quelle, gemessenAm: text(z?.['gemessen_am']) };
+  };
+  const selbst = gemessen(eigene, 'eigene');
+  if (selbst) return selbst;
+  const datenart = datenartAm(teile, platzId);
+  const gleicheArt = new Set(
+    teil(teile, 'anlage')
+      .filter((a) => a['datenart'] === datenart)
+      .map((a) => a['id']),
+  );
+  const andere = zeilen
+    .filter((z) => gleicheArt.has(z['anlage_id']))
+    .map((z) => gemessen(z, 'andere_anlage'))
+    .filter((g): g is Grundwasser => g !== undefined)
+    .sort((a, b) => Date.parse(b.gemessenAm ?? '') - Date.parse(a.gemessenAm ?? ''))[0];
+  return andere ?? { wert: hundertstel(eigene?.['ec']) ?? EC_WASSER_START, quelle: 'annahme' };
+}
+
 function datenartAm(teile: Teile, platzId: string): Datenart {
   const anlageId = teil(teile, 'platz').find((p) => p['id'] === platzId)?.['anlage_id'];
   const anlage = teil(teile, 'anlage').find((a) => a['id'] === anlageId) ?? teil(teile, 'anlage')[0];
@@ -171,8 +210,8 @@ export function rechnungEingaben(
   const { k, quellen, geaendertAm } = kAus(teile, jetzt);
   const uEc = hundertstel(teil(teile, 'messgeraet')[0]?.['u_ec']) ?? 10;
   const stabil = kStabil(stabilZeilen(teile, datenart, k), uEc, geaendertAm);
-  const anlageW = teil(teile, 'v_ec_wasser')[0];
-  const wasser = ecWasser({ frischwasser: e.frischwasserEc, letzteW: hundertstel(anlageW?.['ec']) });
+  const grundwasser = grundwasserEc(teile, platzId);
+  const wasser = ecWasser({ frischwasser: e.frischwasserEc, letzteW: grundwasser.wert });
   const stadiumVorschlag = grundlage.stadiumVorschlag;
   const eingabe: NeuansatzEingabe = {
     volumen,
@@ -197,7 +236,8 @@ export function rechnungEingaben(
     volumen,
     datenart,
     kSchnappschuss: Object.fromEntries(KOMPONENTEN.map((c) => [c, k[c] / 1000])),
-    ecWasserQuelle: wasser.quelle,
+    // der Startwert der Anlage ist keine Messung
+    ecWasserQuelle: wasser.quelle === 'w' && grundwasser.quelle === 'annahme' ? 'annahme' : wasser.quelle,
   };
 }
 

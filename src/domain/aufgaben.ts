@@ -35,6 +35,7 @@ export type AufgabenTyp =
   | 'waerme_pruefen'
   | 'kalibrieren'
   | 'ph_kontrolle'
+  | 'grundwasser_messen'
   | 'wuerfel_feucht'
   | 'deckel_oeffnen'
   | 'abdeckung_entfernen'
@@ -80,6 +81,8 @@ export interface Rohaufgabe {
   vorziehbar?: true;
   /** R5.6: frühester Tag beim Vorziehen (Wechsel mit «mit 1. echte Blätter»: Stationstag; Plan 113 Nachtrag 10) */
   fruehestens?: string;
+  /** Code der Messstelle «R-W» bei Grundwasser messen (Plan 369) */
+  messstelle?: string;
 }
 
 export interface Aufgabe {
@@ -111,6 +114,8 @@ export interface Aufgabe {
   vorziehbar?: true;
   /** R5.6: frühester Tag beim Vorziehen (Plan 113 Nachtrag 10) */
   fruehestens?: string;
+  /** Code der Messstelle «R-W» bei Grundwasser messen (Plan 369) */
+  messstelle?: string;
 }
 
 export interface AufgabenEinstellungen {
@@ -150,9 +155,9 @@ export const AUFGABEN_TEILE: readonly string[] = [
 
 /**
  * Teile, die die Regeln zusätzlich lesen, deren Fehlen aber als leer zählt (Plan 249 A17: eigene Aufgaben); die Edge
- * Function lädt sie mit AUFGABEN_TEILE
+ * Function lädt sie mit AUFGABEN_TEILE. v_ec_wasser: Erinnerung ans Grundwasser (Plan 369)
  */
-export const AUFGABEN_TEILE_ZUSATZ: readonly string[] = ['eigene_aufgabe'];
+export const AUFGABEN_TEILE_ZUSATZ: readonly string[] = ['eigene_aufgabe', 'v_ec_wasser'];
 
 export function fehlendeTeile(teile: Teile): string[] {
   return AUFGABEN_TEILE.filter((n) => teile?.[n] === undefined);

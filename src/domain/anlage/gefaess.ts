@@ -4,6 +4,7 @@ import { laufendeAnsaetze } from '../abhakliste/folgen.ts';
 import type { SchrittZeile } from '../abhakliste/stand.ts';
 import { bewertungsband } from '../bewertung/sollband.ts';
 import type { AnsatzZeile } from '../bewertung/verlauf.ts';
+import { ausgangEc, type MessungEc, type NachfuellKopf } from '../rechner-nachfuellen.ts';
 import { deckelBelegung, type DeckelLoch } from '../pflanzung/topf.ts';
 import { messFaelligkeit } from '../messung/faelligkeit.ts';
 import { ortAufloesen } from '../ort.ts';
@@ -55,6 +56,11 @@ export interface Gefaessansicht {
   zielbereichKopf?: string;
   dosis: { komponente: string; mlProL: string }[];
   hauptknopf?: { text: string; code: string };
+  /** Knopf «Nachfüllen» neben «Messen» (Entscheid 0051): Lösung im Gefäss, in Betrieb, nicht Kratky (R4.10), kein
+   * laufender Wechsel */
+  nachfuellen?: true;
+  /** «EC 1.30 gerechnet nach dem Nachfüllen am 12.1.», bis zur nächsten Messung */
+  ecGerechnet?: string;
   /** Plan 21: Nebenknöpfe «Prüfen», «Ändern», «Leeren» (nur bei Lösung), «Wiederherstellen» (bis 7 Tage) */
   nebenknoepfe: {
     art: 'pruefen' | 'aendern' | 'leeren' | 'wiederherstellen' | 'saeen' | 'wechseln';
@@ -281,6 +287,13 @@ export function gefaessAnsicht(
           zeilen<AnsatzZeile>(teile, 'naehrloesungsansatz'),
           zeilen<SchrittZeile & { ansatz_id: string }>(teile, 'ansatz_schritt'),
         ).some((l) => l.platzId === ort.platzId);
+        if (
+          roh === 'in_betrieb' &&
+          fuellNeben === 'loesung' &&
+          !laufend &&
+          !g.betriebsart.startsWith('kratky')
+        )
+          ansicht.nachfuellen = true;
         ansicht.nebenknoepfe.push({
           art: 'wechseln',
           text: laufend ? 'Wechsel fortsetzen' : 'Lösung wechseln',
@@ -296,6 +309,17 @@ export function gefaessAnsicht(
       'v_fuellzustand',
     ).find((f) => f.platz_id === ort.platzId);
     ansicht.loesung = fuellText(fuell, g.intervall_wechseln_d, jetzt, zeitzone);
+    const ausgang = ausgangEc(
+      {
+        platzId: ort.platzId,
+        messungen: zeilen<MessungEc>(teile, 'messung'),
+        ansaetze: zeilen<NachfuellKopf>(teile, 'naehrloesungsansatz'),
+      },
+      jetzt,
+      zeitzone,
+    );
+    if (ausgang.art === 'schaetzung' && ausgang.quelle === 'gerechnet')
+      ansicht.ecGerechnet = `EC ${zahl(ausgang.ec / 100, 2)} gerechnet nach dem Nachfüllen am ${tagKurz(kalendertag(new Date(ausgang.giltAb), zeitzone))}`;
   }
 
   // Plan 23: eine Anzuchtbox zeigt «Säen» (05 Abschnitt 2)

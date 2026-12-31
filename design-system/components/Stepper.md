@@ -8,4 +8,5 @@ Ganzzahl oder Datum in Schritten ändern ohne Systemtastatur (Säen: Samen je Sc
 - Wert kurz halten: In Regal-Dichte (40 px) bleiben zwischen den Knöpfen auf 360 dp rund 176 px, also höchstens etwa 6 Zeichen. Ein Datum steht als «T.M.», Zusätze wie «Heute» oder «vor 2 Tagen» gehören in `hinweis`; den Hinweis immer setzen, wenn er wechseln kann, damit die Zeile nicht springt (Säen «Gesät», Plan 304).
 - Kein Halten für Wiederholen, keine Wischgesten; jeder Tipp ein Schritt.
 - Props: `label`, `wert`, `min`, `max`, `onWert(neu)`, `anzeige?(wert)`, `hinweis?` (Zusatzzeile, z. B. «Vorschlag 5»), `gesperrt?`. Datumswerte brechen nicht um (`hv-stepper-wert` mit `white-space: nowrap`).
+- Halbe Liter (Blatt «Nachfüllen», #369): `wert` zählt halbe Liter, `anzeige` zeigt «2.0 l»; in `hv-dosis-liter` ist die Beschriftung nur für Vorlesehilfen da, weil Titel und Einheit sie schon nennen.
 - Klassen: `hv-stepper`, `hv-stepper-label`, `hv-stepper-knopf`, `hv-stepper-wert`, `hv-stepper-hinweis`.

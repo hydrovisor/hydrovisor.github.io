@@ -84,6 +84,7 @@ TZ1 bis TZ4 zusätzlich als [SQL] gegen `v_messung_unsicher` und `v_kalibrierung
 | Wärme prüfen | gestern über 24 °C | 24.0 °C | nein |
 | Messgerät kalibrieren | TZ2, fester Termin, Sonde gereinigt | TZ1 | ja |
 | pH-Kontrolle | Kalibrierung oder Kontrolle + 7 | + 6 | ja |
+| Grundwasser messen (#369) | jüngste W-Messung + 90 Kalendertage | + 89; ohne W-Messung einer echten Anlage | ja |
 | Würfel feucht | Box mit Satz | Box leer | nein |
 | Deckel öffnen | A3, Saat + Keimdauer min des frühesten Satzes | A1 (Lichtkeimer) | ja |
 | Keimung prüfen | Saat + typ; Teilergebnis + 2 | nach Keimdauer max | ja, bis max |

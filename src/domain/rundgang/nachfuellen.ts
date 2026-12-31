@@ -21,11 +21,16 @@ import {
 } from '../rechner.ts';
 import { bruch } from '../rechner-zahlen.ts';
 import {
+  ausgangEc,
+  ecNachNachfuellen,
   kratkyNachfuellen,
   messungFuerRechner,
   nachfuellen,
+  type Ausgang,
   type Fuellstand,
+  type MessungEc,
   type NachfuellErgebnis,
+  type NachfuellKopf,
 } from '../rechner-nachfuellen.ts';
 import { ZEITZONE, type Zeitzone } from '../zeit.ts';
 
@@ -38,6 +43,9 @@ export interface MessungZeile {
   fuellstand?: string | null;
 }
 
+type Zahlwert = number | string | null;
+const zahlOderLeer = (x: Zahlwert | undefined) =>
+  x === null || x === undefined || x === '' ? undefined : Number(x);
 const hundertstel = (x: number | string | null | undefined) =>
   x === null || x === undefined || x === '' ? undefined : Math.round(Number(x) * 100);
 
@@ -73,6 +81,19 @@ export function nachfuellSchritt(
   );
   const ec1 = hundertstel(messung.ec);
   if (m.art !== 'messung' || ec1 === undefined) return { art: 'neue_messung_noetig' };
+  return rechnenAb(teile, platzId, ec1, liter, jetzt, zeitzone);
+}
+
+/** R4.9 ab der EC im Gefäss, gemessen oder geschätzt; Rundgang und Blatt am Gefäss rechnen gleich */
+function rechnenAb(
+  teile: Teile,
+  platzId: string,
+  ec1: number,
+  liter: number,
+  jetzt: Date,
+  zeitzone: Zeitzone,
+  spritzen?: readonly number[],
+): NachfuellErgebnis {
   const { r, dosis, dAnsatz } = dosisVon(teile, platzId, jetzt, zeitzone);
   const band = r.eingabe.zielbereich ?? bewertungsband(teile, platzId, jetzt)?.ec;
   return nachfuellen({
@@ -86,7 +107,92 @@ export function nachfuellSchritt(
     dAnsatz,
     istStation: r.eingabe.istStation,
     ueberHerstellerdosisBestaetigt: false,
+    ...(spritzen ? { spritzen } : {}),
   });
+}
+
+/** Erwartete EC nach dem Nachfüllen und die EC des Wassers, für den Kopf des Ansatzes (Plan 369) */
+export function nachfuellErwartung(
+  teile: Teile,
+  platzId: string,
+  ec1: number,
+  liter: number,
+  ergebnis: NachfuellErgebnis | undefined,
+  jetzt: Date,
+  zeitzone: Zeitzone,
+): { ecErwartet: number; ecWasser: number } {
+  const { eingabe, volumen } = rechnungEingaben(teile, platzId, jetzt, zeitzone);
+  return {
+    ecErwartet: ecNachNachfuellen({
+      volumen,
+      nachgefuellt: Math.round(liter * 100),
+      ec1,
+      ecWasser: eingabe.ecWasser,
+      k: eingabe.k,
+      mengen: ergebnis?.mengen ?? { grow: 0, micro_hard_water: 0, bloom: 0 },
+    }),
+    ecWasser: eingabe.ecWasser,
+  };
+}
+
+export interface NachfuellBlatt {
+  ausgang: Ausgang;
+  /** pH und Temperatur der Messung, von der die Rechnung ausgeht */
+  letzte?: { ph?: number; temperatur?: number };
+  /** Betriebsvolumen in l, mehr passt nicht hinein */
+  maxLiter: number;
+  /** EC des Grundwassers in Hundertsteln */
+  ecWasser: number;
+  /** fehlt ohne brauchbare EC oder ohne Liter */
+  ergebnis?: NachfuellErgebnis;
+  ecErwartet?: number;
+}
+
+/**
+ * Nachfüllen jederzeit am Gefäss (Entscheid 0051 Punkte 1 und 2): Mengen für `liter` Wasser aus der jüngsten Messung
+ * oder der zuletzt gerechneten EC, auch wenn sie nicht von heute ist.
+ */
+export function nachfuellBlatt(
+  teile: Teile,
+  platzId: string,
+  liter: number,
+  jetzt: Date,
+  zeitzone: Zeitzone,
+): NachfuellBlatt {
+  const messungen = zeilen<MessungEc & { ph?: Zahlwert; temperatur?: Zahlwert }>(teile, 'messung');
+  const ausgang = ausgangEc(
+    {
+      platzId,
+      messungen,
+      ansaetze: zeilen<NachfuellKopf>(teile, 'naehrloesungsansatz'),
+    },
+    jetzt,
+    zeitzone,
+  );
+  const { eingabe, volumen } = rechnungEingaben(teile, platzId, jetzt, zeitzone);
+  const messungId = 'messungId' in ausgang ? ausgang.messungId : undefined;
+  const m = messungId === undefined ? undefined : messungen.find((x) => x.id === messungId);
+  const ph = zahlOderLeer(m?.ph);
+  const temperatur = zahlOderLeer(m?.temperatur);
+  const blatt = {
+    ausgang,
+    ...(m
+      ? {
+          letzte: {
+            ...(ph !== undefined ? { ph } : {}),
+            ...(temperatur !== undefined ? { temperatur } : {}),
+          },
+        }
+      : {}),
+    maxLiter: volumen / 100,
+    ecWasser: eingabe.ecWasser,
+  };
+  if (ausgang.art === 'keine' || !(liter > 0)) return blatt;
+  const mittel = zeilen<{ messmittel_ml?: unknown }>(teile, 'einstellung')[0]?.messmittel_ml;
+  const spritzen = Array.isArray(mittel) && mittel.length > 0 ? mittel.map(Number) : undefined;
+  const ergebnis = rechnenAb(teile, platzId, ausgang.ec, liter, jetzt, zeitzone, spritzen);
+  const { ecErwartet } = nachfuellErwartung(teile, platzId, ausgang.ec, liter, ergebnis, jetzt, zeitzone);
+  return { ...blatt, ergebnis, ecErwartet };
 }
 
 /** Kratky belüftet unter ⅓ (R4.10): «nur Wasser» oder halbe Konzentration, höchstens 2.5 cm */
@@ -141,7 +247,16 @@ export function kratkyErgebnis(
  * Komponente mit Menge eine Position (bezugsvolumen_l = nachgefüllte Liter). «Nur Wasser» ohne Positionen.
  */
 export function nachfuellVorgang(
-  e: { platzId: string; liter: number; ergebnis?: NachfuellErgebnis; aufgabe?: Aufgabe; volumenL: number },
+  e: {
+    platzId: string;
+    liter: number;
+    ergebnis?: NachfuellErgebnis;
+    aufgabe?: Aufgabe;
+    volumenL: number;
+    /** Hundertstel, aus nachfuellErwartung() */
+    ecErwartet?: number;
+    ecWasser?: number;
+  },
   ids: () => string,
   jetzt: Date,
 ): Vorgang {
@@ -160,6 +275,8 @@ export function nachfuellVorgang(
       gilt_ab: beginn,
       nachgefuellt_l: e.liter,
       volumen_l: e.volumenL,
+      ...(e.ecErwartet !== undefined ? { ec_erwartet_final: e.ecErwartet / 100 } : {}),
+      ...(e.ecWasser !== undefined ? { ec_wasser: e.ecWasser / 100 } : {}),
       ...(e.aufgabe ? { war_faellig_am: e.aufgabe.faelligAm, aufgabe_schluessel: e.aufgabe.schluessel } : {}),
     },
   };

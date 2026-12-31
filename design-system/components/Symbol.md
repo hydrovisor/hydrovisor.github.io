@@ -19,7 +19,7 @@ immer neben einem Wort oder trägt einen zugänglichen Namen; es ersetzt nie den
 | `gefaess` | Wanne mit Wasserlinie | Gefäss prüfen, Gefäss im Regalbild |
 | `messen` | Messskala mit Zeiger | Messen |
 | `messen_nachfuellen` | Messskala mit Tropfen | Messen und nachfüllen |
-| `nachfuellen` | Tropfen mit Plus | Nachfüllen Kratky |
+| `nachfuellen` | Tropfen mit Plus | Nachfüllen am Gefäss, Nachfüllen Kratky |
 | `loesung_wechseln` | Tropfen zwischen zwei Pfeilen | Lösung wechseln |
 | `ansatz` | Messbecher | Ansatz |
 | `kontrolle` | Lupe mit Haken | Kontrolle am Folgetag |
@@ -29,6 +29,7 @@ immer neben einem Wort oder trägt einen zugänglichen Namen; es ersetzt nie den
 | `temperatur` | Thermometer | Wärme prüfen, Wassertemperatur |
 | `kalibrieren` | Fadenkreuz | Kalibrieren |
 | `ph` | Kolben | pH-Kontrolle |
+| `grundwasser` | Wasserhahn mit Tropfen | Grundwasser messen |
 | `wuerfel` | Würfel | Würfel feucht, Würfelplatz |
 | `deckel` | Box mit Deckel | Deckel öffnen |
 | `abdeckung` | Haube mit Pfeil nach oben | Abdeckung entfernen |

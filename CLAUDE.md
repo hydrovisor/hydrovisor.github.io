@@ -161,6 +161,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0048 Passung im Atlas: beide Seiten in Wachstum, Liste offen ohne Empfehlung](docs/entscheide/0048-passung-atlas-wachstum.md)
 - [0049 Neue Version: Zeile in allen Masken](docs/entscheide/0049-neue-version-in-allen-masken.md)
 - [0050 Info: nach neuer Version suchen](docs/entscheide/0050-nach-neuer-version-suchen.md)
+- [0051 Düngerrechner je Gefäss, Grundwasser fest, pH-Minus als Pulver und flüssig](docs/entscheide/0051-duengerrechner-je-gefaess.md)
 - [0052 pH mit zwei Nachkommastellen](docs/entscheide/0052-ph-zwei-nachkommastellen.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
