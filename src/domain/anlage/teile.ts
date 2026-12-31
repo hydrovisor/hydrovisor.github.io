@@ -201,7 +201,8 @@ export function toepfeAm(teile: Teile, platzId: string): NetztopfZeile[] {
 
 /**
  * Ereignisse am Platz, nicht storniert. Das Bündel lädt die Platz-Ereignisse als Teil `ereignis_platz`
- * (Plan 21 A13), die Geräte-Ereignisse als `ereignis`; beide aus derselben Tabelle, nach id entdoppelt.
+ * (Plan 21 A13); der Teil `ereignis` (Geräte-Ereignisse) entfällt seit Entscheid 0053 und zählt nur noch in Bündeln
+ * älterer Fassungen, nach id entdoppelt.
  */
 export function ereignisseAm(teile: Teile, platzId: string, typ?: string): EreignisZeile[] {
   const gesehen = new Set<string>();

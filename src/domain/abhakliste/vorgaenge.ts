@@ -135,7 +135,7 @@ function mitIds(stand: AblaufStand, nr: number, schrittId: string, positionIds: 
 
 /**
  * Kopf beim Haken von Zeile 4 (A4): naehrloesungsansatz, danach die Frischwassermessung mit ansatz_id, danach die
- * Schritte 0 bis 4 mit ihrem erledigt_am (Reihenfolge der Fremdschlüssel).
+ * Schritte 1 bis 4 mit ihrem erledigt_am (Reihenfolge der Fremdschlüssel).
  */
 export function kopfVorgang(
   stand: AblaufStand,
@@ -207,7 +207,7 @@ export function schrittVorgang(
 
 /**
  * Abwahl (Korrektur = Storno plus neue Zeile): Storno des Schritts und seiner Positionen. Die Abwahl von Zeile 4
- * storniert Kopf, Frischwassermessung und die Schritte 0 bis 4 (A4).
+ * storniert Kopf, Frischwassermessung und die Schritte 1 bis 4 (A4).
  */
 export function abwahlVorgang(vorher: AblaufStand, nr: number): Vorgang {
   const storno = (tabelle: Extract<Schritt, { art: 'storno' }>['tabelle'], clientId: string): Schritt => ({
