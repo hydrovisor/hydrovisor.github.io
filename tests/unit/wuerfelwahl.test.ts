@@ -581,7 +581,14 @@ describe('WS-AK3 Box-Maske', () => {
       art: 'belegt',
       nr: 1,
       titel: 'Würfel 1.1',
-      pflanzungen: [{ pflanzungId: PFLANZUNG_W.vilma11, satzId: SATZ_W.vilma, sorte: 'Vilma F1' }],
+      // Plan 389: je Pflanzung zusätzlich verschiebbar
+      pflanzungen: [
+        expect.objectContaining({
+          pflanzungId: PFLANZUNG_W.vilma11,
+          satzId: SATZ_W.vilma,
+          sorte: 'Vilma F1',
+        }),
+      ],
     });
 
     // doppelt belegter Würfel 1.2: beide Pflanzungen
@@ -591,8 +598,16 @@ describe('WS-AK3 Box-Maske', () => {
     expect(l2).toMatchObject({ art: 'belegt', nr: 2, titel: 'Würfel 1.2' });
     expect(l2.art === 'belegt' ? l2.pflanzungen : []).toEqual(
       expect.arrayContaining([
-        { pflanzungId: PFLANZUNG_W.vilma12, satzId: SATZ_W.vilma, sorte: 'Vilma F1' },
-        { pflanzungId: cay, satzId: expect.any(String) as unknown as string, sorte: 'Cayenne' },
+        expect.objectContaining({
+          pflanzungId: PFLANZUNG_W.vilma12,
+          satzId: SATZ_W.vilma,
+          sorte: 'Vilma F1',
+        }),
+        expect.objectContaining({
+          pflanzungId: cay,
+          satzId: expect.any(String) as unknown,
+          sorte: 'Cayenne',
+        }),
       ]),
     );
     expect(l2.art === 'belegt' ? l2.pflanzungen : []).toHaveLength(2);
