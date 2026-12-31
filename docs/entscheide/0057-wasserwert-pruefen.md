@@ -27,4 +27,4 @@ Ab 1.00 bleibt der Hinweis «Risiko von Nährstoffblockaden: Ausgangswasser prü
 ## Folgen
 
 - Keine Migration, der Rechner ändert nicht.
-- Konzept v1.22 mit E57 führt UC9, R4.1, die Warnhinweise in 7.5, RR11 und das Glossar nach und schliesst den offenen Punkt aus E54. Die Nummer 0056 gehört zu #384.
+- Konzept v1.23 mit E58 führt UC9, R4.1, die Warnhinweise in 7.5, RR11 und das Glossar nach und schliesst den offenen Punkt aus E54. Die Nummer 0056 gehört zu #384.
