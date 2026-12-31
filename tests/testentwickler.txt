@@ -453,3 +453,8 @@ tests/fixtures/wuerfelwahl.ts
 tests/unit/wuerfelwahl.test.ts
 tests/unit/router-saeen-wuerfel.test.ts
 tests/e2e/wuerfel-waehlen.spec.ts
+# #389 Würfel in der Box verschieben (Entscheid 0058 Punkt 7)
+tests/fixtures/wuerfelort.ts
+tests/unit/wuerfelort.test.ts
+tests/e2e/wuerfel-verschieben.spec.ts
+supabase/tests/database/30_wuerfel_verschieben.test.sql

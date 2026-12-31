@@ -27,8 +27,9 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Füllzustand | `v_fuellzustand.fuellzustand` (`leer`, `loesung`) | `Fuellzustand` |
 | Anzuchtort (Anzuchtbox) | `anzuchtort` | `Anzuchtort` |
 | Raster der Anzuchtbox (Reihen, Plätze je Reihe) | `anzuchtort.reihen`, `anzuchtort.plaetze_je_reihe` | `Raster`, `rasterVon()`, Baustein `Wuerfelraster` |
-| Würfelplatz («Reihe.Platz») | `pflanzung.wuerfel_nr` | `wuerfelplatz()`, `wuerfelNr()`, `wuerfelVergeben()`, `belegteWuerfel()`, `pflanzungenInBox()`, `wuerfelRaster()`, `wuerfelText()`, `saatWuerfelZeilen()` |
+| Würfelplatz («Reihe.Platz»): Startplatz und aktueller Würfel | `pflanzung.wuerfel_nr` (Startplatz), Ereignis `wuerfel_verschieben` (aktueller Würfel) | `aktuelleWuerfel()`, `wuerfelplatz()`, `wuerfelNr()`, `wuerfelVergeben()`, `belegteWuerfel()`, `pflanzungenInBox()`, `wuerfelRaster()`, `wuerfelText()`, `saatWuerfelZeilen()` |
 | Würfelwahl (feste Wahl): im Raster gewählte Würfel eines Satzes | `pflanzung.wuerfel_nr` | `SatzEingabe.wuerfel`, `SatzVorschlag.wuerfelFest`, `naechsteWahl()`, `wuerfelPruefen()`, `gueltigeWahl()`, `saatRasterWahl()`, `boxRasterWahl()`, `boxLeiste()` (Entscheid 0058) |
+| Würfel verschieben (in der Box, Entscheid 0058) | Ereignis `wuerfel_verschieben` {`box_platz_id`, `von_wuerfel_nr`, `nach_wuerfel_nr`} | `wuerfelVerschiebenPruefen()`, `wuerfelVerschiebenVorgang()`, `verschiebRasterWahl()`, `BoxAuswahl.verschieben`, `useWuerfelVerschieben()` |
 | Säen «Box zuerst», «Ziel jetzt reservieren» | – | `boxPasst()`, `sortenFuerBox()`, `SorteFuerBox`, `wuerfelMitNeuen()`, `mitFreiemLochZuerst()` (Entscheid 0042) |
 | Messstelle W | `platz` mit Rolle `messstelle`, Kennung `W` | `Messstelle` |
 | Netztopf, Heimplatz | `netztopf`, `heim_platz_id`, `heim_loch_nr` | `Netztopf`, `heimplatz` |

@@ -88,6 +88,8 @@ export const BUENDEL_TEILE: readonly Buendelteil[] = [
       'abschluss',
       'wiederherstellen',
       'verschieben',
+      // Plan 389: aktueller Würfel in der Anzuchtbox (R6.3)
+      'wuerfel_verschieben',
       'umsetzen',
       'tausch',
       'umsetzdatum_geaendert',

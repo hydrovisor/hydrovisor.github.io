@@ -7,6 +7,7 @@ export type EreignisTyp =
   | 'keimung'
   | 'phase_antwort'
   | 'verschieben'
+  | 'wuerfel_verschieben'
   | 'umsetzdatum_geaendert'
   | 'umsetzen'
   | 'tausch'
@@ -70,6 +71,10 @@ function passungGueltig(w: unknown): boolean {
   );
 }
 
+/** Würfelnummer wie der Check auf pflanzung.wuerfel_nr: ganze Zahl 1 bis 100 */
+const wuerfelNummer = (w: unknown): boolean =>
+  typeof w === 'number' && Number.isInteger(w) && w >= 1 && w <= 100;
+
 const SCHEMA: Readonly<Record<EreignisTyp, Schema>> = {
   aussaat: { schluessel: { saatdatum: undefined } },
   deckel_geoeffnet: { schluessel: {} },
@@ -92,6 +97,11 @@ const SCHEMA: Readonly<Record<EreignisTyp, Schema>> = {
     },
   },
   verschieben: { schluessel: ORTSWECHSEL },
+  // Plan 389: Würfel in der Anzuchtbox, kein Ortswechsel (R6.3, R8.3)
+  wuerfel_verschieben: {
+    schluessel: { box_platz_id: undefined, von_wuerfel_nr: wuerfelNummer, nach_wuerfel_nr: wuerfelNummer },
+    pflicht: ['box_platz_id', 'von_wuerfel_nr', 'nach_wuerfel_nr'],
+  },
   umsetzdatum_geaendert: {
     schluessel: {
       von: undefined,
