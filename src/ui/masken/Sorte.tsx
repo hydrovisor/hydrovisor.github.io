@@ -607,6 +607,15 @@ export function Sorte({ sorte }: { sorte: string }) {
       <QuellenKarte sorteId={sorte} />
       <VorratKarte sorteId={sorte} packungen={d.packungen} />
       <TuetenfotoKarte sorteId={sorte} titel={`${d.zeile.artName} ${d.zeile.name}`} />
+      {/* Plan 388 (Entscheid 0058): Säen mit vorgewählter Sorte; aufgebrauchte Sorten zeigt Säen nicht (Plan 215). Unten
+          haftend, damit der Steckbrief und die Phasen oben bleiben (SV-AK5) */}
+      {vorraetig ? (
+        <div className="hv-saeen-fuss hv-sorte-fuss">
+          <a className="hv-btn hv-btn-primary" href={hashZu({ name: 'saeen', sorte })}>
+            Säen
+          </a>
+        </div>
+      ) : null}
     </main>
   );
 }

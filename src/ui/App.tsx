@@ -112,7 +112,9 @@ function Masken({ imAblauf, eingabeOffen }: { imAblauf: boolean; eingabeOffen: b
         <Saeen
           {...(maske.box ? { box: maske.box } : {})}
           {...(maske.ziel ? { ziel: maske.ziel } : {})}
+          {...(maske.sorte ? { sorte: maske.sorte } : {})}
           {...(maske.von ? { von: maske.von } : {})}
+          {...(maske.wuerfel ? { wuerfel: maske.wuerfel } : {})}
         />
       ) : maske.name === 'pflanze' ? (
         <Pflanze pflanzung={maske.pflanzung} {...(maske.von ? { von: maske.von } : {})} />

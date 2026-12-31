@@ -85,7 +85,8 @@ body {
 }
 
 .hv-rahmen-leiste .hv-heute-fuss,
-.hv-rahmen-leiste .hv-saeen-fuss {
+.hv-rahmen-leiste .hv-saeen-fuss,
+.hv-rahmen-leiste .hv-wuerfelleiste {
   bottom: var(--hv-leiste-hoehe);
   padding-bottom: var(--space-2);
 }
@@ -98,6 +99,47 @@ html:has(.hv-rahmen-leiste .hv-heute-fuss):not(:has(.hv-block)) {
   scroll-padding-bottom: calc(
     2 * var(--size-touch-regal) + 1px + 2 * var(--space-2) + var(--space-4) + env(safe-area-inset-bottom)
   );
+}
+
+/* Leiste unter dem Würfelraster der Box und «Säen» der Sorte (Plan 388): getippte Würfel rollen über die Leiste, die Meldezeile steht darüber */
+html:has(.hv-rahmen-leiste :is(.hv-wuerfelleiste, .hv-sorte-fuss)):not(:has(.hv-block)) {
+  scroll-padding-bottom: calc(
+    2 * var(--size-touch-regal) + 1px + 2 * var(--space-2) + var(--space-4) + env(safe-area-inset-bottom)
+  );
+}
+
+.hv-rahmen:has(:is(.hv-wuerfelleiste, .hv-sorte-fuss)):not(:has(.hv-block)) {
+  --hv-fuss-hoehe: calc(var(--size-touch-regal) + 2 * var(--space-2));
+}
+
+/* belegter Würfel: Titel, Zeile und Tasten */
+html:has(.hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
+  --hv-wuerfelleiste-hoehe: calc(
+    var(--size-touch-regal) + 4 * var(--space-2) + var(--text-small-line) + var(--text-body-line)
+  );
+  scroll-padding-bottom: calc(var(--hv-wuerfelleiste-hoehe) + var(--space-4) + env(safe-area-inset-bottom));
+}
+
+html:has(.hv-rahmen-leiste .hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
+  scroll-padding-bottom: calc(
+    var(--hv-wuerfelleiste-hoehe) + var(--size-touch-regal) + 1px + var(--space-4) +
+      env(safe-area-inset-bottom)
+  );
+}
+
+.hv-rahmen:has(.hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
+  --hv-fuss-hoehe: var(--hv-wuerfelleiste-hoehe);
+}
+
+.hv-rahmen[data-meldung='sichtbar']:not(:has(.hv-block))
+  .hv-seite:has(> :is(.hv-wuerfelleiste, .hv-sorte-fuss)) {
+  padding-bottom: var(--hv-leiste-hoehe, 0px);
+}
+
+.hv-rahmen[data-meldung='sichtbar']:not(:has(.hv-block))
+  .hv-seite
+  > :has(+ :is(.hv-wuerfelleiste, .hv-sorte-fuss)) {
+  margin-bottom: var(--hv-meldung-hoehe);
 }
 
 /* Meldezeile (Meldezeile.md, Plan 224): steht über dem festen Fuss von Heute; solange sie steht, bekommt die Seite unten
@@ -871,6 +913,13 @@ html:has(.hv-rahmen-leiste .hv-heute-fuss):not(:has(.hv-block)) {
 .hv-saeen-fuss > .hv-btn {
   flex: 1 1 auto;
   padding-inline: var(--space-3);
+}
+
+/* Plan 388: Raster je Box vor ihren Satzkarten, bei mehreren Sorten darüber die Wahl der Sorte */
+.hv-saeen-raster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .hv-saeen-box {

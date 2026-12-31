@@ -1,19 +1,15 @@
 // Säen #/saeen?box=…&ziel=…&von=gefaess (UC5, Konzept 6.1, 05 3.6; Plan 23, Plan 323, Entscheid 0042): zwei Schritte
 // am Regal (Anlage mit Direktsaat je Loch: Schritt 2 «Ins Loch» ohne Box, Plan 327) – (1) «Was säst du?» Sorten mit Kulturform und Keimart, (2) «In die Box» mit Box nach Keimart,
-// Würfelraster, Mengen, Stationsvorschau und aufklappbar «Ziel jetzt reservieren» (Zieltöpfe im Malmodus), sonst
+// Würfelraster (Würfel wählbar, Plan 388, Entscheid 0058), Mengen, Stationsvorschau und aufklappbar «Ziel jetzt reservieren» (Zieltöpfe im Malmodus), sonst
 // «Ziel später». Ein Tipp auf «Säen speichern» schreibt den ganzen Vorgang über schreiben(); «Rückgängig machen»
 // storniert ihn. Regal-Dichte, keine Systemtastatur. Der Scan einer Anzuchtbox (Box ohne von) zählt als Einstieg
 // «scan» (A3).
-import { useMemo, useRef, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { anlagenAus, anzuchtortAm, plaetzeAus, type Teile } from '../../domain/anlage/teile.ts';
 import { boxBelegung } from '../../domain/anzucht/kapazitaet.ts';
-import {
-  wuerfelMitNeuen,
-  wuerfelRaster,
-  type Raster,
-  type WuerfelAnzeige,
-} from '../../domain/anzucht/wuerfel.ts';
+import { wuerfelRaster } from '../../domain/anzucht/wuerfel.ts';
+import { naechsteWahl, saatRasterWahl } from '../../domain/anzucht/wuerfelwahl.ts';
 import type { Vorgang } from '../../domain/datenpfad/erfassung.ts';
 import { ortAufloesen } from '../../domain/ort.ts';
 import {
@@ -24,6 +20,7 @@ import {
 import {
   boxenAus,
   boxPasst,
+  gueltigeWahl,
   KULTURFORM_NAME,
   saatEingabePruefen,
   saatRueckgaengig,
@@ -93,7 +90,21 @@ const spanne = (s: { min?: number; typ?: number; max?: number }, einheit: string
       ? `ab ${s.min} ${einheit}`
       : undefined;
 
-export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: 'gefaess' }) {
+export function Saeen({
+  box,
+  ziel,
+  sorte,
+  von,
+  wuerfel,
+}: {
+  box?: string;
+  ziel?: string;
+  /** Plan 388: vorgewählte Sorte, Start in Schritt 2 */
+  sorte?: string;
+  von?: 'gefaess';
+  /** Plan 388: in der Box gewählte Würfel, gehen an die erste gewählte Sorte */
+  wuerfel?: number[];
+}) {
   const { buendel, liest } = useBuendel();
   const teile = buendel?.teile;
   const [begonnen] = useState(() => jetzt());
@@ -115,6 +126,13 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
   const [rueck, setRueck] = useState(0);
   const [mengen, setMengen] = useState<Record<string, Menge>>({});
   const [boxen, setBoxen] = useState<Record<string, string>>({});
+  // Plan 388 (Entscheid 0058): feste Würfel je Sorte; ohne Eintrag gilt der Vorschlag nach R6.4
+  const [wuerfelWahl, setWuerfelWahl] = useState<Record<string, number[]>>({});
+  // je Box die Sorte, für die ein Tipp im Raster gilt; ohne Eintrag die erste in der Box
+  const [rasterAktiv, setRasterAktiv] = useState<Record<string, string>>({});
+  // Würfel aus der Adresse, bis sie beim Übergang in Schritt 2 einer Sorte gehören (Plan 388 A2)
+  const [adressWahl, setAdressWahl] = useState(wuerfel);
+  const [sorteOffen, setSorteOffen] = useState(sorte !== undefined);
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<string[]>([]);
   // Plan 36: Gruppe «Nicht empfohlen» in Schritt 1 aufgeklappt
@@ -222,6 +240,40 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
         : undefined,
     [teile, sorten, kulturform, zielBasis, saatdatum],
   );
+  // Plan 388: Sorte aus der Adresse einmal übernehmen, sobald das Bündel sie als vorrätig zeigt; sonst Schritt 1 (A10)
+  if (sorteOffen && sorte && (gewaehlt.length > 0 || sorten.some((s) => s.sorteId === sorte))) {
+    setSorteOffen(false);
+    if (gewaehlt.length === 0) {
+      setGewaehlt([sorte]);
+      setVorwahlOffen(zielOffen);
+      setSchritt(2);
+    }
+  }
+  // Würfel aus der Box an die erste Sorte ohne eigene Wahl; die Box gilt auch bei anderer Keimart (Plan 388 A2, A4). Erst
+  // nach dem Schrittwechsel: «Wählen und weiter» setzt Sorte und Schritt im selben Tipp
+  const ersteOhneWahl = gewaehlt.find((id) => !wuerfelWahl[id]);
+  if (schritt === 2 && adressWahl && scanBox && ersteOhneWahl) {
+    setWuerfelWahl({ ...wuerfelWahl, [ersteOhneWahl]: adressWahl });
+    setBoxen({ ...boxen, [ersteOhneWahl]: scanBox.platzId });
+    setAdressWahl(undefined);
+  }
+  /** Box des Satzes: gewechselt oder gewählt, sonst die des Einstiegs, wenn sie zur Keimart passt (Plan 323 A6) */
+  const boxIdVon = (id: string) =>
+    boxen[id] ??
+    (scanBox && scanTyp && boxPasst(sorten.find((s) => s.sorteId === id)?.keimart, scanTyp)
+      ? scanBox.platzId
+      : undefined);
+  // Während und nach einem Teilerfolg bleibt die Wahl, wie sie gesendet wurde: die eigenen Würfel sind dann belegt
+  const wahlFest = sendet || teilweise;
+  const wahlEingabe = gewaehlt.flatMap((id) => {
+    const boxPlatzId = boxIdVon(id);
+    const nummern = wuerfelWahl[id];
+    return boxPlatzId && nummern ? [{ sorteId: id, boxPlatzId, wuerfel: nummern }] : [];
+  });
+  const wahlStand =
+    teile && anlageId && !wahlFest
+      ? gueltigeWahl(teile, anlageId, wahlEingabe)
+      : { wahl: new Map(wahlEingabe.map((w) => [w.sorteId, w.wuerfel])), hinweise: [] };
   const kopieAktiv = kopie && gewaehlt.includes(kopie.sorteId) ? kopie : undefined;
   const einstieg: SaatEingabe['einstieg'] = kopieAktiv
     ? 'duplizieren'
@@ -253,9 +305,9 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
           const s = sorten.find((x) => x.sorteId === id);
           const m = mengen[id] ?? {};
           const zieltopfIds = !zielPlatzId ? [] : [...toepfe].filter(([, n]) => n === i + 1).map(([t]) => t);
-          // Plan 323 A6: die Box des Einstiegs gilt nur, wenn sie zur Keimart passt; sonst wählt boxFuer() nach Keimart
-          const boxId =
-            boxen[id] ?? (scanBox && scanTyp && boxPasst(s?.keimart, scanTyp) ? scanBox.platzId : undefined);
+          // Plan 323 A6: ohne Box wählt boxFuer() nach Keimart
+          const boxId = boxIdVon(id);
+          const fest = wahlStand.wahl.get(id);
           return {
             sorteId: id,
             kulturform: kulturform[id] ?? s?.wieLetztesMal ?? s?.vorgabe ?? '',
@@ -263,7 +315,12 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
             zieltopfIds,
             ...(zieltopfIds.length === 0 ? { pflanzenOhneZiel: m.pflanzen ?? 1 } : {}),
             ...(m.samen !== undefined ? { samenJeSchwamm: m.samen } : {}),
-            ...(m.schwaemme !== undefined ? { schwaemme: m.schwaemme } : {}),
+            // Plan 388: gewählte Würfel bestimmen die Zahl der Schwämme; Direktsaat hat keine
+            ...(fest && !(zieltopfIds.length > 0 && zielG?.direktsaat)
+              ? { wuerfel: fest }
+              : m.schwaemme !== undefined
+                ? { schwaemme: m.schwaemme }
+                : {}),
             ...(zieltopfIds.length > 0 && !zielG?.direktsaat ? umsetzWahl(id, m.umsetzen) : {}),
             ...(kopieAktiv && kopieAktiv.sorteId === id ? { kopiertVon: kopieAktiv.satzId } : {}),
           };
@@ -331,6 +388,9 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
     setGewaehlt([s.sorteId]);
     setKulturform({ [s.sorteId]: s.kulturform });
     setBoxen(s.boxPlatzId ? { [s.sorteId]: s.boxPlatzId } : {});
+    // Plan 388 A5: die Würfel des Originals sind belegt, das Duplikat beginnt mit dem Vorschlag
+    setWuerfelWahl({});
+    setAdressWahl(undefined);
     setMengen({
       [s.sorteId]: {
         samen: s.samenJeSchwamm,
@@ -382,8 +442,32 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
     setGewaehlt((g) => (g.includes(id) ? g.filter((x) => x !== id) : [...g, id]));
     // Abwählen der Sorte des Duplikats verwirft die Kopie (Plan 25 A14, Runde 1 Befund 4)
     if (kopie?.sorteId === id && gewaehlt.includes(id)) setKopie(undefined);
+    // Plan 388: Abwählen gibt die Würfel frei; die aus der Box gewählten gehen an die nächste Sorte
+    const frei = gewaehlt.includes(id) ? wuerfelWahl[id] : undefined;
+    if (frei) {
+      const ausBox = scanBox !== undefined && boxen[id] === scanBox.platzId && wuerfel !== undefined;
+      if (ausBox) {
+        if (!adressWahl) setAdressWahl(frei);
+        setBoxen((alt) => ohneSchluessel(alt, id));
+      }
+      setWuerfelWahl((alt) => ohneSchluessel(alt, id));
+    }
     setToepfe(new Map());
     setAktiv(1);
+  }
+
+  /** Tipp im Würfelraster (Plan 388 A1): die Box des Rasters wird die Box des Satzes */
+  function wuerfelTippen(sorteId: string, boxPlatzId: string, nr: number) {
+    setWuerfelWahl((alt) => ({ ...alt, [sorteId]: naechsteWahl(wahlStand.wahl.get(sorteId), nr) }));
+    setBoxen((alt) => ({ ...alt, [sorteId]: boxPlatzId }));
+  }
+
+  /** «Box wechseln» verwirft die Würfelwahl des Satzes (Plan 388 A4) */
+  function boxWechseln(sorteId: string, boxPlatzId: string) {
+    if (teilweise) return;
+    if (boxPlatzId !== vorschlag?.saetze.find((s) => s.sorteId === sorteId)?.box?.platzId)
+      setWuerfelWahl((alt) => ohneSchluessel(alt, sorteId));
+    setBoxen((alt) => ({ ...alt, [sorteId]: boxPlatzId }));
   }
 
   /** Malmodus: freies Loch an die aktive Sorte, eigenes wieder weg, fremdes umfärben */
@@ -715,24 +799,14 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
         return b.belegt > b.platzzahl ? `${kennung}: ${b.belegt} von ${b.platzzahl} Würfeln` : '';
       })
       .filter(Boolean);
-    // Plan 323 A7: Würfelraster einmal je Box, in der ersten Satzkarte dieser Box, mit den neuen Würfeln (BZ-AK3)
-    const rasterJeBox = new Map<string, KartenRaster>();
+    // Plan 388 A3: je Box zuerst das Raster, dann ihre Satzkarten in Eingabefolge; Sätze ohne Box stehen für sich
+    const gruppen: { boxId?: string; saetze: SatzVorschlag[] }[] = [];
     for (const s of saetze) {
-      const id = s.box?.platzId;
-      if (!id || rasterJeBox.has(id)) continue;
-      const basis = wuerfelRaster(teile, id);
-      const neu = saetze
-        .filter((x) => x.box?.platzId === id)
-        .map((x) => ({ sorte: x.name, nummern: x.wuerfel ?? [] }));
-      rasterJeBox.set(id, {
-        kennung: s.box?.kennung ?? '',
-        raster: basis.raster,
-        wuerfel: wuerfelMitNeuen(basis, neu),
-      });
+      const boxId = s.direktsaat || jeLochAnlage ? undefined : s.box?.platzId;
+      const g = boxId ? gruppen.find((x) => x.boxId === boxId) : undefined;
+      if (g) g.saetze.push(s);
+      else gruppen.push({ ...(boxId ? { boxId } : {}), saetze: [s] });
     }
-    const ersteKarte = new Set(
-      [...rasterJeBox.keys()].map((id) => saetze.find((x) => x.box?.platzId === id)?.sorteId),
-    );
     const menge = (id: string, m: Menge) =>
       teilweise ? undefined : setMengen((alt) => ({ ...alt, [id]: { ...alt[id], ...m } }));
     // Plan 323 (A11): der Titel nennt gewählte Töpfe
@@ -858,28 +932,44 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
           {jeLochAnlage ? `Ins Loch${zielG ? ` · ${zielG.code}` : ''}` : 'In die Box'}
         </h2>
         {jeLochAnlage ? zielBlock : null}
-        {saetze.map((s) => {
-          const r = s.box && ersteKarte.has(s.sorteId) ? rasterJeBox.get(s.box.platzId) : undefined;
-          const statt =
-            scanBox && s.box && s.box.platzId !== scanBox.platzId && !boxen[s.sorteId]
-              ? `Box ${s.box.kennung} statt ${scanBox.kennung}: ${BOXTYP[s.box.typ] ?? ''}`
-              : undefined;
-          return (
-            <SatzKarte
-              key={s.sorteId}
-              s={s}
-              spaeter={(eingabe?.saetze.find((x) => x.sorteId === s.sorteId)?.zieltopfIds.length ?? 0) === 0}
-              boxListe={boxListe}
-              onBox={(id) => (teilweise ? undefined : setBoxen((alt) => ({ ...alt, [s.sorteId]: id })))}
-              zielKennung={zielG?.kennung ?? ''}
-              jeLoch={jeLochAnlage}
-              gesperrt={teilweise}
-              onMenge={(m) => menge(s.sorteId, m)}
-              {...(statt ? { statt } : {})}
-              {...(r ? { raster: r } : {})}
-            />
-          );
-        })}
+        {gruppen.map((g) => (
+          <Fragment key={g.boxId ?? g.saetze[0]?.sorteId}>
+            {g.boxId ? (
+              <BoxRaster
+                teile={teile}
+                boxId={g.boxId}
+                saetze={g.saetze}
+                marke={(id) => gewaehlt.indexOf(id) + 1}
+                aktiv={rasterAktiv[g.boxId]}
+                onAktiv={(id) => setRasterAktiv((alt) => ({ ...alt, [g.boxId as string]: id }))}
+                gesperrt={wahlFest}
+                onTipp={(id, nr) => wuerfelTippen(id, g.boxId as string, nr)}
+              />
+            ) : null}
+            {g.saetze.map((s) => {
+              const statt =
+                scanBox && s.box && s.box.platzId !== scanBox.platzId && !boxen[s.sorteId]
+                  ? `Box ${s.box.kennung} statt ${scanBox.kennung}: ${BOXTYP[s.box.typ] ?? ''}`
+                  : undefined;
+              return (
+                <SatzKarte
+                  key={s.sorteId}
+                  s={s}
+                  spaeter={
+                    (eingabe?.saetze.find((x) => x.sorteId === s.sorteId)?.zieltopfIds.length ?? 0) === 0
+                  }
+                  boxListe={boxListe}
+                  onBox={(id) => boxWechseln(s.sorteId, id)}
+                  zielKennung={zielG?.kennung ?? ''}
+                  jeLoch={jeLochAnlage}
+                  gesperrt={teilweise}
+                  onMenge={(m) => menge(s.sorteId, m)}
+                  {...(statt ? { statt } : {})}
+                />
+              );
+            })}
+          </Fragment>
+        ))}
         <Stepper
           label="Gesät"
           wert={-rueck}
@@ -901,6 +991,9 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
         ))}
         {boxVoll.map((t) => (
           <Notice key={t} kompakt tone="warn" title={t} />
+        ))}
+        {wahlStand.hinweise.map((h) => (
+          <Notice key={h} kompakt tone="warn" title={h} />
         ))}
         {vorschlag?.hinweise.map((h) => (
           <Notice key={h} kompakt tone="info" title={h} />
@@ -944,10 +1037,66 @@ export function Saeen({ box, ziel, von }: { box?: string; ziel?: string; von?: '
   }
 }
 
-interface KartenRaster {
-  kennung: string;
-  raster: Raster;
-  wuerfel: WuerfelAnzeige[];
+function ohneSchluessel<T>(alt: Record<string, T>, schluessel: string): Record<string, T> {
+  return Object.fromEntries(Object.entries(alt).filter(([k]) => k !== schluessel));
+}
+
+/** Würfelraster einer Box in Schritt 2 (Plan 388): freie Würfel und die der aktiven Sorte sind wählbar */
+function BoxRaster({
+  teile,
+  boxId,
+  saetze,
+  marke,
+  aktiv,
+  onAktiv,
+  gesperrt,
+  onTipp,
+}: {
+  teile: Teile;
+  boxId: string;
+  saetze: readonly SatzVorschlag[];
+  /** Nummer der Sorte im Vorgang («S1») */
+  marke: (sorteId: string) => number;
+  aktiv: string | undefined;
+  onAktiv: (sorteId: string) => void;
+  gesperrt: boolean;
+  onTipp: (sorteId: string, nr: number) => void;
+}) {
+  const satz = saetze.find((s) => s.sorteId === aktiv) ?? saetze[0];
+  if (!satz) return null;
+  const basis = wuerfelRaster(teile, boxId);
+  return (
+    <div className="hv-saeen-raster">
+      {saetze.length > 1 ? (
+        <Choice
+          einzeln
+          label="Sorte für die Würfel"
+          zeile
+          optionen={saetze.map((s) => ({ wert: s.sorteId, titel: `S${marke(s.sorteId)} ${s.name}` }))}
+          gewaehlt={[satz.sorteId]}
+          onWahl={onAktiv}
+        />
+      ) : null}
+      <Wuerfelraster
+        kennung={satz.box?.kennung ?? ''}
+        raster={basis.raster}
+        wahl={{
+          wuerfel: saatRasterWahl({
+            basis,
+            saetze: saetze.map((s) => ({
+              marke: marke(s.sorteId),
+              sorte: s.name,
+              nummern: s.wuerfel ?? [],
+              fest: s.wuerfelFest === true,
+            })),
+            aktiv: marke(satz.sorteId),
+          }),
+          gesperrt,
+          onTipp: (nr) => onTipp(satz.sorteId, nr),
+        }}
+      />
+    </div>
+  );
 }
 
 function umsetzenAbVon(teile: Teile, artId: string | undefined): number | undefined {
@@ -1011,14 +1160,11 @@ function SatzKarte({
   onBox,
   onMenge,
   statt,
-  raster,
 }: {
   s: SatzVorschlag;
   spaeter: boolean;
   /** Plan 323 A6: Box nach Keimart statt der Box des Einstiegs */
   statt?: string;
-  /** Plan 323 A7: Würfelraster der Box mit den neuen Würfeln (erste Karte je Box) */
-  raster?: KartenRaster;
   zielKennung: string;
   /** Plan 327: Direktsaat je Loch, ohne Box, Schwämme und «Ziel später» */
   jeLoch?: boolean;
@@ -1031,6 +1177,7 @@ function SatzKarte({
   // je Loch gibt es weder Box noch «Ziel später»: ohne gewähltes Loch zeigt die Karte «Loch wählen»
   const s = jeLoch ? { ...roh, direktsaat: true } : roh;
   const spaeter = ohneTopf && !jeLoch;
+  const fest = s.wuerfelFest === true;
   const ziel = jeLoch
     ? ohneTopf
       ? 'Loch wählen'
@@ -1063,6 +1210,7 @@ function SatzKarte({
             <p>{s.box ? `Box ${s.box.kennung} · ${BOXTYP[s.box.typ] ?? ''}` : 'Keine Anzuchtbox'}</p>
             {/* #321: Würfel in eigener Zeile, damit die Boxzeile neben «Box wechseln» nicht umbricht */}
             {s.box && s.wuerfelText ? <p>{`Würfel ${s.wuerfelText}`}</p> : null}
+            {fest && s.schwaemme === 0 ? <p>Keine Würfel gewählt</p> : null}
           </div>
           {boxListe.length > 1 && !boxOffen && !gesperrt ? (
             <Button variant="ghost" size="compact" onClick={() => setBoxOffen(true)}>
@@ -1086,10 +1234,13 @@ function SatzKarte({
       ) : null}
       {statt ? <p className="hv-saeen-hinweis">{statt}</p> : null}
       {s.box?.hinweis ? <p className="hv-saeen-hinweis">{s.box.hinweis}</p> : null}
-      {raster ? (
-        <Wuerfelraster kennung={raster.kennung} raster={raster.raster} wuerfel={raster.wuerfel} />
+      {fest ? (
+        // Plan 388: die gewählten Würfel ergeben Pflanzen und Schwämme, der Vorschlag nach R12 bleibt als Vergleich
+        <p className="hv-saeen-zeile">
+          {`${s.schwaemme} Würfel · Vorschlag ${s.vorschlag.schwaemme} ${s.vorschlag.schwaemme === 1 ? 'Schwamm' : 'Schwämme'}`}
+        </p>
       ) : null}
-      {spaeter && !s.direktsaat ? (
+      {spaeter && !s.direktsaat && !fest ? (
         <Stepper
           label="Pflanzen"
           gesperrt={gesperrt}
@@ -1099,7 +1250,7 @@ function SatzKarte({
           onWert={(w) => onMenge({ pflanzen: w, schwaemme: undefined })}
         />
       ) : null}
-      {s.direktsaat ? null : (
+      {s.direktsaat || fest ? null : (
         <Stepper
           label="Schwämme"
           gesperrt={gesperrt}

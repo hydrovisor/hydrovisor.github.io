@@ -12,7 +12,15 @@ import {
   type Teile,
 } from '../anlage/teile.ts';
 import { keimdauerTyp, stationsVorschau, type GeplanterSatz } from '../anzucht/kapazitaet.ts';
-import { belegteWuerfel, rasterVon, wuerfelText, wuerfelVergeben, type Raster } from '../anzucht/wuerfel.ts';
+import {
+  belegteWuerfel,
+  rasterVon,
+  wuerfelplatz,
+  wuerfelText,
+  wuerfelVergeben,
+  type Raster,
+} from '../anzucht/wuerfel.ts';
+import { wuerfelPruefen } from '../anzucht/wuerfelwahl.ts';
 import type { Schritt, Verstoss, Vorgang } from '../datenpfad/erfassung.ts';
 import { keimrate, keimrateArt, saatmenge, type Empfehlung, type Keimrate } from '../saatmenge/saatmenge.ts';
 import { kalendertag, tagKurz, tagPlus, tageZwischen, versatz, type Zeitzone } from '../zeit.ts';
@@ -677,6 +685,8 @@ export interface SatzEingabe {
   kopiertVon?: string;
   /** Plan 278: gewählter Umsetztag im Fenster aus umsetzFenster(); fehlt = Vorschlag */
   umsetzenGeplantAm?: string;
+  /** Plan 388 (R6.4): im Raster gewählte Würfel der Box `boxPlatzId`; ihre Zahl ist die Zahl der Schwämme */
+  wuerfel?: number[];
 }
 
 export interface SaatEingabe {
@@ -714,6 +724,8 @@ export interface SatzVorschlag {
   rang?: number;
   /** Würfelplätze in der Box (R6.4, Plan 319), je Schwamm in Reihenfolge; kürzer bei voller Box; Direktsaat ohne */
   wuerfel?: number[];
+  /** die Würfel sind gewählt, nicht vorgeschlagen (Plan 388, Entscheid 0058) */
+  wuerfelFest?: true;
   /** «1.1 bis 1.4» (Plan 319 A4) */
   wuerfelText?: string;
 }
@@ -822,6 +834,7 @@ function satzVorschlag(
     (s.zieltopfIds.length > 0 || (!!e.zielPlatzId && jeLoch(teile, e.zielPlatzId)));
   const gefunden = direktsaat ? undefined : boxFuer(teile, e.anlageId, wahl.keimart, s.boxPlatzId);
   const box = gefunden?.platzId ? gefunden : undefined;
+  const fest = box && s.wuerfel ? [...s.wuerfel].sort((a, b) => a - b) : undefined;
   const saatgutId = packungVon(teile, s.sorteId);
   // ohne Packung (oder ohne Zeile in v_keimrate) gilt der Standard der Art (R12.2, Prüfer Runde 1 Befund 1)
   const rate = keimrate(teile, saatgutId) ?? keimrateArt(art?.standard_keimfaehigkeit);
@@ -859,7 +872,8 @@ function satzVorschlag(
     zieltoepfe,
     vorschlag,
     samenJeSchwamm: s.samenJeSchwamm ?? vorschlag.samenJeSchwamm,
-    schwaemme: direktsaat ? zieltoepfe : (s.schwaemme ?? vorschlag.schwaemme),
+    schwaemme: direktsaat ? zieltoepfe : (fest?.length ?? s.schwaemme ?? vorschlag.schwaemme),
+    ...(fest ? { wuerfel: fest, wuerfelFest: true as const } : {}),
     ...(wahl.keimart ? { keimart: wahl.keimart } : {}),
     keimdauer: wahl.keimdauer,
     keimtemp: wahl.keimtemp,
@@ -894,18 +908,30 @@ function passungVon(
 const stationsgrenze = (teile: Teile) =>
   zeilen<{ stationsgrenze_ab?: string | null }>(teile, 'einstellung')[0]?.stationsgrenze_ab ?? '9999-12-31';
 
-/** Würfel je Box in Eingabefolge vergeben, jeder Satz gegen die belegten und die schon vergebenen (R6.4, Plan 319) */
+/**
+ * Würfel je Box (R6.4, Plan 319, Plan 388): zuerst gelten die gewählten Würfel aller Sätze, danach erhalten die übrigen
+ * Sätze in Eingabefolge den Vorschlag neben den belegten, den gewählten und den schon vergebenen.
+ */
 function mitWuerfeln(teile: Teile, saetze: SatzVorschlag[]): SatzVorschlag[] {
   const jeBox = new Map<string, Set<number>>();
+  const besetzt = (boxPlatzId: string) => {
+    const b = jeBox.get(boxPlatzId) ?? new Set(belegteWuerfel(teile, boxPlatzId).keys());
+    jeBox.set(boxPlatzId, b);
+    return b;
+  };
+  for (const s of saetze)
+    if (s.wuerfelFest && s.box) for (const n of s.wuerfel ?? []) besetzt(s.box.platzId).add(n);
   return saetze.map((s) => {
     if (s.direktsaat || !s.box?.platzId) return s;
-    const belegt = jeBox.get(s.box.platzId) ?? new Set(belegteWuerfel(teile, s.box.platzId).keys());
-    jeBox.set(s.box.platzId, belegt);
-    const wuerfel = wuerfelVergeben(s.box.raster, belegt, s.schwaemme);
+    const belegt = besetzt(s.box.platzId);
+    const wuerfel = s.wuerfelFest ? (s.wuerfel ?? []) : wuerfelVergeben(s.box.raster, belegt, s.schwaemme);
     for (const n of wuerfel) belegt.add(n);
     return wuerfel.length > 0 ? { ...s, wuerfel, wuerfelText: wuerfelText(wuerfel, s.box.raster) } : s;
   });
 }
+
+const zuWenigWuerfel = (name: string, wuerfel: number, zieltoepfe: number) =>
+  `${name}: ${String(wuerfel)} Würfel für ${String(zieltoepfe)} Zieltöpfe`;
 
 /** Vorschlag je Satz (R12), Stationsvorschau und Warnungen (R6.1) und Hinweise, alles ohne Sperre */
 export function saatVorschlag(
@@ -929,6 +955,9 @@ export function saatVorschlag(
     if (!s.keimrate) hinweise.add(`${s.name}: Keimrate unbekannt`);
     if (!s.empfehlung) hinweise.add(`${s.name}: Keine Saatempfehlung`);
     if (s.box?.hinweis) hinweise.add(s.box.hinweis);
+    const toepfe = eingabe.saetze.find((x) => x.sorteId === s.sorteId)?.zieltopfIds.length ?? 0;
+    if (s.wuerfelFest && s.schwaemme > 0 && s.schwaemme < toepfe)
+      hinweise.add(zuWenigWuerfel(s.name, s.schwaemme, toepfe));
     if (!s.direktsaat && s.keimdauer.typ === undefined && keimdauerTyp(teile, s.sorteId) === undefined)
       hinweise.add(`${s.name}: Keimdauer fehlt, keine Stationsvorschau`);
   }
@@ -975,6 +1004,7 @@ export function saatEingabePruefen(
     : undefined;
   if (eingabe.zielPlatzId && !ziel) v.push({ feld: 'ziel', grund: 'Zielgefäss nicht wählbar' });
   const verwendet = new Set<string>();
+  const gewaehlteWuerfel = new Map<string, Set<number>>();
 
   for (const s of eingabe.saetze) {
     const sorte = sorteZeile(teile, s.sorteId);
@@ -1037,8 +1067,86 @@ export function saatEingabePruefen(
       v.push({ feld: 'anzahl_schwaemme', grund: `${sorte.name}: 1 bis 100 Schwämme` });
     if (s.schwaemme !== undefined && s.schwaemme < s.zieltopfIds.length)
       v.push({ feld: 'anzahl_schwaemme', grund: `${sorte.name}: weniger Schwämme als Zieltöpfe` });
+    if (s.wuerfel)
+      for (const grund of wahlVerstoesse(
+        teile,
+        eingabe.anlageId,
+        sorte.name,
+        { ...s, wuerfel: s.wuerfel },
+        direktsaat && s.zieltopfIds.length > 0,
+        gewaehlteWuerfel,
+      ))
+        v.push({ feld: 'wuerfel', grund });
   }
   return v;
+}
+
+export interface WahlJeSorte {
+  sorteId: string;
+  boxPlatzId: string;
+  wuerfel: readonly number[];
+}
+
+/**
+ * Gewählte Würfel, die noch gelten (Plan 388 A8): Nach dem Nachladen belegte fallen mit Hinweis weg, ebenso Nummern
+ * ausserhalb des Rasters und Würfel eines früheren Satzes. Bleibt keiner, gilt wieder der Vorschlag (kein Eintrag);
+ * eine von Hand geleerte Wahl bleibt leer.
+ */
+export function gueltigeWahl(
+  teile: Teile,
+  anlageId: string,
+  saetze: readonly WahlJeSorte[],
+): { wahl: Map<string, number[]>; hinweise: string[] } {
+  const boxen = boxenAus(teile, anlageId);
+  const jeBox = new Map<string, Set<number>>();
+  const wahl = new Map<string, number[]>();
+  const hinweise: string[] = [];
+  for (const s of saetze) {
+    const box = boxen.find((b) => b.platzId === s.boxPlatzId);
+    if (!box) continue;
+    const schon = jeBox.get(box.platzId) ?? new Set<number>();
+    const belegt = new Set(belegteWuerfel(teile, box.platzId).keys());
+    const weg = wuerfelPruefen(s.wuerfel, box.raster, belegt, schon);
+    const nummern = s.wuerfel.filter((n) => !weg.some((w) => w.nr === n));
+    const besetzt = weg.filter((w) => w.grund === 'belegt').map((w) => w.nr);
+    if (besetzt.length > 0)
+      hinweise.push(
+        `Würfel ${wuerfelText(besetzt, box.raster)} in ${box.kennung} ${besetzt.length === 1 ? 'ist' : 'sind'} inzwischen belegt und nicht mehr gewählt`,
+      );
+    if (nummern.length > 0 || s.wuerfel.length === 0) wahl.set(s.sorteId, nummern);
+    jeBox.set(box.platzId, new Set([...schon, ...nummern]));
+  }
+  return { wahl, hinweise };
+}
+
+/** Gründe gegen die gewählten Würfel eines Satzes (R6.4, Plan 388); merkt sie je Box für die nächsten Sätze vor */
+function wahlVerstoesse(
+  teile: Teile,
+  anlageId: string,
+  name: string,
+  s: SatzEingabe & { wuerfel: number[] },
+  direktsaat: boolean,
+  jeBox: Map<string, Set<number>>,
+): string[] {
+  if (direktsaat) return [`${name}: Direktsaat ohne Würfel`];
+  const box = s.boxPlatzId ? boxenAus(teile, anlageId).find((b) => b.platzId === s.boxPlatzId) : undefined;
+  if (!box) return [`${name}: Würfel nur mit Anzuchtbox`];
+  if (s.wuerfel.length === 0) return [`${name}: Würfel wählen`];
+  const { raster, kennung } = box;
+  const schon = jeBox.get(box.platzId) ?? new Set<number>();
+  const belegt = new Set(belegteWuerfel(teile, box.platzId).keys());
+  const gruende = wuerfelPruefen(s.wuerfel, raster, belegt, schon).map(({ nr, grund }) =>
+    grund === 'ausserhalb'
+      ? `Würfel ${String(nr)} liegt ausserhalb von ${kennung} (${String(raster.reihen)} × ${String(raster.plaetzeJeReihe)})`
+      : `Würfel ${wuerfelplatz(nr, raster).text} in ${kennung} ist ${grund === 'belegt' ? 'belegt' : 'zweimal gewählt'}`,
+  );
+  jeBox.set(box.platzId, new Set([...schon, ...s.wuerfel]));
+  const zahlWuerfel = s.wuerfel.length;
+  if (s.schwaemme !== undefined && s.schwaemme !== zahlWuerfel)
+    gruende.push(`${name}: ${String(s.schwaemme)} Schwämme, aber ${String(zahlWuerfel)} Würfel gewählt`);
+  if (zahlWuerfel < s.zieltopfIds.length)
+    gruende.push(zuWenigWuerfel(name, zahlWuerfel, s.zieltopfIds.length));
+  return gruende;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
