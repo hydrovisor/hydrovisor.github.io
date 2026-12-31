@@ -18,7 +18,7 @@
 // - Pflanzen ohne Würfelplatz (Liste «Ohne Würfelplatz: Cayenne 2») haben kein «Verschieben» (Plan 389 A5).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import type { Teile } from '../fixtures/regal.ts';
+import { platzId, type Teile } from '../fixtures/regal.ts';
 import { zeileAufnehmen } from '../fixtures/sichten.ts';
 import { A3, a3MitVilma, PFLANZUNG_W } from '../fixtures/wuerfelwahl.ts';
 import { VERSCHIEB_JETZT } from '../fixtures/wuerfelort.ts';
@@ -273,6 +273,43 @@ test('WV-AK1 Säen nach dem Verschieben: «Würfel 1.1, frei» ist in der Box w�
   await tipp(m, saeen);
   await expect(page).toHaveURL(/#\/saeen\?box=R-A3&von=gefaess&wuerfel=1$/);
   expect(zeilenVon(m, 'ereignis')).toHaveLength(1);
+});
+
+// Lead, Prüfer Runde 1 Befund 1 (U13): der zweite Tipp eines Doppeltippers trifft nach dem Speichern nichts
+test('WV-AK1 Doppeltipp auf 2.4: der zweite Tipp kurz nach dem Speichern markiert nichts und schreibt nichts', async ({
+  page,
+}) => {
+  const m = await boxOeffnen(page);
+  await verschiebenBeginnen(m, page);
+  // locator.click() hat die Seite gerollt: für den Klick nach Koordinaten muss 2.4 im Bild sein
+  await wuerfelKnopf(page, 'Würfel 2.4, frei').evaluate((x) => x.scrollIntoView({ block: 'center' }));
+  const r = await rahmen(wuerfelKnopf(page, 'Würfel 2.4, frei'));
+  const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+  await page.mouse.click(x, y);
+  await page.waitForSelector('[aria-label="Würfel 2.4, Vilma F1"]');
+  await page.mouse.click(x, y);
+  // nach der Sperre ist 2.4 wieder eine Taste und nicht markiert
+  await expect(wuerfelKnopf(page, 'Würfel 2.4, Vilma F1')).toHaveAttribute('aria-pressed', 'false');
+  await expect(eintrag(page)).toHaveCount(0);
+  await expect(knopf(leiste(page), 'Säen')).toBeVisible();
+  expect(m.geschrieben).toHaveLength(1);
+});
+
+// Lead, Prüfer Runde 1 Befund 2 (Plan 389 A8)
+test('WV-AK1 RF Pflanze nach dem Nachladen auf der Station: «Pflanze ist nicht mehr in A3», der nächste Tipp verwirft den Zustand', async ({
+  page,
+}) => {
+  const m = await boxOeffnen(page);
+  await verschiebenBeginnen(m, page);
+  const z = (m.daten['v_pflanzung_zustand'] ?? []).find((p) => p['pflanzung_id'] === PFLANZUNG_W.vilma11);
+  Object.assign(z ?? {}, { platz_id: platzId('4.2'), loch_nr: 1 });
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(leiste(page)).toContainText('Pflanze ist nicht mehr in A3', { timeout: 15_000 });
+  await expect(leiste(page)).not.toContainText('Freien Würfel antippen');
+  await tipp(m, wuerfelKnopf(page, 'Würfel 2.4, frei'));
+  await expect(leiste(page)).not.toContainText('Pflanze ist nicht mehr in A3');
+  await expect(knopf(leiste(page), '1 Würfel säen')).toBeVisible();
+  expect(m.geschrieben).toEqual([]);
 });
 
 // Lead, Sichtprüfung vom 31.12.2026: echter Mausklick an der Stelle der Taste, ohne das Rollen von locator.click()

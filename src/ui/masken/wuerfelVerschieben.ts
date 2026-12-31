@@ -13,11 +13,13 @@ import { teileNach } from '../../domain/phasen/ende.ts';
 import { ZEITZONE } from '../../domain/zeit.ts';
 import { useMelden } from '../meldung.tsx';
 
+const SPERRE_MS = 400;
 const uhrJetzt = () => new Date(Date.now());
 
 export interface WuerfelVerschieben {
   /** Bündelteile mit den eben gespeicherten Verschiebungen */
   teile: Teile;
+  /** beim Speichern und 400 ms danach: das Raster nimmt keinen Tipp an (U13) */
   sendet: boolean;
   fehler: string | undefined;
   fehlerLeeren: () => void;
@@ -49,6 +51,7 @@ export function useWuerfelVerschieben(basis: Teile, jetzt: Date): WuerfelVerschi
     }
     sperre.current = true;
     setSendet(true);
+    let ok = false;
     try {
       const jetztSenden = uhrJetzt();
       const schluessel = JSON.stringify(e);
@@ -72,10 +75,16 @@ export function useWuerfelVerschieben(basis: Teile, jetzt: Date): WuerfelVerschi
         rueckgaengig: zurueck,
         nachRueckgaengig: () => setGespeichert((v) => [...v, ...zurueck]),
       });
+      ok = true;
       return true;
     } finally {
-      sperre.current = false;
-      setSendet(false);
+      // Sperre wie in Verschieben.tsx (U13): nach Erfolg noch 400 ms, nach einem Fehler sofort frei
+      const frei = () => {
+        sperre.current = false;
+        setSendet(false);
+      };
+      if (ok) setTimeout(frei, SPERRE_MS);
+      else frei();
     }
   }
 

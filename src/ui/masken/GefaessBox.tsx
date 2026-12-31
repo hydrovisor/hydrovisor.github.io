@@ -131,6 +131,7 @@ export function BoxAnsicht({
               }
             : {
                 wuerfel: boxRasterWahl({ basis: r, gewaehlt, markiert }),
+                gesperrt: wuerfel.sendet,
                 onTipp: (nr) =>
                   onAuswahl(
                     belegt.has(nr)
@@ -194,6 +195,12 @@ export function Wuerfelleiste({
   });
   return (
     <section className="hv-wuerfelleiste" aria-label="Auswahl">
+      {/* nach dem Nachladen auf der Station oder beendet (Plan 389 A8); der nächste Tipp verwirft den Zustand */}
+      {auswahl.verschieben && l.art !== 'verschieben' ? (
+        <Notice kompakt tone="warn">
+          {`Pflanze ist nicht mehr in ${a.kennung}`}
+        </Notice>
+      ) : null}
       {l.art === 'belegt' ? (
         <>
           <h2 className="hv-wuerfelleiste-titel">{l.titel}</h2>
