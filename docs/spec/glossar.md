@@ -30,6 +30,7 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Würfelplatz («Reihe.Platz»): Startplatz und aktueller Würfel | `pflanzung.wuerfel_nr` (Startplatz), Ereignis `wuerfel_verschieben` (aktueller Würfel) | `aktuelleWuerfel()`, `wuerfelplatz()`, `wuerfelNr()`, `wuerfelVergeben()`, `belegteWuerfel()`, `pflanzungenInBox()`, `wuerfelRaster()`, `wuerfelText()`, `saatWuerfelZeilen()` |
 | Würfelwahl (feste Wahl): im Raster gewählte Würfel eines Satzes | `pflanzung.wuerfel_nr` | `SatzEingabe.wuerfel`, `SatzVorschlag.wuerfelFest`, `naechsteWahl()`, `wuerfelPruefen()`, `gueltigeWahl()`, `saatRasterWahl()`, `boxRasterWahl()`, `boxLeiste()` (Entscheid 0058) |
 | Würfel verschieben (in der Box, Entscheid 0058) | Ereignis `wuerfel_verschieben` {`box_platz_id`, `von_wuerfel_nr`, `nach_wuerfel_nr`} | `wuerfelVerschiebenPruefen()`, `wuerfelVerschiebenVorgang()`, `verschiebRasterWahl()`, `BoxAuswahl.verschieben`, `useWuerfelVerschieben()` |
+| Lochwahl (im Deckel der Maske «Gefäss», Entscheid 0058) | Route `loecher` | `direktsaatAmPlatz()`, `zielgefaessAm()`, `lochTipp()`, `deckelWahl()`, `lochLeiste()`, `gueltigeLoecher()`, `DeckelAuswahl`, `Lochleiste` |
 | Säen «Box zuerst», «Ziel jetzt reservieren» | – | `boxPasst()`, `sortenFuerBox()`, `SorteFuerBox`, `wuerfelMitNeuen()`, `mitFreiemLochZuerst()` (Entscheid 0042) |
 | Messstelle W | `platz` mit Rolle `messstelle`, Kennung `W` | `Messstelle` |
 | Netztopf, Heimplatz | `netztopf`, `heim_platz_id`, `heim_loch_nr` | `Netztopf`, `heimplatz` |

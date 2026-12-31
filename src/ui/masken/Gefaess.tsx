@@ -6,6 +6,7 @@ import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { leerenVorgang } from '../../domain/anlage/aendern.ts';
 import { gefaessAnsicht, type Gefaessansicht } from '../../domain/anlage/gefaess.ts';
 import { gefaessKopf, type Gefaesskopf } from '../../domain/anlage/gefaesskopf.ts';
+import type { DeckelAuswahl } from '../../domain/anlage/lochwahl.ts';
 import { ereignisseAm, ms, type Teile } from '../../domain/anlage/teile.ts';
 import { verlaufskurven } from '../../domain/messung/verlaufskurve.ts';
 import type { Vorgang } from '../../domain/datenpfad/erfassung.ts';
@@ -18,10 +19,8 @@ import { ZEITZONE } from '../../domain/zeit.ts';
 import { kuerzlichBeendet } from '../../domain/phasen/ende.ts';
 import { pflanzungVonSatz } from '../../domain/phasen/fragen.ts';
 import { PROFILENDE, type Kulturform } from '../../domain/phasen/profil.ts';
-import { deckelReihen, lochArt, lochName, lochText } from '../../domain/pflanzung/topf.ts';
 import { Aufklappzeile } from '../bausteine/Aufklappzeile.tsx';
 import { Button } from '../bausteine/Button.tsx';
-import { Deckel } from '../bausteine/Deckel.tsx';
 import { Fristbalken } from '../bausteine/Fristbalken.tsx';
 import { MesswertKachel } from '../bausteine/Tile.tsx';
 import { Verlaufskurven } from '../bausteine/Verlaufskurve.tsx';
@@ -30,6 +29,7 @@ import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { hashZu } from '../router.ts';
 import { BoxAnsicht, Wuerfelleiste, type BoxAuswahl } from './GefaessBox.tsx';
+import { DeckelAnsicht, Lochleiste } from './GefaessDeckel.tsx';
 import { useWuerfelVerschieben } from './wuerfelVerschieben.ts';
 import { NachfuellBlatt } from './NachfuellBlatt.tsx';
 
@@ -56,6 +56,8 @@ export function Gefaess({ code }: { code: string }) {
   const [werteOffen, setWerteOffen] = useState(false);
   // Plan 388: Auswahl im Würfelraster, gilt nur für diese Box
   const [boxWahl, setBoxWahl] = useState<BoxAuswahl & { code: string }>({ code, gewaehlt: [] });
+  // Plan 390: Auswahl im Lochbild, gilt nur für dieses Gefäss
+  const [lochWahl, setLochWahl] = useState<DeckelAuswahl & { code: string }>({ code, gewaehlt: [] });
   const wuerfel = useWuerfelVerschieben(buendel?.teile, zeitpunkt);
   const a = buendel ? gefaessAnsicht(buendel.teile, code, zeitpunkt, ZEITZONE) : undefined;
   if (!a)
@@ -68,6 +70,7 @@ export function Gefaess({ code }: { code: string }) {
   const kopf = gefaessKopf(buendel?.teile, a, zeitpunkt, ZEITZONE);
   const box = a.rolle === 'anzuchtort';
   const auswahl: BoxAuswahl = boxWahl.code === code ? boxWahl : { gewaehlt: [] };
+  const deckelAuswahl: DeckelAuswahl = lochWahl.code === code ? lochWahl : { gewaehlt: [] };
   // Füllstand nur, wo er gemessen wird (Kratky, R4.10)
   const mitFuellstand = a.verlauf.some((v) => v.fuellstand !== '–');
   // Kurven seit dem letzten Ansatz (VV-AK1); mit weniger als zwei Messungen nur die Zahlenreihe (VV-AK2)
@@ -128,7 +131,15 @@ export function Gefaess({ code }: { code: string }) {
             wuerfel={wuerfel}
           />
         ) : a.deckel.length > 0 && buendel ? (
-          <DeckelAnsicht a={a} kopf={kopf} teile={buendel.teile} />
+          <DeckelAnsicht
+            a={a}
+            kopf={kopf}
+            teile={buendel.teile}
+            auswahl={deckelAuswahl}
+            onAuswahl={(neu) => setLochWahl({ code, ...neu })}
+          >
+            {a.pflanzen.length > 0 ? <Legende a={a} kopf={kopf} teile={buendel.teile} marken /> : null}
+          </DeckelAnsicht>
         ) : a.pflanzen.length > 0 && buendel ? (
           <Legende a={a} kopf={kopf} teile={buendel.teile} marken={false} />
         ) : a.rolle === 'gefaess' ? (
@@ -238,6 +249,8 @@ export function Gefaess({ code }: { code: string }) {
           onAuswahl={(neu) => setBoxWahl({ code, ...neu })}
           wuerfel={wuerfel}
         />
+      ) : a.deckel.length > 0 && buendel ? (
+        <Lochleiste a={a} kopf={kopf} teile={buendel.teile} auswahl={deckelAuswahl} />
       ) : null}
     </main>
   );
@@ -466,64 +479,5 @@ function Legende({
         );
       })}
     </ul>
-  );
-}
-
-/**
- * Lochbild des Gefässes mit Pflanzen und Legende (Plan 33, Plan 343): ein belegtes Loch zeigt das Kürzel der Sorte auf
- * der Phasenfarbe und öffnet die Pflanze; ein Loch mit leerem Topf zeigt «Topf 2.1.5» und «Verschieben».
- */
-function DeckelAnsicht({ a, kopf, teile }: { a: Gefaessansicht; kopf: Gefaesskopf; teile: Teile }) {
-  const [gewaehlt, setGewaehlt] = useState<number>();
-  const platzId = ortAufloesen(a.code, teile as Record<string, readonly unknown[]>)?.platzId;
-  if (!platzId) return null;
-  const loch = a.deckel.find((l) => l.lochNr === gewaehlt);
-  const verschiebbar = loch?.kennung !== undefined && !loch.ziel;
-  const legende = new Map(kopf.legende.map((l) => [l.satzId, l]));
-  return (
-    <section className="hv-gefaess-deckel" aria-label="Deckel">
-      {kopf.deckelTitel ? <p className="hv-frist-titel">{kopf.deckelTitel}</p> : null}
-      <div className="hv-gefaess-lochbild">
-        <Deckel
-          reihen={deckelReihen(teile, platzId)}
-          loecher={a.deckel.map((l) => {
-            const sorte = l.pflanzungId && l.satzId ? legende.get(l.satzId) : undefined;
-            const text = sorte ? `${l.fremd ? '↔' : ''}${sorte.kuerzel}` : lochText(l);
-            return {
-              nr: l.lochNr,
-              zustand: l.zustand,
-              zustandName: lochName(l) || 'kein Topf',
-              ...(text !== undefined ? { text } : {}),
-              ...(sorte ? { pflanze: { phase: sorte.phase, muster: sorte.muster } } : {}),
-              // gewählter Quelltopf umrandet (Runde 1 Befund 5)
-              ...(l.lochNr === gewaehlt
-                ? { art: 'markiert' as const }
-                : lochArt(l)
-                  ? { art: lochArt(l) }
-                  : {}),
-            };
-          })}
-          onLoch={(nr) => {
-            const ziel = a.deckel.find((l) => l.lochNr === nr);
-            // belegtes Loch: zur Pflanze wie bisher der Textlink (VG-AK3); dort steht «Verschieben»
-            if (ziel?.pflanzungId)
-              window.location.hash = hashZu({ name: 'pflanze', pflanzung: ziel.pflanzungId });
-            else setGewaehlt(nr === gewaehlt ? undefined : nr);
-          }}
-        />
-        {a.pflanzen.length > 0 ? <Legende a={a} kopf={kopf} teile={teile} marken /> : null}
-      </div>
-      {loch && verschiebbar ? (
-        <div className="hv-gefaess-topf">
-          <span>{`Topf ${loch.kennung ?? ''}${loch.sorte ? ` · ${loch.sorte}` : ''}`}</span>
-          <a
-            className="hv-btn hv-btn-secondary hv-btn-compact"
-            href={hashZu({ name: 'verschieben', topf: `${a.kuerzel}-${loch.kennung ?? ''}` })}
-          >
-            Verschieben
-          </a>
-        </div>
-      ) : null}
-    </section>
   );
 }

@@ -396,6 +396,8 @@ button.hv-wuerfel-tipp:focus-visible { outline: none; box-shadow: var(--focus-ri
 .hv-deckel-reihenkopf { box-sizing: border-box; width: var(--size-loch); height: var(--size-loch); min-width: var(--size-loch); padding: 0; border-radius: var(--radius-sm); border: 2px solid var(--line-control); background: var(--surface-raised); color: var(--ink-muted);
   font-size: var(--text-caption-size); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
 [data-density="regal"] .hv-deckel-reihenkopf { width: var(--size-touch-regal); height: var(--size-touch-regal); min-width: var(--size-touch-regal); }
+.hv-loch[aria-pressed="true"] { flex-direction: column; line-height: 1.1; }
+.hv-loch[aria-pressed="true"] .hv-symbol { --symbol-groesse: 18px; }
 .hv-loch-marke { font-size: var(--text-text-regal-size); }
 .hv-loch[aria-disabled="true"] { cursor: not-allowed; }
 /* Breiter Deckel (Deckel.md, Plan 327): Reihen mit mehr als 4 Löchern passen ohne waagrechtes Scrollen auf 360 dp

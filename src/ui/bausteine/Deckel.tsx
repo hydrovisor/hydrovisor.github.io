@@ -1,6 +1,7 @@
 // Baustein Deckel (design-system/components/Deckel.md): Loch 1 vorne links, spaltenweise von vorne nach hinten; Nummern,
 // Reihen und Randlöcher aus lochbild() (eine Quelle mit Vorlagen und Assistent, Plan 19)
 import { lochbild } from '../../domain/vorlagen/lochbild.ts';
+import { Symbol } from './Symbol.tsx';
 
 export interface Loch {
   nr: number;
@@ -16,6 +17,8 @@ export interface Loch {
   art?: 'fremd' | 'abwesend' | 'markiert' | undefined;
   /** Pflanze im Loch (#343): Phasenschlüssel für die Phasenfarbe und Muster je Sorte (0 = voll); `text` ist das Kürzel */
   pflanze?: { phase: string; muster: number } | undefined;
+  /** Auswahl in der Maske «Gefäss» (#390): aria-pressed; gewählt zusätzlich mit Haken */
+  gedrueckt?: boolean;
 }
 
 const ZUSTAND_TEXT = {
@@ -78,6 +81,7 @@ export function Deckel({
                 const klasse = art ? `${grund} hv-loch-${art}` : grund;
                 const marke = 'marke' in loch ? loch.marke : undefined;
                 const pflanze = 'pflanze' in loch ? loch.pflanze : undefined;
+                const gedrueckt = 'gedrueckt' in loch ? loch.gedrueckt : undefined;
                 const gesperrt = 'nichtWaehlbar' in loch && loch.nichtWaehlbar === true;
                 const wort =
                   ('zustandName' in loch ? loch.zustandName : undefined) ?? ZUSTAND_TEXT[loch.zustand];
@@ -96,6 +100,7 @@ export function Deckel({
                     data-phase={pflanze?.phase}
                     data-muster={pflanze?.muster}
                     aria-label={name}
+                    aria-pressed={gedrueckt}
                     aria-disabled={gesperrt ? true : undefined}
                     data-reihe={l.reihe}
                     data-randloch={l.randloch ? 'ja' : 'nein'}
@@ -103,6 +108,7 @@ export function Deckel({
                     onClick={() => (gesperrt ? undefined : onLoch?.(l.nr))}
                   >
                     {marke ? `S${marke.ziffer}` : (loch.text ?? l.nr)}
+                    {gedrueckt && loch.zustand === 'gewaehlt' ? <Symbol name="haken" /> : null}
                   </button>
                 );
               })}

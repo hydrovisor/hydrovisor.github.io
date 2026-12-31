@@ -27,7 +27,8 @@ export type Route =
       test: boolean;
     }
   // Plan 23 (A3): Box ohne von = Scan; von=gefaess aus der Maske Gefäss. Plan 388 (Entscheid 0058): sorte = vorgewählte
-  // Sorte (Start in Schritt 2), wuerfel = in der Box gewählte Würfelnummern (nur mit box)
+  // Sorte (Start in Schritt 2), wuerfel = in der Box gewählte Würfelnummern (nur mit box). Plan 390: loecher = im
+  // Gefäss gewählte Löcher (nur mit ziel)
   | {
       name: 'saeen';
       box?: string;
@@ -35,6 +36,7 @@ export type Route =
       sorte?: string;
       von?: 'gefaess';
       wuerfel?: number[];
+      loecher?: number[];
     }
   // Plan 24: Keimung prüfen je Satz (04 Abschnitt 3)
   | { name: 'keimung'; satz: string }
@@ -71,8 +73,9 @@ const CODE = /^[A-Z]{1,3}-[A-Za-z0-9.]+$/;
 const TOPF = /^[A-Z]{1,3}-[0-9]+\.[0-9]+\.[0-9]+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** «3,4» → [3, 4] (Plan 388 A9): Würfelnummern 1 bis 100 ohne Doppel; sonst nichts. Das Raster prüft die Maske. */
-function wuerfelAus(text: string | null): number[] | undefined {
+/** «3,4» → [3, 4] (Plan 388 A9, Plan 390 A3): Würfel- oder Lochnummern 1 bis 100 ohne Doppel; sonst nichts. Raster und
+ * Lochbild prüft die Maske. */
+function nummernAus(text: string | null): number[] | undefined {
   if (!text || !/^\d{1,3}(,\d{1,3})*$/.test(text)) return undefined;
   const nummern = text.split(',').map(Number);
   const gueltig = nummern.every((n) => n >= 1 && n <= 100) && new Set(nummern).size === nummern.length;
@@ -123,7 +126,8 @@ export function routeAusHash(hash: string): Route {
     const box = p.get('box');
     const ziel = p.get('ziel');
     const sorte = p.get('sorte');
-    const wuerfel = box && CODE.test(box) ? wuerfelAus(p.get('wuerfel')) : undefined;
+    const wuerfel = box && CODE.test(box) ? nummernAus(p.get('wuerfel')) : undefined;
+    const loecher = ziel && CODE.test(ziel) ? nummernAus(p.get('loecher')) : undefined;
     return {
       name: 'saeen',
       ...(box && CODE.test(box) ? { box } : {}),
@@ -131,6 +135,7 @@ export function routeAusHash(hash: string): Route {
       ...(sorte && UUID.test(sorte) ? { sorte } : {}),
       ...(p.get('von') === 'gefaess' ? { von: 'gefaess' as const } : {}),
       ...(wuerfel ? { wuerfel } : {}),
+      ...(loecher ? { loecher } : {}),
     };
   }
   if (pfad === '/etiketten') {
@@ -287,6 +292,9 @@ export function hashZu(route: Route): string {
       route.von ? `von=${route.von}` : '',
       route.box && route.wuerfel?.length
         ? `wuerfel=${[...route.wuerfel].sort((a, b) => a - b).join(',')}`
+        : '',
+      route.ziel && route.loecher?.length
+        ? `loecher=${[...route.loecher].sort((a, b) => a - b).join(',')}`
         : '',
     ].filter(Boolean);
     return teile.length > 0 ? `#/saeen?${teile.join('&')}` : '#/saeen';

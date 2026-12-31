@@ -187,6 +187,29 @@ test('WS-AK1 A3 mit Vilma auf 1.1 und 1.2: 1.3 und 1.4 antippen, «2 Würfel sä
   expect(m.tipper, 'ab dem ersten Würfel').toBeLessThanOrEqual(7);
 });
 
+// Lead, Plan 390 (U13): «2 Würfel säen» steht dort, wo in Säen die Hauptnavigation erscheint
+test('WS-AK1 Doppeltipp auf «1 Würfel säen» bleibt in Säen Schritt 1; danach führt die Hauptnavigation wieder weiter', async ({
+  page,
+}) => {
+  await boxOeffnen(page);
+  await wuerfelKnopf(page, 'Würfel 1.3, frei').click();
+  const saeen = knopf(leiste(page), '1 Würfel säen');
+  await saeen.scrollIntoViewIfNeeded();
+  const b = await saeen.boundingBox();
+  if (!b) throw new Error('ohne Rahmen');
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.waitForTimeout(100);
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/#\/saeen\?box=R-A3&von=gefaess&wuerfel=3$/);
+  await page
+    .getByRole('navigation', { name: 'Hauptnavigation' })
+    .getByRole('link', { name: 'Ernte', exact: true })
+    .click();
+  await expect(page).toHaveURL(/#\/ernte$/);
+});
+
 // ---------------------------------------------------------------------
 // WS-AK2 Weg 2: aus dem Saatgut
 // ---------------------------------------------------------------------

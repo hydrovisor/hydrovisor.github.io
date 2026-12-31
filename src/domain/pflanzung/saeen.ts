@@ -457,6 +457,15 @@ export function zielgefaesse(teile: Teile, anlageId: string): Zielgefaess[] {
   return ziele;
 }
 
+/** Zielgefäss am Platz, gleiche Regel wie zielgefaesse(); keine Station, nicht entfernt */
+export function zielgefaessAm(teile: Teile, platzId: string): Zielgefaess | undefined {
+  for (const a of anlagenAus(teile)) {
+    const z = zielgefaesse(teile, a.id).find((x) => x.platzId === platzId);
+    if (z) return z;
+  }
+  return undefined;
+}
+
 export type TopfZustand = 'frei' | 'belegt' | 'reserviert' | 'gewaehlt';
 
 export interface Zieltopf {
@@ -1117,6 +1126,49 @@ export function gueltigeWahl(
     jeBox.set(box.platzId, new Set([...schon, ...nummern]));
   }
   return { wahl, hinweise };
+}
+
+/**
+ * In der Maske «Gefäss» gewählte Löcher als Zieltöpfe (Issue #390, R6.1, R8.2), in Lochfolge. Nur bei Direktsaat am
+ * Ziel; inzwischen belegte und reservierte Löcher und Löcher, deren Topf anderswo steht, fallen mit Hinweis weg, Nummern
+ * ausserhalb des Lochbilds still.
+ */
+export function gueltigeLoecher(
+  teile: Teile,
+  zielPlatzId: string,
+  loecher: readonly number[],
+  saatdatum: string,
+): { toepfe: string[]; hinweise: string[] } {
+  const ziel = zielgefaessAm(teile, zielPlatzId);
+  if (!ziel?.direktsaat) return { toepfe: [], hinweise: [] };
+  const wahl = zieltoepfe(teile, zielPlatzId, new Map(), saatdatum, true)
+    .filter((t) => loecher.includes(t.lochNr))
+    .sort((a, b) => a.lochNr - b.lochNr);
+  const hinweis = (grund: string, weg: readonly Zieltopf[]) => {
+    if (weg.length === 0) return [];
+    const nummern = weg.map((t) => String(t.lochNr)).join(', ');
+    return [
+      `${weg.length === 1 ? 'Loch' : 'Löcher'} ${nummern} in ${ziel.code} ${weg.length === 1 ? 'ist' : 'sind'} inzwischen ${grund} und nicht mehr gewählt`,
+    ];
+  };
+  const steht = wahl.filter((t) => t.abwesend === undefined);
+  return {
+    toepfe: steht.filter((t) => t.zustand === 'frei').map((t) => t.netztopfId),
+    hinweise: [
+      ...hinweis(
+        'belegt',
+        steht.filter((t) => t.zustand === 'belegt'),
+      ),
+      ...hinweis(
+        'reserviert',
+        steht.filter((t) => t.zustand === 'reserviert'),
+      ),
+      ...hinweis(
+        'ohne Topf',
+        wahl.filter((t) => t.abwesend !== undefined),
+      ),
+    ],
+  };
 }
 
 /** Gründe gegen die gewählten Würfel eines Satzes (R6.4, Plan 388); merkt sie je Box für die nächsten Sätze vor */

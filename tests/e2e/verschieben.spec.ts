@@ -6,9 +6,9 @@
 //
 // Erwartete Oberfläche (vom Testentwickler festgelegt, wo Plan 33 offen ist):
 // - «Gefäss» 2.3: Deckel mit «Loch n, …» (Name mit Kennung des Topfs, Sorte, «ausser Heimplatz» für einen Topf
-//   ausserhalb seines Heimplatzes); seit #343 öffnet der Tipp auf einen Topf mit Pflanze die Pflanzenansicht, dort
-//   «Weitere Aktionen» und «Verschieben» (Link oder Button) → #/verschieben/R-2.3.1. Verlauf mit dem Marker
-//   «Tausch 2.3.1 ↔ 2.3.4».
+//   ausserhalb seines Heimplatzes); seit #390 (Entscheid 0058 Punkt 8) zeigt der Tipp auf einen Topf mit Pflanze die
+//   Leiste unten (Region «Auswahl») mit «Verschieben» (Link oder Button) → #/verschieben/R-2.3.1. Verlauf mit dem
+//   Marker «Tausch 2.3.1 ↔ 2.3.4».
 // - «Verschieben»: main data-density="regal", h1 «Verschieben», Kopf «Topf 2.3.1 · Eichblatt · umgesetzt am 9.1.»;
 //   Zielgefässe als Buttons, deren Name mit der Kennung beginnt, das eigene vorgewählt (aria-pressed="true"); Deckel
 //   des Zielgefässes mit «Loch n, …»; der Tipp auf ein wählbares Loch speichert sofort. Ergebnis «Getauscht: 2.3.1 ↔
@@ -102,12 +102,11 @@ test('UC6-AK3 Tausch zweier Töpfe in 2.3 in höchstens 4 Berührungen; Deckelgr
 }) => {
   const m = await mitDaten(page, '/#/gefaess/R-2.3', /2\.3/);
   await expect(loch(page, 1)).toHaveAccessibleName(/2\.3\.1/);
-  // seit #343 (VG-AK3) öffnet der Tipp auf ein belegtes Loch die Pflanze; «Verschieben» steht dort unter «Weitere
-  // Aktionen». Mit dem Tipp auf das Zielloch sind es 4 Berührungen.
+  // seit #390 (Entscheid 0058 Punkt 8) zeigt der Tipp auf ein belegtes Loch die Leiste unten mit «Verschieben»; mit dem
+  // Tipp auf das Zielloch sind es 3 Berührungen (vorher 4 über die Pflanzenansicht und «Weitere Aktionen»)
   await tipp(m, loch(page, 1));
-  await expect(page).toHaveURL(new RegExp(`#/pflanze/${EICHBLATT_23}$`));
-  await tipp(m, knopf(page, 'Weitere Aktionen'));
-  await tipp(m, knopf(page, 'Verschieben'));
+  await expect(page).toHaveURL(/#\/gefaess\/R-2\.3$/);
+  await tipp(m, knopf(page.getByRole('region', { name: 'Auswahl', exact: true }), 'Verschieben'));
   await expect(page).toHaveURL(/#\/verschieben\/R-2\.3\.1$/);
   await expect(page.getByRole('heading', { name: 'Verschieben', level: 1 })).toBeVisible();
   await expect(page.getByText('Topf 2.3.1 · Eichblatt · umgesetzt am 9.1.')).toBeVisible();

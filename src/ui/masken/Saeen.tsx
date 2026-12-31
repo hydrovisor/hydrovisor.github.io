@@ -20,6 +20,7 @@ import {
 import {
   boxenAus,
   boxPasst,
+  gueltigeLoecher,
   gueltigeWahl,
   KULTURFORM_NAME,
   saatEingabePruefen,
@@ -96,6 +97,7 @@ export function Saeen({
   sorte,
   von,
   wuerfel,
+  loecher: adressLoecher,
 }: {
   box?: string;
   ziel?: string;
@@ -104,6 +106,8 @@ export function Saeen({
   von?: 'gefaess';
   /** Plan 388: in der Box gewählte Würfel, gehen an die erste gewählte Sorte */
   wuerfel?: number[];
+  /** Plan 390: im Gefäss gewählte Löcher, werden Zieltöpfe der ersten gewählten Sorte */
+  loecher?: number[];
 }) {
   const { buendel, liest } = useBuendel();
   const teile = buendel?.teile;
@@ -134,6 +138,11 @@ export function Saeen({
   const [adressWahl, setAdressWahl] = useState(wuerfel);
   // die Sorte, die sie erhalten hat; nur ihre Würfel gehen beim Abwählen an die nächste Sorte
   const [adressSorte, setAdressSorte] = useState<string>();
+  // Löcher aus der Adresse (Plan 390 A4): gelten, bis Tim im Deckel tippt oder das Ziel wechselt; offen heisst, der
+  // nächste Übergang in Schritt 2 setzt sie als Töpfe
+  const [lochWahl, setLochWahl] = useState(adressLoecher);
+  const [lochWahlOffen, setLochWahlOffen] = useState(adressLoecher !== undefined);
+  const [lochHinweise, setLochHinweise] = useState<string[]>([]);
   const [sorteOffen, setSorteOffen] = useState(sorte !== undefined);
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<string[]>([]);
@@ -259,6 +268,26 @@ export function Saeen({
     setBoxen({ ...boxen, [ersteOhneWahl]: scanBox.platzId });
     setAdressWahl(undefined);
     setAdressSorte(ersteOhneWahl);
+  }
+  if (
+    schritt === 2 &&
+    lochWahlOffen &&
+    lochWahl &&
+    teile &&
+    gewaehlt.length > 0 &&
+    zielG?.direktsaat &&
+    zielG.platzId === zielOrt?.platzId
+  ) {
+    const l = gueltigeLoecher(teile, zielG.platzId, lochWahl, saatdatum);
+    setLochWahlOffen(false);
+    setToepfe(new Map(l.toepfe.map((id) => [id, 1])));
+    setAktiv(1);
+    setLochHinweise(l.hinweise);
+  }
+  /** die Wahl im Deckel oder ein anderes Ziel löst die Löcher aus der Adresse ab */
+  function lochWahlLoesen() {
+    setLochWahl(undefined);
+    setLochHinweise([]);
   }
   /** Box des Satzes: gewechselt oder gewählt, sonst die des Einstiegs, wenn sie zur Keimart passt (Plan 323 A6) */
   const boxIdVon = (id: string) =>
@@ -402,6 +431,7 @@ export function Saeen({
         ...(s.pflanzenOhneZiel !== undefined ? { pflanzen: s.pflanzenOhneZiel } : {}),
       },
     });
+    lochWahlLoesen();
     setZielWahl(v.ziel?.platzId);
     setVorwahlOffen(true);
     setToepfe(new Map(s.zieltopfIds.map((id) => [id, 1])));
@@ -457,6 +487,7 @@ export function Saeen({
       setWuerfelWahl((alt) => ohneSchluessel(alt, id));
     }
     setToepfe(new Map());
+    setLochWahlOffen(lochWahl !== undefined);
     setAktiv(1);
   }
 
@@ -478,6 +509,7 @@ export function Saeen({
 
   /** Malmodus: freies Loch an die aktive Sorte, eigenes wieder weg, fremdes umfärben */
   function lochTippen(netztopfId: string) {
+    lochWahlLoesen();
     setToepfe((alt) => {
       const neu = new Map(alt);
       if (neu.get(netztopfId) === aktiv) neu.delete(netztopfId);
@@ -516,6 +548,7 @@ export function Saeen({
   function alleFreien() {
     const frei = freiePassende();
     if (frei.length === 0) return;
+    lochWahlLoesen();
     setToepfe((alt) => {
       const neu = new Map(alt);
       for (const t of frei) neu.set(t.netztopfId, aktiv);
@@ -534,6 +567,7 @@ export function Saeen({
       (t) => nr.has(t.lochNr) && passt(t),
     );
     const frei = inReihe.filter((t) => t.zustand === 'frei');
+    lochWahlLoesen();
     setToepfe((alt) => {
       const neu = new Map(alt);
       if (frei.length > 0) for (const t of frei) neu.set(t.netztopfId, aktiv);
@@ -846,6 +880,7 @@ export function Saeen({
                 }))}
                 gewaehlt={zielPlatzId ? [zielPlatzId] : []}
                 onWahl={(id) => {
+                  lochWahlLoesen();
                   setZielWahl(id);
                   setToepfe(new Map());
                 }}
@@ -998,7 +1033,7 @@ export function Saeen({
         {boxVoll.map((t) => (
           <Notice key={t} kompakt tone="warn" title={t} />
         ))}
-        {wahlStand.hinweise.map((h) => (
+        {[...wahlStand.hinweise, ...lochHinweise].map((h) => (
           <Notice key={h} kompakt tone="warn" title={h} />
         ))}
         {vorschlag?.hinweise.map((h) => (

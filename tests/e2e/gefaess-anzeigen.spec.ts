@@ -64,7 +64,7 @@ test('VG-AK2 Alter der Lösung als Balken «Tag 12 von 14» mit Marke aus Symbol
   await expect(leer.locator('.hv-frist')).toHaveCount(0);
 });
 
-test('VG-AK3 Lochbild mit vier belegten Löchern und Kürzel; Tipp auf ein belegtes Loch führt zur Pflanze; Legende nennt Sorte, Phase und Tag', async ({
+test('VG-AK3 Lochbild mit vier belegten Löchern und Kürzel; Tipp auf ein belegtes Loch führt über «Pflanze öffnen» zur Pflanze; Legende nennt Sorte, Phase und Tag', async ({
   page,
   konto,
 }) => {
@@ -94,6 +94,11 @@ test('VG-AK3 Lochbild mit vier belegten Löchern und Kürzel; Tipp auf ein beleg
   // das erste belegte Loch trägt eine Lollo Rossa Loka: die Pflanzenansicht nennt dieselbe Sorte
   await expect(belegt.first()).toHaveAccessibleName(/Lollo Rossa Loka/);
   await belegt.first().click();
+  // seit #390 (Entscheid 0058 Punkt 8) zeigt der Tipp das Loch in der Leiste unten; dort «Pflanze öffnen»
+  await page
+    .getByRole('region', { name: 'Auswahl', exact: true })
+    .getByRole('link', { name: 'Pflanze öffnen' })
+    .click();
   await expect(page).toHaveURL(/#\/pflanze\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { name: 'Pflanze', level: 1 })).toBeVisible();
   await expect(page.locator('main')).toContainText('Lollo Rossa Loka');
