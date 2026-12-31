@@ -3,7 +3,7 @@
 // Kennt die App die Art nicht, steht der Vorschlag der KI als «neue Art» da und gilt erst mit «Speichern». Fotos gehen
 // in tuetenfoto (Plan 207), nach dem Speichern einer neuen Sorte startet die Recherche von selbst (E8). Alle weiteren
 // Angaben (Merkmale, Kaufdatum, Saatempfehlung) bleiben in der Maske «Neue Sorte».
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { rechercheStarten, tueteLesen } from '../../daten/ki.ts';
 import { neueClientId } from '../../daten/schreiben.ts';
 import type { RechercheErgebnis } from '../../domain/ki/recherche.ts';
@@ -109,6 +109,15 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
   const [recherche, setRecherche] = useState<RechercheErgebnis | 'laeuft'>();
   /** aktuelle sorte_id; ein spätes Ergebnis einer früheren Tüte überschreibt nichts */
   const aktiveSorte = useRef(ids.sorteId);
+  /** alle Objekt-URLs dieser Maske; frei beim Verlassen, vorher braucht sie die Anzeige */
+  const urls = useRef(new Set<string>());
+  useEffect(() => {
+    const alle = urls.current;
+    return () => {
+      for (const u of alle) URL.revokeObjectURL(u);
+      alle.clear();
+    };
+  }, []);
 
   // beim Rendern abgeleitet (Plan 211, Plan 380): Art, Kulturtyp und vorhandene Sorte
   const vorschlag = artZuordnen(alleArten, gruppen, ki?.felder.art, zuordnung);
@@ -241,7 +250,9 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
   function fotoAufgenommen(datei: File) {
     const alt = fotos[seite];
     if (alt) URL.revokeObjectURL(alt.url);
-    const quelle: Fotos = { ...fotos, [seite]: { datei, url: URL.createObjectURL(datei) } };
+    const url = URL.createObjectURL(datei);
+    urls.current.add(url);
+    const quelle: Fotos = { ...fotos, [seite]: { datei, url } };
     setFotos(quelle);
     if (seite === 'vorne') setSeite('hinten');
     else void lesen(quelle);

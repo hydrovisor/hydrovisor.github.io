@@ -146,7 +146,11 @@ const leer = (): TuetenFelder => ({
 /** Ein Wert des Felds oder undefined, wenn er nicht passt (dann null und verworfen) */
 function wert(name: Eigenschaft, roh: unknown): string | number | null | undefined {
   if (roh === null || roh === undefined) return null;
-  if (name === 'keimart') return KEIMARTEN.includes(roh as Keimart) ? (roh as Keimart) : undefined;
+  if (name === 'keimart') {
+    // Structured Outputs sichern bei Haiku 5.5 die Gross- und Kleinschreibung von enum-Werten nicht zu
+    const klein = typeof roh === 'string' ? roh.toLowerCase() : roh;
+    return KEIMARTEN.includes(klein as Keimart) ? (klein as Keimart) : undefined;
+  }
   const bereich = BEREICH[name];
   if (bereich) {
     if (typeof roh !== 'number' || !Number.isFinite(roh)) return undefined;
@@ -163,11 +167,14 @@ const istObjekt = (w: unknown): w is Record<string, unknown> =>
 
 function zuordnungPruefen(roh: unknown): Artzuordnung | null {
   if (!istObjekt(roh)) return null;
-  const text = (w: unknown): string => (typeof w === 'string' ? w.trim().replace(/\s+/g, ' ') : '');
+  const text = (w: unknown): string =>
+    typeof w === 'string' ? w.normalize('NFC').trim().replace(/\s+/g, ' ') : '';
   const name_de = text(roh['name_de']);
   const name_wiss = text(roh['name_wiss']);
-  const kulturgruppe = text(roh['kulturgruppe']);
+  const kulturgruppe = text(roh['kulturgruppe']).toLowerCase();
   if (name_de === '' || name_de.length > 60 || name_wiss === '' || name_wiss.length > 100) return null;
+  // nur lateinische Buchstaben: keine unsichtbaren oder täuschend ähnlichen Zeichen im Namen der Art (Prüfer Sicherheit 1)
+  if (!/^\p{Script=Latin}[\p{Script=Latin} '’().-]*$/u.test(name_de)) return null;
   if (!(KULTURGRUPPEN as readonly string[]).includes(kulturgruppe)) return null;
   return { name_de, name_wiss, kulturgruppe };
 }
