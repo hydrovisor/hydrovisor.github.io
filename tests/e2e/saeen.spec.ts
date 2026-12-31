@@ -68,8 +68,11 @@ async function tipp(m: Mitschnitt, ziel: Locator): Promise<void> {
 const zeilenVon = (m: Mitschnitt, tabelle: string) =>
   m.geschrieben.filter(([t]) => t === tabelle).map(([, z]) => z);
 
+// Plan 388: über dem Würfelraster steht seither auch «Sorte für die Würfel» mit denselben Sorten; gemeint ist der Malmodus
 const sortenleiste = (page: Page, name: string) =>
-  page.getByRole('button', { name: new RegExp(`^(?!Loch ).*${name}`) }).first();
+  page
+    .getByRole('group', { name: 'Sorte zum Malen', exact: true })
+    .getByRole('button', { name: new RegExp(name) });
 const zielgefaess = (page: Page, kennung: string) =>
   page.getByRole('button', { name: new RegExp(`^${kennung.replace('.', '\\.')}(?![.\\d])`) }).first();
 const knopf = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
