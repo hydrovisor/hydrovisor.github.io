@@ -5,7 +5,7 @@
 // Fixtures von Heute (tests/unit/aufgaben-fixture.ts, tests/unit/rundgang-fixture.ts): Anlage R echt, Anlage X demo.
 // Erwartete Listen sind von Hand aus den Regeln R5.2 abgeleitet (Kommentare an den Szenarien).
 // Vorausgesetzt (Plan 31 Schnittstellen):
-// - Titel «Hydrovisor heute: 1 Ausserhalb · 2 Wechsel · 13 Routine», Gruppen mit 0 entfallen (A1), bei 0 Aufgaben
+// - Titel «Hydrovisor heute: 1 Ausserhalb · 2 Wechsel · 12 Routine», Gruppen mit 0 entfallen (A1), bei 0 Aufgaben
 //   «Hydrovisor heute: nichts fällig» (A2); erste Zeile des Texts nach Gewicht, gleicher Titel zusammengefasst,
 //   höchstens 120 Zeichen mit «+ n weitere» (A3); weitere Zeilen je Aufgabe «Titel Code».
 // - «Kurzprüfung offen» im Sammel-Lauf zwischen 20:00 und 21:59 Zürich (A4), Nutzlast tag kurzpruefung, Titel
@@ -158,7 +158,7 @@ Deno.test('UC8-AK11 TP3 Tagesliste enthält keine Aufgabe der Demo- oder Testanl
 Deno.test(
   'R5.5 Titel nach Gewicht «Hydrovisor heute: 1 Ausserhalb · 2 Wechsel · 9 Routine»; Gruppen mit 0 entfallen; 0 Aufgaben «nichts fällig»',
   async () => {
-    // Grundstand 12.1.: Wärme prüfen R-2.1 (Ausserhalb), Ansatz R-1.2 und Lösung wechseln R-2.1 (Wechsel), 13 Routine
+    // Grundstand 12.1.: Wärme prüfen R-2.1 (Ausserhalb), Ansatz R-1.2 und Lösung wechseln R-2.1 (Wechsel), 12 Routine
     const voll = new PushSpeicher([abo(1)], grundstand());
     await lauf(SIEBEN, voll, new FakeSender());
     gleich(

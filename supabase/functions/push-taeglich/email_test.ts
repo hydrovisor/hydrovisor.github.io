@@ -175,7 +175,7 @@ Deno.test(
     const versand = daten.von('sammel', 'email')[0];
     if (!versand) throw new Error('kein Versand email');
     gleich(mail.idempotenz, versand.id, 'Idempotenz = versand_id');
-    gleich([versand.titel, versand.anzahl_aufgaben], [mail.betreff, 16], 'Titel und Anzahl im Versand');
+    gleich([versand.titel, versand.anzahl_aufgaben], [mail.betreff, 15], 'Titel und Anzahl im Versand');
   },
 );
 
