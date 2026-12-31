@@ -27,8 +27,6 @@ immer neben einem Wort oder trägt einen zugänglichen Namen; es ersetzt nie den
 | `belueftung` | Luftstein mit Blasen | Belüftung prüfen |
 | `wurzeln` | Spross mit Wurzeln | Wurzeln prüfen |
 | `temperatur` | Thermometer | Wärme prüfen, Wassertemperatur |
-| `kalibrieren` | Fadenkreuz | Kalibrieren |
-| `ph` | Kolben | pH-Kontrolle |
 | `grundwasser` | Wasserhahn mit Tropfen | Grundwasser messen |
 | `wuerfel` | Würfel | Würfel feucht, Würfelplatz |
 | `deckel` | Box mit Deckel | Deckel öffnen |

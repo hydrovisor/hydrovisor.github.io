@@ -31,7 +31,6 @@ const WORT: Readonly<Record<AufgabenZiel['name'], string>> = {
   ansatz: 'Ansetzen',
   nachfuellen: 'Nachfüllen',
   umsetzen: 'Umsetzen',
-  kalibrieren: 'Öffnen',
   gefaess: 'Öffnen',
 };
 

@@ -158,7 +158,8 @@ Deno.test(
     await lauf(SIEBEN, daten, new FakeSender(), mailer);
     const mail = mailer.aufrufe[0];
     if (!mail) throw new Error('keine Mail');
-    gleich(mail.betreff, 'Hydrovisor heute: 1 Ausserhalb · 2 Wechsel · 13 Routine', 'Betreff');
+    // seit Entscheid 0053 (Plan 376) ohne pH-Kontrolle: 12 statt 13 Routine
+    gleich(mail.betreff, 'Hydrovisor heute: 1 Ausserhalb · 2 Wechsel · 12 Routine', 'Betreff');
     for (const zeile of [
       'Wärme prüfen R-2.1',
       'Ansatz für Umsetzen R-1.2',
@@ -174,7 +175,7 @@ Deno.test(
     const versand = daten.von('sammel', 'email')[0];
     if (!versand) throw new Error('kein Versand email');
     gleich(mail.idempotenz, versand.id, 'Idempotenz = versand_id');
-    gleich([versand.titel, versand.anzahl_aufgaben], [mail.betreff, 16], 'Titel und Anzahl im Versand');
+    gleich([versand.titel, versand.anzahl_aufgaben], [mail.betreff, 15], 'Titel und Anzahl im Versand');
   },
 );
 

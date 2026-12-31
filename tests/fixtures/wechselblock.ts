@@ -3,7 +3,9 @@
 //
 // Werte, auf die die Tests rechnen:
 // - ZEILEN_SIM: synthetische Zeilen 0 bis 17 mit Timer 15 min auf 11, 13 und 16, Messzeilen 3, 14 und 17, je 1 Aufzug,
-//   keine Teilschritte (Simulationsmodell WB-AK1, WB-AK2).
+//   keine Teilschritte (Simulationsmodell WB-AK1, WB-AK2). Das Modell behält bewusst alle 18 Nummern, auch die
+//   entfallenen Zeilen 0 (Entscheid 0053), 3, 6 und 8: es prüft nur die Reihenfolge über die Gefässe; wechselblock()
+//   liest lokale Stände über ohneEntfallene() (Plan 376, Abweichung von der Testliste).
 // - standBis(kennung, zeiten): Abhakliste mit den Zeilen 0 bis zeiten.length − 1 erledigt zu den angegebenen Zeiten,
 //   Messzeilen mit Messung; letzteAktionAm = letzter Haken (sonst `neu`).
 // - aufgabe(): Ansatz-Aufgabe wie aus verteilteAufgaben() (Regal R, Kalendertag 12.1.2027 Zürich).

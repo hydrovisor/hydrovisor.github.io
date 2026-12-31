@@ -6,7 +6,7 @@
 // vor dem Senden; die Unique-Indizes verhindern die zweite Sendung.
 import { einstellungenAus, fehlendeTeile, nurEcht, type Aufgabe } from '../../../src/domain/aufgaben.ts';
 import { verteilteAufgaben } from '../../../src/domain/aufgaben-verteilung.ts';
-import type { Datenart } from '../../../src/domain/kalibrierung/stand.ts';
+import type { Datenart } from '../../../src/domain/datenart.ts';
 import {
   anlagenKuerzel,
   kurzpruefungInhalt,

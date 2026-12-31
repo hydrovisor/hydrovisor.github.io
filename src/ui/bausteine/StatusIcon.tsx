@@ -1,5 +1,5 @@
 // Statussymbole aus design-system/components/bundle.js (Funktion StatusIcon), Pfade unverändert; Kreis, Dreieck, Quadrat;
-// Kennzeichen «veraltet» (Uhr) und «unsicher» (Fragezeichen) im Kreis
+// Kennzeichen «veraltet» (Uhr) und «unbekannt» (Fragezeichen, Keimtemperatur) im Kreis
 export type Ton = 'ok' | 'warn' | 'danger' | 'info' | 'stale' | 'uncertain';
 
 export function StatusIcon({ ton }: { ton: Ton }) {

@@ -12,7 +12,7 @@ export interface Zeile {
   zustand: 'offen' | 'aktiv' | 'erledigt';
   /** Knopf unter dem Titel (Variante «selbst» und aktive Zeile der Variante «haken»: «Menge ändern», «Messen») */
   aktion?: ReactNode;
-  /** Hinweis unter dem Titel im Notice-Ton (Plan 29: Zeile 0 «zuerst kalibrieren», Zeile 15) */
+  /** Hinweis unter dem Titel im Notice-Ton (Plan 29: «danach Messbecher spülen», Zeile 15) */
   hinweis?: ReactNode;
   /** erledigte Zeile: nur die zuletzt erledigte, solange die nächste nicht begonnen ist (R4.6); ohne Angabe ja */
   abwaehlbar?: boolean;

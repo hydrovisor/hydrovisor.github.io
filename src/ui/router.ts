@@ -50,7 +50,6 @@ export type Route =
   | { name: 'sorte-neu' }
   | { name: 'sorte'; sorte: string }
   | { name: 'notfallblatt'; kuerzel?: string }
-  | { name: 'kalibrieren'; datenart?: 'demo' | 'test' }
   // Plan 30: Rundgang je Anlage, Stromausfall erfassen
   | { name: 'rundgang'; kuerzel: string }
   // Plan 225: Kurzprüfung eines Orts und Nachfüllen Kratky aus Heute und Gefäss; «von» führt zurück zum Gefäss
@@ -199,12 +198,8 @@ export function routeAusHash(hash: string): Route {
     const kuerzel = new URLSearchParams(abfrage).get('a');
     return kuerzel && KUERZEL.test(kuerzel) ? { name: 'anlage', kuerzel } : { name: 'anlage' };
   }
-  if (pfad === '/kalibrieren') {
-    const datenart = new URLSearchParams(abfrage).get('datenart');
-    return datenart === 'demo' || datenart === 'test'
-      ? { name: 'kalibrieren', datenart }
-      : { name: 'kalibrieren' };
-  }
+  // die Maske «Kalibrieren» gibt es seit Entscheid 0053 nicht mehr; alte Links öffnen Heute
+  if (pfad === '/kalibrieren') return { name: 'heute' };
   const rundgang = /^\/rundgang\/([A-Z]{1,3})$/.exec(pfad);
   if (rundgang?.[1]) return { name: 'rundgang', kuerzel: rundgang[1] };
   if (pfad === '/stromausfall') return { name: 'stromausfall' };
@@ -300,7 +295,6 @@ export function hashZu(route: Route): string {
   if (route.name === 'rundgang') return `#/rundgang/${route.kuerzel}`;
   if (route.name === 'notfallblatt' && route.kuerzel) return `#/notfallblatt?a=${route.kuerzel}`;
   if (route.name === 'anlage' && route.kuerzel) return `#/anlage?a=${route.kuerzel}`;
-  if (route.name === 'kalibrieren' && route.datenart) return `#/kalibrieren?datenart=${route.datenart}`;
   return `#/${route.name}`;
 }
 
@@ -326,11 +320,12 @@ export function fortsetzenZiel(route: Route, offeneWechsel: readonly string[]): 
 }
 
 /**
- * Alte Adresse der Sorten-Liste (Entscheid 0025, Plan 212 A6): #/sorten ersetzt der Rahmen durch #/saatgut, ohne neuen
- * Eintrag im Verlauf; sonst undefined.
+ * Alte Adressen, die der Rahmen ohne neuen Eintrag im Verlauf ersetzt: #/sorten durch #/saatgut (Entscheid 0025, Plan
+ * 212 A6), #/kalibrieren durch #/heute (Entscheid 0053); sonst undefined.
  */
 export function weiterleitung(hash: string): string | undefined {
-  return /^#\/sorten\/?(\?.*)?$/.test(hash) ? '#/saatgut' : undefined;
+  if (/^#\/sorten\/?(\?.*)?$/.test(hash)) return '#/saatgut';
+  return /^#\/kalibrieren\/?(\?.*)?$/.test(hash) ? '#/heute' : undefined;
 }
 
 /** ersetzt eine alte Adresse ohne Eintrag im Verlauf (ausserhalb der Komponenten wie oeffnen) */

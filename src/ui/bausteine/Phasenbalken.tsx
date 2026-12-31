@@ -166,7 +166,7 @@ export function PhasenLegende() {
   );
 }
 
-/** Kennzeichen im Kalender: neutral und gestrichelt wie hv-badge-uncertain, mit Fragezeichen (Lucide circle-help) */
+/** Kennzeichen im Kalender: neutral und gestrichelt wie hv-badge-stale, mit Fragezeichen (Lucide circle-help) */
 export function KalenderKennzeichen({ text }: { text: string }) {
   return (
     <span className="hv-badge hv-badge-kennzeichen">

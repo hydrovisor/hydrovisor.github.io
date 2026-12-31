@@ -29,7 +29,7 @@ describe('Messanzeigen', () => {
       ['EC', '1.45', 'warn', 'Knapp daneben'],
       ['°C', '20.5', 'ok', 'Im grünen Bereich'],
     ]);
-    expect(k.messung).toEqual({ wann: 'Do 10.12. 09:00', unsicher: false });
+    expect(k.messung).toEqual({ wann: 'Do 10.12. 09:00' });
   });
 
   it('VG-AK1 Skala wie in der Messmaske: Band im mittleren Drittel, Marke des Werts und Strich des Vorwerts', () => {

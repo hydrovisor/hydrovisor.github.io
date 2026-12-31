@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { einstellungenAus, nurEcht, type Aufgabe, type Gewicht } from '../../src/domain/aufgaben.ts';
 import { verteilteAufgaben } from '../../src/domain/aufgaben-verteilung.ts';
 import { sammelInhalt, tageslisteZeilen } from '../../src/domain/push/inhalt.ts';
-import { MESSGERAET, ZONE, platzId, schluessel } from './aufgaben-fixture.ts';
+import { ANLAGE, ZONE, platzId, schluessel } from './aufgaben-fixture.ts';
 import { aufgabe } from './rundgang-fixture.ts';
 import { DO, MI, MI_SIEBEN, vierWechsel } from './verteilung-fixture.ts';
 
@@ -24,15 +24,18 @@ function mit(
   return { ...aufgabe(typ, code), titel, gewicht, ...(hinweis ? { hinweis } : {}) };
 }
 
-/** Aufgabe am Messgerät (ohne Ort) mit Hinweis */
-function geraet(titel: string, hinweis: string): Aufgabe {
-  const a: Partial<Aufgabe> = { ...mit('kalibrieren', 'R-1.1', titel, hinweis) };
+/**
+ * Aufgabe ohne Ort an der Anlage mit Hinweis («Grundwasser messen», Plan 369); bis Entscheid 0053 stand hier
+ * «Messgerät kalibrieren» als Beispiel (Plan 376)
+ */
+function ohneOrt(titel: string, hinweis: string): Aufgabe {
+  const a: Partial<Aufgabe> = { ...mit('grundwasser_messen', 'R-1.1', titel, hinweis) };
   delete a.ort;
   return {
     ...(a as Aufgabe),
-    bezug: MESSGERAET,
-    bezugArt: 'messgeraet',
-    schluessel: `kalibrieren|${MESSGERAET}|2027-01-12`,
+    bezug: ANLAGE.R,
+    bezugArt: 'anlage',
+    schluessel: `grundwasser_messen|${ANLAGE.R}|2027-01-12`,
   };
 }
 
@@ -94,10 +97,10 @@ describe('R5.6-AK8 Hinweise in der Sammel-Push', () => {
   });
 
   it('R5.6-AK8 Hinweis ohne Ort «Titel · Hinweis»', () => {
-    const liste = [geraet('Messgerät kalibrieren', 'vorgezogen'), mit('messen', 'R-2.3', 'Messen')];
+    const liste = [ohneOrt('Grundwasser messen', 'vorgezogen'), mit('messen', 'R-2.3', 'Messen')];
     expect(zeilen(sammelInhalt(liste).text)).toEqual([
-      'Messgerät kalibrieren · Messen R-2.3',
-      'Messgerät kalibrieren · vorgezogen',
+      'Grundwasser messen · Messen R-2.3',
+      'Grundwasser messen · vorgezogen',
       'Messen R-2.3',
     ]);
   });

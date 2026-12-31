@@ -33,10 +33,8 @@ import {
 import { zeilenAus, type ZeileDef } from '../../src/domain/abhakliste/zeilen.ts';
 import type { Schritt, Vorgang } from '../../src/domain/datenpfad/erfassung.ts';
 import { pruefschritt4Vorgang } from '../../src/domain/etikett/pruefung.ts';
-import type { Kalibrierstand } from '../../src/domain/kalibrierung/stand.ts';
 import type { RestdosisErgebnis } from '../../src/domain/rechner-korrektur.ts';
 import { neuansatz, type NeuansatzErgebnis } from '../../src/domain/rechner.ts';
-import { ZEITZONE } from '../../src/domain/zeit.ts';
 
 // 12.1.2027 18:30 Zürich
 const T0 = new Date('2027-01-12T17:30:00.000Z');
@@ -70,26 +68,14 @@ function rechnung(): NeuansatzErgebnis {
   return r;
 }
 
-const GUELTIG: Kalibrierstand = {
-  art: 'gueltig',
-  letzte: '2027-01-11T07:00:00.000Z',
-  faelligAm: '2027-01-31',
-};
-
 function defs(restdosis?: RestdosisErgebnis): ZeileDef[] {
-  return zeilenAus(
-    {
-      rechnung: rechnung(),
-      ersterAnsatz: false,
-      volumen: 900,
-      kalibrierung: GUELTIG,
-      festeTermine: ['2027-01-31'],
-      phZiel: 625,
-      ...(restdosis ? { restdosis } : {}),
-    },
-    T0,
-    ZEITZONE,
-  );
+  return zeilenAus({
+    rechnung: rechnung(),
+    ersterAnsatz: false,
+    volumen: 900,
+    phZiel: 625,
+    ...(restdosis ? { restdosis } : {}),
+  });
 }
 
 /** Restdosis nach der Kontrollmessung in Zehnteln ml: Micro 0.5, Grow 1.0, Bloom 0.5 */
@@ -146,9 +132,16 @@ const zeitNach = (nr: number) => {
 
 /**
  * Definition vor Issue #369 mit Zeile 3 «Frischwasser messen» (alter lokaler Stand eines laufenden Wechsels, Plan 369
- * A5); seit Entscheid 0051 Punkt 3 erzeugt zeilenAus() die Zeile nicht mehr
+ * A5); seit Entscheid 0051 Punkt 3 erzeugt zeilenAus() die Zeile nicht mehr. Die damalige Fassung hatte auch Zeile 0
+ * «Kalibrierung prüfen», die seit Entscheid 0053 (Plan 376) entfällt.
  */
 function alteDefs(): ZeileDef[] {
+  const null0: ZeileDef = {
+    nr: 0,
+    schritt: 'kalibrierung_pruefen',
+    titel: 'Kalibrierung gültig bis 31.01.',
+    aufzuege: 1,
+  };
   const drei: ZeileDef = {
     nr: 3,
     schritt: 'frischwasser_messen',
@@ -156,7 +149,7 @@ function alteDefs(): ZeileDef[] {
     aufzuege: 1,
     messfelder: ['ec', 'temperatur'],
   };
-  return [...defs().filter((d) => d.nr !== 3), drei].sort((a, b) => a.nr - b.nr);
+  return [null0, ...defs().filter((d) => d.nr !== 0 && d.nr !== 3), drei].sort((a, b) => a.nr - b.nr);
 }
 
 function neuStand(d: readonly ZeileDef[] = defs()): AblaufStand {
@@ -178,7 +171,7 @@ interface Lauf {
 }
 
 /**
- * Durchlauf wie nachziehen() in der Maske: Zeilen 0 bis 3 nur lokal, Zeile 4 schreibt den Kopf, danach je Zeile ein
+ * Durchlauf wie nachziehen() in der Maske: Zeilen 1 und 2 nur lokal, Zeile 4 schreibt den Kopf, danach je Zeile ein
  * schrittVorgang, Zeile 17 den Abschluss. Nach Zeile 14 übernimmt der Stand die Restdosis.
  */
 function durchlauf(
@@ -218,8 +211,8 @@ describe('Vor Zeile 4 (A4)', () => {
   it('Loesungswechsel-AK3 vor Zeile 4 kein Vorgang: Haken, Abwahl und Abbruch schreiben nichts', () => {
     const ids = zaehler();
     let s = neuStand();
-    // GR-AK8: Zeile 3 gibt es nicht mehr, vor dem Kopf stehen die Zeilen 0 bis 2
-    for (const nr of [0, 1, 2]) {
+    // GR-AK8: Zeile 3 gibt es nicht mehr, seit Entscheid 0053 auch Zeile 0; vor dem Kopf stehen die Zeilen 1 und 2
+    for (const nr of [1, 2]) {
       s = haken(s, nr);
       expect(schrittVorgang(s, nr, ids).vorgang, `Zeile ${nr}`).toEqual([]);
     }
@@ -251,15 +244,15 @@ describe('Kopf beim Haken von Zeile 4 (A4)', () => {
     const v = vorgaenge[4] ?? [];
     expect(v.every((s) => s.art === 'neu')).toBe(true);
     // GR-AK8: ohne Zeile 3 keine Frischwassermessung und kein Schritt 3
+    // seit Entscheid 0053 ohne Schritt 0
     expect(tabellen(v)).toEqual([
       'neu:naehrloesungsansatz',
       'neu:ansatz_schritt',
       'neu:ansatz_schritt',
       'neu:ansatz_schritt',
-      'neu:ansatz_schritt',
     ]);
     const schritte = neue(v).filter((s) => s.tabelle === 'ansatz_schritt');
-    expect(schritte.map((s) => s.felder['nr'])).toEqual([0, 1, 2, 4]);
+    expect(schritte.map((s) => s.felder['nr'])).toEqual([1, 2, 4]);
     for (const s of schritte) {
       expect(s.felder['ansatz_id']).toBe(ANSATZ);
       expect(s.felder['erledigt_am']).toBe(zeitNach(s.felder['nr'] as number).toISOString());
@@ -292,7 +285,7 @@ describe('Kopf beim Haken von Zeile 4 (A4)', () => {
     expect(f['ist_ersteinstellung']).toBe(false);
   });
 
-  it('Loesungswechsel-AK3 GR-AK8 alter Stand mit erledigter Zeile 3: Frischwassermessung mit ansatz_id, gilt_ab der Messung und ohne pH, kein Schritt 3', () => {
+  it('Loesungswechsel-AK3 GR-AK8 alter Stand mit erledigter Zeile 3: Frischwassermessung mit ansatz_id, gilt_ab der Messung und ohne pH, kein Schritt 0 und kein Schritt 3', () => {
     // laufender Wechsel von vor Issue #369: Zeile 3 lokal erledigt, Kopf noch nicht geschrieben (Plan 369 A5); die
     // Maske übernimmt die neuen Zeilen (defsUebernehmen), die Messung bleibt im Stand
     let alt = neuStand(alteDefs());
@@ -303,7 +296,7 @@ describe('Kopf beim Haken von Zeile 4 (A4)', () => {
       neue(v)
         .filter((x) => x.tabelle === 'ansatz_schritt')
         .map((x) => x.felder['nr']),
-    ).toEqual([0, 1, 2, 4]);
+    ).toEqual([1, 2, 4]);
     const m = neue(v).find((x) => x.tabelle === 'messung');
     expect(m?.felder['id']).toBe(MESSUNG[3]?.id);
     expect(m?.felder['messart']).toBe('frischwasser');

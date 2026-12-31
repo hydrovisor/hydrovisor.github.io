@@ -1,5 +1,5 @@
 // Issue #335 (Plan 335): volles Feld nach dem Antippen überschreiben (UM-AK1), «weiter» ohne Sprung nach dem
-// automatischen Feldwechsel (UM-AK2), Grund an der Marke «unsicher» nach dem Speichern (UM-AK4). REST nachgebildet
+// automatischen Feldwechsel (UM-AK2); die Marke «unsicher» mit Grund (UM-AK4) entfällt seit Entscheid 0053. REST nachgebildet
 // (tests/e2e/rest.ts), Regal R aus tests/fixtures/messen.ts, feste Uhr 12.1.2027 18:00 Zürich; 360 × 640 aus der
 // Konfiguration, dazu 360 × 780 (Honor-Viewport).
 import { expect, test, type Page } from '@playwright/test';
@@ -119,29 +119,20 @@ test('UM-AK2 pH «5 9 0» und sofort «weiter»: EC ist das aktive Feld, °C ble
   }
 });
 
-test('UM-AK4 überfällige Kalibrierung: die Marke nach dem Speichern nennt den Grund «Kalibrierung überfällig», ohne Scrollen', async ({
+// UM-AK4 (Grund an der Marke «unsicher») entfällt seit Entscheid 0053 mit der Marke (Plan 376). Geblieben ist die
+// Gegenprobe: auch mit einer alten, überfälligen Kalibrierung gibt es nach dem Speichern weder Banner noch Marke, und
+// die Bestätigung passt ohne Scrollen.
+test('OK-AK3 alte überfällige Kalibrierung: nach dem Speichern weder Banner noch Marke «unsicher», ohne Scrollen', async ({
   page,
 }) => {
   await mitDaten(page, ueberfaellig(), 'R-2.3');
-  await expect(page.getByText('Kalibrierung überfällig: Werte unsicher')).toBeVisible();
+  await expect(page.getByText(/kalibr|unsicher/i)).toHaveCount(0);
   await ziffern(page, '610');
   await ziffern(page, '120');
   await ziffern(page, '210');
   await taste(page, 'Speichern').click();
   await expect(page.getByText(/^Gespeichert \d{2}:\d{2}/)).toBeVisible();
-  const marke = page.locator('.hv-badge-uncertain');
-  await expect(marke).toHaveCount(1);
-  await expect(marke).toHaveText('unsicher: Kalibrierung überfällig');
-  await expect(marke.locator('svg')).toHaveCount(1);
+  await expect(page.locator('.hv-badge-uncertain')).toHaveCount(0);
+  await expect(page.getByText(/kalibr|unsicher/i)).toHaveCount(0);
   await ohneScrollen(page);
-});
-
-test('UM-AK4 ohne Kalibrierung nennt die Marke «noch nie kalibriert»', async ({ page }) => {
-  await mitDaten(page, messTeile(), 'R-2.3');
-  await ziffern(page, '610');
-  await ziffern(page, '120');
-  await ziffern(page, '210');
-  await taste(page, 'Speichern').click();
-  await expect(page.getByText(/^Gespeichert \d{2}:\d{2}/)).toBeVisible();
-  await expect(page.locator('.hv-badge-uncertain')).toHaveText('unsicher: noch nie kalibriert');
 });

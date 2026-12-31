@@ -46,8 +46,6 @@ const ZEICHNUNG: Readonly<Record<SymbolName, ReactNode>> = {
     'M7 5c2 0 4 1 5 3 1-2 3-3 5-3',
   ),
   temperatur: p('M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z', 'M12 9v8'),
-  kalibrieren: [k(12, 12, 7), ...p('M12 2v4', 'M12 18v4', 'M2 12h4', 'M18 12h4', 'M12 12v.01')],
-  ph: p('M9 3h6', 'M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3', 'M7.5 15h9'),
   grundwasser: p('M4 10h8a5 5 0 0 1 5 5v1', 'M4 7v6', 'M10 10V5', 'M7 5h6', 'M17 19.5v1.5'),
   wuerfel: p('M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M4 7.5l8 4.5 8-4.5', 'M12 12v9'),
   deckel: [<rect key="box" x={5} y={14} width={14} height={7} rx={1} />, ...p('M3 10h18', 'M10 10V7h4v3')],

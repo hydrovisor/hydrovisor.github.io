@@ -6,7 +6,7 @@ Private PWA mit Supabase für Tims Hydroponikregal; einziger Nutzer Tim, bedient
 
 | Was | Wo |
 |---|---|
-| Fachkonzept (massgebend) | `docs/input/konzept_v1.17.md` (Fassung 1.17 vom 30.12.2026 mit E52 bestätigt am 31.12.2026; E47 bis E51 bestätigt am 31.12.2026; E43 bis E46 bestätigt am 6.12.2026; E37 bis E42 bestätigt am 29.11.2026; E31 bis E36 bestätigt am 28.11.2026; E26 bis E30 bestätigt am 28.11.2026; E24 und E25 bestätigt am 22.11.2026; E23 beauftragt am 21.11.2026; E17 bis E22 bestätigt am 18.11.2026; E16 Erntekalender beauftragt am 14.11.2026); Änderungen nur als neue Fassung mit Eintrag in Anhang B.2 |
+| Fachkonzept (massgebend) | `docs/input/konzept_v1.18.md` (Fassung 1.18 vom 31.12.2026 mit E53 beauftragt am 31.12.2026; Fassung 1.17 vom 30.12.2026 mit E52 bestätigt am 31.12.2026; E47 bis E51 bestätigt am 31.12.2026; E43 bis E46 bestätigt am 6.12.2026; E37 bis E42 bestätigt am 29.11.2026; E31 bis E36 bestätigt am 28.11.2026; E26 bis E30 bestätigt am 28.11.2026; E24 und E25 bestätigt am 22.11.2026; E23 beauftragt am 21.11.2026; E17 bis E22 bestätigt am 18.11.2026; E16 Erntekalender beauftragt am 14.11.2026); Änderungen nur als neue Fassung mit Eintrag in Anhang B.2 |
 | Rangfolge bei Widerspruch | Konzept vor `docs/input/use_cases_f4.md` vor `docs/input/duengeplan_v1.6.md` vor W0 |
 | Spezifikation (abgenommen 1.11.2026) | `docs/spec/` (Fachregeln, Datenmodell, Import W0, Architektur, Masken, Tests, Glossar) |
 | Entscheide | `docs/spec/00_rueckfragen.md` (Auftrag 1) und `docs/entscheide/` (je Entscheid eine Datei) |
@@ -39,7 +39,7 @@ Fakten nur aus dem Repository. Fachliche Fakten, die nicht im Repository stehen,
 - **Ein Schreibweg**: alle Erfassungen über `schreiben()` mit Client-UUID und Upsert (idempotent, Konzept 11.4).
 - **Additive Migrationen** im Testbetrieb: neue Spalten nullable, Umbenennen in zwei Schritten über zwei Releases; nach dem 1.3.2027 nur `create or replace view` als Fehlerbehebung bis 17.3. Höchstens ein offener Pull Request mit `supabase/migrations` (Label `db-lock`).
 - **RLS auf jeder Tabelle** über `ist_tim()`; `security definer`-Funktionen ohne eigene Prüfung entziehen `EXECUTE` ausdrücklich `anon` und `authenticated` (Default-Privileges von Supabase).
-- **Datenart**: Push, Kalibrier-Fälligkeit, Auswertungen, Keimrate, k-Vorschlag und Säurebedarf nur mit `echt` (8.1 Regel 7).
+- **Datenart**: Push, Auswertungen, Keimrate, k-Vorschlag und Säurebedarf nur mit `echt` (8.1 Regel 7).
 - **Zahlen**: EC in Hundertsteln als Ganzzahl rechnen (R10.1); Mengen auf 0.5 ml; keine Komponente auf 0 runden.
 
 ## Oberfläche
@@ -163,6 +163,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0050 Info: nach neuer Version suchen](docs/entscheide/0050-nach-neuer-version-suchen.md)
 - [0051 Düngerrechner je Gefäss, Grundwasser fest, pH-Minus als Pulver und flüssig](docs/entscheide/0051-duengerrechner-je-gefaess.md)
 - [0052 pH mit zwei Nachkommastellen](docs/entscheide/0052-ph-zwei-nachkommastellen.md)
+- [0053 Kalibrierung führt das Messgerät, nicht die App](docs/entscheide/0053-kalibrierung-am-geraet.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung

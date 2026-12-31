@@ -78,15 +78,15 @@ describe('Teile des Bündels', () => {
       'v_pflanzung_zustand',
       'v_reservierung_aktiv',
       'messung',
-      'v_messung_unsicher',
       'naehrloesungsansatz',
-      'kalibrierung',
-      'v_kalibrierung_faellig',
       'messgeraet',
       'aufschub',
       'einstellung',
     ])
       expect(namen, name).toContain(name);
+    // seit Entscheid 0053 (Plan 376 A2) ohne Kalibrier-Teile
+    for (const name of ['v_messung_unsicher', 'kalibrierung', 'v_kalibrierung_faellig', 'ereignis'])
+      expect(namen, name).not.toContain(name);
     expect(new Set(namen).size).toBe(namen.length);
   });
 

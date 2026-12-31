@@ -203,12 +203,12 @@ test('07 Messmaske bei Systemschrift 130 % auf 780 und 640 dp (Vorprobe zu Issue
 
 test('08 Abhakliste Lösungswechsel: Zeilen abhaken (wie abhakliste.spec.ts)', async ({ page, sim }) => {
   await sim.start(ansatzTeile(), '/#/ansatz/R-2.3', um('18:30'));
-  // UX8 (Plan 230): «Messbecher spülen» steht als Hinweis an Micro und Grow; Issue #369 (GR-AK8): ohne Zeile 3, 15 Zeilen
-  await expect(page.locator('ol.hv-checklist li.hv-check-row')).toHaveCount(15, { timeout: 15_000 });
+  // UX8 (Plan 230): «Messbecher spülen» steht als Hinweis an Micro und Grow; Issue #369 (GR-AK8): ohne Zeile 3;
+  // Entscheid 0053 (Plan 376): ohne Zeile 0, 14 Zeilen
+  await expect(page.locator('ol.hv-checklist li.hv-check-row')).toHaveCount(14, { timeout: 15_000 });
   await sim.zeige('Abhakliste 2.3: nur die nächste offene Zeile ist abhakbar');
   await sim.regeln('Abhakliste');
   for (const [nr, uhr] of [
-    [0, '18:30'],
     [1, '18:31'],
     [2, '18:33'],
   ] as const) {

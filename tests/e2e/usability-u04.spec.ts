@@ -60,17 +60,18 @@ test('U04-AK1 Einrichtung mit 6 erledigten Punkten: eine Zeile «Punkte 1 bis 6 
 }) => {
   await oeffnen(page, einrichtungsTeile(6), '/#/heute', new Date('2026-12-01T08:00:00Z'));
   const liste = page.getByRole('list', { name: 'Einrichtung' });
-  await expect(page.getByRole('heading', { name: 'Einrichtung · 6 von 9 erledigt' })).toBeVisible();
+  // seit Entscheid 0053 (Plan 376) acht Punkte: nach 6 erledigten bleiben Punkt 7 (aktiv) und 8
+  await expect(page.getByRole('heading', { name: 'Einrichtung · 6 von 8 erledigt' })).toBeVisible();
   // UX1: mit fälligen Aufgaben ist die Einrichtung eingeklappt, ein Tipper zeigt sie
   await einrichtungZeigen(page);
   const zeile = liste.getByRole('button', { name: /^Punkte 1 bis 6 erledigt/ });
   await expect(zeile).toHaveAttribute('aria-expanded', 'false');
   await expect(zeile).toHaveAccessibleName('Punkte 1 bis 6 erledigt anzeigen');
   expect(await hoehe(zeile)).toBeGreaterThanOrEqual(68);
-  // eingeklappt: keine erledigte Karte, aktiver Punkt 7 und die offenen 8 und 9
+  // eingeklappt: keine erledigte Karte, aktiver Punkt 7 und der offene Punkt 8
   await expect(liste.getByRole('img', { name: 'erledigt' })).toHaveCount(0);
-  await expect(liste.locator('li[data-zustand]')).toHaveCount(3);
-  await expect(liste.getByRole('link', { name: 'Etiketten drucken' })).toBeVisible();
+  await expect(liste.locator('li[data-zustand]')).toHaveCount(2);
+  await expect(liste.getByRole('link', { name: 'Gefässe prüfen' })).toBeVisible();
   const eingeklappt = await hoehe(liste);
   await zeile.click();
   await expect(zeile).toHaveAttribute('aria-expanded', 'true');
@@ -82,13 +83,13 @@ test('U04-AK1 Einrichtung mit 6 erledigten Punkten: eine Zeile «Punkte 1 bis 6 
   await expect(liste.getByRole('img', { name: 'erledigt' })).toHaveCount(0);
 });
 
-test('U04-AK1 ein erledigter Punkt steht als «Punkt 1 erledigt», die übrigen acht einzeln', async ({
+test('U04-AK1 ein erledigter Punkt steht als «Punkt 1 erledigt», die übrigen sieben einzeln', async ({
   page,
 }) => {
   await oeffnen(page, einrichtungsTeile(1), '/#/heute', new Date('2026-12-01T08:00:00Z'));
   const liste = page.getByRole('list', { name: 'Einrichtung' });
   await expect(liste.getByRole('button', { name: /^Punkt 1 erledigt/ })).toBeVisible();
-  await expect(liste.locator('li[data-zustand]')).toHaveCount(8);
+  await expect(liste.locator('li[data-zustand]')).toHaveCount(7);
 });
 
 test('U04-AK2 Einzelauswahl (E-Mail-Rückfall, Thema) mit rundem Punkt, kurze Optionen als gleich breite Segmente, kein Wort getrennt', async ({

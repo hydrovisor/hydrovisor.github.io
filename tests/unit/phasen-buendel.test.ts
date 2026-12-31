@@ -15,10 +15,11 @@ describe('R1.5 Bündelteil ereignis_satz', () => {
     expect(teil).toMatchObject({ name: 'ereignis_satz', tabelle: 'ereignis', ohneStorno: true });
     expect(teil?.typen).toEqual(['phase_antwort']);
     expect(teil?.fensterTage).toBeUndefined();
-    // die bisherigen Teile auf ereignis bleiben, keiner liest phase_antwort ausser ereignis_satz
+    // die bisherigen Teile auf ereignis bleiben (ohne den Teil «ereignis» der Geräte-Ereignisse, Entscheid 0053),
+    // keiner liest phase_antwort ausser ereignis_satz
     const aufEreignis = BUENDEL_TEILE.filter((t) => (t.tabelle ?? t.name) === 'ereignis').map((t) => t.name);
     expect(aufEreignis).toEqual(
-      expect.arrayContaining(['ereignis', 'ereignis_pflanzung', 'ereignis_platz', 'ereignis_satz']),
+      expect.arrayContaining(['ereignis_pflanzung', 'ereignis_platz', 'ereignis_satz']),
     );
     for (const t of BUENDEL_TEILE.filter((x) => x.name !== 'ereignis_satz'))
       expect(t.typen ?? [], t.name).not.toContain('phase_antwort');

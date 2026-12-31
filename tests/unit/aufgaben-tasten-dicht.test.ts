@@ -79,7 +79,7 @@ describe('UH-AK2 tastenTeilen()', () => {
     // neben sind alle übrigen in der Reihenfolge von aufgabenTasten()
     let geprueft = 0;
     for (const typ of TYPEN) {
-      if (typ === 'kalibrieren' || typ === 'ph_kontrolle' || typ.startsWith('strom_')) continue;
+      if (typ.startsWith('strom_')) continue;
       const code =
         typ.includes('keimung') || typ === 'deckel_oeffnen' || typ === 'wuerfel_feucht' ? 'R-A1' : 'R-2.1';
       const tasten = aufgabenTasten(

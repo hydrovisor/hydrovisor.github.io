@@ -255,10 +255,11 @@ Deno.test(
       ['kurzpruefung', 'stromausfall'],
       'ereignis_platz nach Typen',
     );
-    gleich(
-      (teile['ereignis'] as Zeile[]).map((z) => z['typ']),
-      ['sonde_gereinigt'],
-      'ereignis (Gerät) nach Typen',
+    // der Teil ereignis (Geräte-Ereignisse, sonde_gereinigt) wird seit Entscheid 0053 nicht mehr geladen (Plan 376 A2)
+    gleich(teile['ereignis'], undefined, 'ereignis (Gerät) nicht geladen');
+    wahr(
+      Object.values(teile).every((l) => !(l as Zeile[]).some((z) => z['typ'] === 'sonde_gereinigt')),
+      'kein sonde_gereinigt in einem Teil',
     );
     const nachId = (l: readonly unknown[] | undefined) =>
       [...((l ?? []) as Zeile[])].map((z) => String(z['id'])).sort();

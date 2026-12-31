@@ -2,7 +2,8 @@
 // Schritte der Anleitung der Reihe nach über die Knöpfe der Einrichtungs-Checkliste nach. REST nachgebildet: POST und
 // PATCH aus schreiben() landen im nachgebildeten Bündel, die Sichten rechnet tests/fixtures/sichten.ts nach, dazu
 // v_ec_wasser und v_netztopf_platz hier. Werte aus tests/fixtures/regal.ts (Box abweichend von Konzept 5.3, siehe Issue #166 Befund 2); 360 × 640 aus der
-// Konfiguration.
+// Konfiguration. Seit Entscheid 0053 (Plan 376) hat die Checkliste acht Punkte: «Kalibrieren mit Gegenprobe» (früher
+// Punkt 3) entfällt, Punkt 3 ist «Leitungswasser-EC messen (W)».
 //
 // Annahmen (A):
 // (A1) «Nach dem Seed» heisst: Messgerät, Einstellungen und Wissen aus W0 mit Arten, Sorten und Packungen sind da
@@ -109,11 +110,11 @@ const knopf = (ort: Page | Locator, name: string) =>
 const gruppe = (page: Page, name: string) => page.getByRole('group', { name, exact: true });
 const taste = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
-/** Heute neu laden (das Bündel kommt frisch aus dem REST) und den Stand «n von 9» abwarten */
+/** Heute neu laden (das Bündel kommt frisch aus dem REST) und den Stand «n von 8» abwarten */
 async function heute(page: Page, erledigt: number): Promise<void> {
   await page.goto('/#/heute');
   await page.reload();
-  await expect(page.getByRole('heading', { name: `Einrichtung · ${erledigt} von 9 erledigt` })).toBeVisible({
+  await expect(page.getByRole('heading', { name: `Einrichtung · ${erledigt} von 8 erledigt` })).toBeVisible({
     timeout: 15_000,
   });
   // UX1: sobald Aufgaben fällig sind (ab den erfassten Gefässen), ist die Einrichtung eingeklappt
@@ -128,12 +129,12 @@ async function ziffern(page: Page, folge: string): Promise<void> {
   }
 }
 
-test('IB-AK1 leerer Produktionsstand: Heute zeigt «0 von 9», die Einstellungen verlangen zuerst den Seed', async ({
+test('IB-AK1 leerer Produktionsstand: Heute zeigt «0 von 8», die Einstellungen verlangen zuerst den Seed', async ({
   page,
 }) => {
   await oeffnen(page, leer());
   await page.goto('/#/heute');
-  await expect(page.getByRole('heading', { name: 'Einrichtung · 0 von 9 erledigt' })).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'Einrichtung · 0 von 8 erledigt' })).toBeVisible({
     timeout: 15_000,
   });
   await expect(knopf(liste(page), 'Anlage anlegen')).toBeVisible();
@@ -143,8 +144,8 @@ test('IB-AK1 leerer Produktionsstand: Heute zeigt «0 von 9», die Einstellungen
   ).toBeVisible();
 });
 
-/** Punkte 1 bis 8 der Checkliste über ihre Knöpfe, wie die Anleitung sie beschreibt; endet mit «8 von 9» */
-async function punkte1bis8(page: Page, s: Stand): Promise<void> {
+/** Punkte 1 bis 7 der Checkliste über ihre Knöpfe, wie die Anleitung sie beschreibt; endet mit «7 von 8» */
+async function punkte1bis7(page: Page, s: Stand): Promise<void> {
   await heute(page, 0);
 
   // Punkt 1: Anlage R mit vier Ebenen (Konzept 5.2)
@@ -165,17 +166,11 @@ async function punkte1bis8(page: Page, s: Stand): Promise<void> {
   await knopf(liste(page), 'Einweichen starten').click();
   await expect(liste(page).getByRole('timer')).toHaveText('12:00:00');
   await page.clock.fastForward('12:00:01');
-  await expect(knopf(liste(page), 'Kalibrieren')).toBeVisible();
+  // seit Entscheid 0053 folgt kein «Kalibrieren» mehr, sondern gleich die Messstelle W
+  await expect(knopf(liste(page), 'Messstelle W erfassen')).toBeVisible();
+  await expect(liste(page)).not.toContainText(/kalibr/i);
 
-  // Punkt 3: Kalibrieren mit Gegenprobe 1.41 (Konzept 5.6)
-  await knopf(liste(page), 'Kalibrieren').click();
-  await expect(page.getByRole('heading', { name: 'Messgerät kalibrieren' })).toBeVisible();
-  await ziffern(page, '141');
-  await taste(page, 'Speichern').click();
-  await expect(page.getByText(/^Kalibriert · gültig bis \d{1,2}\.\d{1,2}\.$/)).toBeVisible();
-  await heute(page, 3);
-
-  // Punkt 4: ohne W führt «Messstelle W erfassen» zum Assistenten mit Rolle Messstelle; danach Leitungswasser messen
+  // Punkt 3: ohne W führt «Messstelle W erfassen» zum Assistenten mit Rolle Messstelle; danach Leitungswasser messen
   await knopf(liste(page), 'Messstelle W erfassen').click();
   await expect(page.getByRole('heading', { name: 'Gefäss erfassen', level: 1 })).toBeVisible();
   await expect(gruppe(page, 'Rolle').getByRole('radio', { name: 'Messstelle W' })).toBeChecked();
@@ -187,9 +182,9 @@ async function punkte1bis8(page: Page, s: Stand): Promise<void> {
   await ziffern(page, '0.42');
   await taste(page, 'Speichern').click();
   await expect(page.getByText(/^Gespeichert \d{2}:\d{2}/)).toBeVisible();
-  await heute(page, 4);
+  await heute(page, 3);
 
-  // Punkt 5: Vorlagen Box Rako 40 × 30 × 22 und Deckel D2 «3, 3» (Konzept 5.3, 5.4)
+  // Punkt 4: Vorlagen Box Rako 40 × 30 × 22 und Deckel D2 «3, 3» (Konzept 5.3, 5.4)
   await knopf(liste(page), 'Vorlagen erfassen').click();
   await expect(page.getByRole('heading', { name: 'Vorlagen', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Box erfassen' }).click();
@@ -208,9 +203,9 @@ async function punkte1bis8(page: Page, s: Stand): Promise<void> {
   await page.getByRole('group', { name: 'Service-Öffnung' }).getByRole('radio', { name: 'ja' }).check();
   await taste(page, 'Speichern').click();
   await expect(page.getByText('D2', { exact: true }).first()).toBeVisible();
-  await heute(page, 5);
+  await heute(page, 4);
 
-  // Punkt 6: Gefäss 2.3 (Ebene 2, Position 3, P2, Rako, D2) und Anzuchtbox A1
+  // Punkt 5: Gefäss 2.3 (Ebene 2, Position 3, P2, Rako, D2) und Anzuchtbox A1
   await knopf(liste(page), 'Gefässe erfassen').click();
   await expect(page.getByRole('heading', { name: 'Gefäss erfassen', level: 1 })).toBeVisible();
   await gruppe(page, 'Bereich').getByRole('radio', { name: 'Ebene 2', exact: true }).check();
@@ -232,9 +227,9 @@ async function punkte1bis8(page: Page, s: Stand): Promise<void> {
   await knopf(page, 'Weiter').click();
   await knopf(page, 'Speichern').click();
   await expect(page).toHaveURL(/#\/gefaess\/R-A1$/);
-  await heute(page, 6);
+  await heute(page, 5);
 
-  // Punkt 7: Etiketten für 2.3, A1 und W drucken und als gedruckt bestätigen
+  // Punkt 6: Etiketten für 2.3, A1 und W drucken und als gedruckt bestätigen
   await knopf(liste(page), 'Etiketten drucken').click();
   await expect(page.getByRole('heading', { name: 'Etiketten', level: 1 })).toBeVisible();
   for (const k of ['2\\.3', 'A1', 'W']) {
@@ -246,9 +241,9 @@ async function punkte1bis8(page: Page, s: Stand): Promise<void> {
   await expect
     .poll(() => (s.daten['etikett'] ?? []).filter((e) => offen(e) && e['gedruckt_am']).length)
     .toBe(3);
-  await heute(page, 7);
+  await heute(page, 6);
 
-  // Punkt 8: Gefäss 2.3 prüfen, Schritte 1 bis 3
+  // Punkt 7: Gefäss 2.3 prüfen, Schritte 1 bis 3
   await knopf(liste(page), 'Gefässe prüfen').click();
   await expect(page).toHaveURL(/#\/pruefen\/R-2\.3$/);
   const block = page.getByRole('group', { name: 'Ziffernblock' });
@@ -259,7 +254,7 @@ async function punkte1bis8(page: Page, s: Stand): Promise<void> {
   await expect(page.getByText('Netztopf 8 cm sitzt im Loch')).toBeVisible();
   await taste(page, 'Stimmt').click();
   await expect(page.getByText('in Betrieb (Volumen offen)')).toBeVisible();
-  await heute(page, 8);
+  await heute(page, 7);
 }
 
 test('IB-AK2 nach dem Seed führt die Checkliste Punkt für Punkt durch die Inbetriebnahme, jeder Punkt hakt sich ab', async ({
@@ -268,9 +263,9 @@ test('IB-AK2 nach dem Seed führt die Checkliste Punkt für Punkt durch die Inbe
   test.setTimeout(180_000);
   await page.clock.install();
   const s = await oeffnen(page, nachDemSeed());
-  await punkte1bis8(page, s);
+  await punkte1bis7(page, s);
 
-  // Punkt 9: erste Aussaat Lollo Rossa in A1 mit Ziel 2.3, Reihe 1
+  // Punkt 8: erste Aussaat Lollo Rossa in A1 mit Ziel 2.3, Reihe 1
   await knopf(liste(page), 'Aussaat erfassen').click();
   await expect(page.getByRole('heading', { name: 'Säen', level: 1 })).toBeVisible();
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa');
@@ -287,22 +282,22 @@ test('IB-AK2 nach dem Seed führt die Checkliste Punkt für Punkt durch die Inbe
   await knopf(page, 'Säen speichern').click();
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible();
 
-  // alle neun Punkte erledigt: die Checkliste verschwindet
+  // alle acht Punkte erledigt: die Checkliste verschwindet
   await page.goto('/#/heute');
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible({ timeout: 15_000 });
   await expect(liste(page)).toHaveCount(0);
-  // UX1 (Prüfer Runde 1): auch die eingeklappte Zeile «Einrichtung · n von 9 erledigt» ist weg
+  // UX1 (Prüfer Runde 1): auch die eingeklappte Zeile «Einrichtung · n von 8 erledigt» ist weg
   await expect(page.getByRole('heading', { name: /^Einrichtung ·/ })).toHaveCount(0);
 });
 
-test('IB-AK4 Seed nur mit Konstanten (ohne W0): Punkte 1 bis 8 gehen durch, die Aussaat wartet auf die Sorten', async ({
+test('IB-AK4 Seed nur mit Konstanten (ohne W0): Punkte 1 bis 7 gehen durch, die Aussaat wartet auf die Sorten', async ({
   page,
 }) => {
   test.setTimeout(180_000);
   await page.clock.install();
   const s = await oeffnen(page, nurKonstanten());
-  await punkte1bis8(page, s);
+  await punkte1bis7(page, s);
   await knopf(liste(page), 'Aussaat erfassen').click();
   await expect(page.getByRole('heading', { name: 'Säen', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Lollo Rossa/ })).toHaveCount(0);
@@ -330,8 +325,9 @@ test('W185-AK1 «Einweichen überspringen» hakt Punkt 2 sofort ab, auch währen
   await knopf(liste(page), 'Einweichen starten').click();
   await expect(liste(page).getByRole('timer')).toHaveText('12:00:00');
   await knopf(liste(page), 'Einweichen überspringen').click();
-  await expect(page.getByRole('heading', { name: 'Einrichtung · 2 von 9 erledigt' })).toBeVisible();
-  await expect(knopf(liste(page), 'Kalibrieren')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Einrichtung · 2 von 8 erledigt' })).toBeVisible();
+  // seit Entscheid 0053 ist Punkt 3 die Messstelle W (früher «Kalibrieren»)
+  await expect(knopf(liste(page), 'Messstelle W erfassen')).toBeVisible();
   // bleibt nach dem Neuladen abgehakt
   await heute(page, 2);
 });

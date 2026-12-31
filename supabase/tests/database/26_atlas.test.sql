@@ -397,10 +397,11 @@ select is(pg_temp.vergleich($b$
 
 select is(pg_temp.isoliert($f$
   -- Zeilen vor Plan 327 ohne anlage_id: Platz der Hauptanlage und Zeile ohne Ort zählen wie bisher, ein Platz von AT
-  -- gehört nicht zur Hauptanlage (v_auswertung_platz)
+  -- gehört nicht zur Hauptanlage (v_auswertung_platz). Zeile ohne Ort als eigene Aufgabe, weil v_termintreue seit
+  -- Entscheid 0053 (20261231120000_ohne_kalibrierung.sql) kalibrieren und ph_kontrolle auslässt
   insert into public.aufgabe_tagesliste (tag, aufgabe_schluessel, typ, platz_id, faellig_am, app_version) values
     ('2027-02-10', 'messen|pgtap-r-alt|2027-02-10', 'messen', 'f3270000-0000-4000-8000-000000000311', '2027-02-10', 'pgtap'),
-    ('2027-02-10', 'kalibrieren|pgtap-geraet|2027-02-10', 'kalibrieren', null, '2027-02-10', 'pgtap'),
+    ('2027-02-10', 'eigene_aufgabe|pgtap-ohne-ort|2027-02-10', 'eigene_aufgabe', null, '2027-02-10', 'pgtap'),
     ('2027-02-10', 'messen|pgtap-at-alt|2027-02-10', 'messen', 'f3270000-0000-4000-8000-000000000321', '2027-02-10', 'pgtap');
   $f$,
   $q$select string_agg(tag || ' ' || faellig || ' ' || erledigt_bis_folgetag, ', ' order by tag) from public.v_termintreue$q$),

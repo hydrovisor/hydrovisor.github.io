@@ -42,7 +42,6 @@ tests/e2e/datenpfad.spec.ts
 tests/e2e/konto.ts
 tests/e2e/datenpfad-runde2.spec.ts
 # I0-07 Einfache Messung (#12)
-tests/unit/messung-kalibrierung.test.ts
 tests/unit/messung-faelligkeit.test.ts
 tests/unit/messung-eingabe.test.ts
 tests/unit/messung-erfassung.test.ts
@@ -50,7 +49,6 @@ tests/unit/messung-ort-route.test.ts
 tests/unit/messung-buendel.test.ts
 tests/e2e/messung.spec.ts
 tests/e2e/orte.ts
-tests/unit/messung-runde1.test.ts
 tests/e2e/messung-runde1.spec.ts
 # I0-08 Push-Test von Ende zu Ende (#13)
 supabase/functions/push-taeglich/kern.test.ts
@@ -439,3 +437,7 @@ supabase/functions/push-taeglich/grundwasser_test.ts
 tests/unit/ph-minus.test.ts
 tests/e2e/ph-minus-form.spec.ts
 supabase/tests/database/27_ph_minus_pulver.test.sql
+# #376 Messgerät ohne Kalibrierung in der App (Entscheid 0053)
+tests/unit/ohne-kalibrierung.test.ts
+tests/e2e/ohne-kalibrierung.spec.ts
+supabase/tests/database/28_ohne_kalibrierung.test.sql

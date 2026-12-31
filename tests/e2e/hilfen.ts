@@ -56,11 +56,11 @@ export async function authNachbilden(
 }
 
 /**
- * UX1 (Plan 223): stehen in Heute fällige Aufgaben, ist die Einrichtung eine eingeklappte Zeile «Einrichtung · n von 9
+ * UX1 (Plan 223): stehen in Heute fällige Aufgaben, ist die Einrichtung eine eingeklappte Zeile «Einrichtung · n von 8
  * erledigt anzeigen». Öffnet sie mit einem Tipper; ohne Aufgaben ist sie schon offen. Erst aufrufen, wenn die
- * Überschrift «Einrichtung · n von 9 erledigt» sichtbar ist (Zeile und Überschrift erscheinen zusammen).
+ * Überschrift «Einrichtung · n von 8 erledigt» sichtbar ist (Zeile und Überschrift erscheinen zusammen).
  */
 export async function einrichtungZeigen(page: Page): Promise<void> {
-  const zeile = page.getByRole('button', { name: /^Einrichtung · \d von 9 erledigt anzeigen$/ });
+  const zeile = page.getByRole('button', { name: /^Einrichtung · \d von 8 erledigt anzeigen$/ });
   if ((await zeile.count()) > 0) await zeile.click();
 }

@@ -328,20 +328,15 @@ function rechnung(): NeuansatzErgebnis {
 
 /** Stand mit den Zeilen 0 bis 4 abgehakt (Zeile 3 mit Frischwassermessung) */
 function bisZeile4(): AblaufStand {
-  const defs = zeilenAus(
-    {
-      rechnung: rechnung(),
-      ersterAnsatz: false,
-      volumen: 900,
-      kalibrierung: { art: 'gueltig', letzte: '2027-01-11T07:00:00.000Z', faelligAm: '2027-01-31' },
-      festeTermine: ['2027-01-31'],
-      phZiel: 625,
-    },
-    T0,
-    ZEITZONE,
-  );
+  const defs = zeilenAus({
+    rechnung: rechnung(),
+    ersterAnsatz: false,
+    volumen: 900,
+    phZiel: 625,
+  });
   let s = standNeu({ platzId: P23, code: 'R-2.3', ansatzId: ANSATZ, defs }, T0);
-  for (let nr = 0; nr <= 4; nr += 1) {
+  // Zeile 0 entfällt seit Entscheid 0053, Zeile 3 seit Issue #369: ihr Haken ändert nichts
+  for (let nr = 1; nr <= 4; nr += 1) {
     const zeit = new Date(T0.getTime() + nr * 60_000);
     s = abhaken(nr === 3 ? messungZuordnen(s, 3, MESSUNG_3) : s, nr, zeit);
   }

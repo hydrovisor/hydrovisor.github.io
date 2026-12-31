@@ -44,7 +44,6 @@ import { zeile4Sperre, zeilenAus, ZUGABEN } from '../../domain/abhakliste/zeilen
 import type { AnsatzZeile } from '../../domain/bewertung/verlauf.ts';
 import type { Schritt } from '../../domain/datenpfad/erfassung.ts';
 import { pruefschritt4Vorgang, volumenVorschlag } from '../../domain/etikett/pruefung.ts';
-import { kalibrierStand } from '../../domain/kalibrierung/stand.ts';
 import { ortAufloesen, type Ort } from '../../domain/ort.ts';
 import { phMengeText, type PhForm } from '../../domain/ph-minus.ts';
 import { ecWasser, type Stadium } from '../../domain/rechner.ts';
@@ -61,7 +60,7 @@ import { Choice } from '../bausteine/Choice.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
 import { Stepper } from '../bausteine/Stepper.tsx';
 import { useBuendel } from '../buendel.tsx';
-import { kalibrierdaten, messgeraet } from '../bundeldaten.ts';
+import { messgeraet } from '../bundeldaten.ts';
 import { PhFormWahl, usePhForm } from '../phform.tsx';
 import { hashZu, oeffnen } from '../router.ts';
 import { ZahlEingabe } from '../zahleingabe.tsx';
@@ -210,10 +209,6 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
     [teile, ort.platzId, frischEc, minute, zielEc, stadiumWahl, volumenFest],
   );
   const rechnung = stand?.rechnung ?? rechnen(eingaben);
-  const daten = kalibrierdaten(buendel);
-  const kalibrierung = geraet
-    ? kalibrierStand(daten, { messgeraetId: geraet.id, datenart: ort.datenart }, jetzt, ZEITZONE)
-    : ({ art: 'erstkalibrierung' } as const);
   const phZiel = phZielErsteinstellung({
     art: eingaben.phArt,
     ...(eingaben.phBand ? { phBand: eingaben.phBand } : {}),
@@ -262,31 +257,15 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
 
   const defs = useMemo(
     () =>
-      zeilenAus(
-        {
-          rechnung,
-          ersterAnsatz,
-          volumen,
-          kalibrierung,
-          festeTermine: daten.festeTermine,
-          phZiel,
-          ...(folgeKontrolle ? { restdosis: folgeKontrolle.rest } : {}),
-          gerechnetFuer: eingaben.gerechnetFuer,
-        },
-        jetzt,
-        ZEITZONE,
-      ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- die Zeilen hängen nicht an der Sekunde
-    [
-      rechnung,
-      ersterAnsatz,
-      volumen,
-      kalibrierung.art,
-      daten.festeTermine,
-      phZiel,
-      folgeKontrolle,
-      eingaben.gerechnetFuer,
-    ],
+      zeilenAus({
+        rechnung,
+        ersterAnsatz,
+        volumen,
+        phZiel,
+        ...(folgeKontrolle ? { restdosis: folgeKontrolle.rest } : {}),
+        gerechnetFuer: eingaben.gerechnetFuer,
+      }),
+    [rechnung, ersterAnsatz, volumen, phZiel, folgeKontrolle, eingaben.gerechnetFuer],
   );
 
   /** ein Paket senden; danach fällt genau dieses Paket aus `ausstehend` (Prüferbefund 1) */
@@ -436,7 +415,6 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
       k,
       dosis: rechnung.dosisVerwendet,
       uEc,
-      unsicher: kalibrierung.art !== 'gueltig',
       datenart: eingaben.datenart,
     });
     return {

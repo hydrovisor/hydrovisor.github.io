@@ -12,7 +12,7 @@
 //   nur, dass es genau eine ist und dass gleiche Eingaben gleiche Listen geben.
 // Nachträge nach Prüfer Runde 1 (Plan 113 Punkte 10 bis 12): Wechsel mit «mit 1. echte Blätter» trägt
 // `fruehestens` = Stationstag und wird nie davor gezogen; «Station auf 1. echte Blätter» zählt als Ansatz und ist
-// nicht vorziehbar; «Morgen» gilt auch bei der Erstkalibrierung.
+// nicht vorziehbar. «Morgen» bei der Erstkalibrierung entfällt mit der Aufgabe seit Entscheid 0053 (Plan 376).
 import { describe, expect, it } from 'vitest';
 import {
   alleAufgaben,
@@ -33,7 +33,6 @@ import {
   ANLAGE,
   ERWARTETE_SCHLUESSEL,
   JETZT,
-  MESSGERAET,
   ZONE,
   ansatzDazu,
   boxDazu,
@@ -41,7 +40,6 @@ import {
   gefaessDazu,
   grundstand,
   jetztAm,
-  kalibrierungDazu,
   keimungDazu,
   leer,
   netztopfDazu,
@@ -62,7 +60,7 @@ const FR = '2027-01-15';
 const SA = '2027-01-16';
 /** Mi 13.1.2027 09:00 Zürich */
 const MI_JETZT = jetztAm(MI);
-const OHNE: AufgabenEinstellungen = { vorlaufN: 2, festeKalibriertermine: [] };
+const OHNE: AufgabenEinstellungen = { vorlaufN: 2 };
 
 const verteilt = (t: Teile, jetzt: Date = MI_JETZT, e?: AufgabenEinstellungen): Aufgabe[] =>
   verteilteAufgaben(t, e ?? einstellungenAus(t), jetzt, ZONE);
@@ -658,25 +656,5 @@ describe('R5.6-AK6 faelligeAufgaben unverändert, deterministisch', () => {
     expect(zweite).toEqual(erste);
     const liste = alle(t);
     expect([...verteilen(liste, MI, KEINE).entries()]).toEqual([...verteilen(liste, MI, KEINE).entries()]);
-  });
-});
-
-// ---------------------------------------------------------------- UC8-AK6
-
-describe('UC8-AK6 Kalibrieren mit Morgen', () => {
-  it('UC8-AK6 Erstkalibrierung mit Morgen', () => {
-    // Plan 113 Punkt 12: Konzept R5.2 «Messgerät kalibrieren»: Morgen ja, auch bei der Erstkalibrierung
-    const t = fertig(leer());
-    const erst = einzig(von(verteilt(t, JETZT, OHNE), 'kalibrieren', MESSGERAET), 'Erstkalibrierung');
-    expect(erst.titel).toBe('Erstkalibrierung');
-    expect(erst.morgen.erlaubt).toBe(true);
-    expect(einzig(von(faellig(t, JETZT, OHNE), 'kalibrieren'), 'faellig').morgen.erlaubt).toBe(true);
-
-    // Kalibrierung vor 30 Tagen → «Messgerät kalibrieren» mit Morgen
-    kalibrierungDazu(t, zh('2026-12-13'));
-    fertig(t);
-    const faelligK = einzig(von(verteilt(t, JETZT, OHNE), 'kalibrieren', MESSGERAET), 'Kalibrieren');
-    expect(faelligK).toMatchObject({ titel: 'Messgerät kalibrieren', faelligAm: '2027-01-12' });
-    expect(faelligK.morgen.erlaubt).toBe(true);
   });
 });

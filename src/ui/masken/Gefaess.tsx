@@ -28,7 +28,6 @@ import { MesswertKachel } from '../bausteine/Tile.tsx';
 import { Verlaufskurven } from '../bausteine/Verlaufskurve.tsx';
 import { Wuerfelraster } from '../bausteine/Wuerfelraster.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
-import { StatusBadge } from '../bausteine/StatusBadge.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { hashZu } from '../router.ts';
@@ -71,7 +70,7 @@ export function Gefaess({ code }: { code: string }) {
   const kurven = buendel && platzId ? verlaufskurven(buendel.teile, platzId, zeitpunkt, ZEITZONE) : undefined;
   // Das neueste Ereignis (Ansatz, Tausch, Umsetzen) bleibt sichtbar, auch wenn die Zahlenreihe zu ist (A9, UC6-AK3)
   const ereignis = a.verlauf
-    .map((v) => ({ tag: v.tag, zeit: v.zeit, text: v.marker.filter((m) => m !== 'unsicher').join(' · ') }))
+    .map((v) => ({ tag: v.tag, zeit: v.zeit, text: v.marker.join(' · ') }))
     .find((v) => v.text !== '');
   return (
     <main className="hv-seite hv-gefaess" data-density="regal">
@@ -97,12 +96,6 @@ export function Gefaess({ code }: { code: string }) {
             {kopf.messung ? (
               <p className="hv-gefaess-zeile hv-gefaess-messzeit">
                 <span>{kopf.messung.wann}</span>
-                {kopf.messung.unsicher ? (
-                  <StatusBadge
-                    tone="uncertain"
-                    {...(kopf.messung.grund ? { grund: kopf.messung.grund } : {})}
-                  />
-                ) : null}
               </p>
             ) : null}
             {a.ecGerechnet ? <p className="hv-gefaess-zeile hv-num">{a.ecGerechnet}</p> : null}

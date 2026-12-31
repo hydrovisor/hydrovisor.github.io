@@ -139,28 +139,25 @@ describe('R9.1 messbare Orte', () => {
   });
 });
 
-describe('Routen messen und kalibrieren', () => {
-  it('Router #/messen/R-2.3 → messen mit code; #/kalibrieren?datenart=demo → kalibrieren demo; ohne Sitzung → Anmeldung', () => {
+// seit Entscheid 0053 (Plan 376 A9) gibt es die Route «kalibrieren» nicht mehr: alte Links führen nach Heute
+describe('Route messen, alte Route kalibrieren', () => {
+  it('Router #/messen/R-2.3 → messen mit code; #/kalibrieren (auch ?datenart=demo) → Heute; ohne Sitzung → Anmeldung', () => {
     expect(routeAusHash('#/messen/R-2.3')).toEqual({ name: 'messen', code: 'R-2.3' });
     expect(routeAusHash('#/messen/Y-W')).toEqual({ name: 'messen', code: 'Y-W' });
-    expect(routeAusHash('#/kalibrieren')).toEqual({ name: 'kalibrieren' });
-    expect(routeAusHash('#/kalibrieren?datenart=demo')).toEqual({ name: 'kalibrieren', datenart: 'demo' });
-    expect(routeAusHash('#/kalibrieren?datenart=test')).toEqual({ name: 'kalibrieren', datenart: 'test' });
+    expect(routeAusHash('#/kalibrieren')).toEqual({ name: 'heute' });
+    expect(routeAusHash('#/kalibrieren?datenart=demo')).toEqual({ name: 'heute' });
+    expect(routeAusHash('#/kalibrieren?datenart=test')).toEqual({ name: 'heute' });
 
     const messen: Route = { name: 'messen', code: 'R-2.3' };
-    const kalibrieren: Route = { name: 'kalibrieren', datenart: 'demo' };
+    const alt = routeAusHash('#/kalibrieren?datenart=demo');
     expect(maskeFuer(messen, 'abgemeldet')).toEqual({ name: 'anmelden' });
-    expect(maskeFuer(kalibrieren, 'abgemeldet')).toEqual({ name: 'anmelden' });
+    expect(maskeFuer(alt, 'abgemeldet')).toEqual({ name: 'anmelden' });
     expect(maskeFuer(messen, 'angemeldet')).toEqual(messen);
-    expect(maskeFuer(kalibrieren, 'angemeldet')).toEqual(kalibrieren);
+    expect(maskeFuer(alt, 'angemeldet')).toEqual({ name: 'heute' });
   });
 
   it('Router Hash und Route passen hin und zurück', () => {
-    for (const route of [
-      { name: 'messen', code: 'R-2.3' },
-      { name: 'kalibrieren' },
-      { name: 'kalibrieren', datenart: 'test' },
-    ] as Route[])
+    for (const route of [{ name: 'messen', code: 'R-2.3' }, { name: 'heute' }] as Route[])
       expect(routeAusHash(hashZu(route))).toEqual(route);
     expect(hashZu({ name: 'messen', code: 'R-2.3' })).toBe('#/messen/R-2.3');
   });

@@ -1,6 +1,6 @@
 // Aufgaben in Heute (Plan 27, Plan 30): die fälligen Aufgaben aus faelligeAufgaben() als Ortskarten in Laufweg-
 // Reihenfolge (heuteKarten()), darüber die Hervorhebung «Ausserhalb» ohne Umsortieren und der Hinweis «Daten
-// unvollständig»; Aufgaben ohne Ort (pH-Kontrolle, Stromausfall an der Anlage) in der Liste «Aufgaben». Zeilen und
+// unvollständig»; Aufgaben ohne Ort (Grundwasser messen, Stromausfall an der Anlage) in der Liste «Aufgaben». Zeilen und
 // Tasten kommen aus dem Baustein Aufgabenzeile (Plan 225), derselbe wie in der Maske Gefäss: Tasten nach
 // aufgabenTasten(), Schreiben über schreiben() (11.4), Meldung mit «Rückgängig machen» (Plan 224), Sperre 400 ms nach
 // einer Aktion (U13). Umsetzen bleibt in der eigenen Liste aus Plan 33, das Messgerät im Kopf der Übersicht.

@@ -1,7 +1,6 @@
-// Runde 1 I0-07 (#12): TO2 in der Messmaske Y-2.3 und der Kalibriermaske (Datenart test).
+// Runde 1 I0-07 (#12): TO2 in der Messmaske Y-2.3 (der Fall der Kalibriermaske entfällt seit Entscheid 0053, Plan 376).
 // Der Server speichert den ersten POST, die Antwort wird verworfen (route.fetch() und route.abort('connectionreset')).
-// «Erneut senden» mit derselben client_id muss «Gespeichert hh:mm» bzw. «Kalibriert · gültig bis …» ergeben,
-// nie «Schon gespeichert», und genau 1 Zeile. Lokale Datenbank mit Testkonto (konto.ts) und Testanlage Y (orte.ts).
+// «Erneut senden» mit derselben client_id muss «Gespeichert hh:mm» ergeben, nie «Schon gespeichert», und genau 1 Zeile. Lokale Datenbank mit Testkonto (konto.ts) und Testanlage Y (orte.ts).
 import type { Page, Request } from '@playwright/test';
 import { expect, test } from './orte.ts';
 
@@ -87,35 +86,4 @@ test('TO2 Messmaske Y-2.3: Server speichert, Antwort verworfen, Erneut senden er
   expect(posts).toHaveLength(2);
   expect(clientIdAusBody(da(posts[1], 'zweiter POST'))).toBe(clientId);
   expect(await orte.messungen(clientId)).toBe(1);
-});
-
-test('TO2 Kalibrierung: Antwort verworfen, Erneut senden ergibt «Kalibriert · gültig bis …» und genau 1 Zeile', async ({
-  page,
-  konto,
-  orte,
-}) => {
-  await orte.kalibrierungenZuruecksetzen('test');
-  await konto.anmelden(page);
-  const posts = await ersteAntwortVerwerfen(page, konto.apiUrl, 'kalibrierung');
-  await page.goto('/#/kalibrieren?datenart=test');
-  await expect(page.getByRole('heading', { name: 'Messgerät kalibrieren' })).toBeVisible({ timeout: 15_000 });
-  await ziffern(page, '141');
-
-  await speichern(page).click();
-  await expect(keinNetz(page)).toBeVisible();
-  await expect(erneutSenden(page)).toBeVisible();
-  expect(posts).toHaveLength(1);
-  const clientId = clientIdAusBody(da(posts[0], 'erster POST'));
-  await expect.poll(async () => (await orte.kalibrierungen('test')).length).toBe(1);
-
-  // mindestens 1.5 s warten, damit sich eine Dauer in Sekunden ändern würde
-  await page.waitForTimeout(1_600);
-  await erneutSenden(page).click();
-  await expect(page.getByText(/^Kalibriert · gültig bis \d{1,2}\.\d{1,2}\.$/)).toBeVisible();
-  await expect(schonGespeichert(page)).toHaveCount(0);
-  await expect(keinNetz(page)).toHaveCount(0);
-  expect(posts).toHaveLength(2);
-  expect(clientIdAusBody(da(posts[1], 'zweiter POST'))).toBe(clientId);
-  expect(await orte.kalibrierungen('test')).toHaveLength(1);
-  expect((await orte.kalibrierungen('test'))[0]).toMatchObject({ gegenprobe_ec: 1.41 });
 });

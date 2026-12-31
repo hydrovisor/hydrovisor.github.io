@@ -12,7 +12,8 @@
 // - Ansatz für Umsetzen: Reservierungen auf Netztöpfe mit heim_platz_id = Platz.
 // - Würfel feucht: aktive Pflanzung an der Box = v_pflanzung_zustand.status 'aktiv' und platz_id = Box, oder platz_id
 //   null bei einem Satz mit anzuchtort_platz_id = Box (ohne Ortsereignis steht die Pflanzung am Anzuchtort).
-// - pH-Kontrolle ohne echte Kalibrierung und ohne echte Kontrolle: keine Aufgabe (zuerst Erstkalibrierung).
+// - Seit Entscheid 0053 (Plan 376) gibt es «Messgerät kalibrieren» und «pH-Kontrolle» nicht mehr; ihr Fehlen prüft
+//   tests/unit/ohne-kalibrierung.test.ts (OK-AK1).
 // - Titel der Satzaufgaben mit Sorte: 'Keimung prüfen · Lollo Rossa', 'Umsetzen · Lollo Rossa',
 //   'Reservierung prüfen · Lollo Rossa', 'Abdeckung entfernen · Koriander'.
 import { describe, expect, it } from 'vitest';
@@ -26,23 +27,19 @@ import {
 import {
   HEUTE,
   JETZT,
-  MESSGERAET,
   ZONE,
   ansatzDazu,
   boxDazu,
   erledigtDazu,
   fertig,
   gefaessDazu,
-  geraetEreignisDazu,
   jetztAm,
-  kalibrierungDazu,
   keimungDazu,
   kurzpruefungDazu,
   leer,
   messungDazu,
   netztopfDazu,
   pflanzEreignisDazu,
-  phKontrolleDazu,
   platzEreignisDazu,
   platzId,
   reservierungDazu,
@@ -538,104 +535,6 @@ describe('R5.2 Wärme prüfen', () => {
     messungDazu(t, 'R-1.1', { gilt: zh(HEUTE, '08:00'), temperatur: 22.0 });
     fertig(t);
     expect(von(alle(t), 'waerme_pruefen')).toEqual([]);
-  });
-});
-
-describe('R5.2 Messgerät kalibrieren und pH-Kontrolle', () => {
-  const OHNE: AufgabenEinstellungen = { vorlaufN: 2, festeKalibriertermine: [] };
-
-  it('R5.2 Kalibrieren fällig: fester Termin vor letzte + 30', () => {
-    const t = leer();
-    kalibrierungDazu(t, zh('2027-01-01'));
-    fertig(t);
-    expect(
-      an(faellig(t, JETZT, { vorlaufN: 2, festeKalibriertermine: [HEUTE] }), 'kalibrieren', MESSGERAET),
-    ).toEqual([schluessel('kalibrieren', MESSGERAET, HEUTE)]);
-    expect(von(faellig(t, JETZT, OHNE), 'kalibrieren')).toEqual([]);
-    // dieselben Termine aus der Tabelle einstellung über einstellungenAus()
-    t['einstellung'] = [{ id: 'e', vorlauf_n: 2, feste_kalibriertermine: [HEUTE] }];
-    expect(an(faellig(t), 'kalibrieren', MESSGERAET)).toEqual([schluessel('kalibrieren', MESSGERAET, HEUTE)]);
-  });
-
-  it('R5.2 Kalibrieren fällig: sofort nach «Sonde gereinigt»', () => {
-    const t = leer();
-    kalibrierungDazu(t, zh('2027-01-01'));
-    geraetEreignisDazu(t, 'sonde_gereinigt', zh('2027-01-10', '18:00'));
-    fertig(t);
-    const a = einzig(von(faellig(t, JETZT, OHNE), 'kalibrieren'), 'Kalibrieren');
-    expect(a).toMatchObject({
-      schluessel: schluessel('kalibrieren', MESSGERAET, '2027-01-10'),
-      bezugArt: 'messgeraet',
-      titel: 'Messgerät kalibrieren',
-      tageUeberfaellig: 2,
-    });
-    expect(a.morgen.erlaubt).toBe(true);
-  });
-
-  it('R5.2 Kalibrieren: Demo-Kalibrierung zählt nicht für die echte Fälligkeit (G5)', () => {
-    const t = leer();
-    kalibrierungDazu(t, zh('2027-01-05'), 'demo');
-    fertig(t);
-    expect(einzig(von(faellig(t, JETZT, OHNE), 'kalibrieren'), 'Kalibrieren')).toMatchObject({
-      titel: 'Erstkalibrierung',
-      faelligAm: HEUTE,
-    });
-  });
-
-  it('R5.2 pH-Kontrolle fällig: Kontrolle + 7', () => {
-    const t = leer();
-    kalibrierungDazu(t, zh('2027-01-01'));
-    phKontrolleDazu(t, zh('2027-01-05'));
-    fertig(t);
-    const a = einzig(von(faellig(t), 'ph_kontrolle'), 'pH-Kontrolle');
-    expect(a).toMatchObject({
-      schluessel: schluessel('ph_kontrolle', MESSGERAET, HEUTE),
-      titel: 'pH-Kontrolle',
-      bezugArt: 'messgeraet',
-      ueberspringen: true,
-    });
-    expect(a.morgen.erlaubt).toBe(true);
-  });
-
-  it('R5.2 pH-Kontrolle fällig: letzte Kalibrierung + 7, wenn sie jünger als die Kontrolle ist', () => {
-    const t = leer();
-    phKontrolleDazu(t, zh('2027-01-02'));
-    kalibrierungDazu(t, zh('2027-01-05'));
-    fertig(t);
-    expect(an(faellig(t), 'ph_kontrolle', MESSGERAET)).toEqual([
-      schluessel('ph_kontrolle', MESSGERAET, HEUTE),
-    ]);
-  });
-
-  it('R5.2 pH-Kontrolle nicht fällig: Kontrolle + 6', () => {
-    const t = leer();
-    kalibrierungDazu(t, zh('2027-01-01'));
-    phKontrolleDazu(t, zh('2027-01-06'));
-    fertig(t);
-    expect(von(faellig(t), 'ph_kontrolle')).toEqual([]);
-    expect(an(alle(t), 'ph_kontrolle', MESSGERAET)).toEqual([
-      schluessel('ph_kontrolle', MESSGERAET, '2027-01-13'),
-    ]);
-  });
-
-  it('RR14 Test-Kontrolle (datenart test) zählt nicht', () => {
-    const t = leer();
-    kalibrierungDazu(t, zh('2027-01-01'));
-    phKontrolleDazu(t, zh('2027-01-05'));
-    phKontrolleDazu(t, zh('2027-01-06'), 'test');
-    phKontrolleDazu(t, zh('2027-01-07'), 'demo');
-    kalibrierungDazu(t, zh('2027-01-08'), 'test');
-    fertig(t);
-    expect(an(faellig(t), 'ph_kontrolle', MESSGERAET)).toEqual([
-      schluessel('ph_kontrolle', MESSGERAET, HEUTE),
-    ]);
-  });
-
-  it('RR14 ohne echte Kalibrierung und ohne echte Kontrolle keine pH-Kontrolle (zuerst Erstkalibrierung)', () => {
-    const t = leer();
-    phKontrolleDazu(t, zh('2027-01-01'), 'demo');
-    fertig(t);
-    expect(von(alle(t), 'ph_kontrolle')).toEqual([]);
   });
 });
 

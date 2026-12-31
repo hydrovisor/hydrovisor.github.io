@@ -5,7 +5,7 @@
 import type { Teile } from '../teile.ts';
 import type { Band } from '../bewertung/bewertung.ts';
 import { bewertungsband } from '../bewertung/sollband.ts';
-import type { Datenart } from '../kalibrierung/stand.ts';
+import type { Datenart } from '../datenart.ts';
 import {
   ecWasser,
   neuansatz,
@@ -162,7 +162,6 @@ function ecSollIstTeil(teile: Teile, a: Zeile, kJetzt: KSatz): number | undefine
 /** Neuansätze im Bündel für kStabil (A12): nur abgeschlossene, Vergleich mit ECSoll_ist der Teil-Dosis */
 function stabilZeilen(teile: Teile, datenart: Datenart, kJetzt: KSatz): StabilZeile[] {
   const messungen = new Map(teil(teile, 'messung').map((m) => [text(m['id']), m]));
-  const unsicher = new Set(teil(teile, 'v_messung_unsicher').map((u) => text(u['messung_id'])));
   return (
     teil(teile, 'naehrloesungsansatz')
       // nur abgeschlossene: ein laufender Wechsel hat noch keine Kontrolle und zählt nicht als instabil (A12)
@@ -173,7 +172,6 @@ function stabilZeilen(teile: Teile, datenart: Datenart, kJetzt: KSatz): StabilZe
           begonnenAm: new Date(text(a['begonnen_am'])),
           kontrolle: hundertstel(kontrolle?.['ec']),
           ecSollIst: ecSollIstTeil(teile, a, kJetzt),
-          unsicher: kontrolle ? unsicher.has(text(kontrolle['id'])) : false,
           datenart,
           istStation: false,
           storniert: (a['storniert_am'] ?? null) !== null,

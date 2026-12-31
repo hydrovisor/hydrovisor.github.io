@@ -1,9 +1,9 @@
 // Grundwasser fest (Issue #369, Plan 369 Testliste «E2E tests/e2e/grundwasser-fest.spec.ts»; GR-AK8; Konzept R4.6,
 // R5.1, R5.2; Entscheid 0051 Punkt 3, Plan 369 A10, A11). REST nachgebildet (tests/e2e/rest.ts), feste Uhr mit
 // page.clock, Europe/Zurich und 360 × 640 aus der Konfiguration. Keine Personendaten, keine Claude API.
-// - Abhakliste Lösungswechsel in 2.3 aus tests/fixtures/ansatz.ts (12.1.2027 18:30 Zürich): 15 Zeilen ohne Zeile 3
-//   «Frischwasser messen» (Nummern bleiben: 0, 1, 2, 4, 5, 7, 9, …); ein laufender Wechsel aus dem Bündel mit
-//   erledigtem Schritt 3 (frischwasser_messen, anderes Gerät) setzt bei Zeile 5 fort.
+// - Abhakliste Lösungswechsel in 2.3 aus tests/fixtures/ansatz.ts (12.1.2027 18:30 Zürich): 14 Zeilen ohne Zeile 3
+//   «Frischwasser messen» und seit Entscheid 0053 (Plan 376) ohne Zeile 0 (Nummern bleiben: 1, 2, 4, 5, 7, 9, …);
+//   ein laufender Wechsel aus dem Bündel mit erledigtem Schritt 3 (frischwasser_messen, anderes Gerät) setzt bei Zeile 5 fort.
 // - Erinnerung in Heute aus tests/fixtures/rundgang.ts (Di 12.1.2027 09:00 Zürich): v_ec_wasser der Anlage R mit
 //   Herkunft «messung»; «Grundwasser messen» erscheint 90 Kalendertage nach der letzten Wassermessung, am Tag davor
 //   (89 Tage) nicht.
@@ -46,7 +46,7 @@ const nummern = async (page: Page) =>
 
 async function listeGeladen(page: Page): Promise<void> {
   await expect(page.locator('main[data-density="regal"]')).toBeVisible({ timeout: 15_000 });
-  await expect(zeilen(page)).toHaveCount(15, { timeout: 15_000 });
+  await expect(zeilen(page)).toHaveCount(14, { timeout: 15_000 });
 }
 
 /** Eintrag in Heute mit seinem Knopf (Knopf oder Link) */
@@ -55,9 +55,9 @@ function heuteKnopf(page: Page, text: RegExp | string, name: string): Locator {
   return eintrag.getByRole('button', { name }).or(eintrag.getByRole('link', { name })).first();
 }
 
-const NUMMERN = [0, 1, 2, 4, 5, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+const NUMMERN = [1, 2, 4, 5, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 
-test('GR-AK8 Lösungswechsel ohne Zeile Frischwasser messen, 15 Zeilen', async ({ page }) => {
+test('GR-AK8 Lösungswechsel ohne Zeile Frischwasser messen, 14 Zeilen', async ({ page }) => {
   await mitDaten(page, ansatzTeile(), '/#/ansatz/R-2.3', um('18:30'));
   await listeGeladen(page);
   expect(await nummern(page)).toEqual(NUMMERN);
@@ -65,7 +65,6 @@ test('GR-AK8 Lösungswechsel ohne Zeile Frischwasser messen, 15 Zeilen', async (
   await expect(page.locator('a[href*="zeile=3"]')).toHaveCount(0);
   // nach Zeile 2 ist Zeile 4 aktiv
   for (const [nr, uhr] of [
-    [0, '18:30'],
     [1, '18:31'],
     [2, '18:33'],
   ] as const) {
@@ -87,7 +86,8 @@ test('GR-AK8 laufender Wechsel mit erledigter Zeile 3 aus dem Bündel geht bei Z
   await expect(page).toHaveURL(/#\/ansatz\/R-2\.3$/);
   await listeGeladen(page);
   expect(await nummern(page)).toEqual(NUMMERN);
-  for (const nr of [0, 1, 2, 4])
+  // der alte Schritt 0 aus dem Bündel steht nicht mehr in der Liste (Entscheid 0053)
+  for (const nr of [1, 2, 4])
     await expect(zeile(page, nr), `Zeile ${nr}`).toHaveAttribute('data-zustand', 'erledigt');
   await expect(zeile(page, 5)).toHaveAttribute('data-zustand', 'aktiv');
   await expect(zeile(page, 5)).toContainText('7.0 ml');

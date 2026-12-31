@@ -343,7 +343,8 @@ Deno.test('UC0-AK5 inaktives Abo erhält keine Sammel-Push', async () => {
 // TP3 Nur echt
 // ---------------------------------------------------------------------------------------------------------
 
-// I1b-06: echt bleiben pH-Kontrolle (Kalibrierung 10.1. + 7), Messen und nachfüllen R-2.3, Kurzprüfung R-2.3
+// I1b-06: echt bleiben Messen und nachfüllen R-2.3 und Kurzprüfung R-2.3; die pH-Kontrolle (Kalibrierung 10.1. + 7)
+// entfällt seit Entscheid 0053 (Plan 376)
 Deno.test('TP3 Demo-Gefäss mit fälliger Messung nicht im Titel gezählt', async () => {
   const teile = teileFuer({
     echtKalibriert: '2027-01-10T10:00:00.000Z',
@@ -358,11 +359,11 @@ Deno.test('TP3 Demo-Gefäss mit fälliger Messung nicht im Titel gezählt', asyn
   await lauf(SAMMEL, '2027-01-20T06:00:00.000Z', daten, sender);
   gleich(
     daten.sammel().map((v) => [v.titel, v.anzahl_aufgaben]),
-    [['Hydrovisor heute: 3 Routine', 3]],
+    [['Hydrovisor heute: 2 Routine', 2]],
     'Titel und Anzahl im Versand',
   );
   const nutzlast = nutzlastVon(sender);
-  gleich(nutzlast['titel'], 'Hydrovisor heute: 3 Routine', 'Titel der Nutzlast');
+  gleich(nutzlast['titel'], 'Hydrovisor heute: 2 Routine', 'Titel der Nutzlast');
   wahr(!String(nutzlast['text']).includes('D-'), 'kein Demo-Ort im Text');
 });
 
@@ -517,15 +518,17 @@ Deno.test('11.3 Nutzlast: TTL 14400, urgency high, tag heute, versand_id und gü
   gleich(nutzlast['versand_id'], versand.id, 'versand_id');
   gleich(nutzlast['tag'], 'heute', 'tag');
   gleich(nutzlast['url'], '#/heute', 'url');
-  // I1b-06: sammelInhalt(nurEcht(faelligeAufgaben())) aus TEILE_DREI_ROUTINE (7 echte Aufgaben, alle Routine)
-  gleich(nutzlast['titel'], 'Hydrovisor heute: 7 Routine', 'titel');
+  // I1b-06: sammelInhalt(nurEcht(faelligeAufgaben())) aus TEILE_DREI_ROUTINE (5 echte Aufgaben, alle Routine; seit
+  // Entscheid 0053 ohne «Messgerät kalibrieren» und «pH-Kontrolle», Plan 376)
+  gleich(nutzlast['titel'], 'Hydrovisor heute: 5 Routine', 'titel');
   gleich(
     String(nutzlast['text']).split('\n')[0],
-    'Messgerät kalibrieren · pH-Kontrolle · Messen und nachfüllen R-2.3, R-3.1 · Kurzprüfung R-2.3, R-3.1, R-4.1',
+    'Messen und nachfüllen R-2.3, R-3.1 · Kurzprüfung R-2.3, R-3.1, R-4.1',
     'text',
   );
-  gleich(versand.titel, 'Hydrovisor heute: 7 Routine', 'titel im Versand');
-  gleich(versand.anzahl_aufgaben, 7, 'anzahl_aufgaben im Versand');
+  wahr(!/kalibr|pH-Kontrolle/i.test(String(nutzlast['text'])), 'keine Geräteaufgabe im Text');
+  gleich(versand.titel, 'Hydrovisor heute: 5 Routine', 'titel im Versand');
+  gleich(versand.anzahl_aufgaben, 5, 'anzahl_aufgaben im Versand');
   gleich(versand.status, 'gesendet', 'Status');
   gleich(versand.gesendet_am, '2027-01-20T06:00:00.000Z', 'gesendet_am');
   wahr(
@@ -562,8 +565,8 @@ Deno.test('11.3 ohne gültiges Cron-Geheimnis: 401, kein Versand', async () => {
 });
 
 Deno.test('11.3 Sammel-Push auch bei 0 Aufgaben: «Hydrovisor heute: nichts fällig» (A4)', async () => {
-  // I1b-06: ohne Gefäss und mit frischer Kalibrierung (pH-Kontrolle erst 26.1.) ist nichts fällig; ein Gefäss mit
-  // Lösung hätte jetzt die tägliche Kurzprüfung
+  // I1b-06: ohne Gefäss ist nichts fällig (die Kalibrierung erzeugt seit Entscheid 0053 keine Aufgabe mehr); ein
+  // Gefäss mit Lösung hätte jetzt die tägliche Kurzprüfung
   const teile = teileFuer({ echtKalibriert: '2027-01-19T10:00:00.000Z', orte: [] });
   const daten = new Speicher([abo(1)], teile);
   const sender = new FakeSender();

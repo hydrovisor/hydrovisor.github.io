@@ -218,7 +218,8 @@ mitKonto(
     await konto.anmelden(page);
     await page.goto('/#/heute');
     await expect(page.locator('main section.hv-ortskarte').first()).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByRole('region', { name: 'Messgerät' })).toBeVisible();
+    // seit Entscheid 0053 (Plan 376) ohne Kopf «Messgerät»
+    await expect(page.getByRole('region', { name: 'Messgerät' })).toHaveCount(0);
     const zeile = page.getByRole('button', { name: /^Alle Orte · \d+ anzeigen$/ });
     await expect(zeile).toBeVisible();
     await page.waitForLoadState('networkidle');

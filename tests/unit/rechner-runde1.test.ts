@@ -118,7 +118,8 @@ describe('Befund 3: Zahlen und Texte (R4.11, A3)', () => {
   });
 });
 
-describe('Befund 4: Banner vor Datenart und «unsicher» (R4.7)', () => {
+// Seit Entscheid 0053 (Plan 376) gibt es den Eingang «unsicher» nicht mehr; das Banner bleibt vor der Datenart
+describe('Befund 4: Banner vor Datenart (R4.7)', () => {
   const basis = {
     kontrolle: 99,
     ecSollIstKontrolle: 110,
@@ -129,7 +130,6 @@ describe('Befund 4: Banner vor Datenart und «unsicher» (R4.7)', () => {
     k: K,
     dosis: W,
     uEc: 10,
-    unsicher: false,
     datenart: 'echt' as const,
   };
 
@@ -137,8 +137,8 @@ describe('Befund 4: Banner vor Datenart und «unsicher» (R4.7)', () => {
     expect(kVorschlag({ ...basis, datenart: 'demo' })).toEqual({ art: 'banner' });
   });
 
-  it('UC7-AK15 Endmessung 1.51 bei ECSoll_ist 1.20 mit «unsicher»: Banner', () => {
-    expect(kVorschlag({ ...basis, unsicher: true })).toEqual({ art: 'banner' });
+  it('UC7-AK15 Endmessung 1.51 bei ECSoll_ist 1.20 mit echten Daten: Banner', () => {
+    expect(kVorschlag(basis)).toEqual({ art: 'banner' });
   });
 });
 

@@ -105,8 +105,8 @@ export function standNeu(
 
 /**
  * Soll, Aufzüge und Teilschritte offener, nicht begonnener Zeilen aus neuen Zeilen übernehmen (Restdosis nach 14).
- * Zeilen ohne Definition entfallen (alter lokaler Stand mit den Spülzeilen 6 und 8, Entscheid 0027); ihre schon
- * geschriebenen oder ausstehenden Schritte bleiben unberührt.
+ * Zeilen ohne Definition entfallen (alter lokaler Stand mit den Zeilen 0, 3, 6 und 8, Entscheide 0027, 0051 und 0053);
+ * ihre schon geschriebenen oder ausstehenden Schritte bleiben unberührt.
  */
 export function defsUebernehmen(stand: AblaufStand, defs: readonly ZeileDef[]): AblaufStand {
   const vorhanden = new Set(defs.map((d) => d.nr));
@@ -134,14 +134,14 @@ export function aktiveZeile(stand: AblaufStand): number | undefined {
 
 /**
  * Nächste offene Zeile für die Anzeige ausserhalb der Abhakliste (Wechselblock, «Wechsel läuft» in Heute): dort wird
- * der lokale Stand ohne defsUebernehmen() gelesen, und ein alter Stand kann noch die Spülzeilen 6 und 8 enthalten
- * (Entscheid 0027). Sie zählen nicht.
+ * der lokale Stand ohne defsUebernehmen() gelesen, und ein alter Stand kann noch ENTFALLENE_ZEILEN enthalten. Sie
+ * zählen nicht.
  */
 export function aktiveZeileAnzeige(stand: AblaufStand): number | undefined {
   return stand.zeilen.find((z) => z.erledigtAm === undefined && !ENTFALLENE_ZEILEN.includes(z.nr))?.nr;
 }
 
-/** Stand ohne die entfallenen Spülzeilen (alter lokaler Stand, Entscheid 0027); sonst unverändert */
+/** Stand ohne die ENTFALLENE_ZEILEN (alter lokaler Stand); sonst unverändert */
 export function ohneEntfallene(stand: AblaufStand): AblaufStand {
   return stand.zeilen.some((z) => ENTFALLENE_ZEILEN.includes(z.nr))
     ? { ...stand, zeilen: stand.zeilen.filter((z) => !ENTFALLENE_ZEILEN.includes(z.nr)) }

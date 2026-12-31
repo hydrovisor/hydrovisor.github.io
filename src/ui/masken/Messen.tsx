@@ -16,12 +16,6 @@ import {
 import { Checklist } from '../bausteine/Checklist.tsx';
 import { neueClientId, schreiben, type Schreibergebnis } from '../../daten/schreiben.ts';
 import type { Schritt } from '../../domain/datenpfad/erfassung.ts';
-import {
-  kalibrierStand,
-  unsicherGrund,
-  unsicherText,
-  type UnsicherGrund,
-} from '../../domain/kalibrierung/stand.ts';
 import { RANG, TON, alsText, type Bewertung } from '../../domain/bewertung/bewertung.ts';
 import {
   eingabeAbgeschlossen,
@@ -49,7 +43,7 @@ import { NumPad, type Taste } from '../bausteine/NumPad.tsx';
 import { StatusBadge } from '../bausteine/StatusBadge.tsx';
 import { Ergebniszone, MesswertKachel, Rueckfrage } from '../bausteine/Tile.tsx';
 import { useBuendel } from '../buendel.tsx';
-import { kalibrierdaten, messgeraet, messungenIm, zustandVon } from '../bundeldaten.ts';
+import { messgeraet, messungenIm, zustandVon } from '../bundeldaten.ts';
 import { PhFormWahl, usePhForm } from '../phform.tsx';
 import { hashZu, oeffnen } from '../router.ts';
 import { NachSpeichern, useHeuteVorher } from '../NachSpeichern.tsx';
@@ -63,13 +57,11 @@ const KURZ: Record<Groesse, string> = { ph: 'pH', ec: 'EC', temperatur: '°C' };
 function Kopf({
   titel,
   zeilen = [],
-  badge,
   zuHeute = true,
   eng = false,
 }: {
   titel: string;
   zeilen?: string[];
-  badge?: ReactNode;
   zuHeute?: boolean;
   /** ein Banner steht unter dem Kopf: auf niedrigen Bildschirmen bleibt der Kopf flach (messen.css) */
   eng?: boolean;
@@ -86,7 +78,6 @@ function Kopf({
       ) : (
         <span className="hv-messen-kultur" />
       )}
-      {badge}
       {zuHeute ? (
         <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
           Zu Heute
@@ -126,7 +117,7 @@ export interface Ablaufmodus {
    */
   korrektur?: {
     messungId: string;
-    /** gilt_ab der Rundgang-Messung für «Gespeichert hh:mm» und «unsicher» (Prüfer Runde 1 Befund 6) */
+    /** gilt_ab der Rundgang-Messung für «Gespeichert hh:mm» (Prüfer Runde 1 Befund 6) */
     giltAb: string;
     /** Hundertstel (G3) */
     werte: Partial<Record<Groesse, number>>;
@@ -236,8 +227,6 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
   const [gespeichert, setGespeichert] = useState<{
     zeit: string;
     clientId: string;
-    unsicher: boolean;
-    grund?: UnsicherGrund;
     bewertung?: Bewertung;
   }>();
   const [rueckgaengig, setRueckgaengig] = useState(false);
@@ -251,7 +240,6 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
   // automatischer Feldwechsel nach der letzten Ziffer: Feld und Zeitpunkt (Uhr der Oberfläche, performance.now)
   const autoWechsel = useRef<{ feld: Groesse; zeit: number } | undefined>(undefined);
 
-  const daten = kalibrierdaten(buendel);
   const [geoeffnet] = useState(() => Date.now());
   const jetzt = useMemo(() => new Date(geoeffnet), [geoeffnet]);
   const teile = buendel?.teile;
@@ -264,24 +252,6 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
   const auswertung = kontext ? messergebnis(werteH, kontext, jetzt, ZEITZONE) : undefined;
   const mitBewertung = kontext?.sollband !== undefined;
 
-  /** Grund der Marke «unsicher» zum Zeitpunkt `giltAb`; ohne Messgerät wie nie kalibriert */
-  const grundAm = (giltAb: Date): UnsicherGrund | undefined =>
-    geraet
-      ? unsicherGrund({ messgeraetId: geraet.id, datenart: ort.datenart, giltAb }, daten, ZEITZONE)
-      : 'nie_kalibriert';
-  const grundJetzt = grundAm(jetzt);
-  const unsicher = grundJetzt !== undefined;
-  const unsicherAm = (giltAb: Date): { unsicher: boolean; grund?: UnsicherGrund } => {
-    const grund = grundAm(giltAb);
-    return grund ? { unsicher: true, grund } : { unsicher: false };
-  };
-  const nieKalibriert =
-    geraet !== undefined &&
-    kalibrierStand(daten, { messgeraetId: geraet.id, datenart: ort.datenart }, jetzt, ZEITZONE).art ===
-      'erstkalibrierung';
-  const kalibrierLink = hashZu(
-    ort.datenart === 'echt' ? { name: 'kalibrieren' } : { name: 'kalibrieren', datenart: ort.datenart },
-  );
   // im Ablauf (Zeilen 3, 14, 17) entfällt der Füllstand (Plan 29, Kommentar zu messung)
   const kratky = ort.betriebsart !== undefined && MIT_FUELLSTAND.has(ort.betriebsart) && !modus.zeile;
   const bereit = geraet !== undefined && speichernMoeglich(eingabe) && (!kratky || fuellstand !== undefined);
@@ -466,8 +436,6 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
       setGespeichert({
         zeit: uhrzeit(giltAb, ZEITZONE),
         clientId: bindung.current.clientId,
-        // «unsicher» zum Zeitpunkt der Messung (gilt_ab), nicht des Öffnens (Runde 1 Befund 2)
-        ...unsicherAm(giltAb),
         ...(schlecht ? { bewertung: schlecht } : {}),
       });
       return true;
@@ -552,7 +520,6 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
       setGespeichert({
         zeit: uhrzeit(new Date(modus.korrektur.giltAb), ZEITZONE),
         clientId: modus.korrektur.messungId,
-        ...unsicherAm(new Date(modus.korrektur.giltAb)),
         ...(schlecht ? { bewertung: schlecht } : {}),
       });
     }
@@ -570,10 +537,6 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
 
   const fehler = ergebnis?.status === 'nicht_gespeichert' ? ergebnis.fehler : undefined;
   const w = messwerte(eingabe);
-  // die Marke nennt ihren Grund: «unsicher: Kalibrierung überfällig» (Issue #335, UM-AK4)
-  const marke = (grund: UnsicherGrund | undefined) =>
-    grund ? <StatusBadge tone="uncertain" grund={unsicherText(grund)} /> : undefined;
-  const badgeUnsicher = marke(grundJetzt);
   const kopfzeilen = [kontext?.kopfzeile, kontext?.kratkyZeile].filter((z): z is string => Boolean(z));
 
   if (gespeichert) {
@@ -584,11 +547,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
     ].filter(Boolean);
     return (
       <main className="hv-seite hv-messen" data-density="regal">
-        <Kopf
-          titel={ort.code}
-          badge={gespeichert.unsicher ? marke(gespeichert.grund ?? 'nie_kalibriert') : undefined}
-          zuHeute={false}
-        />
+        <Kopf titel={ort.code} zuHeute={false} />
         <p className="hv-messen-bestaetigung hv-num">
           {rueckgaengig ? 'Rückgängig gemacht' : `Gespeichert ${gespeichert.zeit} · ${werte.join(' · ')}`}
         </p>
@@ -640,7 +599,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
     );
   }
 
-  // höchstens ein Banner: Fehler, «Schon gespeichert», «unsicher», dann Leitungswasser oder «veraltet» (A15, A9)
+  // höchstens ein Banner: Fehler, «Schon gespeichert», dann Leitungswasser oder «veraltet» (A15, A9)
   let banner: ReactNode = null;
   if (fehler)
     banner = (
@@ -675,22 +634,6 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
         ]
           .filter(Boolean)
           .join(', ')}; deine Änderung ist nicht übernommen.`}
-      </Notice>
-    );
-  else if (unsicher)
-    banner = (
-      <Notice
-        kompakt
-        tone="warn"
-        action={
-          <a className="hv-btn hv-btn-secondary hv-btn-compact" href={kalibrierLink}>
-            Kalibrieren
-          </a>
-        }
-      >
-        {nieKalibriert || !geraet
-          ? 'Noch nie kalibriert: Werte unsicher'
-          : 'Kalibrierung überfällig: Werte unsicher'}
       </Notice>
     );
   else if (leitungswasser)
@@ -780,15 +723,8 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
       }
       data-density="regal"
     >
-      {/* «Zu Heute» bleibt auch mit Banner im Kopf (Plan 224 A12); bei einem Fehler rückt «unsicher» als Kennzeichen
-          in den Kopf (A8) */}
-      <Kopf
-        titel={ort.code}
-        zeilen={kopfzeilen}
-        badge={fehler ? badgeUnsicher : undefined}
-        zuHeute={!modus.korrektur}
-        eng={banner !== null}
-      />
+      {/* «Zu Heute» bleibt auch mit Banner im Kopf (Plan 224 A12) */}
+      <Kopf titel={ort.code} zeilen={kopfzeilen} zuHeute={!modus.korrektur} eng={banner !== null} />
       {banner}
       <div
         className="hv-messen-kacheln"

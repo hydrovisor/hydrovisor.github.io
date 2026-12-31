@@ -2,7 +2,7 @@
 // dosiert», Stabilität und Teil-Dosis-Stand (UC7; Konzept R4.1, R4.7, R4.8, E-F4-9; Plan 28). Rein; Einheiten wie
 // rechner.ts.
 import { KOMPONENTEN, type Komponente } from './einstellungen/einstellungen.ts';
-import type { Datenart } from './kalibrierung/stand.ts';
+import type { Datenart } from './datenart.ts';
 import {
   ecAusMengen,
   gerundet,
@@ -87,7 +87,7 @@ export function restdosis(e: {
 }
 
 export type KVorschlag =
-  | { art: 'kein'; grund: 'abweichung_klein' | 'unsicher' | 'nicht_echt' | 'endmessung_fehlt' }
+  | { art: 'kein'; grund: 'abweichung_klein' | 'nicht_echt' | 'endmessung_fehlt' }
   | { art: 'banner' }
   | { art: 'vorschlag'; kNeu: KSatz; kIst: number; rueckfrage: boolean; uebernehmbar: boolean };
 
@@ -102,13 +102,11 @@ export function kVorschlag(e: {
   k: KSatz;
   dosis: Dosis;
   uEc: number;
-  unsicher: boolean;
   datenart: Datenart;
 }): KVorschlag {
-  // Das Banner ist ein Warnhinweis und gilt auch bei Demo und «unsicher»; G5 betrifft nur den k-Vorschlag (Befund 4)
+  // Das Banner ist ein Warnhinweis und gilt auch bei Demo; G5 betrifft nur den k-Vorschlag (Befund 4)
   if (e.endmessung !== undefined && e.endmessung > e.ecSollIstGesamt + 30) return { art: 'banner' };
   if (e.datenart !== 'echt') return { art: 'kein', grund: 'nicht_echt' };
-  if (e.unsicher) return { art: 'kein', grund: 'unsicher' };
   if (e.endmessung === undefined) return { art: 'kein', grund: 'endmessung_fehlt' };
   if (Math.abs(e.kontrolle - e.ecSollIstKontrolle) <= e.uEc)
     return { art: 'kein', grund: 'abweichung_klein' };
@@ -158,7 +156,6 @@ export interface StabilZeile {
   begonnenAm: Date;
   kontrolle?: number | undefined;
   ecSollIst?: number | undefined;
-  unsicher: boolean;
   datenart: Datenart;
   istStation: boolean;
   storniert: boolean;
@@ -167,7 +164,7 @@ export interface StabilZeile {
 
 /**
  * k stabil: die drei jüngsten gültigen Neuansätze nach der letzten k-Änderung (nur echt, ohne Stationen) liegen je
- * höchstens max(0.10, u_EC) neben ECSoll_ist; ohne Kontrollmessung oder mit «unsicher» bricht die Folge (R4.7, A13).
+ * höchstens max(0.10, u_EC) neben ECSoll_ist; ohne Kontrollmessung bricht die Folge (R4.7, A13).
  */
 export function kStabil(ansaetze: readonly StabilZeile[], uEc: number, kGeaendertAm: Date): boolean {
   const toleranz = Math.max(10, uEc);
@@ -186,7 +183,6 @@ export function kStabil(ansaetze: readonly StabilZeile[], uEc: number, kGeaender
     juengste.length === 3 &&
     juengste.every(
       (a) =>
-        !a.unsicher &&
         a.kontrolle !== undefined &&
         a.ecSollIst !== undefined &&
         Math.abs(a.kontrolle - a.ecSollIst) <= toleranz,

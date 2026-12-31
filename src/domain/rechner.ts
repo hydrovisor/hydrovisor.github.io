@@ -37,7 +37,6 @@ export type HinweisCode =
   | 'untergrenze_wasser'
   | 'wasser_hoch'
   | 'messgeraet_oder_wasser_pruefen'
-  | 'kalibrierung_pruefen'
   | 'ueber_herstellerdosis'
   | 'restdosis_null'
   | 'doppelt_dosiert'
@@ -58,7 +57,6 @@ export const HINWEIS: Readonly<Record<HinweisCode, string>> = {
   untergrenze_wasser: 'Ziel auf Leitungswasser + 0.30 angehoben',
   wasser_hoch: 'Leitungswasser ab 1.00 mS/cm: Wasser prüfen',
   messgeraet_oder_wasser_pruefen: 'Messgerät oder Wasser prüfen',
-  kalibrierung_pruefen: 'Kalibrierung prüfen',
   ueber_herstellerdosis: 'Über der Herstellerdosis: Kontrollmessung am Folgetag',
   restdosis_null: 'Schon über dem Ziel: keine Restdosis',
   doppelt_dosiert: 'Möglicherweise doppelt dosiert',
@@ -118,7 +116,7 @@ export function ecWasser(e: { frischwasser?: number | undefined; letzteW?: numbe
     wert = e.frischwasser;
     quelle = 'frischwasser';
     if (e.letzteW !== undefined && Math.abs(e.frischwasser - e.letzteW) > 15)
-      hinweise.push(hinweis('kalibrierung_pruefen'));
+      hinweise.push(hinweis('messgeraet_oder_wasser_pruefen'));
   } else {
     if (e.frischwasser !== undefined) hinweise.push(hinweis('messgeraet_oder_wasser_pruefen'));
     if (e.letzteW !== undefined) {

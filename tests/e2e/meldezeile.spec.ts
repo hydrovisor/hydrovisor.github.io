@@ -32,7 +32,8 @@ import {
   RUECK_JETZT,
   rueckdatiertTeile,
 } from '../fixtures/phasen.ts';
-import { platzId, type Teile } from '../fixtures/regal.ts';
+import { ansatzHinzu } from '../fixtures/messen.ts';
+import { platzId, uid, type Teile } from '../fixtures/regal.ts';
 import { JETZT as RUNDGANG_JETZT, rundgangTeile } from '../fixtures/rundgang.ts';
 import { saatTeile } from '../fixtures/saeen.ts';
 import {
@@ -704,15 +705,21 @@ test('UX2-AK5 Säen bietet nach dem Speichern «Nächste Aufgabe» (erste Aufgab
 // UX2-AK6 «Zu Heute» im Kopf von Messen, Pflanze und Rundgang
 // ---------------------------------------------------------------------------------------------------------------
 
-test('UX2-AK6 Messen vor dem Speichern mit Banner «Kalibrierung überfällig» hat «Zu Heute» im Kopf; 1 Tipper nach Heute, kein POST, Messmaske ohne Scrollen', async ({
+test('UX2-AK6 Messen vor dem Speichern mit Banner «Veraltet» hat «Zu Heute» im Kopf; 1 Tipper nach Heute, kein POST, Messmaske ohne Scrollen', async ({
   page,
 }) => {
   // Honor-Viewport 360 × 780: über einem Banner hat «Zu Heute» mit 68 dp auf 360 × 640 keinen Platz ohne Scrollen
   // (8 + 68 + 4 + 68 + 4 + 122 + 4 + 380 + 8 = 666 dp); dort verdrängt der Banner die Taste wie bisher (Plan 224 A12)
   await page.setViewportSize({ width: 360, height: 780 });
   const t = rundgangTeile();
-  // letzte echte Kalibrierung am 1.12.2026: am 12.1. überfällig, Werte unsicher
-  for (const k of t['kalibrierung'] ?? []) k['gilt_ab'] = '2026-12-01T08:00:00.000Z';
+  // Banner als ungünstigster Fall: früher «Kalibrierung überfällig: Werte unsicher», seit Entscheid 0053 (Plan 376)
+  // «Veraltet …» nach einem Nachfüllen am 11.1. nach der letzten Messung in 1.1 (10.1.)
+  ansatzHinzu(t, {
+    id: uid('21', 76),
+    kennung: '1.1',
+    typ: 'nachfuellen',
+    begonnenAm: '2027-01-11T11:00:00.000Z',
+  });
   const m = await oeffnen(page, {
     teile: t,
     jetzt: RUNDGANG_JETZT,
@@ -721,7 +728,8 @@ test('UX2-AK6 Messen vor dem Speichern mit Banner «Kalibrierung überfällig» 
     nachrechnen: nachRundgang,
   });
   await expect(kachel(page, 'EC')).toBeVisible();
-  await expect(page.getByText('Kalibrierung überfällig: Werte unsicher')).toBeVisible();
+  await expect(page.getByText('Veraltet seit Nachfüllen oder Wechsel: neu messen')).toBeVisible();
+  await expect(page.getByText(/kalibr|unsicher/i)).toHaveCount(0);
   const zurueck = zuHeuteKopf(page);
   await expect(zurueck).toHaveCount(1);
   await ohneScrollenTippbar(zurueck);
