@@ -394,6 +394,39 @@ test('WS-AK4 belegte Würfel sind beim Säen keine Tasten, auch mit zwei Sorten;
   for (const n of alle) expect([1, 2]).not.toContain(n);
 });
 
+// Prüfer Runde 1 Befund 1: nur die Würfel aus der Box gehen beim Abwählen an die nächste Sorte (Plan 388 A2)
+test('WS-AK4 Abwählen: selbst getippte Würfel gehen nicht an eine andere Sorte, die aus der Box gewählten schon', async ({
+  page,
+}) => {
+  await boxOeffnen(page);
+  await wuerfelKnopf(page, 'Würfel 1.3, frei').click();
+  await wuerfelKnopf(page, 'Würfel 1.4, frei').click();
+  await knopf(leiste(page), '2 Würfel säen').click();
+  await sorteWaehlen(page, 'Chili', 'Prairie Fire');
+  await sorteWaehlen(page, 'Chili', 'Cayenne', undefined, { weiter: true });
+  await knopf(gruppe(page, 'Sorte für die Würfel'), 'S2 Cayenne').click();
+  await wuerfelKnopf(page, 'Würfel 3.1, frei').click();
+  await expect(wuerfelKnopf(page, 'Würfel 3.1, gewählt für Cayenne')).toBeVisible();
+
+  const abwaehlen = async (sorte: string) => {
+    await knopf(page, 'Zurück').click();
+    await sorteOeffnen(page, 'Chili', sorte);
+    await knopf(page, 'Abwählen').click();
+    await knopf(page, 'Zurück zu Chili').click();
+  };
+  await abwaehlen('Cayenne');
+  await sorteWaehlen(page, 'Salat', 'Lollo Rossa', undefined, { weiter: true });
+  await expect(page.locator('[aria-label$=", gewählt für Lollo Rossa"]')).toHaveCount(0);
+  await expect(wuerfelMitNamen(page, 'Würfel 3.1, frei')).toHaveCount(1);
+  await expect(raster(page).locator('[aria-label$=", gewählt für Prairie Fire"]')).toHaveCount(2);
+
+  // die Würfel aus der Box gehen an die nächste Sorte
+  await abwaehlen('Prairie Fire');
+  await sorteWaehlen(page, 'Chili', 'Cayenne', undefined, { weiter: true });
+  await expect(raster(page).locator('[aria-label$=", gewählt für Lollo Rossa"]')).toHaveCount(2);
+  await expect(wuerfelMitNamen(page, 'Würfel 1.3, gewählt für Lollo Rossa')).toHaveCount(1);
+});
+
 // ---------------------------------------------------------------------
 // WS-AK7 360 × 640 hell und dunkel
 // ---------------------------------------------------------------------

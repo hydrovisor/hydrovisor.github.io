@@ -132,6 +132,8 @@ export function Saeen({
   const [rasterAktiv, setRasterAktiv] = useState<Record<string, string>>({});
   // Würfel aus der Adresse, bis sie beim Übergang in Schritt 2 einer Sorte gehören (Plan 388 A2)
   const [adressWahl, setAdressWahl] = useState(wuerfel);
+  // die Sorte, die sie erhalten hat; nur ihre Würfel gehen beim Abwählen an die nächste Sorte
+  const [adressSorte, setAdressSorte] = useState<string>();
   const [sorteOffen, setSorteOffen] = useState(sorte !== undefined);
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<string[]>([]);
@@ -256,6 +258,7 @@ export function Saeen({
     setWuerfelWahl({ ...wuerfelWahl, [ersteOhneWahl]: adressWahl });
     setBoxen({ ...boxen, [ersteOhneWahl]: scanBox.platzId });
     setAdressWahl(undefined);
+    setAdressSorte(ersteOhneWahl);
   }
   /** Box des Satzes: gewechselt oder gewählt, sonst die des Einstiegs, wenn sie zur Keimart passt (Plan 323 A6) */
   const boxIdVon = (id: string) =>
@@ -391,6 +394,7 @@ export function Saeen({
     // Plan 388 A5: die Würfel des Originals sind belegt, das Duplikat beginnt mit dem Vorschlag
     setWuerfelWahl({});
     setAdressWahl(undefined);
+    setAdressSorte(undefined);
     setMengen({
       [s.sorteId]: {
         samen: s.samenJeSchwamm,
@@ -445,11 +449,11 @@ export function Saeen({
     // Plan 388: Abwählen gibt die Würfel frei; die aus der Box gewählten gehen an die nächste Sorte
     const frei = gewaehlt.includes(id) ? wuerfelWahl[id] : undefined;
     if (frei) {
-      const ausBox = scanBox !== undefined && boxen[id] === scanBox.platzId && wuerfel !== undefined;
-      if (ausBox) {
-        if (!adressWahl) setAdressWahl(frei);
-        setBoxen((alt) => ohneSchluessel(alt, id));
+      if (id === adressSorte) {
+        if (frei.length > 0) setAdressWahl(frei);
+        setAdressSorte(undefined);
       }
+      setBoxen((alt) => ohneSchluessel(alt, id));
       setWuerfelWahl((alt) => ohneSchluessel(alt, id));
     }
     setToepfe(new Map());
@@ -465,8 +469,10 @@ export function Saeen({
   /** «Box wechseln» verwirft die Würfelwahl des Satzes (Plan 388 A4) */
   function boxWechseln(sorteId: string, boxPlatzId: string) {
     if (teilweise) return;
-    if (boxPlatzId !== vorschlag?.saetze.find((s) => s.sorteId === sorteId)?.box?.platzId)
+    if (boxPlatzId !== vorschlag?.saetze.find((s) => s.sorteId === sorteId)?.box?.platzId) {
       setWuerfelWahl((alt) => ohneSchluessel(alt, sorteId));
+      if (sorteId === adressSorte) setAdressSorte(undefined);
+    }
     setBoxen((alt) => ({ ...alt, [sorteId]: boxPlatzId }));
   }
 
