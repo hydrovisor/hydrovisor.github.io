@@ -1,6 +1,6 @@
 # 0056 Keimart geklärt: Tomate dunkel, Petersilie und Pak Choi licht
 
-Datum: 31.12.2026 · Beauftragt von Tim (Chat: «prüfe ob hell oder dunkelkeimer, bereinige die Wiedersprüche, dieser Entscheid ist elementar.») · Issue #384 · ersetzt die Zuordnung der Tomate aus Erratum E3 · Bezug Entscheide 0018, 0022 · Konzept v1.21, Erratum E56
+Datum: 31.12.2026 · Beauftragt von Tim (Chat: «prüfe ob hell oder dunkelkeimer, bereinige die Wiedersprüche, dieser Entscheid ist elementar.») und bestätigt mit der Vorrangregel (Chat, 31.12.2026: «Ja, beides») · Issue #384 · ersetzt die Zuordnung der Tomate aus Erratum E3 · Bezug Entscheide 0018, 0022 · Konzept v1.21, Erratum E56
 
 ## Ausgangslage
 
