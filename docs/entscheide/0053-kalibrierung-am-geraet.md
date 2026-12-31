@@ -20,12 +20,12 @@ Tim kalibriert nach Herstellerangaben und nach der Anzeige am Gerät. App und Ko
 - Die Marke «unsicher» entfällt überall. Sie entstand nur aus der Kalibrierung; von Hand liess sie sich nie setzen. «veraltet» bleibt.
 - Der Lösungswechsel beginnt mit Zeile 1 «Alte Lösung absaugen». Die übrigen Nummern bleiben, damit angefangene und alte Wechsel lesbar sind.
 - «Messstift 12 h einweichen» bleibt in der Einrichtung: Das ist die Vorbereitung vor dem ersten Einsatz, keine Kalibrierung.
-- Die Prüfung des Wasserwerts (0.2 bis 1.0 mS/cm) bleibt, ihr Hinweis lautet «Messgerät oder Wasser prüfen».
+- Die Prüfung des Wasserwerts (0.2 bis 1.0 mS/cm) bleibt im Rechner, ihr Hinweis lautet «Messgerät oder Wasser prüfen». Sie greift nur noch in Wechseln, die vor Entscheid 0051 begonnen wurden: Seither entfällt «Frischwasser messen» in der Abhakliste.
 - Die Datenbank behält Tabelle, Spalten und Enum-Werte (nur additive Migrationen im Testbetrieb). `v_messung_unsicher` meldet immer `false`; `v_termintreue` lässt alte Zeilen der beiden Aufgabentypen aus.
 - `einstellung.feste_kalibriertermine` und die Seed-Konstante bleiben ungenutzt stehen. Eine Änderung am Seed bräuchte Tims Freigabe und brächte nichts.
 
 ## Folgen
 
-- Eine verstellte Sonde fällt der App nicht mehr auf. Als Netz bleiben die Plausibilität des Wasserwerts, die harten Obergrenzen der Dosis und die Endmessung gegen den erwarteten EC.
+- Eine verstellte Sonde fällt der App nicht mehr auf. Als Netz bleiben die harten Obergrenzen der Dosis und die Endmessung gegen den erwarteten EC. Die Endmessung läuft mit demselben Gerät; sie zeigt eine Abweichung, nicht ihre Ursache. Die Plausibilität des Wasserwerts zählt nicht mehr dazu (siehe oben).
 - Alle Messungen zählen gleich, auch frühere mit der Marke «unsicher». Sie gehen in Sollbereichsquote und k-Vorschlag ein.
 - Die Termintreue ab 1.1.2027 enthält keine Kalibrier-Aufgaben.
