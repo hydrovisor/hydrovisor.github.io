@@ -60,7 +60,7 @@ Stand 1.11.2026 · Auftrag 3 «Arbeitsweise und Plan» · Grundlage: Konzept v1.
 
 I1b-08 entstand am 7.11.2026 als Folgepaket aus Plan 30 und PR #111 (Issue #113). Es steht nicht in der Summe und in den Summen unten, weil der Paketplan seit dem 13.11. als Vergleichsbasis gilt (A); es zählt als Mehraufwand gegenüber dem Plan. Dasselbe gilt für I1b-09 (Issue #118, Übergabe aus Plan 113 Nachtrag 13).
 
-M1 31.12.; Regalfreigabe 7.1.; M1 am Regal bestätigt 7.1. und 14.1. Die Nachholwoche 1. bis 7.1. arbeitet die `offen-regal`-AK ab (höchstens 20 offen).
+M1 31.12. (seit 31.12.2026 nach verfehlter M0-Bedingung 9: 15.1., Takt von Z2, `m0_2026-12-15.md`); Regalfreigabe 1.1. (Ebene 4 und 3.1) und 7.1.; M1 am Regal bestätigt 1.1. und 8.1. (Konzept 13.1, seit v1.13, E36). Die Nachholwoche 1. bis 7.1. arbeitet die `offen-regal`-AK ab (höchstens 20 offen).
 
 ## I2 Sorten, Pflanzen, Phasen (8.1. bis 31.1.)
 
@@ -76,7 +76,7 @@ M1 31.12.; Regalfreigabe 7.1.; M1 am Regal bestätigt 7.1. und 14.1. Die Nachhol
 | I2-08 | UC12 Phasenwissen (Soll, nach Zeit; Inhalte schreibt Tim) | R | UC12-AK1, AK4 [SQL]; UC12-AK2, AK3 [E2E] | nein | 0.5 | 45 | 31.1. |
 | | **Summe I2** | | | | **11.75** | **390** | |
 
-M2 und Umfang-Freeze 31.1.
+M2 und Umfang-Freeze 31.1. (seit 31.12.2026 nach verfehlter M0-Bedingung 9: 15.2., Takt von Z2, `m0_2026-12-15.md`)
 
 ## Summen und Vergleich mit Konzept 13.4
 
