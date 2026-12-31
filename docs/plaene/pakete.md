@@ -76,7 +76,7 @@ M1 31.12.; Regalfreigabe 7.1.; M1 am Regal bestätigt 7.1. und 14.1. Die Nachhol
 | I2-08 | UC12 Phasenwissen (Soll, nach Zeit; Inhalte schreibt Tim) | R | UC12-AK1, AK4 [SQL]; UC12-AK2, AK3 [E2E] | nein | 0.5 | 45 | 31.1. |
 | | **Summe I2** | | | | **11.75** | **390** | |
 
-M2 und Umfang-Freeze 31.1.
+M2 und Umfang-Freeze 31.1. (seit 31.12.2026 nach verfehlter M0-Bedingung 9: 15.2., Takt von Z2, `m0_2026-12-15.md`)
 
 ## Summen und Vergleich mit Konzept 13.4
 
