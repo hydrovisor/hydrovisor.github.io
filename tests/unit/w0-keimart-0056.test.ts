@@ -3,8 +3,9 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { csvLesen } from '../../src/domain/w0/csv.ts';
 import { repository } from './w0-fixture.ts';
-import { PFAD, tabelle } from './w0-hilfen.ts';
+import { PFAD, tabelle, type Zeile } from './w0-hilfen.ts';
 import { KEIMART_PAK_CHOI, QUELLE_0056 } from './w0-stand-vor-0056.ts';
 
 const KEIMART: Record<string, 'licht' | 'dunkel'> = {
@@ -21,10 +22,16 @@ const KEIMART: Record<string, 'licht' | 'dunkel'> = {
   beta_vulgaris_conditiva: 'dunkel',
 };
 
-const wissen = readFileSync(
-  fileURLToPath(new URL('../../data/wissen/wissenseintrag.csv', import.meta.url)),
-  'utf8',
+const WISSEN = 'data/wissen/wissenseintrag.csv';
+const gelesen = csvLesen(
+  WISSEN,
+  readFileSync(fileURLToPath(new URL(`../../${WISSEN}`, import.meta.url)), 'utf8'),
 );
+if (Array.isArray(gelesen)) throw new Error(`${WISSEN} nicht lesbar: ${JSON.stringify(gelesen)}`);
+const karten = (gelesen as unknown as { zeilen: Zeile[] }).zeilen;
+
+/** Wörter, die eine Karte der jeweils anderen Keimart zuordnen */
+const GEGENWORT = { licht: /dunkelkeim|im dunkeln/i, dunkel: /lichtkeim|im licht|unter licht/i };
 
 describe('KA1-AK1 Keimart nach Entscheid 0056', () => {
   const d = repository();
@@ -47,9 +54,14 @@ describe('KA1-AK1 Keimart nach Entscheid 0056', () => {
   });
 
   it('KA1-AK1 keine Wissenskarte der Keimung nennt die andere Keimart', () => {
-    expect(wissen).toContain('Pak Choi keimt im Licht besser (Lichtkeimer)');
-    expect(wissen).not.toContain('Pak Choi ist ein Dunkelkeimer');
-    expect(wissen).toContain('Tomaten sind Dunkelkeimer');
-    expect(wissen).toContain('Petersilie keimt besser, wenn sie die ganze Keimzeit unter Licht steht');
+    const keimung = karten.filter((z) => z['phase'] === 'keimung' && (z['bezug'] ?? '') in KEIMART);
+    expect(new Set(keimung.map((z) => z['bezug']))).toEqual(new Set(Object.keys(KEIMART)));
+    for (const z of keimung) {
+      const keimart = KEIMART[z['bezug'] ?? ''];
+      if (!keimart) throw new Error(`Art ohne Keimart: ${z['bezug']}`);
+      expect(z['text'], `${z['zeile_id']} (${keimart})`).not.toMatch(GEGENWORT[keimart]);
+    }
+    const pakChoi = keimung.filter((z) => z['bezug'] === 'brassica_rapa_chinensis');
+    expect(pakChoi.map((z) => z['text']).join(' ')).toContain('Lichtkeimer');
   });
 });
