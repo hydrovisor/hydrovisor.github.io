@@ -13,14 +13,12 @@ export interface KurvenWert {
   zeit: number;
   /** fehlt der Wert, unterbricht er die Linie */
   wert: Hundertstel | undefined;
-  unsicher: boolean;
 }
 
 export interface KurvenPunkt {
   x: number;
   y: number;
   wert: Hundertstel;
-  unsicher: boolean;
   /** der Wert liegt ausserhalb der Skala und steht an ihrem Rand */
   geklemmt?: 'oben' | 'unten';
 }
@@ -104,7 +102,6 @@ export function kurve(
       x: x(w.zeit),
       y: y(w.wert),
       wert: w.wert,
-      unsicher: w.unsicher,
       ...(w.wert > skala.max
         ? { geklemmt: 'oben' as const }
         : w.wert < skala.min
@@ -211,9 +208,6 @@ export function verlaufskurven(
     .sort((a, b) => a.zeit - b.zeit);
   const ab = Math.max(wechsel.at(-1)?.zeit ?? Number.NEGATIVE_INFINITY, bis - FENSTER_MS);
 
-  const unsicher = new Set(
-    ((teile['v_messung_unsicher'] ?? []) as readonly { messung_id: string }[]).map((u) => u.messung_id),
-  );
   const messungen = ((teile['messung'] ?? []) as readonly Messzeile[])
     .filter((m) => m.platz_id === platzId && m.storniert_am === null)
     .map((m) => ({ m, zeit: Date.parse(m.gilt_ab) }))
@@ -237,7 +231,7 @@ export function verlaufskurven(
       groesse,
       messungen.map(({ m, zeit }) => {
         const roh = m[groesse];
-        return { zeit, wert: gesetzt(roh) ? inHundertstel(roh) : undefined, unsicher: unsicher.has(m.id) };
+        return { zeit, wert: gesetzt(roh) ? inHundertstel(roh) : undefined };
       }),
       sollband?.[groesse],
       marken,

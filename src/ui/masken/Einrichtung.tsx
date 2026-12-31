@@ -1,4 +1,4 @@
-// Einrichtungs-Checkliste in Heute (UC0, K29, B-04, 05_masken.md 3.1; Plan 18): neun Punkte in fester Reihenfolge,
+// Einrichtungs-Checkliste in Heute (UC0, K29, B-04, 05_masken.md 3.1; Plan 18): acht Punkte in fester Reihenfolge,
 // jeder hakt sich durch die Erfassung selbst ab; sind alle erfüllt, verschwindet die Liste.
 import { useEffect, useState } from 'react';
 import {
@@ -81,12 +81,6 @@ function Aktion({
         {punkt.knopf}
       </a>
     );
-  if (z.art === 'kalibrieren')
-    return (
-      <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'kalibrieren' })}>
-        {punkt.knopf}
-      </a>
-    );
   if (z.art === 'saeen')
     return (
       <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'saeen' })}>
@@ -137,7 +131,7 @@ export function Einrichtung({ eingeklappt = false }: { eingeklappt?: boolean }) 
     setJetzt(neu);
   };
   const erledigt = stand.punkte.filter((p) => p.erledigt).length;
-  const titel = `Einrichtung · ${String(erledigt)} von 9 erledigt`;
+  const titel = `Einrichtung · ${String(erledigt)} von 8 erledigt`;
   const offen = !eingeklappt || geoeffnet;
   return (
     <section className="hv-einrichtung" aria-labelledby="einrichtung-titel">

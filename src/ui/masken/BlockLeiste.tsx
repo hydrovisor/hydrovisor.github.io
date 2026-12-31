@@ -1,5 +1,5 @@
 // Block-Leiste in der Maske Ansatz (R5.6, Plan 139): Ist das Gefäss Glied eines Wechselblocks und liegt der nächste
-// Schritt in einem anderen Gefäss, führt «Weiter mit 2.1: Kalibrierung prüfen» dorthin. Nur ein Vorschlag, keine Sperre (A1).
+// Schritt in einem anderen Gefäss, führt «Weiter mit 2.1: Absaugen» dorthin. Nur ein Vorschlag, keine Sperre (A1).
 // Läuft in einem anderen Glied ein Timer ab, während die Maske offen ist, gibt die Leiste einmal das Signal (A6).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { timerSignal } from '../../ablauf/wachhalten.ts';

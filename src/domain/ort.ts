@@ -1,6 +1,6 @@
 // Ort aus dem Etikett-Code (R9.1: Kürzel + «-» + Kennung; R9.2 Teil: nur aktive Plätze aktiver Anlagen; Plan 12).
 // Rein: liest nur die Teile des Bündels in der Form von PostgREST.
-import type { Datenart } from './kalibrierung/stand.ts';
+import type { Datenart } from './datenart.ts';
 
 export type Betriebsart = string;
 

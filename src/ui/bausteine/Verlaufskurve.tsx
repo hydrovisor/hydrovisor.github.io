@@ -1,6 +1,6 @@
 // Baustein Verlaufskurve (design-system/components/Verlaufskurve.md, Issue #346): kleine Kurve einer Messgrösse als
 // SVG ohne Bibliothek. Der Baustein zeichnet nur; Punkte, Band, Marken und Name rechnet
-// src/domain/messung/verlaufskurve.ts. Nie nur Farbe: Beschriftung und Zahl im Kopf, unsicher = hohler Punkt,
+// src/domain/messung/verlaufskurve.ts. Nie nur Farbe: Beschriftung und Zahl im Kopf,
 // ausserhalb der Skala = Dreieck, Marke gestrichelt mit Text, Legende in Worten.
 import type { Kurve, KurvenPunkt } from '../../domain/messung/verlaufskurve.ts';
 
@@ -21,7 +21,6 @@ const zahl = (n: number) => n.toFixed(1);
 function Punkt({ p, letzter }: { p: KurvenPunkt; letzter: boolean }) {
   const klasse = [
     'hv-verlaufskurve-punkt',
-    p.unsicher ? 'hv-verlaufskurve-unsicher' : '',
     p.geklemmt ? 'hv-verlaufskurve-geklemmt' : '',
     letzter ? 'hv-verlaufskurve-letzter' : '',
   ]
@@ -120,14 +119,6 @@ export function Verlaufskurven({ kurven }: { kurven: readonly Kurve[] }) {
               <line x1={8} x2={8} y1={0} y2={16} />
             </svg>
             {marken.join(', ')}
-          </li>
-        ) : null}
-        {punkte.some((p) => p.unsicher) ? (
-          <li>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <circle className="hv-verlaufskurve-punkt hv-verlaufskurve-unsicher" cx={8} cy={8} r={4} />
-            </svg>
-            unsicher
           </li>
         ) : null}
         {punkte.some((p) => p.geklemmt) ? (

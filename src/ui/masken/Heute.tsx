@@ -4,15 +4,11 @@
 import { useState } from 'react';
 import { useAblaufOffen } from '../../ablauf/offen.ts';
 import { standAnzeige } from '../../domain/datenpfad/buendel.ts';
-import { kalibrierStand, kalibrierText } from '../../domain/kalibrierung/stand.ts';
 import { heuteGruppiert } from '../../domain/anlage/gruppen.ts';
 import { regalFelder } from '../../domain/anlage/regalbild.ts';
 import { anlagenAus } from '../../domain/anlage/teile.ts';
 import { einstellungenAus, type Aufgabe } from '../../domain/aufgaben.ts';
-import { aufschubVorgang } from '../../domain/aufgaben-aufschub.ts';
 import { verteilteAufgaben } from '../../domain/aufgaben-verteilung.ts';
-import { neueClientId, schreiben } from '../../daten/schreiben.ts';
-import { Button } from '../bausteine/Button.tsx';
 import { rundgangAnlage, rundgangPlan } from '../../domain/rundgang/plan.ts';
 import { Aufgabenliste, aufgabenSicher } from './Aufgabenliste.tsx';
 import { Ablaeufe } from './Ablaeufe.tsx';
@@ -21,7 +17,6 @@ import { Erntekarten } from './Erntekarten.tsx';
 import { umsetzAufgaben } from '../../domain/anzucht/umsetzen.ts';
 import { ZEITZONE } from '../../domain/zeit.ts';
 import { Regalbild } from '../bausteine/Regalbild.tsx';
-import { kalibrierdaten, messgeraet } from '../bundeldaten.ts';
 import { Notice } from '../bausteine/Notice.tsx';
 import { Einrichtung } from './Einrichtung.tsx';
 import { Anlagenauswahl, useAnlagenwahl, type Anlagenwahl } from '../anlagenwahl.tsx';
@@ -34,8 +29,6 @@ import { NeueVersionHinweis } from '../NeueVersion.tsx';
 import { usePushStand } from '../pushZustand.ts';
 import { hashZu } from '../router.ts';
 import { orteOffenGemerkt, orteOffenMerken, useHeutePosition } from '../heutePosition.ts';
-import { useMelden } from '../meldung.tsx';
-import { rueckgaengigVorgang } from '../../domain/datenpfad/erfassung.ts';
 
 const DATUM = new Intl.DateTimeFormat('de-CH', {
   weekday: 'long',
@@ -101,12 +94,10 @@ export function Heute() {
       {buendel && !keinZugang ? <Umsetzaufgaben jetzt={new Date(jetzt)} /> : null}
       {buendel && !keinZugang ? <Erntekarten jetzt={new Date(jetzt)} /> : null}
       {buendel && !keinZugang ? <Phasenkarten jetzt={new Date(jetzt)} /> : null}
-      {/* eingeklappt, solange darüber Aufgaben stehen; «Kalibrieren» steht im Kopf «Messgerät» darunter (A3) */}
-      {buendel && !keinZugang ? (
-        <Einrichtung eingeklappt={faellig.some((a) => a.typ !== 'kalibrieren')} />
-      ) : null}
+      {/* eingeklappt, solange darüber Aufgaben stehen */}
+      {buendel && !keinZugang ? <Einrichtung eingeklappt={faellig.length > 0} /> : null}
       {buendel && !keinZugang ? <PushHinweis /> : null}
-      {buendel ? <Uebersicht jetzt={new Date(jetzt)} faellig={faellig} /> : null}
+      {buendel ? <Uebersicht faellig={faellig} /> : null}
       {buendel && !keinZugang ? <HeuteEnde wahl={wahl} /> : null}
       {buendel && !keinZugang && !blockOffen ? (
         <RundgangFuss jetzt={new Date(jetzt)} faellig={faellig} wahl={wahl} />
@@ -189,43 +180,13 @@ function PushHinweis() {
   return stand.letzteZustellung ? <p>Letzte Erinnerung: {stand.letzteZustellung} zugestellt</p> : null;
 }
 
-/** Übergangsliste bis I1b: Kalibrierstand des Messgeräts (nur echt, G5, RR14) und Orte mit Messfälligkeit */
-function Uebersicht({ jetzt, faellig }: { jetzt: Date; faellig: readonly Aufgabe[] }) {
+/** Übersicht der Orte: je Anlage ein Regalbild (Plan 345) */
+function Uebersicht({ faellig }: { faellig: readonly Aufgabe[] }) {
   const { buendel } = useBuendel();
-  const geraet = messgeraet(buendel);
   const teile = buendel?.teile;
-  // «Morgen» für die fällige Kalibrierung und die Erstkalibrierung (R5.2: Morgen ja; Plan 113 Nachtrag 12, UC8-AK6)
-  const kalibrieren = faellig.find(
-    (a) => a.typ === 'kalibrieren' && a.bezug === geraet?.id && a.morgen.erlaubt,
-  );
-  const melden = useMelden();
-  const [verschoben, setVerschoben] = useState<string>();
-  const [sendet, setSendet] = useState(false);
-  const [fehler, setFehler] = useState<string>();
-  async function morgen(a: Aufgabe) {
-    if (sendet) return;
-    setSendet(true);
-    try {
-      const t = new Date(Date.now());
-      const vorgang = aufschubVorgang(a, 'morgen', neueClientId(), t, ZEITZONE);
-      const r = await schreiben(vorgang, { jetzt: t, zeitzone: ZEITZONE });
-      if (r.status === 'nicht_gespeichert') setFehler(r.fehler.text);
-      else {
-        setFehler(undefined);
-        setVerschoben(a.schluessel);
-        melden({
-          text: `Auf morgen verschoben: ${a.titel}`,
-          rueckgaengig: rueckgaengigVorgang(vorgang),
-          nachRueckgaengig: () => setVerschoben(undefined),
-        });
-      }
-    } finally {
-      setSendet(false);
-    }
-  }
   // Plan 334 (Stufe 2c): solange Aufgaben fällig sind, steht das Regalbild (Plan 345) eingeklappt hinter «Alle Orte · n» (wie die
   // Einrichtung, UX1); die Ortskarten und die Seite «Anlagen» führen weiter zu jedem Ort
-  const eingeklappt = faellig.some((a) => a.typ !== 'kalibrieren');
+  const eingeklappt = faellig.length > 0;
   const [geoeffnet, setGeoeffnet] = useState(orteOffenGemerkt);
   const orteOffen = !eingeklappt || geoeffnet;
   const gruppiert = heuteGruppiert(teile);
@@ -238,29 +199,6 @@ function Uebersicht({ jetzt, faellig }: { jetzt: Date; faellig: readonly Aufgabe
   );
   return (
     <>
-      {geraet ? (
-        <section className="hv-messen-kopf hv-heute-geraet" aria-label="Messgerät">
-          <span className="hv-messen-titel">
-            {kalibrierText(
-              kalibrierStand(
-                kalibrierdaten(buendel),
-                { messgeraetId: geraet.id, datenart: 'echt' },
-                jetzt,
-                ZEITZONE,
-              ),
-            )}
-          </span>
-          <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'kalibrieren' })}>
-            Kalibrieren
-          </a>
-          {kalibrieren && verschoben !== kalibrieren.schluessel ? (
-            <Button variant="ghost" disabled={sendet} onClick={() => void morgen(kalibrieren)}>
-              Morgen
-            </Button>
-          ) : null}
-        </section>
-      ) : null}
-      {fehler ? <Notice tone="warn" title={fehler} /> : null}
       {felderZahl > 0 && eingeklappt ? (
         <h2 className="hv-heute-orte-titel">
           <Aufklappzeile

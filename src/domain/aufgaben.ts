@@ -3,7 +3,7 @@
 // importieren dasselbe Modul und liefern für denselben Stand dieselbe Liste (UC8-AK10). Rein: stichtag und Zeitzone als
 // Parameter (G1, G2), relative Importe mit .ts, keine Browser- oder Node-API.
 import { anlagenAus, nachKennung, zeilen, type Teile } from './anlage/teile.ts';
-import type { Datenart } from './kalibrierung/stand.ts';
+import type { Datenart } from './datenart.ts';
 import {
   ERLEDIGT_KNOPF,
   TYPEN,
@@ -33,8 +33,6 @@ export type AufgabenTyp =
   | 'belueftung_pruefen'
   | 'wurzeln_pruefen'
   | 'waerme_pruefen'
-  | 'kalibrieren'
-  | 'ph_kontrolle'
   | 'grundwasser_messen'
   | 'wuerfel_feucht'
   | 'deckel_oeffnen'
@@ -121,7 +119,6 @@ export interface Aufgabe {
 export interface AufgabenEinstellungen {
   /** einstellung.vorlauf_n (Stufe 2, hier durchgereicht) */
   vorlaufN: number;
-  festeKalibriertermine: readonly string[];
 }
 
 /** Namen der Bündelteile, die die Regeln lesen; fehlende Teile zählen als leer */
@@ -145,10 +142,8 @@ export const AUFGABEN_TEILE: readonly string[] = [
   'ereignis_pflanzung',
   'messung',
   'naehrloesungsansatz',
-  'kalibrierung',
   'messgeraet',
   'aufschub',
-  'ereignis',
   'ereignis_platz',
   'einstellung',
 ];
@@ -164,14 +159,8 @@ export function fehlendeTeile(teile: Teile): string[] {
 }
 
 export function einstellungenAus(teile: Teile): AufgabenEinstellungen {
-  const e = zeilen<{ vorlauf_n?: number | null; feste_kalibriertermine?: readonly string[] | null }>(
-    teile,
-    'einstellung',
-  )[0];
-  return {
-    vorlaufN: Number(e?.vorlauf_n ?? 2),
-    festeKalibriertermine: [...(e?.feste_kalibriertermine ?? [])],
-  };
+  const e = zeilen<{ vorlauf_n?: number | null }>(teile, 'einstellung')[0];
+  return { vorlaufN: Number(e?.vorlauf_n ?? 2) };
 }
 
 const RANG_TYP = new Map([...TYPEN, EIGENE_TYP].map((t, i) => [t, i]));

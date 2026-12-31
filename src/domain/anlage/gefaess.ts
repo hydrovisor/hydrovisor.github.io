@@ -32,7 +32,6 @@ export interface Gefaessansicht {
     wann: string;
     werte: string;
     ton?: Ton;
-    unsicher: boolean;
     trend?: string;
   };
   /** keimung: Knopf «Keimung prüfen» je Satz in der Anzuchtbox oder im Direktsaat-Gefäss (Plan 24 A12) */
@@ -227,9 +226,6 @@ export function gefaessAnsicht(
   const messungen = zeilen<Messzeile>(teile, 'messung')
     .filter((m) => m.platz_id === ort.platzId && m.storniert_am === null)
     .sort((a, b) => Date.parse(b.gilt_ab) - Date.parse(a.gilt_ab));
-  const unsicher = new Set(
-    zeilen<{ messung_id: string }>(teile, 'v_messung_unsicher').map((u) => u.messung_id),
-  );
   const ansaetze = zeilen<Ansatzzeile>(teile, 'naehrloesungsansatz')
     .filter((a) => a.platz_id === ort.platzId && a.storniert_am === null)
     .sort((a, b) => Date.parse(b.begonnen_am) - Date.parse(a.begonnen_am));
@@ -385,7 +381,6 @@ export function gefaessAnsicht(
     ansicht.letzteMessung = {
       wann: `${tagText(zeit, zeitzone)} ${uhrzeit(zeit, zeitzone)}`,
       werte: `pH ${zahl(letzte.ph, 2)} · EC ${zahl(letzte.ec, 2)} · ${zahl(letzte.temperatur, 1)} °C`,
-      unsicher: unsicher.has(letzte.id),
       ...(ton ? { ton } : {}),
       ...(vorher ? { trend: `vorher pH ${zahl(vorher.ph, 2)} · EC ${zahl(vorher.ec, 2)}` } : {}),
     };
@@ -476,14 +471,14 @@ export function gefaessAnsicht(
     ansicht.hauptknopf = { text: f.art === 'offen' && f.faellig ? 'Jetzt: Messen' : 'Messen', code };
   }
 
-  // Verlauf als Zahlenreihe, neueste zuerst, mit Ereignismarkern «Ansatz» oder «nachgefüllt» und «unsicher»
+  // Verlauf als Zahlenreihe, neueste zuerst, mit Ereignismarkern «Ansatz» oder «nachgefüllt»
   const eintraege = messungen.map((m) => ({
     zeit: new Date(m.gilt_ab),
     ph: zahl(m.ph, 2),
     ec: zahl(m.ec, 2),
     temp: zahl(m.temperatur, 1),
     fuellstand: m.fuellstand ? (FUELLSTAND[m.fuellstand] ?? m.fuellstand) : '–',
-    marker: unsicher.has(m.id) ? ['unsicher'] : [],
+    marker: [] as string[],
   }));
   // pH-Minus steht mit Menge und Einheit beim Ansatz, zu dem es gehört (Plan 370)
   const phMarker = (ansatzId: string) =>

@@ -7,7 +7,6 @@ import { Muster } from './masken/Muster.tsx';
 import { Schreibprobe } from './masken/Schreibprobe.tsx';
 import { Messen } from './masken/Messen.tsx';
 import { Ansatz } from './masken/Ansatz.tsx';
-import { Kalibrieren } from './masken/Kalibrieren.tsx';
 import { Push } from './masken/Push.tsx';
 import { Anlage } from './masken/Anlage.tsx';
 import { AnlageNeu } from './masken/AnlageNeu.tsx';
@@ -91,8 +90,6 @@ function Masken({ imAblauf, eingabeOffen }: { imAblauf: boolean; eingabeOffen: b
         />
       ) : maske.name === 'ansatz' ? (
         <Ansatz code={maske.code} />
-      ) : maske.name === 'kalibrieren' ? (
-        <Kalibrieren {...(maske.datenart ? { datenart: maske.datenart } : {})} />
       ) : maske.name === 'gefaess-aendern' ? (
         <GefaessAendern code={maske.code} {...(maske.teil ? { teil: maske.teil } : {})} />
       ) : maske.name === 'gefaess-neu' ? (

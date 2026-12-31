@@ -35,7 +35,7 @@ export interface KopfAngaben {
   ecWasser?: number;
   zielEcVorschlag?: number;
   rechnung: NeuansatzErgebnis;
-  /** Messgerät und Unsicherheiten für die Frischwassermessung */
+  /** Messgerät für die Frischwassermessung */
   messgeraetId?: string;
 }
 

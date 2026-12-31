@@ -105,7 +105,6 @@ export const BUENDEL_TEILE: readonly Buendelteil[] = [
   sicht('v_keimrate', ['saatgut_id']),
   sicht('v_netztopf_platz', ['netztopf_id']),
   tabelle('messung', { ohneStorno: true, fensterTage: 14 }),
-  sicht('v_messung_unsicher', ['messung_id']),
   tabelle('naehrloesungsansatz', { ohneStorno: true }),
   // Dosis je Komponente in der Maske «Gefäss»; nach dem Laden auf die letzten Ansätze gekürzt (Plan 20)
   tabelle('ansatz_position', { ohneStorno: true }),
@@ -114,8 +113,6 @@ export const BUENDEL_TEILE: readonly Buendelteil[] = [
   sicht('v_ph_wirkung', ['wirkung_ml_je_l_je_0_1']),
   // Plan 370: Säurebedarf je Form für das Nachfüllwasser (R4.13)
   sicht('v_saeurebedarf', ['anlage_id']),
-  tabelle('kalibrierung', { ohneStorno: true }),
-  sicht('v_kalibrierung_faellig', ['messgeraet_id', 'datenart']),
   tabelle('messgeraet'),
   // Plan 35: Phasenantworten am Satz für Phasenstand, Phasenfragen und Verlauf
   {
@@ -131,8 +128,6 @@ export const BUENDEL_TEILE: readonly Buendelteil[] = [
   tabelle('eigene_aufgabe'),
   // Plan 326: Standard der Pflege-Intervalle je Anlage und Betriebsart, nur aktive Zeilen (A13)
   tabelle('anlage_intervall', { ohneStorno: true }),
-  // Geräte-Ereignisse für Kalibrierstand und «unsicher» ohne Netz (R10.3, R5.2; Plan 12)
-  tabelle('ereignis', { ohneStorno: true, typen: ['sonde_gereinigt', 'als_unsicher_markiert'] }),
   // Ereignisse am Platz für Prüfstatus, Prüfprotokoll, «entfernt am» und Wiederherstellen (Plan 21 A13)
   {
     name: 'ereignis_platz',
@@ -172,7 +167,7 @@ export const BUENDEL_TEILE: readonly Buendelteil[] = [
     name: 'einstellung',
     spalten:
       'id,push_zeit,vorlauf_n,kannengroesse_l,messmittel_ml,messbecher,thema,pflegebudget_min_werktag,' +
-      'pflegebudget_h_woche,zeitzone,min_client_version,feste_kalibriertermine,stationsgrenze_ab,email_rueckfall',
+      'pflegebudget_h_woche,zeitzone,min_client_version,stationsgrenze_ab,email_rueckfall',
     ordnung: ['id'],
   },
 ];

@@ -19,7 +19,7 @@ const TIMER_ZEILEN: ReadonlySet<number> = new Set([11, 13, 16]);
 /** Ansatz-Aufgaben, die in die Maske Ansatz führen (A3: ohne station_echte_blaetter) */
 const BLOCK_TYPEN: ReadonlySet<AufgabenArt> = new Set<AufgabenArt>(['loesung_wechseln', 'ansatz']);
 
-/** Schritt der Zeile 0 bis 17 als kurzer Text («Zeile 1 absaugen») */
+/** Schritt der Zeile als kurzer Text («Zeile 1 absaugen»); entfallene Schritte nur für früher erfasste Zeilen */
 const SCHRITT_TEXT: Readonly<Record<SchrittTyp, string>> = {
   kalibrierung_pruefen: 'Kalibrierung prüfen',
   absaugen: 'absaugen',
@@ -38,12 +38,10 @@ const SCHRITT_TEXT: Readonly<Record<SchrittTyp, string>> = {
   endmessung: 'Endmessung',
   abbruch: 'Abbruch',
 };
-/** Schritt je Zeilennummer (zeilenAus) für Glieder ohne lokalen Stand; 6 und 8 gibt es seit Entscheid 0027 nicht mehr */
+/** Schritt je Zeilennummer (zeilenAus) für Glieder ohne lokalen Stand; ohne ENTFALLENE_ZEILEN (0, 3, 6, 8) */
 const SCHRITT_JE_ZEILE: Readonly<Record<number, SchrittTyp>> = {
-  0: 'kalibrierung_pruefen',
   1: 'absaugen',
   2: 'frischwasser',
-  3: 'frischwasser_messen',
   4: 'gerechnet_fuer',
   5: 'micro',
   7: 'grow',
@@ -61,6 +59,8 @@ const SCHRITT_JE_ZEILE: Readonly<Record<number, SchrittTyp>> = {
 const ZEILEN_NR: readonly number[] = Object.keys(SCHRITT_JE_ZEILE)
   .map(Number)
   .sort((a, b) => a - b);
+/** ein nicht begonnener Wechsel steht auf «Alte Lösung absaugen» */
+const ERSTE_ZEILE = 1;
 const textZeile = (nr: number): string | undefined => {
   const s = SCHRITT_JE_ZEILE[nr];
   return s === undefined ? undefined : SCHRITT_TEXT[s];
@@ -72,7 +72,7 @@ export interface BlockGlied {
   code: string;
   /** '1.2' */
   kennung: string;
-  /** aktive Zeile 0 bis 17; 0 bei nicht begonnenem Glied */
+  /** aktive Zeile 1 bis 17; 1 bei nicht begonnenem Glied */
   zeile: number;
   /** Schritt der aktiven Zeile ('absaugen', 'Grow') */
   zeilenText?: string;
@@ -125,7 +125,7 @@ export function buendelZeile(
   schritte: readonly SchrittZeile[],
   timerEndeKopf: string | null | undefined,
 ): { zeile: number; timerEnde?: string } {
-  // Schritte der entfallenen Zeilen (alte Wechsel mit «spülen») zählen nicht; nach der höchsten erledigten Zeile folgt
+  // Schritte der entfallenen Zeilen (alte Wechsel mit «spülen» oder «Kalibrierung prüfen») zählen nicht; nach der höchsten erledigten Zeile folgt
   // die nächste Zeile der Liste (nach 5 die 7, nach 7 die 9)
   const erledigt = schritte
     .filter((x) => !x.storniert_am && x.erledigt_am && !ENTFALLENE_ZEILEN.includes(x.nr))
@@ -199,7 +199,7 @@ export function wechselblock(
     if (jetzt.getTime() - Date.parse(s.letzteAktionAm) > ALT_MS) continue;
     const ort = orte.get(s.platzId);
     if (!ort) continue;
-    // ein alter lokaler Stand kann noch die Spülzeilen 6 und 8 enthalten (Entscheid 0027): sie werden kein Glied
+    // ein alter lokaler Stand kann noch entfallene Zeilen enthalten (Entscheide 0027, 0051, 0053): sie werden kein Glied
     const g = gliedAusStand(ohneEntfallene(s), ort);
     if (g) laufend.push({ anlageId: ort.anlageId, glied: g });
   }
@@ -249,8 +249,8 @@ export function wechselblock(
         platzId: ort.platzId,
         code: ort.code,
         kennung: ort.kennung,
-        zeile: 0,
-        zeilenText: SCHRITT_TEXT.kalibrierung_pruefen,
+        zeile: ERSTE_ZEILE,
+        zeilenText: SCHRITT_TEXT.absaugen,
         quelle: 'aufgabe',
         aufgabe: a.schluessel,
       },
@@ -286,7 +286,7 @@ export function blockText(g: BlockGlied, zeitzone: Zeitzone): string {
   return `${g.kennung} · Zeile ${String(g.zeile)}${g.zeilenText ? ` ${g.zeilenText}` : ''}`;
 }
 
-/** «1.1: Kalibrierung prüfen», «1.2: Absaugen»; ohne Schritttext «2.3: Schritt 12»; eine Timerzeile ist nur nächster
+/** «1.2: Absaugen»; ohne Schritttext «2.3: Schritt 12»; eine Timerzeile ist nur nächster
  * Schritt, wenn ihr Timer nicht mehr läuft: «2.3: Wartezeit vorbei» (Plan 337 A1) */
 export function schrittText(n: { kennung: string; zeile: number; zeilenText?: string }): string {
   const t = TIMER_ZEILEN.has(n.zeile) ? 'Wartezeit vorbei' : n.zeilenText;
