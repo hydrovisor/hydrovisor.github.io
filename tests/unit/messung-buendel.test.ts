@@ -1,6 +1,9 @@
-// Teil «ereignis» des Offline-Bündels für «unsicher» im Client (Plan 12 Lösungsweg 2, Datenfluss «Bündel»;
-// R10.3, R4.7; 04_architektur.md 4.2). Nachgebildeter supabase-js-Client protokolliert die Abfragekette;
-// Fake-Adapter und Fake-Speicher wie in buendel-laden.test.ts; feste Uhr über den Zeitkontext.
+// Teile des Offline-Bündels mit Filter auf den Ereignistyp (Plan 12 Lösungsweg 2, Datenfluss «Bündel»;
+// 04_architektur.md 4.2). Nachgebildeter supabase-js-Client protokolliert die Abfragekette; Fake-Adapter und
+// Fake-Speicher wie in buendel-laden.test.ts; feste Uhr über den Zeitkontext.
+// Seit Entscheid 0053 (Plan 376 A2) lädt das Bündel den Teil «ereignis» (sonde_gereinigt, als_unsicher_markiert) für
+// «unsicher» nicht mehr, ebenso kalibrierung, v_kalibrierung_faellig und v_messung_unsicher. Den Filter auf typ prüft
+// der Test deshalb am Teil ereignis_satz (phase_antwort).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BUENDEL_TEILE,
@@ -47,7 +50,7 @@ vi.mock('../../src/daten/supabase.ts', () => ({
 const KONTEXT: Zeitkontext = { jetzt: new Date('2027-01-20T09:00:00.000Z'), zeitzone: 'Europe/Zurich' };
 const NUTZER = '00000000-0000-4000-8000-0000000000e2';
 const BINDUNG = { appVersion: '0.1.0+abc1234', nutzerId: NUTZER };
-const TYPEN = ['als_unsicher_markiert', 'sonde_gereinigt'];
+const TYPEN = ['phase_antwort'];
 
 type Teil = (typeof BUENDEL_TEILE)[number];
 type Antwort = Awaited<ReturnType<Buendeladapter['seite']>>;
@@ -60,16 +63,26 @@ function da<T>(wert: T | null | undefined, was: string): T {
 
 const ereignisTeil = (): Teil =>
   da(
-    BUENDEL_TEILE.find((t) => t.name === 'ereignis'),
-    'Teil ereignis',
+    BUENDEL_TEILE.find((t) => t.name === 'ereignis_satz'),
+    'Teil ereignis_satz',
   );
 
 beforeEach(() => {
   supa.ketten.length = 0;
 });
 
-describe('Teil ereignis', () => {
-  it('R10.3 Bündel lädt ereignis nur mit sonde_gereinigt und als_unsicher_markiert, ohne Storno', async () => {
+describe('Teile mit Filter auf typ', () => {
+  it('OK-AK3 das Bündel lädt keine Kalibrier-Teile und keine Geräte-Ereignisse mehr (Entscheid 0053)', () => {
+    const namen = BUENDEL_TEILE.map((t) => t.name);
+    for (const name of ['ereignis', 'kalibrierung', 'v_kalibrierung_faellig', 'v_messung_unsicher'])
+      expect(namen, name).not.toContain(name);
+    for (const t of BUENDEL_TEILE) {
+      expect(t.typen ?? [], t.name).not.toContain('sonde_gereinigt');
+      expect(t.typen ?? [], t.name).not.toContain('als_unsicher_markiert');
+    }
+  });
+
+  it('R10.3 Bündel lädt ereignis_satz nur mit phase_antwort, ohne Storno', async () => {
     const teil = ereignisTeil();
     expect([...(teil.typen ?? [])].sort()).toEqual(TYPEN);
     expect(teil.ohneStorno).toBe(true);
@@ -77,6 +90,7 @@ describe('Teil ereignis', () => {
 
     // Adapter-Attrappe: der Supabase-Adapter setzt die Filter in der Abfrage
     await supabaseBuendeladapter.seite(teil, { von: 0, bis: 999 }, KONTEXT, new AbortController().signal);
+    // ereignis_satz liest die Tabelle ereignis
     const kette = da(
       supa.ketten.find((k) => k.tabelle === 'ereignis'),
       'Abfrage auf ereignis',
@@ -111,12 +125,12 @@ describe('Teil ereignis', () => {
     expect(kette.aufrufe.filter((a) => a.methode === 'in')).toEqual([]);
   });
 
-  it('R10.3 die Ereignisse landen im Bündel unter teile.ereignis', async () => {
+  it('R10.3 die Ereignisse landen im Bündel unter teile.ereignis_satz', async () => {
     const ereignisse = [
       {
         id: 'e1',
-        typ: 'sonde_gereinigt',
-        messgeraet_id: 'g1',
+        typ: 'phase_antwort',
+        satz_id: 's1',
         gilt_ab: '2027-01-10T14:00:00.000Z',
         storniert_am: null,
         daten: { datenart: 'echt' },
@@ -124,7 +138,7 @@ describe('Teil ereignis', () => {
     ];
     const seite = vi.fn(
       async (t: Teil) =>
-        ({ data: t.name === 'ereignis' ? ereignisse : [], error: null }) as unknown as Antwort,
+        ({ data: t.name === 'ereignis_satz' ? ereignisse : [], error: null }) as unknown as Antwort,
     );
     const adapter = {
       istTim: vi.fn(async () => ({ data: true, error: null }) as unknown as Antwort),
@@ -138,8 +152,9 @@ describe('Teil ereignis', () => {
     )(KONTEXT);
     expect(ergebnis.status).toBe('geladen');
     if (ergebnis.status !== 'geladen') return;
-    expect(ergebnis.buendel.teile['ereignis']).toEqual(ereignisse);
-    const teile = seite.mock.calls.map(([t]) => t).filter((t) => t.name === 'ereignis');
+    expect(ergebnis.buendel.teile['ereignis_satz']).toEqual(ereignisse);
+    expect(ergebnis.buendel.teile['ereignis']).toBeUndefined();
+    const teile = seite.mock.calls.map(([t]) => t).filter((t) => t.name === 'ereignis_satz');
     expect(teile.length).toBeGreaterThan(0);
     for (const t of teile) expect([...(t.typen ?? [])].sort()).toEqual(TYPEN);
   });

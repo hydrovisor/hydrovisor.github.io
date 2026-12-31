@@ -276,9 +276,10 @@ describe('WB-AK3 Glieder des Blocks', () => {
     expect(b?.tag).toBe('2027-01-12');
     expect(codes(b)).toEqual(['R-1.1', 'R-1.2', 'R-2.1']);
     expect(b?.glieder.map((g: BlockGlied) => [g.kennung, g.quelle, g.zeile])).toEqual([
+      // nicht begonnene Glieder stehen seit Entscheid 0053 (Plan 376) auf Zeile 1 statt 0
       ['1.1', 'lokal', 5],
-      ['1.2', 'aufgabe', 0],
-      ['2.1', 'aufgabe', 0],
+      ['1.2', 'aufgabe', 1],
+      ['2.1', 'aufgabe', 1],
     ]);
     expect(b?.glieder.map((g: BlockGlied) => g.platzId)).toEqual([
       platzId('1.1'),
@@ -288,7 +289,7 @@ describe('WB-AK3 Glieder des Blocks', () => {
     expect(b?.glieder[1]?.aufgabe).toBe(ansatz12.schluessel);
     expect(b?.glieder[2]?.aufgabe).toBe(wechsel21.schluessel);
     expect(b?.wartend).toEqual([]);
-    expect(b?.naechster).toMatchObject({ art: 'schritt', kennung: '1.2', zeile: 0 });
+    expect(b?.naechster).toMatchObject({ art: 'schritt', kennung: '1.2', zeile: 1 });
   });
 
   it('WB-AK3 TZ Aufgabe mit anzeigeAb morgen ist kein Glied, ab Mitternacht Zürich schon', () => {
@@ -320,7 +321,7 @@ describe('WB-AK3 Glieder des Blocks', () => {
     const g23 = zehn[0]?.glieder[1];
     expect(g23).toMatchObject({ platzId: platzId('2.3'), kennung: '2.3', zeile: 11, quelle: 'buendel' });
     expect(Date.parse(g23?.timerEnde as string)).toBe(um('19:02').getTime());
-    expect(zehn[0]?.naechster).toMatchObject({ art: 'schritt', kennung: '1.1', zeile: 0 });
+    expect(zehn[0]?.naechster).toMatchObject({ art: 'schritt', kennung: '1.1', zeile: 1 });
     // um 19:03 ist der Timer abgelaufen: 2.3 zuerst (Regel a)
     const spaeter = wechselblock(
       { teile: laufenderWechsel(ansatzTeile(), 10), aufgaben: [wechsel11], lokal: [] },
@@ -450,7 +451,7 @@ describe('WB-AK3 Glieder des Blocks', () => {
     expect(zwei).toEqual(eins);
     expect(drei).toEqual(eins);
     expect(codes(eins[0])).toEqual(['R-1.1', 'R-2.1', 'R-2.3']);
-    expect(eins[0]?.naechster).toMatchObject({ art: 'schritt', kennung: '1.1', zeile: 0 });
+    expect(eins[0]?.naechster).toMatchObject({ art: 'schritt', kennung: '1.1', zeile: 1 });
     // die Eingabe bleibt unverändert
     expect(a.map((x) => x.ort?.kennung)).toEqual(['2.1', '1.1']);
   });

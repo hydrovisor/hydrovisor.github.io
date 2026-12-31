@@ -1,5 +1,6 @@
-// Verteilung der Ansätze in Heute, offene Aufgaben in der Maske Gefäss und «Morgen» im Kopf «Messgerät» (Plan 113
-// Testliste; R5.6-AK7, UC1-AK2 Ergänzung, UC8-AK6 Ergänzung; 05_masken.md 3.1 und 3.3). REST nachgebildet
+// Verteilung der Ansätze in Heute und offene Aufgaben in der Maske Gefäss (Plan 113 Testliste; R5.6-AK7, UC1-AK2
+// Ergänzung; 05_masken.md 3.1 und 3.3). «Morgen» im Kopf «Messgerät» (UC8-AK6 Ergänzung) entfällt seit Entscheid 0053
+// mit dem Kopf (Plan 376). REST nachgebildet
 // (tests/e2e/rest.ts), Sichten mit sichtenNachrechnen() nach jedem Schreiben; Regal R aus tests/fixtures/rundgang.ts;
 // feste Uhr Di 12.1.2027 09:00 Zürich; 360 × 640 aus der Konfiguration.
 //
@@ -8,8 +9,6 @@
 //   den Hinweis «vorgezogen» und den Grund mit dem ursprünglichen Termin («fällig 13.1.» oder «fällig Mi»).
 // - Maske Gefäss: <section aria-label="Offene Aufgaben"> mit Listeneinträgen «Titel · Grund», ohne Links und Knöpfe;
 //   Hauptknopf weiter als Link, dessen Name auf «Messen» endet.
-// - Heute, Kopf <section aria-label="Messgerät">: Knopf «Morgen» (button) bei fälliger Kalibrierung und bei der
-//   Erstkalibrierung (Plan 113 Punkt 12); der Tipp schreibt eine Zeile aufschub mit art «morgen» und blendet den Knopf aus.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ansatzHinzu } from '../fixtures/messen.ts';
 import { platzId, uid, type Teile } from '../fixtures/regal.ts';
@@ -64,9 +63,6 @@ async function imViewport(page: Page, locator: Locator, was: string): Promise<vo
   expect(box.y, `${was} oben im Viewport`).toBeGreaterThanOrEqual(0);
   expect(box.y + box.height, `${was} unten im Viewport`).toBeLessThanOrEqual(fenster);
 }
-
-const zeilenVon = (m: Mitschnitt, tabelle: string) =>
-  m.geschrieben.filter(([t]) => t === tabelle).map(([, z]) => z);
 
 /**
  * S9 verkleinert: die Stationen 4.1, 4.2, 4.3 und 4.5 (Konstantpegel, Wechsel nach 14 Tagen) mit Neuansatz am
@@ -153,45 +149,4 @@ test('UC1-AK2 Offene Aufgaben in der Maske Gefäss mit ihren Tasten, Hauptknopf 
   await imViewport(page, page.getByRole('region', { name: 'Zustand' }), 'Zustand');
   await imViewport(page, haupt, 'Hauptknopf');
   expect(await page.evaluate(() => window.scrollY), 'nicht gescrollt').toBe(0);
-});
-
-test('UC8-AK6 Kopf Messgerät mit Morgen bei fälliger Kalibrierung', async ({ page }) => {
-  // letzte echte Kalibrierung vor 31 Tagen (12.12.2026): «Messgerät kalibrieren» fällig
-  const t = rundgangTeile();
-  for (const k of t['kalibrierung'] ?? []) k['gilt_ab'] = '2026-12-12T08:00:00.000Z';
-  const m = await mitDaten(page, t);
-  await heute(page);
-
-  const kopf = page.getByRole('region', { name: 'Messgerät' });
-  await expect(kopf).toBeVisible();
-  const morgen = kopf.getByRole('button', { name: 'Morgen', exact: true });
-  await expect(morgen).toBeVisible();
-  await morgen.click();
-
-  await expect.poll(() => zeilenVon(m, 'aufschub').length).toBe(1);
-  const z = zeilenVon(m, 'aufschub')[0] as Record<string, unknown>;
-  expect(z['art']).toBe('morgen');
-  expect(String(z['aufgabe_schluessel'])).toMatch(/^kalibrieren\|/);
-  expect(z['gesetzt_am']).toBe('2027-01-12');
-  await expect(kopf.getByRole('button', { name: 'Morgen', exact: true })).toHaveCount(0);
-});
-
-test('UC8-AK6 Kopf Messgerät mit Morgen bei Erstkalibrierung', async ({ page }) => {
-  // Plan 113 Punkt 12: Konzept R5.2 «Messgerät kalibrieren»: Morgen ja, auch bei der Erstkalibrierung
-  const t = rundgangTeile();
-  t['kalibrierung'] = [];
-  const m = await mitDaten(page, t);
-  await heute(page);
-
-  const kopf = page.getByRole('region', { name: 'Messgerät' });
-  await expect(kopf).toBeVisible();
-  const morgen = kopf.getByRole('button', { name: 'Morgen', exact: true });
-  await expect(morgen).toBeVisible();
-  await morgen.click();
-
-  await expect.poll(() => zeilenVon(m, 'aufschub').length).toBe(1);
-  const z = zeilenVon(m, 'aufschub')[0] as Record<string, unknown>;
-  expect(z['art']).toBe('morgen');
-  expect(String(z['aufgabe_schluessel'])).toMatch(/^kalibrieren\|/);
-  await expect(kopf.getByRole('button', { name: 'Morgen', exact: true })).toHaveCount(0);
 });

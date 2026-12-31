@@ -1,12 +1,14 @@
 // UX8 (Issue #230, Plan 230, Usability-Runde vom 14.11.2026 Punkt 14): Spülen in der Dosierzeile. Die Abhakliste
-// Lösungswechsel zeigt 15 Zeilen; «Messbecher spülen» steht als Hinweis an Micro (5) und Grow (7), nicht mehr als
+// Lösungswechsel zeigt 15 Zeilen (seit Entscheid 0053 ohne Zeile 0 nur 14, Plan 376); «Messbecher spülen» steht als
+// Hinweis an Micro (5) und Grow (7), nicht mehr als
 // eigene Zeile 6 und 8; seit Issue #369 (Entscheid 0051 Punkt 3, GR-AK8) entfällt auch Zeile 3 «Frischwasser
 // messen». REST nachgebildet (tests/e2e/rest.ts), Daten ansatzTeile() (2.3, Micro 7.0, Grow 10.5, Bloom 3.5 ml, je
 // ein Aufzug, keine Leitkulturwahl); feste Uhr am 12.1.2027 (Zürich) ohne Pause über 2 min vor einer Zugabe;
 // 360 × 640 aus der Konfiguration.
 //
-// Zählweise (A4): nur Tipps auf «Zeile N abhaken» der Zeilen 0 bis 13, bis die Kontrollmessung (Zeile 14) aktiv ist.
-// Vor UX8 14, mit UX8 12, ohne Zeile 3 (Issue #369) 11; die Frischwassermessung entfällt mit der Zeile.
+// Zählweise (A4): nur Tipps auf «Zeile N abhaken» der Zeilen 1 bis 13 (bis Entscheid 0053 ab 0), bis die Kontrollmessung (Zeile 14) aktiv ist.
+// Vor UX8 14, mit UX8 12, ohne Zeile 3 (Issue #369) 11, ohne Zeile 0 (Entscheid 0053) 10; die Frischwassermessung
+// entfällt mit der Zeile.
 import { expect, test, type Page } from '@playwright/test';
 import { ansatzTeile, um } from '../fixtures/ansatz.ts';
 import type { Teile } from '../fixtures/regal.ts';
@@ -58,14 +60,14 @@ async function haken(page: Page, m: Mitschnitt, nr: number): Promise<void> {
   await expect(zeile(page, nr)).toHaveAttribute('data-zustand', 'erledigt');
 }
 
-test('UX8-AK3 GR-AK8 Tipperzahl Lösung wechseln: Zeilen 0 bis 13 mit 11 Haken (vorher 14, mit UX8 12), keine Messung in Zeile 3; 15 Zeilen, kein «Messbecher spülen» als Zeile, Hinweis an Micro und Grow sichtbar', async ({
+test('UX8-AK3 GR-AK8 Tipperzahl Lösung wechseln: Zeilen 1 bis 13 mit 10 Haken (vorher 14, mit UX8 12, ohne Zeile 3 11), keine Messung in Zeile 3; 14 Zeilen, kein «Messbecher spülen» als Zeile, Hinweis an Micro und Grow sichtbar', async ({
   page,
 }) => {
   const m = await oeffnen(page, ansatzTeile(), '/#/ansatz/R-2.3', um('18:30'));
   await expect(page.locator('main[data-density="regal"]')).toBeVisible({ timeout: 15_000 });
-  await expect(zeilen(page)).toHaveCount(15, { timeout: 15_000 });
+  await expect(zeilen(page)).toHaveCount(14, { timeout: 15_000 });
   const nummern = (await zeilen(page).locator('.hv-check-nr').allInnerTexts()).map((t) => Number(t.trim()));
-  expect(nummern).toEqual([0, 1, 2, 4, 5, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+  expect(nummern).toEqual([1, 2, 4, 5, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
   await expect(page.getByText('Frischwasser messen')).toHaveCount(0);
   await expect(
     zeilen(page).filter({ has: page.locator('.hv-check-titel', { hasText: 'spülen' }) }),
@@ -74,13 +76,13 @@ test('UX8-AK3 GR-AK8 Tipperzahl Lösung wechseln: Zeilen 0 bis 13 mit 11 Haken (
   await expect(zeile(page, 7).locator('.hv-check-hinweis')).toHaveText(SPUELHINWEIS);
   await expect(zeile(page, 9)).not.toContainText(SPUELHINWEIS);
 
-  // Zeilen 0 bis 2, je eine Minute
+  // Zeilen 1 und 2, je eine Minute
   let t = um('18:30');
   const minute = async () => {
     t = new Date(t.getTime() + 60_000);
     await page.clock.setFixedTime(t);
   };
-  for (const nr of [0, 1, 2]) {
+  for (const nr of [1, 2]) {
     await haken(page, m, nr);
     await minute();
   }
@@ -103,7 +105,7 @@ test('UX8-AK3 GR-AK8 Tipperzahl Lösung wechseln: Zeilen 0 bis 13 mit 11 Haken (
   await haken(page, m, 13);
 
   await expect(zeile(page, 14)).toHaveAttribute('data-zustand', 'aktiv');
-  expect(m.tipper, 'Haken der Zeilen 0 bis 13').toBe(11);
+  expect(m.tipper, 'Haken der Zeilen 1 bis 13').toBe(10);
   // keine Schritte 6 und 8 gesendet, die Dosierzeilen schon
   const gesendet = () =>
     m.geschrieben.filter(([tab]) => tab === 'ansatz_schritt').map(([, z]) => Number(z['nr']));

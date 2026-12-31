@@ -1,6 +1,7 @@
 // UX1 Heute: Aufgaben zuerst, Aktion als Haupttaste, Position merken (Issue #223, Plan 223; Usability-Runde vom
 // 14.11.2026). REST nachgebildet, feste Uhr, 360 × 640 aus der Konfiguration. Datenstände:
-// - rueckdatiertTeile() (tests/fixtures/phasen.ts, 12.1.2027): Einrichtung 4 von 9, Push nicht eingerichtet, Karte
+// - rueckdatiertTeile() (tests/fixtures/phasen.ts, 12.1.2027): Einrichtung 4 von 8 (seit Entscheid 0053 acht Punkte,
+//   Plan 376: Anlage, Einweichen über die Messungen, Vorlagen, Gefässe, Aussaat), Push nicht eingerichtet, Karte
 //   «Phasen nachführen», Ortskarte R-A1 mit «Würfel feucht» und «Keimung prüfen · 2 Sätze» (Boxzeile, Plan 227).
 // - grundstand() (tests/unit/aufgaben-fixture.ts, 12.1.2027): alle Aufgabentypen der Aufgaben-Rechnung.
 // - einrichtungsTeile(0): nichts erfasst, keine fällige Aufgabe.
@@ -58,7 +59,7 @@ async function ohneScrollenTippbar(ort: Locator): Promise<void> {
 }
 
 const einrichtungZeile = (page: Page) =>
-  page.getByRole('button', { name: /^Einrichtung · \d von 9 erledigt (anzeigen|einklappen)$/ });
+  page.getByRole('button', { name: /^Einrichtung · \d von 8 erledigt (anzeigen|einklappen)$/ });
 const einrichtungListe = (page: Page) => page.getByRole('list', { name: 'Einrichtung' });
 
 test('UX1-AK1 die erste Ortskarte steht vor Phasenkarten, Einrichtung und Push-Hinweis; ihre erste Aufgabe ist ohne Scrollen sichtbar', async ({
@@ -68,7 +69,7 @@ test('UX1-AK1 die erste Ortskarte steht vor Phasenkarten, Einrichtung und Push-H
   const karte = page.locator('main .hv-ortskarte').first();
   await expect(karte).toHaveAccessibleName('R-A1');
   const phasen = page.getByRole('heading', { name: /^Phasen nachführen/ });
-  const einrichtung = page.getByRole('heading', { name: /^Einrichtung · 4 von 9 erledigt/ });
+  const einrichtung = page.getByRole('heading', { name: /^Einrichtung · 4 von 8 erledigt/ });
   const push = page.getByText('Push nicht eingerichtet');
   for (const block of [phasen, einrichtung, push]) await expect(block).toBeAttached();
 
@@ -92,21 +93,21 @@ test('UX1-AK2 mit fälligen Aufgaben ist die Einrichtung eine eingeklappte Zeile
   await heute(page, rueckdatiertTeile(), RUECK_JETZT);
   await expect(page.locator('main .hv-ortskarte').first()).toBeVisible();
   const zeile = einrichtungZeile(page);
-  await expect(zeile).toHaveAccessibleName('Einrichtung · 4 von 9 erledigt anzeigen');
+  await expect(zeile).toHaveAccessibleName('Einrichtung · 4 von 8 erledigt anzeigen');
   await expect(zeile).toHaveAttribute('aria-expanded', 'false');
   await expect(einrichtungListe(page)).toHaveCount(0);
   expect((await zeile.boundingBox())?.height ?? 0, 'Tippfläche im Regal').toBeGreaterThanOrEqual(68);
 
   await zeile.click();
   await expect(zeile).toHaveAttribute('aria-expanded', 'true');
-  await expect(zeile).toHaveAccessibleName('Einrichtung · 4 von 9 erledigt einklappen');
+  await expect(zeile).toHaveAccessibleName('Einrichtung · 4 von 8 erledigt einklappen');
   await expect(einrichtungListe(page)).toBeVisible();
   await expect(einrichtungListe(page).locator('li[data-zustand="aktiv"]')).toHaveCount(1);
 });
 
 test('UX1-AK2 ohne fällige Aufgabe ist die Einrichtung offen', async ({ page }) => {
   await heute(page, einrichtungsTeile(0), RUECK_JETZT);
-  await expect(page.getByRole('heading', { name: 'Einrichtung · 0 von 9 erledigt' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Einrichtung · 0 von 8 erledigt' })).toBeVisible();
   await expect(page.locator('main .hv-ortskarte')).toHaveCount(0);
   await expect(einrichtungListe(page)).toBeVisible();
   await expect(einrichtungZeile(page)).toHaveCount(0);

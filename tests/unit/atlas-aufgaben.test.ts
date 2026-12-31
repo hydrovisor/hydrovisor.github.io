@@ -4,7 +4,8 @@
 // tests/unit/atlas-fixture.ts (atlasAufgabenDazu, atlasSatzDazu). Zeitzone Europe/Zurich. Keine Personendaten.
 //
 // Die Aufgaben-Rechnung bleibt unverändert (Plan 327 Vorabklärung 1); mit zwei echten Anlagen wirkt nur die neue
-// Reihenfolge aus anlagenAus() (Hauptanlage zuerst), deshalb bleibt «Messgerät kalibrieren» bei R.
+// Reihenfolge aus anlagenAus() (Hauptanlage zuerst). «Messgerät kalibrieren» blieb bei R; seit Entscheid 0053
+// (Plan 376) gibt es die Aufgabe nicht mehr, auch nicht bei AT.
 // Vertrag: hauptanlage(teile) und anlagenAus() in src/domain/anlage/teile.ts, anlagenwahlZeigen(teile) in
 // src/domain/anlage/gruppen.ts (Plan 327 «Vertrag für neue Namen»).
 import { describe, expect, it } from 'vitest';
@@ -42,7 +43,7 @@ const BOX_ODER_STATION = new Set([
 ]);
 
 /**
- * R (echt) mit R-1.1 DWC und Kalibrierung 1.1.; X (demo); AT (echt) mit AT-1.1: Neuansatz 2.1., Messung 10.1.;
+ * R (echt) mit R-1.1 DWC und Kalibrierung 1.1. (Altdaten ohne Aufgabe); X (demo); AT (echt) mit AT-1.1: Neuansatz 2.1., Messung 10.1.;
  * Satz 1 Lollo Rossa (Keimdauer 2/4/7) gesät 8.1. in Loch 3, Satz 2 Koriander (3/5/10) gesät 7.1. in Loch 4.
  */
 function stand(): Teile {
@@ -95,11 +96,12 @@ describe('AT-AK5 Aufgaben für das Atlas-Gefäss (R5.2)', () => {
     }
   });
 
-  it('AT-AK5 Messgerät kalibrieren bleibt bei R', () => {
+  it('AT-AK5 keine Aufgabe am Messgerät, weder bei R noch bei AT; R-1.1 bleibt bei R', () => {
     const l = alle(stand());
-    const kal = l.filter((a) => a.typ === 'kalibrieren');
-    expect(kal).toHaveLength(1);
-    expect(kal[0]?.anlageId).toBe(ANLAGE.R);
+    expect(l.filter((a) => (a.typ as string) === 'kalibrieren' || a.bezugArt === 'messgeraet')).toEqual([]);
+    const r11 = l.filter((a) => a.ort?.code === 'R-1.1');
+    expect(r11.length).toBeGreaterThan(0);
+    expect(r11.every((a) => a.anlageId === ANLAGE.R)).toBe(true);
   });
 
   it('AT-AK5 TZ5 leeres Atlas-Gefäss: erster Ansatz «Ansatz für Direktsaat» am Saattag', () => {

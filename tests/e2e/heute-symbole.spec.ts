@@ -422,7 +422,8 @@ async function ohneWaagrechtesScrollen(page: Page): Promise<void> {
 async function demoHeute(page: Page): Promise<void> {
   await page.goto('/#/heute');
   await expect(page.locator('main section.hv-ortskarte').first()).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole('region', { name: 'Messgerät' })).toBeVisible();
+  // seit Entscheid 0053 (Plan 376) ohne Kopf «Messgerät»
+  await expect(page.getByRole('region', { name: 'Messgerät' })).toHaveCount(0);
   await page.waitForLoadState('networkidle');
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -454,7 +455,13 @@ mitKonto(
 test('VH-AK1 Grundstand mit allen Typen: verschiedene Symbole je Aufgabenart, Symbol ausserhalb der Aufklapptaste', async ({
   page,
 }) => {
-  await heute(page, grundstand(), GRUND_JETZT, (t) => t);
+  // seit Entscheid 0053 (Plan 376) ohne pH-Kontrolle: «Grundwasser messen» (letzte Wassermessung 14.10.2026) steht
+  // als Beispiel ohne Ort in der Liste «Aufgaben»
+  const t = grundstand();
+  t['v_ec_wasser'] = [
+    { anlage_id: ANLAGE.R, ec: 0.45, gemessen_am: '2026-10-14T07:00:00.000Z', herkunft: 'messung' },
+  ];
+  await heute(page, t, GRUND_JETZT, (x) => x);
   await expect(page.locator('main section.hv-ortskarte').first()).toBeVisible();
   const zeilen = page.locator('main .hv-ortskarten li.hv-aufgabe');
   const befund = await symbolBefund(zeilen);
@@ -462,16 +469,17 @@ test('VH-AK1 Grundstand mit allen Typen: verschiedene Symbole je Aufgabenart, Sy
   symbolePruefen(befund, 'Grundstand');
   const { namen, symbole } = eindeutig(befund);
   expect(symbole, 'gleich viele Symbole wie Aufgabenarten').toBe(namen);
-  // 13 Aufgabenarten zeigt Heute im Grundstand als Zeilen: «Umsetzen» steht in der Übergangsliste, «Kalibrieren» im
-  // Kopf «Messgerät» (ANDERSWO); die zwei Sätze in R-A1 sind eine Boxzeile «Keimung prüfen». Die Zahl ist am Browser
-  // gemessen (Lauf vom 7.12.2026), nicht aus verteilteAufgaben() hergeleitet: das Bündel aus den Unit-Teilen liefert in
+  // 13 Aufgabenarten zeigt Heute im Grundstand als Zeilen: «Umsetzen» steht in der Übergangsliste («Kalibrieren» im
+  // Kopf «Messgerät» entfällt seit Entscheid 0053); die zwei Sätze in R-A1 sind eine Boxzeile «Keimung prüfen». Die
+  // Zahl ist am Browser gemessen (Lauf vom 7.12.2026), nicht aus verteilteAufgaben() hergeleitet: das Bündel aus den Unit-Teilen liefert in
   // Heute «Keimung prüfen» statt «Station auf 1. echte Blätter».
   expect(symbole, 'verschiedene Symbole').toBeGreaterThanOrEqual(13);
   // Liste «Aufgaben» ohne Ort ebenso
   const liste = page.getByRole('list', { name: 'Aufgaben', exact: true });
   const ohneOrt = await symbolBefund(liste.getByRole('listitem'));
   expect(ohneOrt.length).toBeGreaterThanOrEqual(1);
-  expect(ohneOrt.map((z) => z.symbol)).toContain('ph');
+  expect(ohneOrt.map((z) => z.symbol)).toContain('grundwasser');
+  expect(ohneOrt.map((z) => z.symbol)).not.toContain('ph');
   // kein Symbol in der Aufklapptaste: der Name der Taste bleibt «<Titel> Mehr»
   const messen = zeileIn(page, 'R-3.1', 'Messen');
   await expect(messen.locator('button.hv-aufgabe-mehr')).toHaveAccessibleName('Messen Mehr');

@@ -14,7 +14,8 @@
 // - «Speichern» (Button, exakt) unter Ziffernblock bzw. Ergebniszone; die Rückfrage `.hv-rueckfrage` erscheint erst
 //   nach «Speichern», mit dem Text «Richtiges Gefäss? Hier wächst: Salate» und den Buttons «Wert ändern» und
 //   «Ja, speichern»; solange sie steht, ist «Speichern» ausgeblendet.
-// - Banner «Noch nie kalibriert: Werte unsicher» ohne Kalibrierung, «Veraltet seit Nachfüllen oder Wechsel: neu messen» nach
+// - Banner «Veraltet seit Nachfüllen oder Wechsel: neu messen» nach Nachfüllen (das Banner «Noch nie kalibriert: Werte
+//   unsicher» entfällt seit Entscheid 0053, Plan 376; die Messmaske nennt die Kalibrierung nicht mehr) nach
 //   Nachfüllen; nach dem Speichern «Gespeichert hh:mm …».
 // - Gesendete Messung: bewertung_ph, bewertung_ec, bewertung_temp, schnappschuss.zielbereich in Einheiten,
 //   schnappschuss.sprung_bestaetigt = true nach «Ja, speichern».
@@ -25,7 +26,8 @@ import { zeileAufnehmen } from '../fixtures/sichten.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
 
-const NIE_KALIBRIERT = 'Noch nie kalibriert: Werte unsicher';
+/** früheres Banner ohne Kalibrierung; seit Entscheid 0053 nirgends mehr (Plan 376) */
+const KALIBRIER_TEXT = /kalibriert|unsicher/i;
 const VERALTET = 'Veraltet seit Nachfüllen oder Wechsel: neu messen';
 const GEFAESS = 'Richtiges Gefäss? Hier wächst: Salate';
 const STATUSWORT = /Im grünen Bereich|Knapp daneben|Ausserhalb/;
@@ -130,10 +132,11 @@ async function viewport(page: Page, hoehe: number): Promise<void> {
   await expect(kachel(page, 'EC')).toBeVisible({ timeout: 15_000 });
 }
 
-test('UC9-AK1 Messmaske 2.3 ohne Scrollen auf 360 × 640 und 360 × 780: Eingabe mit Banner, Trendzeilen und Spur, Ergebniszone nach dem dritten Wert, Rückfrage; Tasten 68 dp', async ({
+test('UC9-AK1 Messmaske 2.3 ohne Scrollen auf 360 × 640 und 360 × 780: Eingabe ohne Kalibrier-Banner, Trendzeilen und Spur, Ergebniszone nach dem dritten Wert, Rückfrage; Tasten 68 dp', async ({
   page,
 }) => {
-  // ohne Kalibrierung: Banner «unsicher» als ungünstigster Fall
+  // ohne Kalibrierung: früher Banner «unsicher» als ungünstigster Fall, seit Entscheid 0053 kein Banner (den Fall mit
+  // Banner deckt «R10.3 nach Nachfüllen Banner …» mit ohneScrollen() ab)
   await mitDaten(page, messTeile(), 'R-2.3');
   for (const hoehe of [640, 780]) {
     await viewport(page, hoehe);
@@ -141,7 +144,7 @@ test('UC9-AK1 Messmaske 2.3 ohne Scrollen auf 360 × 640 und 360 × 780: Eingabe
     // Eingabe
     await expect(page.locator('main[data-density="regal"]')).toBeVisible();
     await expect(page.getByText('Salate · DWC')).toBeVisible();
-    await expect(page.getByText(NIE_KALIBRIERT)).toBeVisible();
+    await expect(page.getByText(KALIBRIER_TEXT)).toHaveCount(0);
     await expect(kachel(page, 'pH')).toContainText('vorher 6.10');
     await expect(kachel(page, 'EC')).toContainText('vorher 1.20');
     await expect(kachel(page, '°C')).toContainText('vorher 21.0');
@@ -176,13 +179,13 @@ test('UC9-AK1 Messmaske 2.3 ohne Scrollen auf 360 × 640 und 360 × 780: Eingabe
   }
 });
 
-test('UC9-AK1 Kratky 3.1 mit Füllstand, Banner und Ergebniszone ohne Scrollen auf 360 × 640 und 360 × 780', async ({
+test('UC9-AK1 Kratky 3.1 mit Füllstand, ohne Kalibrier-Banner, und Ergebniszone ohne Scrollen auf 360 × 640 und 360 × 780', async ({
   page,
 }) => {
   await mitDaten(page, messTeile(), 'R-3.1');
   for (const hoehe of [640, 780]) {
     await viewport(page, hoehe);
-    await expect(page.getByText(NIE_KALIBRIERT)).toBeVisible();
+    await expect(page.getByText(KALIBRIER_TEXT)).toHaveCount(0);
     await expect(page.getByText('nach einem Pumpintervall messen')).toBeVisible();
     await expect(kachel(page, 'pH')).toContainText('vorher 6.50');
     await ohneScrollen(page);
@@ -313,7 +316,9 @@ test('R10.3 nach Nachfüllen Banner «Veraltet seit Nachfüllen oder Wechsel: ne
 }) => {
   await mitDaten(page, mitNachfuellen23(mitKalibrierung(messTeile())), 'R-2.3');
   await expect(page.getByText(VERALTET)).toBeVisible();
-  await expect(page.getByText(NIE_KALIBRIERT)).toHaveCount(0);
+  await expect(page.getByText(KALIBRIER_TEXT)).toHaveCount(0);
+  // mit Banner ohne Scrollen (früher am Banner «unsicher» geprüft, Entscheid 0053)
+  await ohneScrollen(page);
   await expect(kachel(page, 'EC')).toContainText('veraltet');
   await expect(kachel(page, 'pH')).toContainText('veraltet');
   // EC 1.20 → 1.40 zeigte sonst «↗»; veraltet ohne Pfeil

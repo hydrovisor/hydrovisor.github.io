@@ -38,9 +38,9 @@ describe('R1.7 Bündelteile', () => {
         aufEreignis.filter((t) => (t.typen ?? []).includes(typ)).map((t) => t.name),
         typ,
       ).toEqual(['ereignis_pflanzung']);
-    // keine neuen Teile, Namen eindeutig
+    // keine neuen Teile, Namen eindeutig; der Teil «ereignis» (Geräte-Ereignisse) entfällt seit Entscheid 0053
     expect(aufEreignis.map((t) => t.name).sort()).toEqual(
-      ['ereignis', 'ereignis_pflanzung', 'ereignis_platz', 'ereignis_satz'].sort(),
+      ['ereignis_pflanzung', 'ereignis_platz', 'ereignis_satz'].sort(),
     );
     expect(new Set(BUENDEL_TEILE.map((t) => t.name)).size).toBe(BUENDEL_TEILE.length);
   });

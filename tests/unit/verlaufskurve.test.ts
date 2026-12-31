@@ -14,8 +14,8 @@ const JETZT = new Date('2026-12-06T09:00:00Z');
 const Z = 'Europe/Zurich';
 
 /** Werte im Abstand von einem Tag ab T0 */
-const reihe = (werte: readonly (number | undefined)[], unsicher: readonly number[] = []): KurvenWert[] =>
-  werte.map((wert, i) => ({ zeit: T0 + i * TAG, wert, unsicher: unsicher.includes(i) }));
+const reihe = (werte: readonly (number | undefined)[]): KurvenWert[] =>
+  werte.map((wert, i) => ({ zeit: T0 + i * TAG, wert }));
 const achse = (n: number) => ({ von: T0, bis: T0 + (n - 1) * TAG });
 const PH = { min: 560, max: 600 };
 
@@ -105,10 +105,11 @@ describe('VV-AK3 Umrechnung Messungen → Punkte', () => {
     expect(flach?.punkte[0]?.y).toBeCloseTo(0.5, 5);
   });
 
-  it('VV-AK3 unsichere Messungen bleiben markiert; Marken liegen auf der Zeitachse; ohne Wert keine Kurve', () => {
+  // seit Entscheid 0053 (Plan 376) gibt es keine unsicheren Punkte mehr (früher hohler Punkt)
+  it('VV-AK3 Punkte ohne Kennzeichen «unsicher»; Marken liegen auf der Zeitachse; ohne Wert keine Kurve', () => {
     const k = kurve(
       'ph',
-      reihe([580, 590, 600], [1]),
+      reihe([580, 590, 600]),
       PH,
       [
         { zeit: T0 + TAG, text: 'Ansatz 25.11.' },
@@ -116,7 +117,8 @@ describe('VV-AK3 Umrechnung Messungen → Punkte', () => {
       ],
       achse(3),
     );
-    expect(k?.punkte.map((p) => p.unsicher)).toEqual([false, true, false]);
+    expect(k?.punkte).toHaveLength(3);
+    expect(k?.punkte.some((p) => 'unsicher' in p)).toBe(false);
     expect(k?.marken).toEqual([{ x: 0.5, text: 'Ansatz 25.11.' }]);
     expect(kurve('ph', reihe([undefined, undefined]), PH, [], achse(2))).toBeUndefined();
     // alle Messungen zur selben Zeit: kein Teilen durch null
@@ -166,6 +168,7 @@ function teile(mehr: Record<string, readonly unknown[]> = {}) {
       { ...messung('m5', '2026-12-05T07:00:00Z', 9.9, 9.9, 9.9), platz_id: 'anderer' },
     ],
     naehrloesungsansatz: [ansatz('a1', 'neuansatz', '2026-11-24T17:00:00Z')],
+    // ein altes Bündel mit v_messung_unsicher wirkt nicht mehr (Entscheid 0053)
     v_messung_unsicher: [{ messung_id: 'm3' }],
     v_zielbereich: [ZIEL],
     gefaess: [],
@@ -182,7 +185,7 @@ describe('VV-AK3 Verlaufskurven aus dem Bündel', () => {
     const [ph, ec, temp] = v?.kurven ?? [];
     // die Messung vor dem Ansatz, die stornierte und die des fremden Platzes zählen nicht
     expect(ph?.punkte.map((p) => p.wert)).toEqual([570, 590, 600]);
-    expect(ph?.punkte.map((p) => p.unsicher)).toEqual([false, false, true]);
+    expect(ph?.punkte.some((p) => 'unsicher' in p)).toBe(false);
     expect(ph?.name).toBe('pH 6.00, steigt, im Zielbereich');
     expect(ec?.name).toBe('EC 1.42 mS/cm, steigt, im Zielbereich');
     // Temperatur: Standard der Bewertung 18–22 °C; die Messung ohne Temperatur unterbricht die Linie

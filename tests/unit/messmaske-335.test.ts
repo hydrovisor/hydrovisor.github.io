@@ -1,15 +1,10 @@
 // Issue #335 (Plan 335): Ersetzen eines vollständigen Felds nach dem Antippen (UM-AK1), neutraler Temperaturhinweis
-// (UM-AK3), Grund der Marke «unsicher» (UM-AK4). Injizierte Uhr, Zeitzone Europe/Zurich.
+// (UM-AK3). Injizierte Uhr, Zeitzone Europe/Zurich. Der Grund der Marke «unsicher» (UM-AK4) entfällt mit der Marke
+// seit Entscheid 0053 (Plan 376).
 import { describe, expect, it } from 'vitest';
 import { bewerten } from '../../src/domain/bewertung/bewertung.ts';
 import { hinweise } from '../../src/domain/bewertung/hinweise.ts';
 import type { Sollband } from '../../src/domain/bewertung/sollband.ts';
-import {
-  istUnsicher,
-  unsicherGrund,
-  unsicherText,
-  type Kalibrierdaten,
-} from '../../src/domain/kalibrierung/stand.ts';
 import {
   eingabeAus,
   eingabeStart,
@@ -159,70 +154,6 @@ describe('UM-AK3 Temperaturhinweis ohne Kultur', () => {
         'temp_hoch',
         'temp_tief',
       ].sort(),
-    );
-  });
-});
-
-describe('UM-AK4 Grund der Marke «unsicher»', () => {
-  const G = 'geraet-1';
-  const kal = (id: string, giltAb: string) => ({
-    id,
-    messgeraet_id: G,
-    datenart: 'echt' as const,
-    gilt_ab: giltAb,
-    storniert_am: null,
-  });
-  const messung = (iso: string) => ({ messgeraetId: G, datenart: 'echt' as const, giltAb: new Date(iso) });
-  const daten = (d: Partial<Kalibrierdaten>): Kalibrierdaten => ({
-    kalibrierungen: [],
-    ereignisse: [],
-    festeTermine: [],
-    ...d,
-  });
-
-  it('UM-AK4 unsicherGrund: überfällig ab dem Tag nach der Grenze, vorher kein Grund', () => {
-    const d = daten({ kalibrierungen: [kal('k1', '2026-12-01T08:00:00.000Z')] });
-    expect(unsicherGrund(messung('2026-12-31T12:00:00.000Z'), d, ZEITZONE)).toBeUndefined();
-    expect(unsicherGrund(messung('2027-01-01T12:00:00.000Z'), d, ZEITZONE)).toBe('ueberfaellig');
-    expect(unsicherText('ueberfaellig')).toBe('Kalibrierung überfällig');
-  });
-
-  it('UM-AK4 unsicherGrund: nie kalibriert, Sonde gereinigt, als unsicher markiert', () => {
-    expect(unsicherGrund(messung('2027-01-12T17:00:00.000Z'), daten({}), ZEITZONE)).toBe('nie_kalibriert');
-    const k = kal('k1', '2027-01-10T08:00:00.000Z');
-    const gereinigt = daten({
-      kalibrierungen: [k],
-      ereignisse: [
-        {
-          typ: 'sonde_gereinigt',
-          messgeraet_id: G,
-          gilt_ab: '2027-01-11T08:00:00.000Z',
-          storniert_am: null,
-          daten: { datenart: 'echt' },
-        },
-      ],
-    });
-    expect(unsicherGrund(messung('2027-01-12T17:00:00.000Z'), gereinigt, ZEITZONE)).toBe('sonde_gereinigt');
-    const markiert = daten({
-      kalibrierungen: [k],
-      ereignisse: [
-        {
-          typ: 'als_unsicher_markiert',
-          messgeraet_id: null,
-          gilt_ab: '2027-01-13T08:00:00.000Z',
-          storniert_am: null,
-          daten: { datenart: 'echt', seit_kalibrierung_id: 'k1' },
-        },
-      ],
-    });
-    expect(unsicherGrund(messung('2027-01-12T17:00:00.000Z'), markiert, ZEITZONE)).toBe('markiert');
-    expect(unsicherText('nie_kalibriert')).toBe('noch nie kalibriert');
-    expect(unsicherText('sonde_gereinigt')).toBe('Sonde gereinigt');
-    expect(unsicherText('markiert')).toBe('als unsicher markiert');
-    for (const d of [daten({}), gereinigt, markiert])
-      expect(istUnsicher(messung('2027-01-12T17:00:00.000Z'), d, ZEITZONE)).toBe(true);
-    expect(istUnsicher(messung('2027-01-10T12:00:00.000Z'), daten({ kalibrierungen: [k] }), ZEITZONE)).toBe(
-      false,
     );
   });
 });

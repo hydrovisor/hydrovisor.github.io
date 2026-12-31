@@ -35,7 +35,6 @@ const UNTERSEITEN: Route[] = [
   r({ name: 'etiketten' }),
   r({ name: 'etikett', code: 'R-2.3' }),
   r({ name: 'notfallblatt' }),
-  r({ name: 'kalibrieren' }),
   r({ name: 'rundgang', kuerzel: 'R' }),
   r({ name: 'stromausfall' }),
   r({ name: 'keimung', satz: SORTE_ID }),

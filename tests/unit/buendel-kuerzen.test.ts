@@ -7,7 +7,7 @@
 //   nicht abgebrochener Neuansatz je Ort, dazu Nachfüllen nach diesem Neuansatz;
 // - ansatz_position: nur Positionen dieser Ansätze;
 // - ansatz_schritt: nur Schritte laufender Neuansätze unter diesen Ansätzen;
-// - v_messung_unsicher: nur Zeilen zu Messungen im Teil messung.
+// - v_messung_unsicher: entfällt seit Entscheid 0053 (Plan 376 A2), das Bündel lädt die Sicht nicht mehr.
 import { describe, expect, it } from 'vitest';
 import {
   BUENDEL_TEILE as BUENDEL_TEILE_DATEN,
@@ -52,7 +52,6 @@ function roh(): Record<string, Zeile[]> {
     ansatz_position: [1, 3, 5, 6, 8].map((n) => ({ id: `pos-${n}`, ansatz_id: id(n) })),
     ansatz_schritt: [3, 8].map((n) => ({ id: `schritt-${n}`, ansatz_id: id(n) })),
     messung: [{ id: 'm-1' }, { id: 'm-2' }],
-    v_messung_unsicher: [{ messung_id: 'm-1' }, { messung_id: 'm-alt' }],
   };
 }
 
@@ -63,7 +62,7 @@ const ERWARTET = {
   naehrloesungsansatz: [id(3), id(4), id(5), id(8)].sort(),
   ansatz_position: ['pos-3', 'pos-5', 'pos-8'],
   ansatz_schritt: ['schritt-8'],
-  v_messung_unsicher: ['m-1'],
+  messung: ['m-1', 'm-2'],
 };
 
 function geprueft(teile: Record<string, readonly unknown[]>) {
@@ -71,7 +70,7 @@ function geprueft(teile: Record<string, readonly unknown[]>) {
     naehrloesungsansatz: ids(teile['naehrloesungsansatz']),
     ansatz_position: ids(teile['ansatz_position']),
     ansatz_schritt: ids(teile['ansatz_schritt']),
-    v_messung_unsicher: ids(teile['v_messung_unsicher'], 'messung_id'),
+    messung: ids(teile['messung']),
   };
 }
 

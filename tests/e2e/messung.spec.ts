@@ -1,11 +1,12 @@
-// Einfache Messung (I0-07, Plan 12 Testliste): Messmaske #/messen/<code> und Kalibriermaske #/kalibrieren.
+// Einfache Messung (I0-07, Plan 12 Testliste): Messmaske #/messen/<code>. Die Kalibriermaske #/kalibrieren, das Banner
+// «Noch nie kalibriert: Werte unsicher» und «Erstkalibrierung» in Heute entfallen seit Entscheid 0053 (Plan 376); ihr
+// Fehlen prüft tests/e2e/ohne-kalibrierung.spec.ts.
 // Gegen den Produktions-Build (vite preview, 360 × 640) und die lokale Datenbank mit Testkonto (konto.ts) und
 // Testanlage Y (orte.ts): Y-2.3 DWC, Y-3.1 Kratky belüftet, Y-W. Eingabe nur über den eigenen Ziffernblock.
 import type { Locator, Page, Request } from '@playwright/test';
 import { expect, test } from './orte.ts';
 
 const KEIN_NETZ = 'Kein Netz, nicht gespeichert, erneut senden';
-const NIE_KALIBRIERT = 'Noch nie kalibriert: Werte unsicher';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const speichern = (page: Page) => page.getByRole('button', { name: 'Speichern', exact: true });
@@ -16,11 +17,6 @@ const keinNetz = (page: Page) => page.getByRole('alert').filter({ hasText: KEIN_
 const kachel = (page: Page, bezeichnung: 'pH' | 'EC' | '°C') =>
   page.getByRole('button', { name: new RegExp(`^${bezeichnung}`) });
 const taste = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-/** Link oder Button «Kalibrieren» */
-const kalibrierenKnopf = (page: Page) =>
-  page
-    .getByRole('link', { name: 'Kalibrieren', exact: true })
-    .or(page.getByRole('button', { name: 'Kalibrieren', exact: true }));
 
 /** Wert oder sichtbarer Abbruch statt Non-Null-Zusicherung */
 function da<T>(wert: T | null | undefined, was: string): T {
@@ -103,72 +99,19 @@ test('UC9-AK2 Messmaske Y-2.3: Speichern erst nach einem Wert, nur EC gespeicher
   });
 });
 
-test('R10.3 ohne Testkalibrierung Banner «Noch nie kalibriert: Werte unsicher»; nach Kalibrierung (Datenart test) kein Banner', async ({
-  page,
-  konto,
-  orte,
-}) => {
-  await orte.kalibrierungenZuruecksetzen('test');
-  const echtVorher = (await orte.kalibrierungen('echt')).length;
-  await konto.anmelden(page);
-  await messmaskeOeffnen(page, 'Y-2.3');
-  await expect(page.getByText(NIE_KALIBRIERT)).toBeVisible();
-
-  // der Knopf im Banner führt zur Kalibriermaske mit der Datenart der Testanlage
-  await kalibrierenKnopf(page).click();
-  await expect(page).toHaveURL(/#\/kalibrieren\?datenart=test$/);
-  await expect(page.getByRole('heading', { name: 'Messgerät kalibrieren' })).toBeVisible();
-  await expect(page.locator('main[data-density="regal"]')).toBeVisible();
-
-  // Gegenprobe 1.41 über den Ziffernblock
-  await ziffern(page, '141');
-  const post = postAuf(page, konto.apiUrl, 'kalibrierung');
-  await speichern(page).click();
-  await post;
-  await expect(page.getByText(/^Kalibriert · gültig bis \d{1,2}\.\d{1,2}\.$/)).toBeVisible();
-  await expect.poll(async () => (await orte.kalibrierungen('test')).length).toBe(1);
-  expect((await orte.kalibrierungen('test'))[0]).toMatchObject({
-    gegenprobe_ec: 1.41,
-    nach_reinigung: false,
-  });
-  // die echte Fälligkeit bleibt unberührt (G5): keine echte Kalibrierung entstanden
-  expect(await orte.kalibrierungen('echt')).toHaveLength(echtVorher);
-
-  await messmaskeOeffnen(page, 'Y-2.3');
-  await expect(page.getByText(NIE_KALIBRIERT)).toHaveCount(0, { timeout: 15_000 });
-  await expect(page.getByText(/Werte unsicher/)).toHaveCount(0);
-});
-
-test('Konzept 5.6 A9 Gegenprobe ausserhalb u_EC sperrt Speichern der Kalibrierung', async ({
-  page,
-  konto,
-  orte,
-}) => {
-  await orte.kalibrierungenZuruecksetzen('test');
-  await konto.anmelden(page);
-  await page.goto('/#/kalibrieren?datenart=test');
-  await expect(page.getByRole('heading', { name: 'Messgerät kalibrieren' })).toBeVisible({ timeout: 15_000 });
-  await ziffern(page, '155');
-  await expect(
-    page.getByText('Gegenprobe 1.55 ausserhalb 1.31–1.51: Sonde spülen und neu kalibrieren'),
-  ).toBeVisible();
-  await expect(speichern(page)).toBeDisabled();
-  expect(await orte.kalibrierungen('test')).toHaveLength(0);
-});
-
 test('U1 Messmaske ohne Scrollen auf 360 × 640, auch Y-3.1 mit Füllstand; Tasten 68 dp; keine Systemtastatur (kein input-Feld im Fokus)', async ({
   page,
   konto,
   orte,
 }) => {
-  // mit Banner «unsicher» als ungünstigster Fall
+  // ohne Testkalibrierung: früher mit Banner «unsicher» als ungünstigstem Fall, seit Entscheid 0053 ohne Banner
   await orte.kalibrierungenZuruecksetzen('test');
   await konto.anmelden(page);
 
   for (const code of ['Y-2.3', 'Y-3.1'] as const) {
     await messmaskeOeffnen(page, code);
     await expect(page.locator('main[data-density="regal"]')).toBeVisible();
-    await expect(page.getByText(NIE_KALIBRIERT)).toBeVisible();
+    await expect(page.getByText(/kalibriert|unsicher/i)).toHaveCount(0);
     await ohneScrollen(page);
     for (const name of ['Ziffer 7', 'Ziffer 0', 'leeren', 'Rücktaste', 'weiter'])
       await hoeheMindestens(taste(page, name), 68);
@@ -262,32 +205,4 @@ test('U4 Rückgängig storniert die Messung (storniert_am gesetzt, Grund rueckga
   const zeile = da(await orte.messung(clientId), 'Messung');
   expect(zeile.storniert_am).not.toBeNull();
   expect(await orte.messungen(clientId)).toBe(1);
-});
-
-test('R5.2 Heute zeigt «Erstkalibrierung» bis zur ersten echten Kalibrierung und danach «Kalibrierung gültig bis …»', async ({
-  page,
-  konto,
-  orte,
-}) => {
-  await orte.kalibrierungenZuruecksetzen('echt');
-  await konto.anmelden(page);
-  await page.goto('/#/heute');
-  await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
-  await expect(page.getByText('Erstkalibrierung', { exact: true })).toBeVisible({ timeout: 15_000 });
-
-  await kalibrierenKnopf(page).click();
-  await expect(page).toHaveURL(/#\/kalibrieren$/);
-  await expect(page.getByRole('heading', { name: 'Messgerät kalibrieren' })).toBeVisible();
-  await ziffern(page, '141');
-  const post = postAuf(page, konto.apiUrl, 'kalibrierung');
-  await speichern(page).click();
-  await post;
-  await expect(page.getByText(/^Kalibriert · gültig bis \d{1,2}\.\d{1,2}\.$/)).toBeVisible();
-  await expect.poll(async () => (await orte.kalibrierungen('echt')).length).toBe(1);
-
-  await page.goto('/#/heute');
-  await expect(page.getByText(/^Kalibrierung gültig bis \d{1,2}\.\d{1,2}\.$/)).toBeVisible({
-    timeout: 15_000,
-  });
-  await expect(page.getByText('Erstkalibrierung', { exact: true })).toHaveCount(0);
 });

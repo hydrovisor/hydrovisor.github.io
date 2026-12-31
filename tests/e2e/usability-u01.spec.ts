@@ -135,7 +135,8 @@ test('U01-AK2 gedrückter Zustand an Tasten, Kacheln und Haken sichtbar anders a
 
   // Haken der Abhakliste (Lösung wechseln 2.3)
   await oeffnen(page, ansatzTeile(), '/#/ansatz/R-2.3', ansatzUm('18:30'));
-  const haken = page.getByRole('button', { name: 'Zeile 0 abhaken', exact: true });
+  // seit Entscheid 0053 (Plan 376) beginnt die Abhakliste mit Zeile 1
+  const haken = page.getByRole('button', { name: 'Zeile 1 abhaken', exact: true });
   await expect(haken).toBeVisible({ timeout: 15_000 });
   const [ruheH, untenH] = await gedrueckt(page, haken);
   expect(untenH, 'Haken gedrückt').not.toBe(ruheH);

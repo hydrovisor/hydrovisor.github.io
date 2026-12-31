@@ -1,6 +1,6 @@
 // Symbol je Aufgabenart (Issue #342, Plan 342 Entscheid 1, Testliste «aufgaben-symbol.test.ts»; VH-AK1; A1). Reine
-// Tabellen aus src/domain/symbole.ts, keine Uhr. Die 22 Typen der Tabelle R5.2 Stufe 1 (TYPEN ohne STROM_LISTE; 22 seit
-// «Grundwasser messen», Plan 369) haben
+// Tabellen aus src/domain/symbole.ts, keine Uhr. Die 20 Typen der Tabelle R5.2 Stufe 1 (TYPEN ohne STROM_LISTE; 22 seit
+// «Grundwasser messen», Plan 369; 20 seit Entscheid 0053 ohne «Messgerät kalibrieren» und «pH-Kontrolle», Plan 376) haben
 // paarweise verschiedene Symbole und Namen, eigene_aufgabe ein weiteres Symbol; die Aufgaben nach Stromausfall tragen
 // das Symbol der gleichen Tätigkeit (A1). Dazu PUNKT_SYMBOL für die Felder der Kurzprüfung (Plan 342 «Betroffene
 // Dateien»). Keine Personendaten.
@@ -18,7 +18,7 @@ import * as symbole from '../../src/domain/symbole.ts';
 import { AUFGABEN_NAME, AUFGABEN_SYMBOL, SYMBOLE } from '../../src/domain/symbole.ts';
 
 const STROM: ReadonlySet<AufgabenArt> = new Set<AufgabenArt>(STROM_LISTE);
-/** die 22 Typen der Tabelle R5.2 Stufe 1 */
+/** die 20 Typen der Tabelle R5.2 Stufe 1 */
 const STUFE_1 = TYPEN.filter((t) => !STROM.has(t));
 const ALLE: readonly AufgabenArt[] = [...TYPEN, 'eigene_aufgabe'];
 
@@ -26,12 +26,12 @@ const ALLE: readonly AufgabenArt[] = [...TYPEN, 'eigene_aufgabe'];
 const doppelte = (l: readonly string[]) => l.filter((x, i) => l.indexOf(x) !== i);
 
 describe('VH-AK1 Symbol je Aufgabenart', () => {
-  it('VH-AK1 die 22 Typen der Tabelle R5.2 Stufe 1 (TYPEN ohne STROM_LISTE) haben paarweise verschiedene Symbole, eigene_aufgabe ein weiteres', () => {
-    expect(STUFE_1, 'Stufe 1 der Tabelle R5.2').toHaveLength(22);
+  it('VH-AK1 die 20 Typen der Tabelle R5.2 Stufe 1 (TYPEN ohne STROM_LISTE) haben paarweise verschiedene Symbole, eigene_aufgabe ein weiteres', () => {
+    expect(STUFE_1, 'Stufe 1 der Tabelle R5.2').toHaveLength(20);
     const stufe1 = STUFE_1.map((t) => AUFGABEN_SYMBOL[t]);
     expect(doppelte(stufe1), 'Symbole der Stufe 1 paarweise verschieden').toEqual([]);
     expect(stufe1, 'eigene_aufgabe mit eigenem Symbol').not.toContain(AUFGABEN_SYMBOL.eigene_aufgabe);
-    expect(new Set([...stufe1, AUFGABEN_SYMBOL.eigene_aufgabe]).size).toBe(23);
+    expect(new Set([...stufe1, AUFGABEN_SYMBOL.eigene_aufgabe]).size).toBe(21);
   });
 
   it('VH-AK1 jede Aufgabenart (TYPEN und eigene_aufgabe) hat ein Symbol aus SYMBOLE und einen nicht leeren Namen', () => {
@@ -61,12 +61,15 @@ describe('VH-AK1 Symbol je Aufgabenart', () => {
   });
 
   it('VH-AK1 Namen der Symbole: Kleinbuchstaben und Unterstrich, ohne Umlaute, ohne Doppel', () => {
-    expect(SYMBOLE.length, 'Symbolsatz').toBeGreaterThanOrEqual(28);
+    // 28 bis Entscheid 0053; die Symbole «kalibrieren» und «ph» entfallen (Plan 376 A6)
+    expect(SYMBOLE.length, 'Symbolsatz').toBeGreaterThanOrEqual(26);
+    expect(SYMBOLE as readonly string[]).not.toContain('kalibrieren');
+    expect(SYMBOLE as readonly string[]).not.toContain('ph');
     for (const name of SYMBOLE) expect(name, name).toMatch(/^[a-z]+(_[a-z]+)*$/);
     expect(doppelte(SYMBOLE)).toEqual([]);
   });
 
-  it('VH-AK1 Namen der 22 Typen der Stufe 1 paarweise verschieden', () => {
+  it('VH-AK1 Namen der 20 Typen der Stufe 1 paarweise verschieden', () => {
     const namen = STUFE_1.map((t) => AUFGABEN_NAME[t]);
     expect(doppelte(namen)).toEqual([]);
     expect(namen).not.toContain(AUFGABEN_NAME.eigene_aufgabe);

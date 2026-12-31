@@ -10,8 +10,6 @@ import { ansatzHinzu, JETZT as MESS_JETZT, messTeile } from '../fixtures/messen.
 import { platzId, uid } from '../fixtures/regal.ts';
 import { UMSETZ_JETZT, umsetzTeile } from '../fixtures/umsetzen.ts';
 
-const JETZT = new Date('2027-01-12T17:50:00.000Z');
-
 describe('UB-AK1 Texte des Wechselblocks', () => {
   const schritt = (zeile: number, zeilenText?: string) => ({
     art: 'schritt' as const,
@@ -23,17 +21,16 @@ describe('UB-AK1 Texte des Wechselblocks', () => {
   });
 
   it('UB-AK1 schrittText nennt Gefäss und Schritt ohne Zeilennummer, mit grossem Anfang', () => {
-    expect(schrittText(schritt(0, 'Kalibrierung prüfen'))).toBe('1.1: Kalibrierung prüfen');
+    // seit Entscheid 0053 (Plan 376) beginnt die Liste mit Zeile 1 «absaugen»
     expect(schrittText(schritt(1, 'absaugen'))).toBe('1.1: Absaugen');
+    expect(schrittText(schritt(5, 'Micro'))).toBe('1.1: Micro');
     expect(schrittText(schritt(12))).toBe('1.1: Schritt 12');
     // eine Timerzeile ist nur nächster Schritt, wenn ihr Timer nicht mehr läuft
     expect(schrittText(schritt(11, 'warten'))).toBe('1.1: Wartezeit vorbei');
   });
 
-  it('UB-AK1 naechsterText: «Lösung wechseln 1.1: Kalibrierung prüfen», ohne «Zeile» und «Nächster Schritt»', () => {
-    expect(naechsterText(schritt(0, 'Kalibrierung prüfen'), ZEITZONE)).toBe(
-      'Lösung wechseln 1.1: Kalibrierung prüfen',
-    );
+  it('UB-AK1 naechsterText: «Lösung wechseln 1.1: Absaugen», ohne «Zeile» und «Nächster Schritt»', () => {
+    expect(naechsterText(schritt(1, 'absaugen'), ZEITZONE)).toBe('Lösung wechseln 1.1: Absaugen');
     expect(naechsterText({ art: 'warten', bis: '2027-01-12T18:02:00.000Z' }, ZEITZONE)).toBe(
       'Alle Timer laufen · weiter ab 19:02',
     );
@@ -41,26 +38,20 @@ describe('UB-AK1 Texte des Wechselblocks', () => {
   });
 
   it('UB-AK1 blockText eines nicht begonnenen Glieds ohne Kennung (sie steht im Knopf)', () => {
-    const g: BlockGlied = { platzId: 'p', code: 'R-2.1', kennung: '2.1', zeile: 0, quelle: 'aufgabe' };
+    const g: BlockGlied = { platzId: 'p', code: 'R-2.1', kennung: '2.1', zeile: 1, quelle: 'aufgabe' };
     expect(blockText(g, ZEITZONE)).toBe('noch nicht begonnen');
   });
 });
 
 describe('UB-AK2 Zeile 4 ohne zählende Pflanzung', () => {
   const titel = (gerechnetFuer?: string) =>
-    zeilenAus(
-      {
-        rechnung: undefined,
-        ersterAnsatz: false,
-        volumen: 900,
-        kalibrierung: { art: 'gueltig', letzte: '2027-01-11T07:00:00.000Z', faelligAm: '2027-01-31' },
-        festeTermine: [],
-        phZiel: 625,
-        ...(gerechnetFuer === undefined ? {} : { gerechnetFuer }),
-      } as Parameters<typeof zeilenAus>[0],
-      JETZT,
-      ZEITZONE,
-    ).find((z) => z.nr === 4)?.titel;
+    zeilenAus({
+      rechnung: undefined,
+      ersterAnsatz: false,
+      volumen: 900,
+      phZiel: 625,
+      ...(gerechnetFuer === undefined ? {} : { gerechnetFuer }),
+    } as Parameters<typeof zeilenAus>[0]).find((z) => z.nr === 4)?.titel;
 
   it('UB-AK2 ohne zählende: «Ohne Pflanzen: …» ohne «Gerechnet für» und ohne «niemand»', () => {
     expect(OHNE_PFLANZEN).toBe('ohne Pflanzen: Ziel-EC und Stadium von Hand');

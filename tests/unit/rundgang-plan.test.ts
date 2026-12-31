@@ -115,9 +115,10 @@ describe('Rundgang-Plan', () => {
       .filter((a) => a.anlageId === ANLAGE.R && RUNDGANG_TYPEN.has(a.typ))
       .map((a) => a.schluessel);
     expect([...imPlan].sort()).toEqual([...erwartet].sort());
-    // Satz-, Geräte- und Umsetzaufgaben bleiben auf Heute (A2)
+    // Satz- und Umsetzaufgaben bleiben auf Heute (A2); die Geräteaufgaben entfallen seit Entscheid 0053, Aufgaben ohne
+    // Ort an der Anlage (Grundwasser messen) stehen ebenso nicht im Plan
     const typen = new Set(p.ebenen.flatMap((e) => e.orte.flatMap((o) => o.aufgaben.map((a) => a.typ))));
-    for (const typ of ['keimung_pruefen', 'umsetzen', 'ph_kontrolle'])
+    for (const typ of ['keimung_pruefen', 'umsetzen', 'grundwasser_messen'])
       expect(typen.has(typ as never), typ).toBe(false);
 
     // 1.1 geleert: Kurzprüfung und Messung entfallen, Ebene 1 fällt weg

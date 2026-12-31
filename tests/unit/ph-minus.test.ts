@@ -54,7 +54,6 @@ import { zeilenAus, type ZeileDef } from '../../src/domain/abhakliste/zeilen.ts'
 import { gefaessAnsicht } from '../../src/domain/anlage/gefaess.ts';
 import { einstellungenAus, faelligeAufgaben, type Aufgabe } from '../../src/domain/aufgaben.ts';
 import { vorgangPruefen, type Schritt, type Vorgang } from '../../src/domain/datenpfad/erfassung.ts';
-import type { Kalibrierstand } from '../../src/domain/kalibrierung/stand.ts';
 import * as rechnerPh from '../../src/domain/rechner-ph.ts';
 import { HERSTELLERDOSIS, neuansatz, type NeuansatzErgebnis } from '../../src/domain/rechner.ts';
 import { nachfuellen } from '../../src/domain/rechner-nachfuellen.ts';
@@ -782,25 +781,13 @@ function rechnung(): NeuansatzErgebnis {
   return r;
 }
 
-const GUELTIG: Kalibrierstand = {
-  art: 'gueltig',
-  letzte: '2027-01-11T07:00:00.000Z',
-  faelligAm: '2027-01-31',
-};
-
 function defs(): ZeileDef[] {
-  return zeilenAus(
-    {
-      rechnung: rechnung(),
-      ersterAnsatz: false,
-      volumen: 900,
-      kalibrierung: GUELTIG,
-      festeTermine: ['2027-01-31'],
-      phZiel: 625,
-    },
-    T0,
-    ZEITZONE,
-  );
+  return zeilenAus({
+    rechnung: rechnung(),
+    ersterAnsatz: false,
+    volumen: 900,
+    phZiel: 625,
+  });
 }
 
 const KOPF: KopfAngaben = {
@@ -826,7 +813,7 @@ function haken(s: AblaufStand, nr: number): AblaufStand {
   return neu;
 }
 
-/** Zeilen 0 bis 11 abgehakt, Kopf geschrieben: Zeile 12 ist aktiv */
+/** Zeilen 1 bis 11 abgehakt (Zeile 0 entfällt seit Entscheid 0053), Kopf geschrieben: Zeile 12 ist aktiv */
 function bisZeile12(ids: () => string): AblaufStand {
   let s = standNeu({ platzId: PLATZ, code: 'R-2.3', ansatzId: ANSATZ, defs: defs() }, T0);
   for (let nr = 0; nr <= 11; nr += 1) {
@@ -918,7 +905,7 @@ describe('PM-AK6 Zeile 12 je Form (R4.6, A10)', () => {
 
   it('PM-AK6 Form wählen und Menge ändern nur bei aktiver Zeile 12', () => {
     let s = standNeu({ platzId: PLATZ, code: 'R-2.3', ansatzId: ANSATZ, defs: defs() }, T0);
-    for (const nr of [0, 1, 2]) s = haken(s, nr);
+    for (const nr of [1, 2]) s = haken(s, nr);
     // Zeile 4 ist aktiv
     expect(st.phFormWaehlen(s, 'pulver', zeitNach(3))).toEqual(s);
     expect(st.phMengeAendern(s, { form: 'pulver', mg: 540 }, zeitNach(3))).toEqual(s);

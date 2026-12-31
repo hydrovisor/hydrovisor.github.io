@@ -6,9 +6,9 @@
 // Konfiguration.
 //
 // Erwartete Oberfläche (vom Testentwickler festgelegt, wo Plan 29 offen ist):
-// - #/ansatz/R-2.3: main[data-density="regal"] mit der Abhakliste ol.hv-checklist aus dem Baustein Checklist, 15
-//   Zeilen li.hv-check-row in der Reihenfolge 0 bis 17 ohne 6 und 8 (UX8, Plan 230) und ohne 3 «Frischwasser messen»
-//   (Issue #369, GR-AK8), Nummer in .hv-check-nr, mit
+// - #/ansatz/R-2.3: main[data-density="regal"] mit der Abhakliste ol.hv-checklist aus dem Baustein Checklist, 14
+//   Zeilen li.hv-check-row in der Reihenfolge 1 bis 17 ohne 6 und 8 (UX8, Plan 230), ohne 3 «Frischwasser messen»
+//   (Issue #369, GR-AK8) und ohne 0 «Kalibrierung prüfen» (Entscheid 0053, Plan 376), Nummer in .hv-check-nr, mit
 //   data-zustand offen | aktiv | erledigt; der Haken der
 //   aktiven Zeile heisst «Zeile n abhaken», eine abwählbare erledigte Zeile «Zeile n abwählen».
 // - Timer-Zeile mit role="timer" und Restzeit «14:00»; der Haken ist bis zum Ende gesperrt (disabled).
@@ -58,7 +58,7 @@ async function mitDaten(page: Page, start: Teile, pfad: string, uhr: Date): Prom
 
 const liste = (page: Page) => page.locator('ol.hv-checklist');
 const zeilen = (page: Page) => liste(page).locator('li.hv-check-row');
-// UX8 und GR-AK8: die Nummern haben Lücken (3, 6, 8), die Zeile wird über ihre Nummer gefunden, nicht über den Index
+// UX8 und GR-AK8: die Nummern haben Lücken (0, 3, 6, 8), die Zeile wird über ihre Nummer gefunden, nicht über den Index
 const zeile = (page: Page, nr: number) =>
   zeilen(page).filter({ has: page.locator('.hv-check-nr', { hasText: new RegExp(`^${String(nr)}$`) }) });
 const abhaken = (page: Page, nr: number) =>
@@ -67,12 +67,12 @@ const knopf = (page: Page, name: string) => page.getByRole('button', { name, exa
 
 async function listeGeladen(page: Page): Promise<void> {
   await expect(page.locator('main[data-density="regal"]')).toBeVisible({ timeout: 15_000 });
-  await expect(zeilen(page)).toHaveCount(15, { timeout: 15_000 });
+  await expect(zeilen(page)).toHaveCount(14, { timeout: 15_000 });
 }
 
 async function zustaende(page: Page, erledigtBis: number, aktiv: number): Promise<void> {
   for (let nr = 0; nr <= erledigtBis; nr += 1) {
-    if (nr === 3 || nr === 6 || nr === 8) continue;
+    if (nr === 0 || nr === 3 || nr === 6 || nr === 8) continue;
     await expect(zeile(page, nr), `Zeile ${nr}`).toHaveAttribute('data-zustand', 'erledigt');
   }
   await expect(zeile(page, aktiv), `Zeile ${aktiv}`).toHaveAttribute('data-zustand', 'aktiv');
@@ -98,9 +98,10 @@ test('Loesungswechsel-AK3 abgebrochener Wechsel erscheint in Heute und setzt bei
 }) => {
   const m = await mitDaten(page, ansatzTeile(), '/#/ansatz/R-2.3', um('18:30'));
   await listeGeladen(page);
-  await expect(zeile(page, 0)).toHaveAttribute('data-zustand', 'aktiv');
+  // seit Entscheid 0053 beginnt die Liste mit Zeile 1 «Alte Lösung absaugen»
+  await expect(zeile(page, 1)).toHaveAttribute('data-zustand', 'aktiv');
+  await expect(zeile(page, 0)).toHaveCount(0);
   for (const [nr, uhr] of [
-    [0, '18:30'],
     [1, '18:31'],
     [2, '18:33'],
   ] as const) {
