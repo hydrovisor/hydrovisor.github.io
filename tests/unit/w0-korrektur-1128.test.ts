@@ -12,6 +12,7 @@ import { pruefen } from '../../src/domain/w0/validator.ts';
 import { csvLesen } from '../../src/domain/w0/csv.ts';
 import { repository } from './w0-fixture.ts';
 import { PFAD, tabelle, type Zeile } from './w0-hilfen.ts';
+import { vor0056 } from './w0-stand-vor-0056.ts';
 
 type W0Dateien = Parameters<typeof pruefen>[0];
 
@@ -238,7 +239,8 @@ describe('W277-AK1 W0-Korrekturen C und F in data/wissensbasis/freigegeben', () 
 
   it('W277-AK1 profilwert.csv, quelle.csv, kulturgruppe.csv und saatempfehlung.csv sind unverändert gegenüber 049561c (ohne Runde 15)', () => {
     for (const [pfad, stand] of Object.entries(AUSGANGSSTAND.andere)) {
-      const t = tabelle(d, pfad);
+      // #384: Keimart Pak Choi und ihre Quelle auf dem Stand vor Entscheid 0056
+      const t = vor0056(pfad, tabelle(d, pfad));
       // #290: neue Zeilen der Runde 15 (profilwert, quelle) ausgenommen, die ersetzten pH-Zeilen auch im Ausgangsstand
       const uebrige = t.zeilen.filter((z) => !ausRunde15(z) && !ERSETZT_290.has(z['zeile_id'] ?? ''));
       expect(uebrige, pfad).toHaveLength(stand.zeilen);

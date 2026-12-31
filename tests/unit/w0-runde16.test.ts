@@ -18,6 +18,7 @@ import { pruefen } from '../../src/domain/w0/validator.ts';
 import { csvLesen } from '../../src/domain/w0/csv.ts';
 import { repository } from './w0-fixture.ts';
 import { PFAD, tabelle, type Zeile } from './w0-hilfen.ts';
+import { vor0056 } from './w0-stand-vor-0056.ts';
 
 type W0Dateien = Parameters<typeof pruefen>[0];
 
@@ -171,7 +172,8 @@ describe('W16-AK1 W0 Runde 16 (Nüsslisalat) in data/wissensbasis/freigegeben', 
 
   it('W16-AK1 alle übrigen Zeilen von art, profilwert, quelle, kulturgruppe und saatempfehlung entsprechen dem Stand 7492e36', () => {
     for (const [pfad, stand] of Object.entries(AUSGANGSSTAND)) {
-      const t = tabelle(d, pfad);
+      // #384: Keimart Pak Choi und ihre Quelle auf dem Stand vor Entscheid 0056
+      const t = vor0056(pfad, tabelle(d, pfad));
       const neu = new Set(NEU_RUNDE16[pfad] ?? []);
       const andere = new Set(NEU_ANDERE[pfad] ?? []);
       const uebrige = t.zeilen.filter(

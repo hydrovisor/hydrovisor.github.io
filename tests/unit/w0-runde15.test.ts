@@ -21,6 +21,7 @@ import { pruefen } from '../../src/domain/w0/validator.ts';
 import { csvLesen } from '../../src/domain/w0/csv.ts';
 import { repository } from './w0-fixture.ts';
 import { PFAD, tabelle, type Zeile } from './w0-hilfen.ts';
+import { vor0056 } from './w0-stand-vor-0056.ts';
 
 type W0Dateien = Parameters<typeof pruefen>[0];
 
@@ -605,7 +606,8 @@ describe('W15-AK1 W0 Runde 15 in data/wissensbasis/freigegeben und data/stammdat
 
   it('W15-AK1 alle übrigen Zeilen von art, profilwert, quelle, kulturgruppe und saatempfehlung entsprechen dem Stand 6d06f91', () => {
     for (const [pfad, stand] of Object.entries(AUSGANGSSTAND)) {
-      const t = tabelle(d, pfad);
+      // #384: Keimart Pak Choi und ihre Quelle auf dem Stand vor Entscheid 0056
+      const t = vor0056(pfad, tabelle(d, pfad));
       const neu = neuInRunde15(pfad, d);
       // #294: die zwei Quellen von Düngerschema und Wissenskarten kamen nach 6d06f91 dazu; #295: ebenso Runde 16
       const uebrige = t.zeilen.filter(
