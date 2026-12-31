@@ -166,6 +166,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0053 Kalibrierung führt das Messgerät, nicht die App](docs/entscheide/0053-kalibrierung-am-geraet.md)
 - [0054 Wirkung des pH-Minus erst ab 0.10 Senkung](docs/entscheide/0054-ph-wirkung-ab-0-10.md)
 - [0055 Neues Saatgut erfassen: vier Tipps, neue Art als KI-Vorschlag](docs/entscheide/0055-neues-saatgut-erfassen.md)
+- [0057 Messstelle W prüft den Wasserwert](docs/entscheide/0057-wasserwert-pruefen.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung
