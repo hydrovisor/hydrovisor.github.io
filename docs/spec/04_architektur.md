@@ -52,8 +52,8 @@ Der Router wertet beim Erstaufruf und bei jedem `hashchange` dieselbe Funktion a
 | `#/e/:code` | Etikett-Auflösung nach R9.2 → ersetzt die Adresse durch das Ziel (Gefäss, Säen mit Box, Messmaske W, bei offener Prüfung `#/pruefen/:code?scan=1`), schreibt je Aufruf `etikett_aufruf` im Hintergrund; bei «entfernt» und «unbekannt» Hinweis (Plan 22) | Regal |
 | `#/gefaess/:code` | Maske «Gefäss» (auch Stationen) | Regal |
 | `#/gefaess/:code/aendern` (`?teil=deckel`) | Gefäss ändern und entfernen (Plan 21) | Schreibtisch |
-| `#/messen/:code` | Messmaske (auch `R-W`, pH-Kontrolle `#/messen/geraet`) | Regal |
-| `#/kalibrieren` | Messgerät kalibrieren mit Gegenprobe; `?datenart=demo` oder `test` für Demo- und Testanlagen (Plan 12, Ergänzung I0-07) | Regal |
+| `#/messen/:code` | Messmaske (auch `R-W`) | Regal |
+| `#/kalibrieren` | entfallen seit Entscheid 0053; alte Links (auch mit `?datenart=`) führen nach Heute | – |
 | `#/ansatz/:code` | Rechner und Abhakliste (Neuansatz, Nachfüllen, Teilwechsel, pH-Korrektur) | Regal |
 | `#/saeen` (`?box=R-A1`, `?ziel=R-2.3`, `&von=gefaess`) | Säen; Box ohne `von` ist der Scan (Einstieg `scan`), `von=gefaess` aus der Maske «Gefäss», sonst `heute` (Plan 23 A3) | Regal |
 | `#/keimung/:satz` | Keimung prüfen | Regal |
@@ -84,7 +84,7 @@ schreiben<T>(tabelle: Erfassungstabelle, datensatz: T & { client_id: string }): 
 
 ### 4.2 Lesen und Offline-Bündel
 
-- Beim Start und nach jedem erfolgreichen Schreiben lädt der Client ein Bündel in IndexedDB (`buendel`): Anlage mit Bereichen, Plätzen und aktiven Gefässen, Deckeltypen, gültige Sorten mit `v_sollwert`, `art_kulturform`, Saatempfehlungen, Duengerschema, aktive Sätze, Pflanzungen und Reservierungen mit Zustand, letzte Messungen je Ort (14 Tage), letzter Ansatz je Ort, dazu der letzte nicht abgebrochene Neuansatz oder Teilwechsel je Ort mit seinen Positionen (Plan 20), Kalibrierung und `v_kalibrierung_faellig`, Aufschübe, Einstellungen, Wissenseinträge. Für die Aufgaben-Rechnung (Plan 27) dazu `v_nachfuellsumme` und in `ereignis_platz` die Typen `kurzpruefung`, `aufgabe_erledigt`, `gereinigt`, `deckel_geoeffnet`, in `ereignis_pflanzung` `abdeckung_entfernt`; `AUFGABEN_TEILE` nennt die Teile, die die Regeln lesen, und ist der Vertrag für den Datenzugriff von `push-taeglich` (I1b-06).
+- Beim Start und nach jedem erfolgreichen Schreiben lädt der Client ein Bündel in IndexedDB (`buendel`): Anlage mit Bereichen, Plätzen und aktiven Gefässen, Deckeltypen, gültige Sorten mit `v_sollwert`, `art_kulturform`, Saatempfehlungen, Duengerschema, aktive Sätze, Pflanzungen und Reservierungen mit Zustand, letzte Messungen je Ort (14 Tage), letzter Ansatz je Ort, dazu der letzte nicht abgebrochene Neuansatz oder Teilwechsel je Ort mit seinen Positionen (Plan 20), Aufschübe, Einstellungen, Wissenseinträge. Für die Aufgaben-Rechnung (Plan 27) dazu `v_nachfuellsumme` und in `ereignis_platz` die Typen `kurzpruefung`, `aufgabe_erledigt`, `gereinigt`, `deckel_geoeffnet`, in `ereignis_pflanzung` `abdeckung_entfernt`; `AUFGABEN_TEILE` nennt die Teile, die die Regeln lesen, und ist der Vertrag für den Datenzugriff von `push-taeglich` (I1b-06).
 - Ohne Netz zeigen Heute, Gefäss und Pflanze das Bündel mit «Stand: hh:mm» (TO6).
 - Aufgaben rechnet `faelligeAufgaben()` im Client aus dem Bündel (R5.1).
 

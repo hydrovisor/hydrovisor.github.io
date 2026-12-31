@@ -366,6 +366,7 @@ create table public.einstellung (
 );
 create unique index einstellung_einzeilig on public.einstellung ((true));
 comment on table public.einstellung is
+comment on column public.einstellung.feste_kalibriertermine is 'Seit Entscheid 0053 ungenutzt (keine Kalibriertermine in der App); bleibt wegen additiver Migrationen, ebenso die Seed-Konstante. Früher: feste Kalibriertermine nach R5.2.';
   'Genau eine Zeile (UC0 Einstellungen). Thema gilt für die ganze App (E6). telefon_vertretung nur hier, nie im Repository (Annahme 12).';
 
 -- ---------------------------------------------------------------------
@@ -859,7 +860,7 @@ create table public.messung (
          or fuellstand is not null)
 );
 comment on table public.messung is
-  'Messung am Ort (UC9). schnappschuss = {zielbereich: {ph_min, ph_max, ec_min, ec_max, temp_min, temp_max}, betriebsart, u_ec, u_ph} zum Zeitpunkt der Bewertung (R2.5). «unsicher» ist v_messung_unsicher (A7). datenart nur bei der pH-Kontrolle ohne Platz (Datenart der gewählten Anlage, 8.1 Regel 7); sonst folgt sie aus dem Platz. Die Fälligkeit «Kalibrierung oder Kontrolle + 7» (R5.2) zählt nur echte Kontrollen. Füllstand Pflicht bei Kratky für alle Messarten am Gefäss ausser Kontroll- und Endmessung im Ansatz (R4.10).';
+  'Messung am Ort (UC9). schnappschuss = {zielbereich: {ph_min, ph_max, ec_min, ec_max, temp_min, temp_max}, betriebsart, u_ec, u_ph} zum Zeitpunkt der Bewertung (R2.5). «unsicher» entfällt seit Entscheid 0053 (v_messung_unsicher konstant false). datenart nur bei Messungen ohne Platz (Messart ph_kontrolle, seit Entscheid 0053 nur noch die Schreibprobe); sonst folgt sie aus dem Platz. Füllstand Pflicht bei Kratky für alle Messarten am Gefäss ausser Kontroll- und Endmessung im Ansatz (R4.10).';
 
 create table public.kalibrierung (
   id uuid primary key default gen_random_uuid(),
@@ -882,7 +883,7 @@ create table public.kalibrierung (
   storno_grund public.storno_grund,
   ersetzt_id uuid references public.kalibrierung (id) on delete set null
 );
-comment on table public.kalibrierung is 'Zweipunkt pH und EC 1413 mit Gegenprobe (5.6); Fälligkeit in v_kalibrierung_faellig.';
+comment on table public.kalibrierung is 'Seit Entscheid 0053 ungenutzt: Tim kalibriert nach Herstellerangaben und nach der Anzeige am Messgerät, die App schreibt keine Kalibrierung mehr. Bleibt wegen additiver Migrationen im Testbetrieb mit den bisherigen Zeilen stehen (früher: Kalibrierung je Messgerät und Datenart, R10.3, R5.2).';
 
 create table public.naehrloesungsansatz (
   id uuid primary key default gen_random_uuid(),
@@ -1743,39 +1744,14 @@ select mg.id as messgeraet_id, d.datenart, k.letzte,
   cross join unnest(enum_range(null::public.datenart)) d(datenart)
   left join lateral (select max(gilt_ab) as letzte from public.kalibrierung kb
                       where kb.messgeraet_id = mg.id and kb.storniert_am is null and kb.datenart = d.datenart) k on true;
-comment on view public.v_kalibrierung_faellig is 'Fälligkeit je Datenart (8.1 Regel 7): +30 Tage, feste Termine (einstellung), sofort nach Sonde gereinigt derselben Datenart (R5.2). faellig_am null = noch nie kalibriert (Erstkalibrierung). Aufgabe und Push nutzen nur echt.';
+comment on view public.v_kalibrierung_faellig is 'Seit Entscheid 0053 ungenutzt (keine Aufgabe, keine Push, keine Fälligkeit); bleibt wegen additiver Migrationen. Früher: Fälligkeit je Datenart (8.1 Regel 7), +30 Tage, feste Termine (einstellung), sofort nach Sonde gereinigt derselben Datenart (R5.2); faellig_am null = noch nie kalibriert.';
 
 create view public.v_messung_unsicher with (security_invoker = true) as
-with m as (
-  select m.id, m.messgeraet_id, m.gilt_ab, coalesce(a.datenart, m.datenart, 'echt') as datenart
-    from public.messung m
-    left join public.platz p on p.id = m.platz_id
-    left join public.anlage a on a.id = p.anlage_id
-   where m.storniert_am is null)
 select m.id as messung_id,
-       (k.letzte is null
-        or public.kalendertag(m.gilt_ab) > least(
-             public.kalendertag(k.letzte) + 30,
-             (select min(t) from public.einstellung es, unnest(es.feste_kalibriertermine) t
-               where t > public.kalendertag(k.letzte)))
-        or exists (select 1 from public.ereignis e where e.typ = 'sonde_gereinigt' and e.messgeraet_id = m.messgeraet_id
-                     and (e.daten ->> 'datenart')::public.datenart = m.datenart
-                     and e.storniert_am is null and e.gilt_ab > k.letzte and e.gilt_ab < m.gilt_ab)
-        or exists (select 1 from public.ereignis e
-                     join public.kalibrierung x on x.id = (e.daten ->> 'seit_kalibrierung_id')::uuid
-                    where e.typ = 'als_unsicher_markiert' and e.storniert_am is null
-                      and (e.daten ->> 'datenart')::public.datenart = m.datenart
-                      and x.messgeraet_id = m.messgeraet_id and x.datenart = m.datenart and x.storniert_am is null
-                      and m.gilt_ab >= x.gilt_ab
-                      and m.gilt_ab < coalesce((select min(n.gilt_ab) from public.kalibrierung n
-                                                 where n.messgeraet_id = x.messgeraet_id and n.datenart = x.datenart
-                                                   and n.storniert_am is null and n.gilt_ab > x.gilt_ab), e.gilt_ab))
-       ) as unsicher
-  from m
-  left join lateral (select max(kb.gilt_ab) as letzte from public.kalibrierung kb
-                      where kb.messgeraet_id = m.messgeraet_id and kb.storniert_am is null
-                        and kb.datenart = m.datenart and kb.gilt_ab <= m.gilt_ab) k on true;
-comment on view public.v_messung_unsicher is 'unsicher: fehlende oder überfällige Kalibrierung derselben Datenart (Tag 31 nach 30-Tage-Regel, TZ1 bis TZ4), Sonde gereinigt ohne neue Kalibrierung, oder Ereignis als_unsicher_markiert für Messungen zwischen Kalibrierung X und der nächsten Kalibrierung; Ereignisse und Kalibrierung X zählen nur für Messungen desselben Messgeräts und derselben Datenart (R10.3, R4.7, 8.1 Regel 7). Messungen ohne Platz (pH-Kontrolle) tragen ihre Datenart selbst.';
+       false as unsicher
+  from public.messung m
+ where m.storniert_am is null;
+comment on view public.v_messung_unsicher is 'Entfällt fachlich seit Entscheid 0053 (Kalibrierung führt das Messgerät): eine Zeile je nicht stornierter Messung, unsicher immer false. Bleibt für v_sollbereichsquote und ältere App-Fassungen; alle Messungen zählen gleich, auch frühere mit der Marke «unsicher».';
 
 create view public.v_reservierung_aktiv with (security_invoker = true) as
 select r.*
@@ -2003,11 +1979,12 @@ with im_fenster as (
     from public.aufgabe_tagesliste t
     join public.auswertung_fenster f on f.name = 'testbetrieb' and t.tag >= public.kalendertag(f.von) and t.tag < public.kalendertag(f.bis)
     left join public.v_auswertung_platz ap on ap.platz_id = t.platz_id
-   where (t.anlage_id is null and (t.platz_id is null or ap.platz_id is not null))
-      or t.anlage_id = (select h.id from public.anlage h
-                         where h.datenart = 'echt'
-                         order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
-                         limit 1)
+   where ((t.anlage_id is null and (t.platz_id is null or ap.platz_id is not null))
+          or t.anlage_id = (select h.id from public.anlage h
+                             where h.datenart = 'echt'
+                             order by (h.kuerzel = 'R' and h.storniert_am is null) desc, (h.aktiv and h.storniert_am is null) desc, h.erfasst_am, h.kuerzel, h.id
+                             limit 1))
+     and t.typ not in ('kalibrieren', 'ph_kontrolle')
    order by t.aufgabe_schluessel, t.tag
 )
 select t.tag, count(*) as faellig,
@@ -2025,7 +2002,7 @@ select t.tag, count(*) as faellig,
             and not k.nacherfasst and public.kalendertag(k.gilt_ab) <= t.faellig_am + 1)) as erledigt_bis_folgetag
   from im_fenster t
  group by t.tag;
-comment on view public.v_termintreue is 'Messplan Termintreue: Anteil der Aufgaben aus aufgabe_tagesliste, erledigt bis fällig + 1 Tag, ohne nacherfasste; je Schlüssel einmal, am frühesten Tag der Tagesliste im Fenster; nur die Hauptanlage (Zeilen mit anlage_id nur dieser Anlage, Zeilen ohne anlage_id ohne Platz oder mit Platz der Hauptanlage, Plan 327 A8) im Fenster testbetrieb.';
+comment on view public.v_termintreue is 'Messplan Termintreue: Anteil der Aufgaben aus aufgabe_tagesliste, erledigt bis fällig + 1 Tag, ohne nacherfasste; je Schlüssel einmal, am frühesten Tag der Tagesliste im Fenster; nur die Hauptanlage (Zeilen mit anlage_id nur dieser Anlage, Zeilen ohne anlage_id ohne Platz oder mit Platz der Hauptanlage, Plan 327 A8) im Fenster testbetrieb; ohne die Aufgabentypen kalibrieren und ph_kontrolle, auch in alten Zeilen (Entscheid 0053).';
 
 create view public.v_ek6_messdauer with (security_invoker = true) as
 select date_trunc('week', public.kalendertag(m.gilt_ab)) as woche,

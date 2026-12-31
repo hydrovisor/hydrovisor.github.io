@@ -79,8 +79,8 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Messung, Messart | `messung`, `messart` | `Messung`, `Messart` |
 | Bewertung (grün, knapp, ausserhalb) | `bewertung` | `Bewertung` |
 | Knapp-Zone | – | `knappZone()` |
-| unsicher, veraltet | `v_messung_unsicher`; veraltet nur im Client | `istUnsicher()`, `istVeraltet()` |
-| Kalibrierung | `kalibrierung`, `v_kalibrierung_faellig` | `Kalibrierung` |
+| veraltet | nur im Client («unsicher» entfällt seit Entscheid 0053, `v_messung_unsicher` konstant false) | `istVeraltet()` |
+| Kalibrierung | `kalibrierung`, `v_kalibrierung_faellig` (ungenutzt seit Entscheid 0053) | – |
 | Nährlösungsansatz (Neuansatz, Nachfüllen, pH-Korrektur, Teilwechsel) | `naehrloesungsansatz`, `ansatz_typ` | `Ansatz`, `AnsatzTyp` |
 | Abhakliste | `ansatz_schritt` | `Abhakliste` |
 | Teil-Dosis, Restdosis | `teil_dosis` | `teilDosis()`, `restdosis()` |
@@ -111,7 +111,6 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Vorgang (Schritte einer Erfassung, je Zeile idempotent) | – | `Vorgang`, `Schritt` (`neu`, `storno`) |
 | Ergebnis des Schreibens | – | `Schreibergebnis` (`gespeichert`, `abweichend`, `nicht_gespeichert`) |
 | Stand des Bündels («Stand: hh:mm») | – | `Buendel.stand`, `standAnzeige()` |
-| Kalibrierstand (Erstkalibrierung, gültig, fällig, überfällig) | `v_kalibrierung_faellig` | `Kalibrierstand`, `kalibrierStand()`, `istUnsicher()` |
 | Messfälligkeit | – | `Messfaelligkeit`, `messFaelligkeit()` |
 | Messeingabe (Ziffernblock) | – | `Messeingabe`, `eingabeTippen()` |
 | Sammel-Push, Lauf der Function | `push_versand` | `pushLauf()`, `sammelFaellig()`, `wiederholungErlaubt()` |
