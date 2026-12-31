@@ -115,6 +115,7 @@ function Masken({ imAblauf, eingabeOffen }: { imAblauf: boolean; eingabeOffen: b
           {...(maske.sorte ? { sorte: maske.sorte } : {})}
           {...(maske.von ? { von: maske.von } : {})}
           {...(maske.wuerfel ? { wuerfel: maske.wuerfel } : {})}
+          {...(maske.loecher ? { loecher: maske.loecher } : {})}
         />
       ) : maske.name === 'pflanze' ? (
         <Pflanze pflanzung={maske.pflanzung} {...(maske.von ? { von: maske.von } : {})} />
@@ -170,7 +171,14 @@ function Masken({ imAblauf, eingabeOffen }: { imAblauf: boolean; eingabeOffen: b
       )}
       {/* Meldezeile fest über Leiste und festem Fuss (Meldezeile.md) */}
       <MeldungZeile />
-      {ziel ? <Tabbar ziele={LEISTE_ZIELE} aktiv={ziel} /> : null}
+      {ziel ? (
+        <Tabbar
+          ziele={LEISTE_ZIELE}
+          aktiv={ziel}
+          // aus Box und Gefäss: «2 Löcher säen» steht dort, wo in Säen die Leiste erscheint (Plan 390)
+          anfangsSperre={maske.name === 'saeen' && maske.von === 'gefaess'}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 // Baustein Tabbar (design-system/components/Tabbar.md; Entscheid 0025): feste Leiste unten, Ziele als Links mit Symbol
 // und Wort, aktives Ziel mit aria-current, Balken, Pille und fetter Schrift (nie nur Farbe); Plakette optional
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+
+const SPERRE_MS = 400;
 
 /** Symbole der Hauptziele, 24 × 24, Strich 2 dp in currentColor (Mockup Entscheid 0025) */
 export const TABBAR_SYMBOLE = {
@@ -54,11 +56,22 @@ export function Tabbar({
   ziele,
   aktiv,
   label = 'Hauptnavigation',
+  anfangsSperre = false,
 }: {
   ziele: readonly TabbarZiel[];
   aktiv?: string;
   label?: string;
+  /** Die Leiste erscheint dort, wo eben noch eine Taste war: 400 ms ohne Wirkung, damit ein Doppeltipp nichts trifft (U13) */
+  anfangsSperre?: boolean;
 }) {
+  const gesperrt = useRef(anfangsSperre);
+  useEffect(() => {
+    // nur beim Erscheinen; ein späterer Wechsel zwischen den Zielen bleibt ohne Sperre
+    const uhr = setTimeout(() => {
+      gesperrt.current = false;
+    }, SPERRE_MS);
+    return () => clearTimeout(uhr);
+  }, []);
   return (
     <nav className="hv-tabbar" aria-label={label}>
       {ziele.map((z) => {
@@ -68,6 +81,9 @@ export function Tabbar({
             key={z.schluessel}
             className="hv-tabbar-ziel"
             href={z.href}
+            onClick={(e) => {
+              if (gesperrt.current) e.preventDefault();
+            }}
             aria-current={z.schluessel === aktiv ? 'page' : undefined}
             {...(zahl !== undefined
               ? { 'aria-label': `${z.text}, ${String(zahl)}${z.zahlText ? ` ${z.zahlText}` : ''}` }
