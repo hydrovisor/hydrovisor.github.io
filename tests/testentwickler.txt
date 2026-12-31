@@ -441,3 +441,8 @@ supabase/tests/database/27_ph_minus_pulver.test.sql
 tests/unit/ohne-kalibrierung.test.ts
 tests/e2e/ohne-kalibrierung.spec.ts
 supabase/tests/database/28_ohne_kalibrierung.test.sql
+# #380 Neues Saatgut erfassen (Entscheid 0055)
+tests/unit/artzuordnung.test.ts
+tests/unit/ki-zuordnung.test.ts
+supabase/functions/ki-tuete/zuordnung_test.ts
+tests/e2e/neues-saatgut.spec.ts

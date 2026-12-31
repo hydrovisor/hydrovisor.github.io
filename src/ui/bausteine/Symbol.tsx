@@ -82,6 +82,20 @@ const ZEICHNUNG: Readonly<Record<SymbolName, ReactNode>> = {
     'M10.6 14.1L12 15.5l1.4-1.4',
     `M3 19.5${WELLE}`,
   ),
+  kamera: [...p('M4 8h3l2-2.5h6L17 8h3v11H4z'), k(12, 13, 3.5)],
+  bild: p('M4 5h16v14H4z', 'M4 16l5-5 4 4 3-3 4 4'),
+  stift: p('M4 20l1-4L16 5l3 3L8 19z'),
+  etikett: [...p('M4 12V5h7l9 9-7 7z'), k(8.5, 9.5, 1)],
+  dunkel: p('M19 14A8 8 0 1 1 10 5a6 6 0 0 0 9 9z'),
+  dauer: [k(12, 12, 8), ...p('M12 8v4l3 2')],
+  kalender: [
+    <rect key="blatt" x={4} y={5} width={16} height={15} rx={2} />,
+    ...p('M4 10h16', 'M8 3v4', 'M16 3v4'),
+  ],
+  plus: p('M12 5v14', 'M5 12h14'),
+  haken: p('M5 12.5l4.5 4.5L19 7'),
+  unlesbar: p('M4 8h3l2-2.5h6L17 8h3v11H4z', 'M9 11l6 5', 'M15 11l-6 5'),
+  kein_netz: p('M4 10a12 12 0 0 1 16 0', 'M7.5 14a7 7 0 0 1 9 0', 'M12 18h.01', 'M4 4l16 16'),
 };
 
 /**

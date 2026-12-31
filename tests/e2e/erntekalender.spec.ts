@@ -19,7 +19,7 @@
 // - Pflanze mit ?von=ernte: h1 «Pflanze», Link «Zurück» nach #/ernte/<satz>.
 // - Leer: Text «Kein Satz aktiv. Säen findest du unter Saatgut.» mit Link «Saatgut öffnen» nach #/saatgut.
 // - Saatgut (#/saatgut): erster Link oder Knopf in main ist der Link «Säen» (hv-btn hv-btn-primary hv-btn-block) über
-//   «Tüte erfassen»; er öffnet #/saeen, Schritt 1 von 2, dort ist «Saatgut» aktiv.
+//   «Neues Saatgut erfassen» (#380); er öffnet #/saeen, Schritt 1 von 2, dort ist «Saatgut» aktiv.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { EISSALAT, ernteTeile, ERNTE_JETZT, SATZ, SATZ_VOR } from '../fixtures/ernte.ts';
@@ -141,9 +141,9 @@ test('UC15-AK6 Leiste zeigt Heute, Anlagen, Ernte, Saatgut, Mehr; «Ernte» öff
   await ohneWaagrechtesScrollen(page);
 });
 
-// #353 (Entscheid 0045 Punkt 5): «Tüte erfassen» steht als sekundäre Taste im Kopf neben dem Titel; «Säen» bleibt die
-// oberste Taste voller Breite (Hauptaktion, Entscheid 0026) direkt unter dem Kopf.
-test('UC15-AK6 «Saatgut» zeigt «Säen» als oberste Taste voller Breite (primär) unter dem Kopf mit «Tüte erfassen»; sie öffnet Säen Schritt 1 mit «Saatgut» aktiv', async ({
+// #380 (Entscheid 0055 Punkt 1, ersetzt 0045 Punkt 5): der Kopf trägt keine Taste mehr; «Säen» bleibt die oberste
+// Taste voller Breite (Hauptaktion, Entscheid 0026), direkt darunter «Neues Saatgut erfassen» (sekundär, 68 dp).
+test('UC15-AK6 «Saatgut» zeigt «Säen» als oberste Taste voller Breite (primär), darunter «Neues Saatgut erfassen»; sie öffnet Säen Schritt 1 mit «Saatgut» aktiv', async ({
   page,
 }) => {
   await oeffnen(page, ernteTeile(), '/#/heute', J);
@@ -157,21 +157,24 @@ test('UC15-AK6 «Saatgut» zeigt «Säen» als oberste Taste voller Breite (prim
   const saeen = main.getByRole('link', { name: 'Säen', exact: true });
   await expect(saeen).toHaveCount(1);
   await expect(saeen).toBeInViewport({ ratio: 1 });
-  // erste Taste voller Breite in main (im Kopf davor nur die sekundäre Taste «Tüte erfassen»)
-  const erste = main.locator('a.hv-btn-block, button.hv-btn-block').first();
-  await expect(erste).toHaveAccessibleName('Säen');
-  await expect(main.locator('a, button').first()).toHaveAccessibleName('Tüte erfassen');
+  // erste Taste in main und erste Taste voller Breite: «Säen»; im Kopf keine Taste
+  const bloecke = main.locator('a.hv-btn-block, button.hv-btn-block');
+  await expect(bloecke.first()).toHaveAccessibleName('Säen');
+  await expect(main.locator('a, button').first()).toHaveAccessibleName('Säen');
+  await expect(knopf(main, 'Tüte erfassen')).toHaveCount(0);
   await expect(saeen).toHaveClass(/(^|\s)hv-btn-primary(\s|$)/);
   await expect(saeen).toHaveClass(/(^|\s)hv-btn-block(\s|$)/);
-  const tuete = knopf(main, 'Tüte erfassen');
-  await expect(tuete).toBeVisible();
-  await expect(tuete).not.toHaveClass(/hv-btn-primary/);
-  const kopfTaste = await box(tuete);
-  expect((await box(saeen)).y, '«Säen» direkt unter dem Kopf mit «Tüte erfassen»').toBeGreaterThanOrEqual(
-    kopfTaste.y + kopfTaste.height,
+  const neu = knopf(main, 'Neues Saatgut erfassen');
+  await expect(bloecke.nth(1)).toHaveAccessibleName('Neues Saatgut erfassen');
+  await expect(neu).toBeVisible();
+  await expect(neu).not.toHaveClass(/hv-btn-primary/);
+  const s = await box(saeen);
+  expect((await box(neu)).y, '«Neues Saatgut erfassen» direkt unter «Säen»').toBeGreaterThanOrEqual(
+    s.y + s.height,
   );
-  expect((await box(saeen)).y, '«Säen» im ersten Bildschirm oben').toBeLessThanOrEqual(120);
-  expect((await box(saeen)).height).toBeGreaterThanOrEqual(68);
+  expect(s.y, '«Säen» im ersten Bildschirm oben').toBeLessThanOrEqual(120);
+  expect(s.height).toBeGreaterThanOrEqual(68);
+  expect((await box(neu)).height).toBeGreaterThanOrEqual(68);
   await ohneWaagrechtesScrollen(page);
 
   await saeen.click();

@@ -1,5 +1,5 @@
-// Saatgut-Manager: Liste «Saatgut», «Tüte erfassen», «Fotos nachtragen» (Issue #211, Plan 211 Testliste E2E;
-// SG1-AK4 bis SG1-AK7; Konzept 6.1 UC4, 6.3, 8.1 Regel 2, 11.3; Plan 37 A16; Plan 207). 360 × 640 aus der
+// Saatgut-Manager: Liste «Saatgut», «Neues Saatgut erfassen» (seit #380, vorher «Tüte erfassen»), «Fotos
+// nachtragen» (Issue #211, Plan 211 Testliste E2E; SG1-AK4 bis SG1-AK7; Konzept 6.1 UC4, 6.3, 8.1 Regel 2, 11.3; Plan 37 A16; Plan 207). 360 × 640 aus der
 // Konfiguration. Die Claude API wird nie aufgerufen: ki-tuete und ki-recherche sind über page.route gemockt.
 // Testbilder erzeugt der Test im Canvas des Browsers. Keine Personendaten; erfundene Sortennamen nur für neue Sorten.
 //
@@ -10,17 +10,17 @@
 // Bildschirmfotos für Abnahme 1 hängen am Testbericht (test-results/<test>/…png).
 //
 // Erwartete Oberfläche (Plan 211 Oberfläche; design-system/components/Sortenzeile.md, PhotoField.md, Choice.md):
-// - #/sorten: h1 «Saatgut»; Knopf «Tüte erfassen»; Knopf «Fotos nachtragen · n ohne Foto» (nur bei n > 0); Link
-//   «Von Hand erfassen» auf #/sorten/neu; Gruppe «Filter» mit «Vorrätig · n» und «Ohne Foto · n» (aria-pressed).
+// - #/sorten: h1 «Saatgut»; Knopf «Neues Saatgut erfassen» (#380); Knopf «Fotos nachtragen · n ohne Foto» (nur bei
+//   n > 0 im Filter «Ohne Foto»); kein Link «Von Hand erfassen» (#/sorten/neu bleibt direkt erreichbar); Gruppe «Filter» mit «Vorrätig · n» und «Ohne Foto · n» (aria-pressed).
 //   Je Gemüse eine section als region mit dem Namen der Art (art.name_de); darin je Sorte ein Link (Sortenzeile), dessen
 //   Name mit dem Sortennamen beginnt; Zusatzzeile «vollständig» oder «Recherche offen», ohne Foto ergänzt um
 //   « · ohne Foto». Tütenbild in .hv-sortenzeile-bild: img (alt="") mit signiertem Link oder svg-Platzhalter.
-// - «Tüte erfassen»: h1 «Tüte erfassen», ol[aria-label="Schritte"] mit aria-current="step"; PhotoField «Vorderseite»
-//   und «Rückseite» (input type=file mit aria-label); Knopf «Ohne Rückseite lesen», nach der Rückseite liest die Maske
-//   von selbst (UX6, #228); Ergebnis mit
-//   Feld «Name», Auswahl «Art» (Wert art_id), Gruppe «Kulturtyp» (Choice, aria-pressed); «Sorte speichern»; erkannt:
-//   «<Name> gibt es schon» mit «Packung zu <Name> hinzufügen». Fertig: «Gespeichert: <Name> mit Packung» bzw.
-//   «Gespeichert: Packung zu <Name>», Link «Sorte öffnen», Knopf «Zum Saatgut».
+// - «Neues Saatgut erfassen» (Plan 380, Entscheid 0055): dialog «Kamera: Neues Saatgut» mit Liste «Seiten»
+//   (aria-current="step") und Dateifeld «Vorderseite» bzw. «Rückseite» (Galerie); hinten «Ohne Rückseite»; nach der
+//   Rückseite liest die App von selbst (UX6, #228). h1 «Stimmt das?» mit Knöpfen «<Begriff>: <Wert>, ändern»; Blatt
+//   «Gemüse» mit Auswahl «Art» (Wert art_id) und Gruppe «Kulturtyp»; «Speichern»; erkannt: h1 «<Name> hast du schon»
+//   mit «Packung hinzufügen». Fertig: h1 «<Name> gespeichert» bzw. «Packung hinzugefügt», Link «Jetzt säen», Knopf
+//   «Zum Saatgut».
 // - «Fotos nachtragen»: h1 «Fotos nachtragen», h2 «<nummer> von <gesamt>: <Sorte>», Gemüse als Text; PhotoField
 //   «Vorderseite», danach «Vorderseite gespeichert», PhotoField «Rückseite» («Rückseite gespeichert»); «Weiter»,
 //   «Überspringen», «Beenden»; Ende h2 «Fertig», «Fertig: x ergänzt, y übersprungen», «Zum Saatgut».
@@ -30,6 +30,11 @@ import { expect, test } from './konto.ts';
 import {
   bildVorne,
   datenbank,
+  erfassenKamera,
+  galerieWaehlen,
+  kameraSeite,
+  NEUES_SAATGUT,
+  wertKnopf,
   fotoFeld,
   fotoWaehlen,
   FUNKTIONEN,
@@ -107,8 +112,6 @@ async function saatgutOeffnen(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Saatgut', level: 1 })).toBeVisible({ timeout: 15_000 });
 }
 
-const schrittAktiv = (page: Page) => page.locator('ol[aria-label="Schritte"] [aria-current="step"]');
-
 // Leiste unten wie tests/e2e/leiste.spec.ts: nav «Hauptnavigation», Rahmen mit data-leiste (Plan 211 A1, #212)
 const leiste = (page: Page) => page.getByRole('navigation', { name: 'Hauptnavigation' });
 const rahmen = (page: Page) => page.locator('[data-leiste]');
@@ -133,7 +136,7 @@ async function vorderseiteImDetail(page: Page, sorteId: string): Promise<void> {
 // SG1-AK4 Liste «Saatgut»
 // ---------------------------------------------------------------------
 
-test('SG1-AK4 Saatgut zeigt Titel, Tüte erfassen, Fotos nachtragen, Filter, Gruppen nach Gemüse mit Tütenbild oder Platzhalter, Status als Wort, keinen Bestand, ohne waagrechtes Scrollen', async ({
+test('SG1-AK4 Saatgut zeigt Titel, Neues Saatgut erfassen, Fotos nachtragen, Filter, Gruppen nach Gemüse mit Tütenbild oder Platzhalter, Status als Wort, keinen Bestand, ohne waagrechtes Scrollen', async ({
   page,
   konto,
 }, testInfo) => {
@@ -147,9 +150,10 @@ test('SG1-AK4 Saatgut zeigt Titel, Tüte erfassen, Fotos nachtragen, Filter, Gru
     await vorderseiteImDetail(page, bull.id);
 
     await saatgutOeffnen(page);
-    await expect(knopf(page, 'Tüte erfassen')).toBeVisible();
+    await expect(knopf(page, NEUES_SAATGUT)).toBeVisible();
+    await expect(knopf(page, 'Tüte erfassen')).toHaveCount(0);
     await mitLeisteSaatgut(page);
-    // #353 (Entscheid 0045): «Fotos nachtragen» steht im Filter «Ohne Foto», «Von Hand erfassen» in «Tüte erfassen»
+    // #353 (Entscheid 0045): «Fotos nachtragen» steht im Filter «Ohne Foto»; #380: kein «Von Hand erfassen» in der Liste
     await expect(nachtragenKnopf(page)).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Von Hand erfassen', exact: true })).toHaveCount(0);
     await expect(filter(page, VORRAETIG)).toHaveAttribute('aria-pressed', 'true');
@@ -233,12 +237,16 @@ test('SG1-AK4 Filter Ohne Foto blendet Sorten mit Foto aus', async ({ page, kont
   }
 });
 
-test('SG1-AK4 Von Hand erfassen öffnet Neue Sorte', async ({ page, konto }) => {
+test('SG1-AK4 Neue Sorte ist von Hand erreichbar: Kamera, «Von Hand», «Alle Angaben erfassen»', async ({
+  page,
+  konto,
+}) => {
   await konto.anmelden(page);
+  // #380 (Entscheid 0055): «Tüte erfassen» entfällt; die Maske «Neue Sorte» bleibt für alle Angaben (Plan 380 Nicht-Ziele)
   await saatgutOeffnen(page);
-  // #353 (Entscheid 0045): «Von Hand erfassen» steht im ersten Schritt von «Tüte erfassen»
-  await knopf(page, 'Tüte erfassen').click();
-  await page.getByRole('link', { name: 'Von Hand erfassen', exact: true }).click();
+  await knopf(page, NEUES_SAATGUT).click();
+  await knopf(page, 'Von Hand').click();
+  await page.getByRole('link', { name: 'Alle Angaben erfassen', exact: true }).click();
   await expect(page).toHaveURL(/#\/sorten\/neu$/);
   await expect(page.getByRole('heading', { name: 'Neue Sorte', level: 1 })).toBeVisible();
   await expect(page.getByLabel('Bestand in Korn')).toHaveCount(0);
@@ -246,10 +254,10 @@ test('SG1-AK4 Von Hand erfassen öffnet Neue Sorte', async ({ page, konto }) => 
 });
 
 // ---------------------------------------------------------------------
-// SG1-AK5 und SG1-AK6 «Tüte erfassen»
+// SG1-AK5 und SG1-AK6 «Neues Saatgut erfassen» (seit #380)
 // ---------------------------------------------------------------------
 
-test('SG1-AK5 Tüte erfassen mit Vorder- und Rückseite, unbekannte Sorte: Name und Art, Sorte speichern schreibt Sorte, Packung und zwei tuetenfoto, Recherche startet von selbst', async ({
+test('SG1-AK5 Neues Saatgut mit Vorder- und Rückseite, unbekannte Sorte: «Stimmt das?» mit Name und Art, Speichern schreibt Sorte, Packung und zwei tuetenfoto, Recherche startet von selbst', async ({
   page,
   konto,
 }, testInfo) => {
@@ -257,48 +265,62 @@ test('SG1-AK5 Tüte erfassen mit Vorder- und Rückseite, unbekannte Sorte: Name 
   try {
     const start = await db.jetzt();
     const name = `Saatguttest ${randomUUID().slice(0, 8)}`;
-    const ki = await kiNachbilden(page, kiOk(name, 'Salat'));
+    const ki = await kiNachbilden(page, kiOk(name, 'Salat', null));
     await konto.anmelden(page);
     await saatgutOeffnen(page);
 
-    await knopf(page, 'Tüte erfassen').click();
-    await expect(page.getByRole('heading', { name: 'Tüte erfassen', level: 1 })).toBeVisible();
-    await ohneLeiste(page);
-    await expect(schrittAktiv(page)).toContainText('Vorderseite');
-    await expect(knopf(page, 'Abbrechen')).toBeVisible();
+    await knopf(page, NEUES_SAATGUT).click();
+    await expect(erfassenKamera(page)).toBeVisible();
+    await expect(kameraSeite(page, 'Vorderseite')).toHaveAttribute('aria-current', 'step');
+    await expect(knopf(page, 'Schliessen')).toBeVisible();
     await bildschirm(page, testInfo, 'tuete-schritt-1');
-    await fotoWaehlen(page, 'Vorderseite', await testbild(page, '#2e7d32', 'Vorne'));
+    await galerieWaehlen(page, 'Vorderseite', await testbild(page, '#2e7d32', 'Vorne'));
 
-    // ohne weiteren Tipp zu Schritt 2; Prüfungen von Schritt 2 vor der Rückseite, weil Schritt 2 mit der Rückseite
-    // endet (UX6, Plan 228: das Lesen startet von selbst, kein Knopf «Tüte lesen»)
-    await expect(schrittAktiv(page)).toContainText('Rückseite');
-    await expect(knopf(page, 'Ohne Rückseite lesen')).toBeVisible();
-    await expect(fotoFeld(page, 'Vorderseite')).toContainText('Foto ersetzen');
+    // ohne weiteren Tipp zur Rückseite; das Lesen startet mit der Rückseite von selbst (UX6, Plan 228)
+    await expect(kameraSeite(page, 'Rückseite')).toHaveAttribute('aria-current', 'step');
+    await expect(knopf(page, 'Ohne Rückseite')).toBeVisible();
     await ohneWaagrechtesScrollen(page);
     await bildschirm(page, testInfo, 'tuete-schritt-2');
-    await fotoWaehlen(page, 'Rückseite', await testbild(page, '#1565c0', 'Hinten'));
+    await galerieWaehlen(page, 'Rückseite', await testbild(page, '#1565c0', 'Hinten'));
 
-    // Schritt 3: Ergebnis der KI, unbekannte Sorte
-    await expect(schrittAktiv(page)).toContainText('Ergebnis');
+    // «Stimmt das?»: Ergebnis der KI, unbekannte Sorte
+    await expect(page.getByRole('heading', { name: 'Stimmt das?', level: 1 })).toBeVisible({
+      timeout: 15_000,
+    });
+    await ohneLeiste(page);
     await expect(knopf(page, 'Tüte lesen')).toHaveCount(0);
-    await expect(page.getByLabel('Name', { exact: true })).toHaveValue(name, { timeout: 15_000 });
-    await expect(page.getByLabel('Art', { exact: true })).toHaveValue('lactuca_sativa');
-    const kulturtyp = page.getByRole('group', { name: 'Kulturtyp' });
+    await expect(wertKnopf(page, 'Sorte', name)).toBeVisible();
+    await expect(wertKnopf(page, 'Gemüse', 'Salat')).toBeVisible();
+    await expect(page.getByText(/hast du schon/)).toHaveCount(0);
+    // Art und Kulturtyp im Blatt «Gemüse»
+    await wertKnopf(page, 'Gemüse').click();
+    const gemuese = page.getByRole('dialog', { name: 'Gemüse', exact: true });
+    await expect(gemuese.getByLabel('Art', { exact: true })).toHaveValue('lactuca_sativa');
+    const kulturtyp = gemuese.getByRole('group', { name: 'Kulturtyp' });
     await expect(
       kulturtyp
         .getByRole('button', { name: 'Blatt', exact: true })
         .or(kulturtyp.getByRole('radio', { name: 'Blatt', exact: true })),
     ).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText(/gibt es schon/)).toHaveCount(0);
+    await gemuese.getByRole('button', { name: 'Übernehmen', exact: true }).click();
     expect(ki.tuete).toHaveLength(1);
     const fotopfade = (ki.tuete[0]?.['fotopfade'] ?? []) as string[];
     expect(fotopfade).toHaveLength(2);
+    // vor «Speichern» weder Wissen noch Packung noch Foto
+    expect(ki.wissen).toEqual([]);
+    expect(await db.sortenNachName(name)).toBe(0);
     await ohneWaagrechtesScrollen(page);
     await bildschirm(page, testInfo, 'tuete-schritt-3-neu');
 
-    await knopf(page, 'Sorte speichern').click();
-    await expect(page.getByText(`Gespeichert: ${name} mit Packung`)).toBeVisible({ timeout: 15_000 });
+    await knopf(page, 'Speichern').click();
+    await expect(page.getByRole('heading', { name: `${name} gespeichert`, level: 1 })).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByText(/noch nicht eingerichtet/)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('link', { name: 'Jetzt säen', exact: true })).toHaveAttribute(
+      'href',
+      /#\/saeen$/,
+    );
     await bildschirm(page, testInfo, 'tuete-gespeichert-neu');
 
     // Datenbank: eine Sorte, eine Packung ohne Bestand, zwei Fotos unter dem Ordner der Sorte
@@ -324,8 +346,8 @@ test('SG1-AK5 Tüte erfassen mit Vorder- und Rückseite, unbekannte Sorte: Name 
     expect(ki.recherche).toHaveLength(1);
     expect(ki.recherche[0]?.['sorte_id']).toBe(sorteId);
 
-    await knopf(page, 'Sorte öffnen').click();
-    await expect(page).toHaveURL(new RegExp(`#/sorten/${sorteId}$`));
+    // Fertig zeigt keinen Link «Sorte öffnen» mehr (Plan 380); das Detail zeigt das Foto der Vorderseite
+    await page.goto(`/#/sorten/${sorteId}`);
     await expect(bildVorne(page)).toHaveAttribute('src', SIGNIERTER_LINK, { timeout: 15_000 });
     expect(pfadAus(await bildVorne(page).getAttribute('src'))).toBe(fotopfade[0]);
     await geladen(bildVorne(page));
@@ -334,7 +356,7 @@ test('SG1-AK5 Tüte erfassen mit Vorder- und Rückseite, unbekannte Sorte: Name 
   }
 });
 
-test('SG1-AK6 Tüte erfassen ohne Rückseite, vorhandene Sorte: Packung zu … hinzufügen schreibt Packung und ein tuetenfoto zur bestehenden Sorte, keine neue Sorte, keine Recherche', async ({
+test('SG1-AK6 Neues Saatgut ohne Rückseite, vorhandene Sorte: «Packung hinzufügen» schreibt Packung und ein tuetenfoto zur bestehenden Sorte, keine neue Sorte, keine Recherche', async ({
   page,
   konto,
 }, testInfo) => {
@@ -346,25 +368,29 @@ test('SG1-AK6 Tüte erfassen ohne Rückseite, vorhandene Sorte: Packung zu … h
     expect(vorher).toBe(1);
     const start = await db.jetzt();
     // abweichende Schreibweise: Anführungszeichen, Grossbuchstaben, Leerzeichen am Ende
-    const ki = await kiNachbilden(page, kiOk(`„${sorte.name.toUpperCase()}“ `, sorte.nameDe));
+    const ki = await kiNachbilden(page, kiOk(`„${sorte.name.toUpperCase()}“ `, sorte.nameDe, null));
     await konto.anmelden(page);
     await saatgutOeffnen(page);
 
-    await knopf(page, 'Tüte erfassen').click();
-    await fotoWaehlen(page, 'Vorderseite', await testbild(page, '#33691e', 'Packung'));
-    await expect(schrittAktiv(page)).toContainText('Rückseite');
-    await knopf(page, 'Ohne Rückseite lesen').click();
+    await knopf(page, NEUES_SAATGUT).click();
+    await galerieWaehlen(page, 'Vorderseite', await testbild(page, '#33691e', 'Packung'));
+    await expect(kameraSeite(page, 'Rückseite')).toHaveAttribute('aria-current', 'step');
+    await knopf(page, 'Ohne Rückseite').click();
 
-    await expect(page.getByText(`${sorte.name} gibt es schon`)).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText(`Gemüse: ${sorte.nameDe}`)).toBeVisible();
+    await expect(page.getByRole('heading', { name: `${sorte.name} hast du schon`, level: 1 })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(knopf(page, 'Ist eine andere Sorte')).toBeVisible();
     expect(ki.tuete).toHaveLength(1);
     const fotopfade = (ki.tuete[0]?.['fotopfade'] ?? []) as string[];
     expect(fotopfade).toHaveLength(1);
     await ohneWaagrechtesScrollen(page);
     await bildschirm(page, testInfo, 'tuete-schritt-3-erkannt');
 
-    await knopf(page, `Packung zu ${sorte.name} hinzufügen`).click();
-    await expect(page.getByText(`Gespeichert: Packung zu ${sorte.name}`)).toBeVisible({ timeout: 15_000 });
+    await knopf(page, 'Packung hinzufügen').click();
+    await expect(page.getByRole('heading', { name: 'Packung hinzugefügt', level: 1 })).toBeVisible({
+      timeout: 15_000,
+    });
     await bildschirm(page, testInfo, 'tuete-gespeichert-packung');
 
     // keine neue Sorte, eine Packung zur bestehenden Sorte

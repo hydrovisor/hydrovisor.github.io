@@ -923,3 +923,36 @@ a.hv-quellenzeile:focus-visible { outline: 2px solid var(--focus); outline-offse
 .hv-card-aufklapp > .hv-card-title { font-size: inherit; line-height: inherit; }
 .hv-card-aufklapp > .hv-card-title .hv-aufklapp-knopf { font-weight: 600; }
 .hv-card-aufklapp[data-offen="true"] { padding-bottom: var(--space-4); }
+
+/* Kamera mit Seiten (Plan 380, Kamera.md): Pillen über dem Sucher, Galerie und Aktion neben dem Auslöser */
+.hv-kamera-kopf:has(.hv-kamera-schliessen) { align-items: center; }
+.hv-kamera-fuss:has(.hv-kamera-fuss-aktion) .hv-kamera-ausloeser { gap: var(--space-3); }
+.hv-kamera-schliessen { flex: none; display: grid; place-items: center; width: var(--size-touch); height: var(--size-touch); padding: 0; border: 1px solid var(--ink-on-brand-muted); border-radius: var(--radius-full);
+  background: transparent; color: var(--ink-on-brand); cursor: pointer; }
+.hv-kamera-schliessen .hv-symbol, .hv-symbol-kreuz { transform: rotate(45deg); }
+.hv-kamera-seiten { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.hv-kamera-seite { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-height: var(--size-touch); padding: 0 var(--space-3); border: 1px solid var(--ink-on-brand-muted); border-radius: var(--radius-full);
+  background: transparent; color: var(--ink-on-brand); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.hv-kamera-seite[aria-current="step"] { background: var(--ink-on-brand); border-color: var(--ink-on-brand); color: var(--surface-brand); }
+.hv-kamera-seite:disabled { color: var(--ink-on-brand-muted); cursor: default; }
+.hv-kamera-fuss-platz { position: relative; display: flex; justify-content: center; min-width: 0; }
+.hv-kamera-fuss-aktion { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); width: 100%; min-height: var(--size-touch-regal); padding: 0; border: 0; border-radius: var(--radius-md);
+  background: transparent; color: var(--ink-on-brand); font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; text-align: center; cursor: pointer; }
+.hv-kamera-schliessen:focus-visible, .hv-kamera-seite:focus-visible, .hv-kamera-fuss-aktion:focus-visible, .hv-photo-input:focus-visible + .hv-kamera-fuss-aktion, .hv-photo-input:focus-visible + .hv-kamera-ausloeser { outline: 2px solid var(--ink-on-brand); outline-offset: 2px; }
+
+/* Wertzeile (Plan 380, Wertzeile.md): Symbol, Begriff, Wert, Stift; die ganze Zeile öffnet das Blatt */
+.hv-wertliste { margin: 0; padding: 0; list-style: none; overflow: hidden; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.hv-wertliste > * + * { border-top: 1px solid var(--line); }
+.hv-wertzeile { display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; width: 100%; min-height: 56px; padding: var(--space-1) var(--space-3); border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hv-wertzeile:active { background: var(--surface-sunken); }
+.hv-wertzeile:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.hv-wertzeile > .hv-symbol { color: var(--brand); }
+.hv-wertzeile > .hv-wertzeile-stift { --symbol-groesse: 20px; color: var(--ink-muted); }
+.hv-wertzeile:disabled { cursor: default; }
+.hv-wertzeile:disabled > .hv-wertzeile-stift { visibility: hidden; }
+.hv-wertzeile-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hv-wertzeile-begriff, .hv-wertzeile-zusatz { font-size: 13px; line-height: 16px; color: var(--ink-muted); overflow-wrap: anywhere; }
+.hv-wertzeile-wert { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); font-size: 17px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
+.hv-wertzeile[data-offen="ja"] .hv-wertzeile-wert { font-weight: 400; color: var(--ink-muted); }
+.hv-wertzeile[data-offen="pflicht"] .hv-wertzeile-wert { color: var(--status-danger); }
+.hv-wertzeile-platz { flex: 1; max-width: 180px; height: 16px; border-radius: var(--radius-sm); background: var(--line); }
