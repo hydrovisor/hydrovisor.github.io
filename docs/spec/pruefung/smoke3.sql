@@ -46,6 +46,8 @@ create temp view pl as select p.id, a.kuerzel || '-' || p.kennung as code from p
 create temp view mg as select id, modell from messgeraet;
 
 -- C1 Kalibrierung, Sonde gereinigt und «als unsicher markiert» je Messgerät und Datenart
+-- Seit Entscheid 0053 meldet v_messung_unsicher immer false; die Fälle bleiben mit «nicht unsicher»,
+-- v_kalibrierung_faellig rechnet unverändert (ungenutzt, additiv).
 insert into kalibrierung (client_id, messgeraet_id, datenart, gilt_ab, app_version)
   select gen_random_uuid(), mg.id, d::datenart, '2027-01-01 09:00+01', 't' from mg, unnest(array['echt','demo']) d where mg.modell = 'P160';
 insert into kalibrierung (client_id, messgeraet_id, datenart, gilt_ab, app_version)
@@ -59,7 +61,7 @@ create temp view mu as
   select pl.code, kalendertag(m.gilt_ab) as tag, u.unsicher from messung m join pl on pl.id = m.platz_id
     join v_messung_unsicher u on u.messung_id = m.id;
 select pg_temp.pruefe('C1 Demo-Sonde gereinigt: echte Messung sicher', (select unsicher::text from mu where code = 'R-2.3'), 'false');
-select pg_temp.pruefe('C1 Demo-Sonde gereinigt: Demo-Messung unsicher', (select unsicher::text from mu where code = 'X-2.3'), 'true');
+select pg_temp.pruefe('C1 Demo-Sonde gereinigt: Demo-Messung nicht unsicher (Entscheid 0053)', (select unsicher::text from mu where code = 'X-2.3'), 'false');
 select pg_temp.pruefe('C1 Fälligkeit echt unberührt, demo sofort',
   (select string_agg(datenart || ' ' || coalesce(faellig_am::text, 'nie'), ', ' order by datenart)
      from v_kalibrierung_faellig f join mg on mg.id = f.messgeraet_id where mg.modell = 'P160' and datenart <> 'test'),
@@ -76,12 +78,12 @@ insert into ereignis (client_id, typ, messgeraet_id, daten, gilt_ab, app_version
          jsonb_build_object('seit_kalibrierung_id', k.id, 'datenart', 'demo'), '2027-01-12 09:00+01', 't'
     from mg join kalibrierung k on k.messgeraet_id = mg.id and k.datenart = 'echt' where mg.modell = 'P160';
 select pg_temp.pruefe('C1 Demo-Markierung auf echte Kalibrierung: echte Messung sicher', (select unsicher::text from mu where code = 'R-2.3'), 'false');
--- Echte Markierung seit der echten Kalibrierung wirkt nur auf die echte Messung
+-- Auch die echte Markierung seit der echten Kalibrierung wirkt nicht mehr
 insert into ereignis (client_id, typ, messgeraet_id, daten, gilt_ab, app_version)
   select gen_random_uuid(), 'als_unsicher_markiert', mg.id,
          jsonb_build_object('seit_kalibrierung_id', k.id, 'datenart', 'echt'), '2027-01-12 09:00+01', 't'
     from mg join kalibrierung k on k.messgeraet_id = mg.id and k.datenart = 'echt' where mg.modell = 'P160';
-select pg_temp.pruefe('C1 echte Markierung: echte Messung unsicher', (select unsicher::text from mu where code = 'R-2.3'), 'true');
+select pg_temp.pruefe('C1 echte Markierung: echte Messung nicht unsicher (Entscheid 0053)', (select unsicher::text from mu where code = 'R-2.3'), 'false');
 do $$ begin
   insert into ereignis (client_id, typ, messgeraet_id, gilt_ab, app_version)
     select gen_random_uuid(), 'sonde_gereinigt', id, now(), 't' from messgeraet limit 1;

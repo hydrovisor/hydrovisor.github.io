@@ -54,13 +54,13 @@ insert into kalibrierung (client_id, messgeraet_id, gilt_ab, app_version) select
 insert into ereignis (client_id, typ, messgeraet_id, daten, gilt_ab, app_version)
   select gen_random_uuid(), 'als_unsicher_markiert', m.id, jsonb_build_object('seit_kalibrierung_id', k.id, 'datenart', 'echt'), '2027-01-15 09:05+01', 't'
     from messgeraet m, kalibrierung k where k.gilt_ab = '2027-01-01 09:00+01';
-select 'unsicher, erwartet 10.1 true und 20.1 false' as test, kalendertag(m.gilt_ab)::text || ' ' || u.unsicher as wert
+select 'unsicher (Entscheid 0053), erwartet 10.1 false und 20.1 false' as test, kalendertag(m.gilt_ab)::text || ' ' || u.unsicher as wert
   from messung m join v_messung_unsicher u on u.messung_id = m.id order by 2;
 
 insert into messung (client_id, platz_id, messgeraet_id, messart, ec, gilt_ab, app_version)
   select gen_random_uuid(), p.id, m.id, 'aufgabe', 1.2, '2027-01-20 11:00+01', 't'
     from platz p join anlage a on a.id = p.anlage_id, messgeraet m where a.kuerzel = 'X' and p.kennung = '2.3';
-select 'Demo-Messung ohne Demo-Kalibrierung, erwartet true' as test, u.unsicher::text as wert
+select 'Demo-Messung ohne Demo-Kalibrierung (Entscheid 0053), erwartet false' as test, u.unsicher::text as wert
   from messung m join platz p on p.id = m.platz_id join anlage a on a.id = p.anlage_id
   join v_messung_unsicher u on u.messung_id = m.id where a.kuerzel = 'X';
 select 'Faelligkeit je Datenart' as test, datenart::text || ' ' || coalesce(faellig_am::text, 'nie') as wert from v_kalibrierung_faellig order by 2;
