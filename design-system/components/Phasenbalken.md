@@ -22,7 +22,7 @@ rechnet die Domäne (`src/domain/phasen/kalender.ts`), der Baustein rechnet nur 
   vor dem Fenster (erntereif) links `hv-phasenbalken-frueher` («← Ernte seit 4.3.»); nur wenn es gar keinen Erntetermin
   gibt, die gestrichelte Zeile `hv-phasenbalken-offen` («Ernte: Termine noch offen», `ink-muted`).
 - **Kennzeichen** `hv-badge hv-badge-kennzeichen` mit Fragezeichen (Lucide `circle-help`): «Phase unbestätigt», «Termine
-  noch offen». Neutral und gestrichelt wie `hv-badge-uncertain` (`StatusBadge.md`), nie farbig.
+  noch offen». Neutral und gestrichelt wie `hv-badge-stale` (`StatusBadge.md`), nie farbig.
 - **Legende** `hv-phasenbalken-legende` (Liste, 12 sp, `ink-muted`): K Keimung, A Anzucht, W Wachstum, B Blüte, F Frucht,
   «voll = bestätigt», «schraffiert = Prognose», Schere «Ernte ab».
 - Props `Phasenbalken`: `tage` (56), `abschnitte` (je `phase`, `buchstabe`, `start`, `laenge` in Tagen ab Fensterbeginn,

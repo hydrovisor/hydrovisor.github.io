@@ -66,8 +66,8 @@ a:hover { color: var(--brand-strong); }
 .hv-badge-warn { background: var(--status-warn-soft); color: var(--status-warn); }
 .hv-badge-danger { background: var(--status-danger-soft); color: var(--status-danger); }
 .hv-badge-info { background: var(--status-info-soft); color: var(--status-info); }
-/* Kennzeichen «veraltet» und «unsicher»: neutral, gestrichelt, nie Statusfarbe */
-.hv-badge-stale, .hv-badge-uncertain, .hv-badge-kennzeichen { background: var(--surface-raised); color: var(--ink-muted); border: 1px dashed var(--line-control); padding: 1px calc(var(--space-2) - 1px); }
+/* Kennzeichen «veraltet» und die des Erntekalenders: neutral, gestrichelt, nie Statusfarbe */
+.hv-badge-stale, .hv-badge-kennzeichen { background: var(--surface-raised); color: var(--ink-muted); border: 1px dashed var(--line-control); padding: 1px calc(var(--space-2) - 1px); }
 
 /* Hinweis */
 .hv-notice { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--status-info-soft); color: var(--ink); }
@@ -791,7 +791,6 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-verlaufskurve-band { fill: var(--chart-target); stroke: var(--gauge-target); stroke-width: 1; }
 .hv-verlaufskurve-linie { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .hv-verlaufskurve-punkt { fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.hv-verlaufskurve-unsicher { fill: var(--surface); }
 .hv-verlaufskurve-marke line { stroke: var(--ink-muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .hv-verlaufskurve-marke text { fill: var(--ink-muted); font-size: 13px; font-weight: 600; }
 .hv-verlaufskurve-legende { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--ink-muted); font-size: var(--text-small-size); line-height: var(--text-small-line); }

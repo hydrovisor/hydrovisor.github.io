@@ -8,7 +8,7 @@ Dieses System ist die verbindliche Ausgangslage für die App. Werte, Namen und B
 - **Messwert vor Text.** Zahlen sind gross (`value-xl`, `value`), Einheiten klein daneben (`unit`, `ink-muted`).
 - **Hinweis statt Diagnose.** Die App nennt mögliche Ursachen und Massnahmen, sie stellt keine Diagnose.
 - **Farbe trägt nie allein Bedeutung.** Jeder Status hat Wort und Symbol (`StatusBadge`).
-- **Vertrauen in den Wert zeigen.** Ein Messwert nach Nachfüllen oder Wechsel ist «veraltet», einer mit überfälliger Kalibrierung «unsicher». Diese Kennzeichen stehen neben der Bewertung, neutral und gestrichelt (`StatusBadge` `stale`, `uncertain`).
+- **Vertrauen in den Wert zeigen.** Ein Messwert nach Nachfüllen oder Wechsel ist «veraltet». Dieses Kennzeichen steht neben der Bewertung, neutral und gestrichelt (`StatusBadge` `stale`).
 
 ## Sprache und Ton
 
@@ -16,7 +16,7 @@ Dieses System ist die verbindliche Ausgangslage für die App. Werte, Namen und B
 - Schweizer Rechtschreibung: kein Eszett, immer «ss» (Massnahmen, ausserhalb, Grösse). Anführungszeichen « ».
 - Zahlen nach de-CH: Dezimalpunkt, Apostroph als Tausendertrennzeichen (`Intl.NumberFormat('de-CH')`): gemessener pH und EC mit zwei Nachkommastellen, °C mit einer (pH 6.12, EC 1.40 mS/cm, 20.5 °C), 1’000 ml. Zwischen Zahl und Einheit ein Leerschlag (22 °C); Bereiche mit Halbgeviertstrich ohne Leerschlag (5.5–6.5).
 - Sollwerte sind Werte der eigenen Anlage: «Sollwert deiner Anlage», nie «Herstellerwert» oder Shop-Angaben.
-- Statuswörter sind fix: «Im grünen Bereich», «Knapp daneben», «Ausserhalb»; ebenso die Kennzeichen «veraltet» und «unsicher».
+- Statuswörter sind fix: «Im grünen Bereich», «Knapp daneben», «Ausserhalb»; ebenso das Kennzeichen «veraltet».
 - Buttons beginnen mit dem Verb: «Messwert speichern», «Nährlösung ansetzen». Kein Ausrufezeichen, keine Emojis.
 - Der Claim «Hydroponik mit Weitsicht.» steht auf Splash, Anmeldung und Info-Seite, nicht in jedem Screen. Immer mit Punkt.
 

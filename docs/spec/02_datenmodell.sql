@@ -366,8 +366,8 @@ create table public.einstellung (
 );
 create unique index einstellung_einzeilig on public.einstellung ((true));
 comment on table public.einstellung is
-comment on column public.einstellung.feste_kalibriertermine is 'Seit Entscheid 0053 ungenutzt (keine Kalibriertermine in der App); bleibt wegen additiver Migrationen, ebenso die Seed-Konstante. Früher: feste Kalibriertermine nach R5.2.';
   'Genau eine Zeile (UC0 Einstellungen). Thema gilt für die ganze App (E6). telefon_vertretung nur hier, nie im Repository (Annahme 12).';
+comment on column public.einstellung.feste_kalibriertermine is 'Seit Entscheid 0053 ungenutzt (keine Kalibriertermine in der App); bleibt wegen additiver Migrationen, ebenso die Seed-Konstante. Früher: feste Kalibriertermine nach R5.2.';
 
 -- ---------------------------------------------------------------------
 -- 4 Bereich Wissen
