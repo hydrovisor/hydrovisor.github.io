@@ -3,6 +3,7 @@
 // Satz (8.1 Regel 2); die Domäne filtert Typ und Storno selbst.
 import { zeilen, type Teile } from '../anlage/teile.ts';
 import type { Schritt, Vorgang } from '../datenpfad/erfassung.ts';
+import { mitGemuese } from '../sorten/titel.ts';
 import { kalendertag, mittag, tagKurz, tagPlus, tageZwischen, type Zeitzone } from '../zeit.ts';
 import { PHASE_NAME, phasenfolge, type Phase, type PhasenSchritt } from './profil.ts';
 import { fragetag, phasenTermine, phasenText } from './termine.ts';
@@ -228,6 +229,7 @@ const anlageKuerzel = (teile: Teile, platzId: string) => {
 const kennung = (teile: Teile, platzId: string | null | undefined) =>
   zeilen<{ id: string; kennung: string }>(teile, 'platz').find((p) => p.id === platzId)?.kennung ?? '';
 
+const OHNE_ART = 'Art';
 function sorteUndArt(teile: Teile, sorteId: string): { sorte: string; art: string } {
   const s = zeilen<{ sorte_id: string; name: string; art_id: string; gueltig_bis?: string | null }>(
     teile,
@@ -236,7 +238,7 @@ function sorteUndArt(teile: Teile, sorteId: string): { sorte: string; art: strin
   const a = zeilen<{ art_id: string; name_de: string; gueltig_bis?: string | null }>(teile, 'art').find(
     (x) => x.art_id === s?.art_id && (x.gueltig_bis ?? null) === null,
   );
-  return { sorte: s?.name ?? 'Sorte', art: a?.name_de ?? 'Art' };
+  return { sorte: s?.name ?? 'Sorte', art: a?.name_de ?? OHNE_ART };
 }
 
 /** Wechsel aus Saat bzw. Phasenbeginn und typischen Dauern, solange sie vor heute liegen (R1.6) */
@@ -308,7 +310,8 @@ export function phasenKarten(
     if (wechsel.length > 0 && (wechsel[0] as { am: string }).am < grenze) {
       nachfuehren.push({
         satzId: satz.id,
-        sorte,
+        // die Zeile der Karte «Phasen nachführen» steht ohne Gemüse im Titel
+        sorte: mitGemuese(art === OHNE_ART ? undefined : art, sorte),
         ort,
         phaseHeute: (wechsel.at(-1) as { phase: Phase }).phase,
         // grenze.von = voriger vorbelegter Wechsel (Testvertrag); die Kette prüft die Maske streng (Runde 2 Befund 1)

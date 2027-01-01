@@ -13,6 +13,7 @@ import {
   volumenPasst,
   type Intervalle,
 } from './erfassen.ts';
+import { sorteDesSatzes } from '../sorten/titel.ts';
 import { deckeltyp, gefaessAm, gefaessmodell, zeilen, type PlatzZeile, type Teile } from './teile.ts';
 
 export interface Lochbild {
@@ -83,18 +84,9 @@ export function pflanzenAmPlatz(teile: Teile, platzId: string): PflanzeAmPlatz[]
   return ergebnis;
 }
 
-/** Sortennamen der Sätze, ohne Wiederholung */
+/** Sorten der Sätze mit Gemüse, ohne Wiederholung */
 export function sortenDer(teile: Teile, satzIds: readonly string[]): string[] {
-  const saetze = zeilen<{ id: string; sorte_id: string }>(teile, 'satz');
-  const sorten = zeilen<{ sorte_id: string; name: string }>(teile, 'sorte');
-  return [
-    ...new Set(
-      satzIds.map((id) => {
-        const satz = saetze.find((s) => s.id === id);
-        return sorten.find((s) => s.sorte_id === satz?.sorte_id)?.name ?? 'Satz';
-      }),
-    ),
-  ];
+  return [...new Set(satzIds.map((id) => sorteDesSatzes(teile, id) ?? 'Satz'))];
 }
 
 export function deckeltauschPruefen(teile: Teile, platzId: string, deckeltypId: string): Verstoss[] {

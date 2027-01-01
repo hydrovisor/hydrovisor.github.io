@@ -51,11 +51,11 @@ describe('UX2-AK1 folgeAufgabe(): Ergänzungen der Runde 1', () => {
   it('UX2-AK1 Umsetz-Einträge heissen «Umsetzen <Sorte>» und tragen den Ort der Station', () => {
     const t = umsetzTeile({ jetzt: UMSETZ_FAELLIG });
     const aufgabe = umsetzAufgaben(t, UMSETZ_FAELLIG, Z).find((u) => u.satzId === SATZ.lollo);
-    expect(aufgabe?.sorte).toBe('Lollo Rossa');
+    expect(aufgabe?.sorte).toBe('Salat Lollo Rossa');
     const eintrag = folge(t, UMSETZ_FAELLIG).find(
       (e) => e.ziel?.name === 'umsetzen' && e.ziel.satz === SATZ.lollo,
     );
-    expect(eintrag?.titel).toBe('Umsetzen Lollo Rossa');
+    expect(eintrag?.titel).toBe('Umsetzen Salat Lollo Rossa');
     expect(eintrag?.ort).toBe(aufgabe?.ort);
     expect(eintrag?.ort).toBeTruthy();
     expect(eintrag?.schluessel).toBe(`umsetzen|${SATZ.lollo}|${aufgabe?.faelligAm ?? ''}`);

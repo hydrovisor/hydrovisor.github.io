@@ -152,7 +152,7 @@ test('Anzucht-AK1 6 Zieltöpfe, 2 Sorten, 1 Schwamm ohne Keimling, 5 umgesetzt: 
   const keimen = m.beruehrungen - saeen;
 
   // 3. Umsetzen am 28.1. über die Heute-Karten
-  for (const sorte of ['Lollo Rossa', 'Eichblatt']) {
+  for (const sorte of ['Salat Lollo Rossa', 'Salat Eichblatt']) {
     await oeffnen(page, m, UMSETZEN, '/#/heute', 'Heute');
     const eintrag = page.getByRole('listitem').filter({ hasText: 'Umsetzen' }).filter({ hasText: sorte });
     await expect(eintrag, sorte).toHaveCount(1);

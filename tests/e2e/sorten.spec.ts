@@ -257,8 +257,8 @@ test('UC4 Sorte gibt es schon → Packung erfassen schreibt nur saatgut und Feld
 }) => {
   const m = await mitDaten(page, { ki: { ...KI_OK, felder: { ...KI_OK.felder, name: 'lollo rossa' } } });
   await tuetentextLesen(page, 'Lollo Rossa\nLactuca sativa\nBeispiel Saaten');
-  await expect(page.getByText(/Lollo Rossa gibt es schon/i)).toBeVisible();
-  await knopf(page, 'Packung zu Lollo Rossa erfassen').click();
+  await expect(page.getByText(/Salat Lollo Rossa gibt es schon/i)).toBeVisible();
+  await knopf(page, 'Packung zu Salat Lollo Rossa erfassen').click();
   await knopf(page, 'Sorte speichern').or(knopf(page, 'Packung speichern')).first().click();
   await expect(page.getByText(/Gespeichert/)).toBeVisible();
 

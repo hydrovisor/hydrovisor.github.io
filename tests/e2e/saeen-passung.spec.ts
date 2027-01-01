@@ -151,19 +151,19 @@ test('UC5 Schritt 2: nach der Wahl des Zielgefässes steht je gewählte Sorte ei
   await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));
   // vor der Gefässwahl keine Einstufung (seit #323 steht Schritt 2 mit Hinweisen wie «Ochsenherz: Keine
   // Saatempfehlung» auf demselben Bildschirm; geprüft wird nur die Zeile der Passung)
-  await expect(page.getByText(/^Ochsenherz: (Empfohlen|Möglich|Nicht empfohlen)/)).toHaveCount(0);
+  await expect(page.getByText(/^Tomate Ochsenherz: (Empfohlen|Möglich|Nicht empfohlen)/)).toHaveCount(0);
 
   // die Passung rechnet aus dem Bündel, ohne Netz
   await context.setOffline(true);
   await tipp(m, zielgefaess(page, '3.3'));
-  await expect(page.getByText(/Ochsenherz: Nicht empfohlen · nicht für Kratky/)).toBeVisible();
-  await expect(page.getByText(/Lollo Rossa: Empfohlen/)).toBeVisible();
+  await expect(page.getByText(/Tomate Ochsenherz: Nicht empfohlen · nicht für Kratky/)).toBeVisible();
+  await expect(page.getByText(/Salat Lollo Rossa: Empfohlen/)).toBeVisible();
 
   // Wechsel des Gefässes rechnet neu. Seit #323 (BZ-AK4) ist 2.3 ohne freies Loch nicht wählbar; der Wechsel geht
   // deshalb nach 1.1 (DWC): die Zeile der Tomate wird neu gerechnet, «nicht für Kratky» entfällt
   await expect(zielgefaess(page, '2.3')).toBeDisabled();
   await tipp(m, zielgefaess(page, '1.1'));
-  await expect(page.getByText(/^Ochsenherz: Nicht empfohlen · /)).toBeVisible();
+  await expect(page.getByText(/^Tomate Ochsenherz: Nicht empfohlen · /)).toBeVisible();
   await expect(page.getByText(/nicht für Kratky/)).toHaveCount(0);
   await context.setOffline(false);
 });

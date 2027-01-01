@@ -9,6 +9,7 @@ import {
   type KalenderFenster,
   type KalenderZeile,
 } from '../../domain/phasen/kalender.ts';
+import { mitGemuese } from '../../domain/sorten/titel.ts';
 import { PHASE_NAME } from '../../domain/phasen/profil.ts';
 import { tageZwischen, tagKurz, ZEITZONE } from '../../domain/zeit.ts';
 import { KalenderKennzeichen, PhasenLegende, Phasenbalken } from '../bausteine/Phasenbalken.tsx';
@@ -30,9 +31,7 @@ function tagLang(tag: string, heute: string): string {
   return tag.slice(0, 4) === heute.slice(0, 4) ? mitWt : `${mitWt}${tag.slice(0, 4)}`;
 }
 
-/** «Art Sorte», ohne Doppel, wenn die Sorte schon mit der Art beginnt («Schnittlauch») */
-const titelVon = (z: KalenderZeile) =>
-  z.art && !z.sorte.toLowerCase().startsWith(z.art.toLowerCase()) ? `${z.art} ${z.sorte}` : z.sorte;
+const titelVon = (z: KalenderZeile) => mitGemuese(z.art, z.sorte);
 
 function phaseZeile(z: KalenderZeile): string {
   return `${PHASE_NAME[z.phase]} · ${z.phasenText}${z.letztePhase ? ' · letzte Phase' : ''}`;

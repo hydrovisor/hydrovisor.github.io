@@ -189,9 +189,9 @@ describe('UX5-AK1 heuteZeilen: Boxzeile je Anzuchtbox', () => {
       expect(a.morgen).toEqual({ erlaubt: true, verschoben: 0 });
     }
     expect(box.box.aufgaben.map((a) => a.titel)).toEqual([
-      'Keimung prüfen · Lollo Rossa',
-      'Keimung prüfen · Lollo Rossa',
-      'Keimung prüfen · Eichblatt',
+      'Keimung prüfen · Salat Lollo Rossa',
+      'Keimung prüfen · Salat Lollo Rossa',
+      'Keimung prüfen · Salat Eichblatt',
     ]);
     // nichts an der Eingabe verändert, keine Kopie in der Liste ersetzt
     expect(karte).toEqual(vorher);
@@ -270,9 +270,9 @@ describe('UX5-AK1 heuteZeilen: Boxzeile je Anzuchtbox', () => {
     const box = heuteZeilen(ortskarte(faellig(dreiSaetze()))).find((z) => z.art === 'keimbox');
     if (box?.art !== 'keimbox') throw new Error('keine Boxzeile');
     const g = box.box.grund;
-    expect(g).toContain('Lollo Rossa × 2');
-    expect(g).toContain('Eichblatt × 1');
-    expect(g.indexOf('Lollo Rossa × 2')).toBeLessThan(g.indexOf('Eichblatt × 1'));
+    expect(g).toContain('Salat Lollo Rossa × 2');
+    expect(g).toContain('Salat Eichblatt × 1');
+    expect(g.indexOf('Salat Lollo Rossa × 2')).toBeLessThan(g.indexOf('Salat Eichblatt × 1'));
     expect(g).toContain('heute fällig');
 
     // Satz 82 seit 8.1. fällig (gesät 4.1.): die älteste Fälligkeit steht im Grund, Eichblatt zuerst
@@ -286,7 +286,7 @@ describe('UX5-AK1 heuteZeilen: Boxzeile je Anzuchtbox', () => {
     const gs = boxSpaet.box.grund;
     expect(gs).toContain('seit 3 Tagen überfällig');
     expect(gs).not.toContain('heute fällig');
-    expect(gs.indexOf('Eichblatt × 1')).toBeLessThan(gs.indexOf('Lollo Rossa × 2'));
+    expect(gs.indexOf('Salat Eichblatt × 1')).toBeLessThan(gs.indexOf('Salat Lollo Rossa × 2'));
   });
 
   it('UX5-AK1 keimBoxSaetze liefert die Sätze der Box in der Reihenfolge von Heute', () => {
@@ -312,14 +312,14 @@ describe('UX5-AK1 heuteZeilen: Boxzeile je Anzuchtbox', () => {
       ziel: { name: 'keimung', satz },
     });
     const zwei = faellig(keimTeile({ zweiterSatz: true }));
-    const r = folgeAnzeige(folge(KEIM_SATZ_2, 'Keimung prüfen · Lollo Rossa'), zwei);
+    const r = folgeAnzeige(folge(KEIM_SATZ_2, 'Keimung prüfen · Salat Lollo Rossa'), zwei);
     expect(r.ziel).toEqual({ name: 'keimung-box', code: 'R-A1' });
     expect(r.titel).toBe('Keimung prüfen · 2 Sätze');
     expect(r.ort).toBe('R-A1');
 
     // nur ein fälliger Satz: unverändert
     const eins = faellig(keimTeile());
-    const f = folge(KEIM_SATZ, 'Keimung prüfen · Lollo Rossa');
+    const f = folge(KEIM_SATZ, 'Keimung prüfen · Salat Lollo Rossa');
     expect(folgeAnzeige(f, eins)).toMatchObject({ titel: f.titel, ort: f.ort, ziel: f.ziel });
 
     // andere Aufgabe: unverändert

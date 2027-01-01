@@ -242,12 +242,12 @@ describe('R6.3 Raster der Box und Anzeige der Maske', () => {
     expect(r.raster).toEqual(R55);
     expect(r.wuerfel).toHaveLength(25);
     expect(r.wuerfel.map((w) => w.nr)).toEqual(bis(1, 25));
-    expect(r.wuerfel[0]).toMatchObject({ nr: 1, text: '1.1', sorte: 'Lollo Rossa', marke: 1 });
-    expect(r.wuerfel[2]).toMatchObject({ nr: 3, text: '1.3', sorte: 'Lollo Rossa', marke: 1 });
+    expect(r.wuerfel[0]).toMatchObject({ nr: 1, text: '1.1', sorte: 'Salat Lollo Rossa', marke: 1 });
+    expect(r.wuerfel[2]).toMatchObject({ nr: 3, text: '1.3', sorte: 'Salat Lollo Rossa', marke: 1 });
     expect(r.wuerfel[3]).toMatchObject({ nr: 4, text: '1.4' });
     expect(r.wuerfel[3]?.sorte).toBeUndefined();
     expect(r.wuerfel[24]).toMatchObject({ nr: 25, text: '5.5' });
-    expect(r.sorten).toEqual([{ marke: 1, sorte: 'Lollo Rossa', text: '1.1 bis 1.3' }]);
+    expect(r.sorten).toEqual([{ marke: 1, sorte: 'Salat Lollo Rossa', text: '1.1 bis 1.3' }]);
     expect(r.ohneWuerfel).toEqual([{ sorte: 'Rucola', anzahl: 1 }]);
   });
 });

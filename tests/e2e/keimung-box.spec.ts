@@ -167,12 +167,12 @@ test('UX5-AK3 Box mit 3 fälligen Sätzen ohne Abweichung: von Heute aus mit hö
   // in der Ortskarte R-A1 genau ein Eintrag «Keimung prüfen · 3 Sätze», keine Zeile je Satz
   const eintrag = boxzeile(page, 3);
   await expect(eintrag).toHaveCount(1);
-  await expect(eintrag).toContainText('Lollo Rossa × 2');
-  await expect(eintrag).toContainText('Eichblatt × 1');
+  await expect(eintrag).toContainText('Salat Lollo Rossa × 2');
+  await expect(eintrag).toContainText('Salat Eichblatt × 1');
   await expect(
     region(page, 'R-A1')
       .getByRole('listitem')
-      .filter({ hasText: /Keimung prüfen · (Lollo Rossa|Eichblatt)/ }),
+      .filter({ hasText: /Keimung prüfen · (Salat Lollo Rossa|Salat Eichblatt)/ }),
   ).toHaveCount(0);
   await expect(region(page, 'R-A1').getByRole('listitem').filter({ hasText: 'Würfel feucht' })).toHaveCount(
     1,
@@ -186,9 +186,9 @@ test('UX5-AK3 Box mit 3 fälligen Sätzen ohne Abweichung: von Heute aus mit hö
   await expect(page.getByText('Keimtemperatur 15–20 °C eingehalten?')).toBeVisible();
   // je Zeile «Alle gekeimt» vorgewählt; Stationsplätze als Text. Die Sätze 80 und 81 (gleiche Sorte, gleiches
   // Saatdatum) stehen seit Plan 336 als eine Gruppe «Lollo Rossa × 2»
-  for (const name of ['Lollo Rossa × 2', 'Eichblatt'])
+  for (const name of ['Salat Lollo Rossa × 2', 'Salat Eichblatt'])
     await expect(knopf(satz(page, name), 'Alle gekeimt'), name).toHaveAttribute('aria-pressed', 'true');
-  await expect(satz(page, 'Lollo Rossa × 2')).toContainText('Station 4.4: Loch 1–12');
+  await expect(satz(page, 'Salat Lollo Rossa × 2')).toContainText('Station 4.4: Loch 1–12');
   expect(m.geschrieben).toEqual([]);
 
   // Tipper 2 und 3
@@ -350,7 +350,7 @@ test('UX5-AK3 14 Sätze (keimBoxTeile): Heute zeigt eine Zeile «Keimung prüfen
   await expect(
     region(page, 'R-A1')
       .getByRole('listitem')
-      .filter({ hasText: /Keimung prüfen · (Lollo Rossa|Rucola|Eichblatt)/ }),
+      .filter({ hasText: /Keimung prüfen · (Salat Lollo Rossa|Rucola|Salat Eichblatt)/ }),
   ).toHaveCount(0);
 
   await tipp(m, knopf(eintrag, 'Prüfen'));
@@ -381,7 +381,7 @@ test('UX5-AK3 der Aufruf je Satz #/keimung/<satz> zeigt weiter die Maske je Satz
 }) => {
   const m = await mitDaten(page, dreiSaetze(), `/#/keimung/${KEIM_SATZ}`, 'Keimung prüfen');
   await expect(page).toHaveURL(new RegExp(`#/keimung/${KEIM_SATZ}$`));
-  await expect(page.getByText('Lollo Rossa · Kopf · A1 · gesät 7.1. · Tag 4')).toBeVisible();
+  await expect(page.getByText('Salat Lollo Rossa · Kopf · A1 · gesät 7.1. · Tag 4')).toBeVisible();
   // keine Box-Maske
   await expect(knopf(page, 'Alle gekeimt')).toHaveCount(0);
   await expect(page.getByText('R-A1 · 3 Sätze')).toHaveCount(0);
@@ -439,9 +439,9 @@ test('UX5-AK4 «Abweichung» bei Lollo Rossa 2, Schwamm 4 zweimal «weniger», �
 }) => {
   const m = await box(page, dreiSaetze());
   // Plan 336: «Abweichung» der Gruppe «Lollo Rossa × 2» klappt die Sätze 80 und 81 einzeln auf (ein Tipper mehr)
-  await expect(satz(page, 'Lollo Rossa 2')).toHaveCount(0);
-  await tipp(m, knopf(satz(page, 'Lollo Rossa × 2'), 'Abweichung'));
-  const zwei = satz(page, 'Lollo Rossa 2');
+  await expect(satz(page, 'Salat Lollo Rossa 2')).toHaveCount(0);
+  await tipp(m, knopf(satz(page, 'Salat Lollo Rossa × 2'), 'Abweichung'));
+  const zwei = satz(page, 'Salat Lollo Rossa 2');
   await expect(weniger(zwei, 4)).toHaveCount(0);
   await tipp(m, knopf(zwei, 'Abweichung'));
   await expect(knopf(zwei, 'Abweichung')).toHaveAttribute('aria-pressed', 'true');
@@ -454,7 +454,7 @@ test('UX5-AK4 «Abweichung» bei Lollo Rossa 2, Schwamm 4 zweimal «weniger», �
   // Warnung in derselben Maske
   await expect(zwei).toContainText('1 Schwamm keimt nicht');
   // die übrigen Sätze bleiben «Alle gekeimt», ohne Stepper
-  for (const name of ['Lollo Rossa 1', 'Eichblatt']) {
+  for (const name of ['Salat Lollo Rossa 1', 'Salat Eichblatt']) {
     await expect(knopf(satz(page, name), 'Alle gekeimt'), name).toHaveAttribute('aria-pressed', 'true');
     await expect(weniger(satz(page, name), 1), name).toHaveCount(0);
   }
@@ -487,8 +487,8 @@ test('UX5-AK4 zurück auf «Alle gekeimt» verwirft die Abweichung des Satzes; g
 }) => {
   const m = await box(page, dreiSaetze());
   // Plan 336: zuerst die Gruppe «Lollo Rossa × 2» aufklappen
-  await tipp(m, knopf(satz(page, 'Lollo Rossa × 2'), 'Abweichung'));
-  const zwei = satz(page, 'Lollo Rossa 2');
+  await tipp(m, knopf(satz(page, 'Salat Lollo Rossa × 2'), 'Abweichung'));
+  const zwei = satz(page, 'Salat Lollo Rossa 2');
   await tipp(m, knopf(zwei, 'Abweichung'));
   await tipp(m, weniger(zwei, 4));
   await tipp(m, weniger(zwei, 4));

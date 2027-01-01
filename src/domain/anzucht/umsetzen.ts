@@ -12,10 +12,10 @@ import {
   istStation,
   lochGroesse,
   pflanzungenImTopf,
-  sorteDesSatzes,
   topfOrt,
   type DeckelLoch,
 } from '../pflanzung/topf.ts';
+import { sorteDesSatzes } from '../sorten/titel.ts';
 import { kalendertag, tagKurz, tagPlus, tageZwischen, type Zeitzone } from '../zeit.ts';
 import { wechselAmUmsetztag } from '../zielbereich.ts';
 import { stationsGroesse } from './kapazitaet.ts';

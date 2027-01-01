@@ -822,12 +822,12 @@ describe('UC5 Duplizieren: Auswahl und Rückfälle', () => {
     expect(wahl).toMatchObject({
       satzId: ORIGINAL,
       sorteId: SORTE.lollo,
-      name: 'Lollo Rossa',
+      name: 'Salat Lollo Rossa',
       kulturform: 'schnitt',
       saatdatum: '2027-01-07',
       zielKennung: '2.3',
       zieltoepfe: 2,
-      text: 'Lollo Rossa · Schnitt · gesät 7.1. · 2.3, 2 Töpfe',
+      text: 'Salat Lollo Rossa · Schnitt · gesät 7.1. · 2.3, 2 Töpfe',
     });
     expect(duplizierbareSaetze(duplizierTeile(), ANLAGE_R)).toEqual([]);
   });

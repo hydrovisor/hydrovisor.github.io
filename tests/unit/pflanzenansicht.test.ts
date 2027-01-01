@@ -161,7 +161,7 @@ describe('UC6 Pflanzenansicht', () => {
       pflanzungId: L1,
       satzId: SATZ.lollo,
       status: 'aktiv',
-      kopf: { titel: 'Lollo Rossa · Schnitt · 2.3', ort: '2.3.1', tagSeitSaat: 70 },
+      kopf: { titel: 'Salat Lollo Rossa · Schnitt · 2.3', ort: '2.3.1', tagSeitSaat: 70 },
     });
     expect(a?.phase?.phase).toBe('wachstum');
     // Topf 2.3.1 innerhalb von 2.3 auf Loch 5 verschoben

@@ -209,7 +209,7 @@ Deno.test(
       'Wärme prüfen R-2.1',
       'Kurzprüfung R-3.3',
       'Gefäss prüfen R-2.2',
-      'Umsetzen · Lollo Rossa R-A1',
+      'Umsetzen · Salat Lollo Rossa R-A1',
     ])
       wahr(zeilen.includes(z), `Zeile «${z}» in ${JSON.stringify(zeilen)}`);
     wahr(!/kalibr|pH-Kontrolle/i.test(text), 'keine Geräteaufgabe (Entscheid 0053)');

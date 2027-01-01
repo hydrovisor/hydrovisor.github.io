@@ -2,7 +2,8 @@
 // der Löcher für den Baustein und Inhalt der Leiste unten. Rein und ohne Uhr (G1); Phase und Tag kommen aus dem Kopf.
 import { ortAufloesen } from '../ort.ts';
 import { zielgefaessAm } from '../pflanzung/saeen.ts';
-import { lochName, pflanzungenImTopf, sorteDesSatzes, type DeckelLoch } from '../pflanzung/topf.ts';
+import { lochName, pflanzungenImTopf, type DeckelLoch } from '../pflanzung/topf.ts';
+import { sorteDesSatzes } from '../sorten/titel.ts';
 import type { Gefaessansicht } from './gefaess.ts';
 import type { Gefaesskopf } from './gefaesskopf.ts';
 import { zeilen, type Teile } from './teile.ts';

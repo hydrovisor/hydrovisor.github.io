@@ -2,6 +2,7 @@
 // Säen-Eingabe aus einem Satz mit Freiprüfung der Zieltöpfe am Umsetzdatum, Hinweis «belegt bis …; frei gleicher
 // Grösse», Satzgrösse für einen festen Takt. Rein: jetzt und Zeitzone als Parameter (G1, G2).
 import { nachKennung, zeilen, type Teile } from '../anlage/teile.ts';
+import { sortenTitel } from '../sorten/titel.ts';
 import type { Zeitzone } from '../zeit.ts';
 import { kalendertag, tagKurz, tagPlus } from '../zeit.ts';
 import { artDerSorte, artKulturform, topfPrognose, umsetzenAbTage, type TopfPrognose } from './belegung.ts';
@@ -132,7 +133,7 @@ export function duplizierbareSaetze(teile: Teile, anlageId: string, hoechstens =
     const schluessel = `${s.sorte_id}|${s.kulturform}`;
     if (gesehen.has(schluessel)) continue;
     gesehen.add(schluessel);
-    const name = sorteGueltig(teile, s.sorte_id)?.name ?? 'Sorte';
+    const name = sortenTitel(teile, s.sorte_id) ?? 'Sorte';
     const o = toepfeDesOriginals(teile, s.id);
     const form = KULTURFORM_NAME[s.kulturform] ?? s.kulturform;
     const ziel = o.platz

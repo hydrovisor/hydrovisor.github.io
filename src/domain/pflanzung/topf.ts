@@ -8,6 +8,7 @@ import {
   type PlatzZeile,
   type Teile,
 } from '../anlage/teile.ts';
+import { sorteDesSatzes } from '../sorten/titel.ts';
 
 interface NetztopfPlatz {
   netztopf_id: string;
@@ -137,16 +138,6 @@ export function lochZahl(teile: Teile, platzId: string): number {
   const g = gefaessAm(teile, platzId);
   const d = g?.deckeltyp_id ? deckeltyp(teile, g.deckeltyp_id) : undefined;
   return d ? d.loecher_je_reihe.reduce((a, b) => a + Number(b), 0) : 0;
-}
-
-/** Sortenname zum Satz */
-export function sorteDesSatzes(teile: Teile, satzId: string): string | undefined {
-  const sorteId = zeilen<{ id: string; sorte_id: string }>(teile, 'satz').find(
-    (s) => s.id === satzId,
-  )?.sorte_id;
-  return zeilen<{ sorte_id: string; name: string; gueltig_bis?: string | null }>(teile, 'sorte').find(
-    (s) => s.sorte_id === sorteId && (s.gueltig_bis ?? null) === null,
-  )?.name;
 }
 
 /** Deckel eines Platzes je Loch in Lochfolge (Plan 33): Topf, Belegung, fremd, abwesend, Ziel auf der Station */

@@ -3,7 +3,7 @@
 // Platz ((n−1) mod P)+1, Anzeige «Reihe.Platz», 1.1 vorne links. Das ist dieselbe Ordnung wie die Lochnummern der
 // Deckel (Konzept E9): Tims Reihe = Spalte des Lochbilds, Tims Platz = Lochbild-Reihe von vorne. Rein, ohne Uhr.
 import { ms, zeilen, type Teile } from '../anlage/teile.ts';
-import { sorteDesSatzes } from '../pflanzung/topf.ts';
+import { sorteDesSatzes, sortennameDesSatzes } from '../sorten/titel.ts';
 import { pflanzungenInBox } from './kapazitaet.ts';
 
 export interface Raster {
@@ -256,7 +256,14 @@ export function wuerfelRaster(teile: Teile, boxPlatzId: string): WuerfelRaster {
 export interface WuerfelBelegung {
   raster: Raster;
   /** je Pflanzung in der Box mit Würfelnummer im Raster; ein doppelt vergebener Würfel steht je Pflanzung einmal */
-  belegt: { nr: number; pflanzungId: string; satzId: string; sorte: string }[];
+  belegt: {
+    nr: number;
+    pflanzungId: string;
+    satzId: string;
+    sorte: string;
+    /** Sortenname ohne Gemüse für das Kürzel, nur wenn er vom Anzeigenamen abweicht */
+    name?: string;
+  }[];
   /** Pflanzungen in der Box ohne Würfelnummer oder mit einer Nummer ausserhalb des Rasters */
   ohneNummer: { pflanzungId: string; satzId: string }[];
 }
@@ -273,13 +280,17 @@ export function wuerfelBelegung(teile: Teile, boxPlatzId: string): WuerfelBelegu
   for (const p of pflanzungenInBox(teile, boxPlatzId)) {
     const nr = nummer(p.pflanzungId);
     if (nr === undefined) ohneNummer.push({ pflanzungId: p.pflanzungId, satzId: p.satzId });
-    else
+    else {
+      const sorte = sorteDesSatzes(teile, p.satzId) ?? 'Sorte';
+      const name = sortennameDesSatzes(teile, p.satzId) ?? sorte;
       belegt.push({
         nr,
         pflanzungId: p.pflanzungId,
         satzId: p.satzId,
-        sorte: sorteDesSatzes(teile, p.satzId) ?? 'Sorte',
+        sorte,
+        ...(name !== sorte ? { name } : {}),
       });
+    }
   }
   return { raster, belegt, ohneNummer };
 }

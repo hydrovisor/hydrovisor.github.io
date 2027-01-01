@@ -11,6 +11,7 @@ import {
   verlaengerungTage,
   type Ernteart,
 } from '../pflanzung/belegung.ts';
+import { sortenTitel } from '../sorten/titel.ts';
 import { kalendertag, tagPlus, type Zeitzone } from '../zeit.ts';
 import { teileNach } from './ende.ts';
 import { PROFILENDE, type Kulturform } from './profil.ts';
@@ -386,13 +387,11 @@ export function ortVon(teile: Teile, satz: Satz, aktive: readonly Zustand[]): st
 export function ernteAufgaben(teile: Teile, jetzt: Date, zeitzone: Zeitzone): ErnteAufgabe[] {
   const heute = kalendertag(jetzt, zeitzone);
   const aufgaben: ErnteAufgabe[] = [];
-  const sorten = zeilen<{ sorte_id: string; name: string; gueltig_bis?: string | null }>(teile, 'sorte');
   for (const satz of zeilen<Satz>(teile, 'satz').filter((s) => (s.storniert_am ?? null) === null)) {
     const aktive = aktiveVon(teile, satz.id);
     const erste = aktive[0];
     if (!erste) continue;
-    const sorte =
-      sorten.find((s) => s.sorte_id === satz.sorte_id && (s.gueltig_bis ?? null) === null)?.name ?? 'Sorte';
+    const sorte = sortenTitel(teile, satz.sorte_id) ?? 'Sorte';
     const ort = ortVon(teile, satz, aktive);
     const staende = aktive.map((z) => ({ z, s: ernteStand(teile, z.pflanzung_id, jetzt, zeitzone) }));
     const ernte = staende

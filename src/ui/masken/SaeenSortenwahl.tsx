@@ -3,6 +3,7 @@
 // Mal» und «Nicht empfohlen» wie Plan 36. Regal-Dichte, keine Systemtastatur, keine Wischgesten.
 import { useEffect, useMemo } from 'react';
 import type { Teile } from '../../domain/anlage/teile.ts';
+import { mitGemuese } from '../../domain/sorten/titel.ts';
 import type { Einstufung } from '../../domain/passung/passung.ts';
 import {
   gemueseGruppen,
@@ -198,7 +199,7 @@ export function SaeenSortenwahl({
           {`Gewählt: ${gewaehlt
             .flatMap((id) => {
               const s = sorten.find((x) => x.sorteId === id);
-              return s ? [`${s.name} (${kfName(kulturformVon(s))})`] : [];
+              return s ? [`${mitGemuese(s.artName, s.name)} (${kfName(kulturformVon(s))})`] : [];
             })
             .join(', ')}`}
         </span>

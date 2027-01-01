@@ -95,7 +95,7 @@ test('NV-AK2 Säen mit gewählter Sorte: auch nach «Zurück» aus Schritt 2 kei
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await expect(zeile(page).getByText('In Heute laden', { exact: true })).toBeVisible();
   await expect(knopf(page)).toHaveCount(0);
-  await expect(page.locator('main')).toContainText('Lollo Rossa');
+  await expect(page.locator('main')).toContainText('Salat Lollo Rossa');
 });
 
 test('NV-AK3 offener Ablauf: Zeile ohne Knopf in Säen und Heute, der Ablauf bleibt erhalten', async ({

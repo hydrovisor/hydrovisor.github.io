@@ -567,7 +567,7 @@ describe('R12.2 Rückfall der Keimrate (Prüfer Runde 1)', () => {
     );
     const v = saatVorschlag(t, e, JETZT, Z);
     expect(v.saetze[0]?.keimrate).toBeUndefined();
-    expect(v.hinweise).toContain('Eichblatt: Keimrate unbekannt');
+    expect(v.hinweise).toContain('Salat Eichblatt: Keimrate unbekannt');
   });
 });
 
@@ -736,10 +736,10 @@ describe('UC5-AK18 Gewählter Umsetztag in Prüfung und Vorgang (R5.3, R6.1, R8.
     const t = saatTeile(JETZT);
     const umsetzen = (e: SaatEingabe) => pruefen(t, e).filter((v) => v.feld === 'umsetzen');
     expect(umsetzen(lolloIn23('2027-01-27'))).toEqual([
-      { feld: 'umsetzen', grund: 'Lollo Rossa: Umsetzen am 27.1. liegt ausserhalb 28.1. bis 10.2.' },
+      { feld: 'umsetzen', grund: 'Salat Lollo Rossa: Umsetzen am 27.1. liegt ausserhalb 28.1. bis 10.2.' },
     ]);
     expect(umsetzen(lolloIn23('2027-02-11'))).toEqual([
-      { feld: 'umsetzen', grund: 'Lollo Rossa: Umsetzen am 11.2. liegt ausserhalb 28.1. bis 10.2.' },
+      { feld: 'umsetzen', grund: 'Salat Lollo Rossa: Umsetzen am 11.2. liegt ausserhalb 28.1. bis 10.2.' },
     ]);
     expect(umsetzen(lolloIn23('3.2.2027'))).toHaveLength(1);
     for (const tag of ['2027-01-27', '2027-02-11', '3.2.2027'])
@@ -770,7 +770,7 @@ describe('UC5-AK18 Gewählter Umsetztag in Prüfung und Vorgang (R5.3, R6.1, R8.
       umsetzenGeplantAm: '2027-02-01',
     });
     expect(umsetzen(spaeter)).toEqual([
-      { feld: 'umsetzen', grund: 'Lollo Rossa: Umsetzdatum hier nicht wählbar' },
+      { feld: 'umsetzen', grund: 'Salat Lollo Rossa: Umsetzdatum hier nicht wählbar' },
     ]);
     expect(vorgang(t, spaeter)).toEqual([]);
     // Art ohne umsetzen_ab_d (Petersilie, Ziel später): keine Wahl
@@ -781,7 +781,7 @@ describe('UC5-AK18 Gewählter Umsetztag in Prüfung und Vorgang (R5.3, R6.1, R8.
       umsetzenGeplantAm: '2027-02-01',
     });
     expect(umsetzen(peter)).toEqual([
-      { feld: 'umsetzen', grund: 'Mooskrause: Umsetzdatum hier nicht wählbar' },
+      { feld: 'umsetzen', grund: 'Petersilie Mooskrause: Umsetzdatum hier nicht wählbar' },
     ]);
   });
 
