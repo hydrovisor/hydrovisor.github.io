@@ -193,7 +193,7 @@ test.describe('mit Berührung', () => {
     await expect(foto(page, 'Rückseite')).toBeInViewport({ ratio: 0.9 });
 
     await page.getByRole('button', { name: 'Tütenfoto vergrössern', exact: true }).tap();
-    const gross = page.getByRole('dialog', { name: 'Prairie Fire' });
+    const gross = page.getByRole('dialog', { name: 'Chili Prairie Fire' });
     await expect(foto(gross, 'Rückseite')).toBeInViewport({ ratio: 0.9, timeout: 15_000 });
     await expect(wechsel(gross)).toHaveText('Rückseite');
     const b = await rahmen(gross.locator('.hv-tuetenfoto'));
@@ -233,7 +233,7 @@ test('WT-AK1 ohne Wischen: ein Tipp auf die Anzeige und die Pfeiltasten wechseln
 
   // grosse Ansicht mit der Tastatur: das Band nimmt den Fokus
   await page.getByRole('button', { name: 'Tütenfoto vergrössern', exact: true }).click();
-  const gross = page.getByRole('dialog', { name: 'Prairie Fire' });
+  const gross = page.getByRole('dialog', { name: 'Chili Prairie Fire' });
   await expect(foto(gross, 'Vorderseite')).toBeVisible({ timeout: 15_000 });
   await gross.getByRole('group', { name: 'Fotos der Tüte' }).focus();
   await page.keyboard.press('ArrowRight');
@@ -299,8 +299,8 @@ test('WT-AK4 «Weiter säen» ist die Hauptaktion und führt zu den Anzuchtboxen
   await oeffnen(page);
   await gesaet(page);
   const main = page.locator('main');
-  await expect(main.getByText('Prairie Fire gesät', { exact: true })).toBeVisible();
-  await expect(main.getByText('Prairie Fire · A3 · 1.3 bis 1.4', { exact: true })).toBeVisible();
+  await expect(main.getByText('Chili Prairie Fire gesät', { exact: true })).toBeVisible();
+  await expect(main.getByText('Chili Prairie Fire · A3 · 1.3 bis 1.4', { exact: true })).toBeVisible();
   // Saat 7.1. plus typisch 10 Tage
   await expect(main.getByText('Keimt etwa am 17.1.', { exact: true })).toBeVisible();
 
@@ -328,7 +328,9 @@ test('WT-AK4 «Weiter säen» ist die Hauptaktion und führt zu den Anzuchtboxen
   await expect(a1).toBeInViewport({ ratio: 1 });
   await page.getByRole('list', { name: 'Anzucht', exact: true }).getByRole('link', { name: /A3/ }).click();
   await expect(page).toHaveURL(/#\/gefaess\/R-A3$/);
-  await expect(page.getByRole('button', { name: 'Würfel 1.3, Prairie Fire', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Würfel 1.3, Chili Prairie Fire', exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Würfel 1.5, frei', exact: true })).toBeVisible();
 });
 

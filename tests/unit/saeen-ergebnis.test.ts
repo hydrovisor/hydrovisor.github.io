@@ -12,10 +12,10 @@ const satz = (sorteId: string, saatdatum: string): Vorgang[number] => ({
 });
 
 describe('saatErgebnis', () => {
-  it('WT-AK4 eine Sorte: Name im Titel, Keimtag = Saatdatum plus typische Keimdauer', () => {
+  it('WT-AK4 eine Sorte: Gemüse und Sorte im Titel, Keimtag = Saatdatum plus typische Keimdauer', () => {
     // Saat am 31.12.2026 plus 10 Tage, über den Jahreswechsel
     expect(saatErgebnis(a3MitVilma(), [satz(SORTE_W.prairie, '2026-12-31')])).toEqual({
-      titel: 'Prairie Fire gesät',
+      titel: 'Chili Prairie Fire gesät',
       keimt: ['Keimt etwa am 10.1.'],
     });
   });
@@ -25,7 +25,7 @@ describe('saatErgebnis', () => {
     const beide = [satz(SORTE_W.prairie, '2027-01-07'), satz(SORTE_W.vilma, '2027-01-07')];
     expect(saatErgebnis(t, beide)).toEqual({
       titel: '2 Sorten gesät',
-      keimt: ['Prairie Fire keimt etwa am 17.1.', 'Vilma F1 keimt etwa am 14.1.'],
+      keimt: ['Chili Prairie Fire keimt etwa am 17.1.', 'Tomate Vilma F1 keimt etwa am 14.1.'],
     });
     t['v_sollwert'] = (t['v_sollwert'] ?? []).filter((z) => z['groesse'] !== 'dauer');
     expect(saatErgebnis(t, beide).keimt).toEqual([]);
