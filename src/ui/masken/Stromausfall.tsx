@@ -67,7 +67,7 @@ export function Stromausfall() {
   const anzeige = `${ziffern.padEnd(4, '–').slice(0, 2)}:${ziffern.padEnd(4, '–').slice(2)}`;
   return (
     <main className="hv-seite hv-messen" data-density="regal">
-      <header className="hv-messen-kopf">
+      <header className="hv-messen-kopf hv-kopf-umbruch">
         <h1 className="hv-messen-titel">
           {wahl.zeigen && anlage ? `Stromausfall · ${anlage.kuerzel}` : 'Stromausfall'}
         </h1>

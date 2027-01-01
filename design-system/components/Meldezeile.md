@@ -8,7 +8,7 @@ aus der Liste nehmen oder deren Ergebnis sonst ausserhalb des Bildschirms läge:
   Fläche `surface-raised`, oben eine Linie `line`, Schatten `shadow-sm`; der Inhalt ist bei breiten Bildschirmen auf
   `size-content` zentriert. Links der Text (`hv-meldezeile-text`, Schrift `text-small` fett 600, höchstens drei Zeilen), rechts die Aktion
   (`hv-meldezeile-aktion`): ein Button `secondary`, 68 dp hoch (`data-density="regal"` an der Zeile), höchstens 136 dp
-  breit, mit Symbol und dem Wort «Rückgängig» (zugänglicher Name «Rückgängig machen», Plan 408), damit auf 360 dp der
+  breit, mit dem Symbol über dem Wort «Rückgängig» (zugänglicher Name «Rückgängig machen», Plan 408), damit auf 360 dp der
   Text mit Aufgabe und Ort lesbar bleibt.
 - **Lage**: immer über der Hauptaktion. Die Zeile steht über der Leiste (`--hv-leiste-hoehe`) und über einem festen Fuss
   der Seite (`--hv-fuss-hoehe`, etwa «Rundgang starten»); ohne beides am unteren Rand mit dem Sicherheitsabstand

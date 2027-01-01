@@ -12,7 +12,7 @@ Seit #401 tragen die Tasten in «Säen» und in den Bestätigungen ein Symbol, d
 2. **Gleiche Handlung, gleiches Symbol; kein Symbol für zwei Handlungen.** Massgebend ist die Tabelle «Tasten» in `design-system/components/Symbol.md`. Ein Test vergleicht den Quelltext mit ihr.
 3. **Ohne Symbol** bleiben Ziffernblock, Auswahl, Würfel, Löcher, Kacheln, Antworten auf eine Frage, Auf- und Zuklappen und reine Textlinks (`Button.md` «Ohne Symbol»).
 4. **«Säen» hat ein eigenes Symbol** (Samen über der Furche). Der Keimling steht nur noch für «Keimung prüfen»; seit #401 stand er für beides.
-5. **Symbol über dem Wort**, wo daneben kein Platz ist: in den dichten Aufgabenzeilen von Heute und bei «Speichern» neben «über ⅓» und «unter ⅓».
+5. **Symbol über dem Wort**, wo daneben kein Platz ist: in den dichten Aufgabenzeilen von Heute, in der Meldezeile, im Wechselblock und bei «Speichern» neben «über ⅓» und «unter ⅓».
 6. **Kürzere Wörter:** «Umsetzen bestätigen» heisst sichtbar «Umsetzen», «Rückgängig machen» überall «Rückgängig». Die zugänglichen Namen bleiben.
 
 ## Annahmen (A, Lead)

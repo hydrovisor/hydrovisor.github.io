@@ -24,6 +24,9 @@ a:hover { color: var(--brand-strong); }
   border-radius: var(--radius-md); border: 1px solid transparent; cursor: pointer;
   font-size: 15px; line-height: 20px; font-weight: 600; text-decoration: none; white-space: nowrap;
   transition: background-color .15s ease-out, border-color .15s ease-out, color .15s ease-out; }
+/* Taste mit Symbol: das Wort bricht um, bevor es übersteht (360 dp, grosse Systemschrift; Plan 408) */
+.hv-btn:has(> .hv-symbol) { white-space: normal; text-align: center; }
+.hv-btn:has(> .hv-symbol):not(.hv-btn-gestapelt) { min-width: min-content; }
 .hv-btn-compact { min-height: var(--size-touch-compact); padding: 0 var(--space-4); }
 .hv-btn-block { display: flex; width: 100%; }
 .hv-btn-icon { display: inline-flex; width: var(--size-icon); height: var(--size-icon); align-items: center; justify-content: center; }
@@ -647,7 +650,7 @@ a.hv-sortenzeile, a.hv-sortenzeile:hover { color: var(--ink); text-decoration: n
   border-top: 1px solid var(--line); box-shadow: var(--shadow-sm); }
 .hv-meldezeile-text { flex: 1 1 auto; min-width: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .hv-meldezeile-aktion { flex: none; }
-.hv-meldezeile-aktion .hv-btn { max-width: calc(2 * var(--size-touch-regal)); padding: var(--space-1) var(--space-2); --symbol-groesse: 20px; gap: var(--space-1); text-align: center; }
+.hv-meldezeile-aktion .hv-btn { padding: var(--space-1) var(--space-2); --symbol-groesse: 20px; text-align: center; }
 @media print { .hv-meldezeile { display: none; } }
 
 /* Weiterführung nach dem Speichern (Button.md): Hauptaktion zuoberst, darunter «Nächste Aufgabe: …» und «Zu Heute» */
@@ -719,7 +722,7 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-phasenbalken-legende svg { width: 14px; height: 14px; color: var(--status-ok); }
 
 /* Erntekalender (Phasenbalken.md, Abschnitt Kalender): Achse, Zeile je Satz, Feld unten */
-.hv-kalender-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.hv-kalender-kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .hv-kalender-stand { font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); white-space: nowrap; }
 .hv-kalender-achse { position: relative; display: block; height: 30px; margin: 0 13px; font-size: 11px; line-height: 14px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .hv-kalender-tick { position: absolute; top: 14px; height: 16px; padding-left: 2px; border-left: 1px solid var(--line-control); white-space: nowrap; }
@@ -788,7 +791,7 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-aufgabe-kurz-kopf .hv-symbol { --symbol-groesse: 20px; color: var(--ink-muted); }
 .hv-aufgabe-kurz-kopf .hv-aufgabe-titel { flex: none; white-space: nowrap; line-height: 22px; }
 .hv-aufgabe-kurz-kopf small { flex: 1 1 auto; min-width: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hv-aufgabe-dicht.hv-aufgabe-kurz .hv-aufgabe-knoepfe .hv-btn { width: 90px; padding: 0 var(--space-1); line-height: 24px; white-space: normal; text-align: center; hyphens: manual; }
+.hv-aufgabe-dicht.hv-aufgabe-kurz .hv-aufgabe-knoepfe .hv-btn { width: 90px; padding: 2px var(--space-1) 4px; line-height: calc(var(--text-text-regal-line) * 0.8); white-space: normal; text-align: center; hyphens: manual; }
 /* Kurzprüfung in der Maske Gefäss: Felder über die ganze Breite, darunter die Haupttaste */
 .hv-aufgabe-umbruch.hv-aufgabe-kurz > .hv-kurzfelder { flex: 0 0 100%; gap: var(--space-2); }
 /* Fristbalken (Fristbalken.md, #343): Titel und Marke, darunter je Tag ein Feld; Status nie nur über Farbe (Marke mit Symbol und Wort) */

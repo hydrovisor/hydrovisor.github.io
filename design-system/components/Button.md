@@ -10,8 +10,8 @@ Löst eine Aktion aus; `primary` höchstens einmal pro Screen, für das, wofür 
 - Gedrückt (U-01): jede Taste reagiert beim Tippen sofort (dunkler, 1 px eingedrückt, ohne Übergang); in Regal-Masken dazu beim Auslösen (click) eine kurze Vibration von 10 ms (`src/ui/haptik.ts`), wo das Gerät es kann; gesperrte Tasten vibrieren nicht. Gilt ebenso für Kacheln, Auswahl, Löcher, Stepper und Haken.
 - In Listenzeilen (Aufgaben in Heute): die Aktion der Zeile steht zuerst und ist `secondary`, Nebenwege wie «Öffnen», «Morgen» oder «Überspringen» folgen als `ghost`. `primary` bleibt der einen Hauptaktion des Screens vorbehalten.
 
-- Gestapelt (`hv-btn-gestapelt`, Plan 408): Symbol über dem Wort, wo daneben kein Platz ist: dichte Aufgabenzeilen in Heute
-  und «Speichern» neben «über ⅓» und «unter ⅓». Die Taste ist dann so breit wie ihr Wort und im Regal weiterhin 68 dp hoch.
+- Gestapelt (`hv-btn-gestapelt`, Plan 408): Symbol über dem Wort, wo daneben kein Platz ist: dichte Aufgabenzeilen in Heute,
+  «Rückgängig» in der Meldezeile, Glieder im Wechselblock und «Speichern» neben «über ⅓» und «unter ⅓». Die Taste ist dann so breit wie ihr Wort und im Regal weiterhin 68 dp hoch.
 
 ## Ohne Symbol
 

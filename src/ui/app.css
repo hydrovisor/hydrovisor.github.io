@@ -463,6 +463,11 @@ html:has(.hv-rahmen-leiste .hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
 }
 
 /* «Messen» und «Nachfüllen» nebeneinander (Plan 369) */
+/* langer Titel bei grosser Systemschrift: die Taste rückt auf eine eigene Zeile (Plan 408) */
+.hv-kopf-umbruch {
+  flex-wrap: wrap;
+}
+
 .hv-gefaess-paar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -474,6 +479,11 @@ html:has(.hv-rahmen-leiste .hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
   min-height: 72px;
   font-size: var(--text-heading-size);
   padding: 0 var(--space-2);
+}
+
+.hv-gefaess-paar > .hv-btn:has(> .hv-symbol) {
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
 }
 
 .hv-nachfuellen-jetzt {
@@ -938,7 +948,7 @@ html:has(.hv-rahmen-leiste .hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
 
 /* Plan 401: zwei Tasten mit Symbol passen auf 360 dp; bei grösserer Systemschrift bricht das Wort um */
 .hv-saeen-fuss > .hv-btn:has(.hv-symbol) {
-  min-width: 0;
+  min-width: min-content;
   gap: var(--space-1);
   white-space: normal;
   padding-inline: var(--space-2);

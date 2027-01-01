@@ -15,12 +15,6 @@
   gap: var(--space-3);
 }
 
-/* lange Wörter mit Symbol brechen um, statt überzustehen (Plan 408) */
-.hv-seite a.hv-btn[href='#/push'] {
-  max-width: 100%;
-  white-space: normal;
-}
-
 .hv-einstellungen-einstiege {
   display: flex;
   flex-wrap: wrap;

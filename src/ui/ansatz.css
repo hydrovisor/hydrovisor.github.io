@@ -20,6 +20,11 @@
   gap: var(--space-2);
 }
 
+/* grosse Systemschrift: die Antwort bricht um, statt überzustehen (Plan 408) */
+.hv-ansatz-frage > .hv-btn {
+  white-space: normal;
+}
+
 .hv-ansatz-aktionen {
   display: flex;
   flex-wrap: wrap;

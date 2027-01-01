@@ -18,6 +18,7 @@ export function Meldezeile({ text, aktion }: MeldezeileProps) {
             symbol={aktion.symbol}
             aria-label={aktion.name}
             variant="secondary"
+            className="hv-btn-gestapelt"
             disabled={aktion.gesperrt === true}
             onClick={aktion.onClick}
           >
