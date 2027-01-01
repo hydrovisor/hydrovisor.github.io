@@ -63,7 +63,7 @@ export function Sorten() {
       {/* beide Tasten führen in einen Ablauf am Regal: 68 dp mit Symbol (Plan 232, Entscheid 0055) */}
       <div className="hv-saatgut-tasten">
         <a className="hv-btn hv-btn-primary hv-btn-block" href={hashZu({ name: 'saeen' })}>
-          <Symbol name="keimung" />
+          <Symbol name="saeen" />
           Säen
         </a>
         <Button variant="secondary" block onClick={() => setAnsicht({ art: 'erfassen' })}>
@@ -88,6 +88,7 @@ export function Sorten() {
       ) : null}
       {filter === 'ohne_foto' && zahlen.ohneFoto > 0 ? (
         <Button
+          symbol="kamera"
           variant="secondary"
           block
           onClick={() => setAnsicht({ art: 'nachtragen', start: nachtragStarten(liste) })}

@@ -57,7 +57,8 @@
 
 /* U-03 (B13): «Zurück» so breit wie sein Text, die Haupttaste nimmt den Rest («Umsetzen bestätigen» braucht 187 dp) */
 .hv-umsetzen-fuss > .hv-btn {
-  padding-inline: var(--space-3);
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
 }
 
 /* steht «Zurück» allein im Fuss (Schritt «Gefäss»), bleibt es so breit wie die Maske (Prüfer Runde 1) */

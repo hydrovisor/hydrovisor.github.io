@@ -1,6 +1,7 @@
 // Anlagen (Entscheid 0025, Plan 212 und 216): Hauptseite der Leiste unten mit Wahl Indoor oder Outdoor; je Anlage eine
 // Karte mit den Ebenen und ihren Gefässen (belegte, reservierte und freie Töpfe), den Anzuchtboxen mit Inhalt und der
 // Messstelle. Ein Tipp öffnet Gefäss oder Box, W die Messmaske; der Fuss öffnet das Regalbild der Anlage.
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   anlagenBelegung,
@@ -92,6 +93,7 @@ function AnlageKarte({
           className="hv-btn hv-btn-secondary hv-btn-block"
           href={hashZu({ name: 'anlage', kuerzel: anlage.kuerzel })}
         >
+          <Symbol name="anlage" />
           {`Anlage ${anlage.kuerzel} öffnen`}
         </a>
       }
@@ -230,6 +232,7 @@ export function Anlagen({
             title={standort === 'outdoor' ? 'Noch keine Outdoor-Anlage' : 'Noch keine Anlage'}
             footer={
               <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'anlage-neu' })}>
+                <Symbol name="plus" />
                 Anlage anlegen
               </a>
             }
@@ -255,6 +258,7 @@ export function Anlagen({
       {/* #332: auch mit bestehender Anlage erreichbar (zweite Anlage, etwa Atlas) */}
       {anlagen.length > 0 ? (
         <a className="hv-btn hv-btn-secondary hv-btn-block" href={hashZu({ name: 'anlage-neu' })}>
+          <Symbol name="plus" />
           Anlage anlegen
         </a>
       ) : null}

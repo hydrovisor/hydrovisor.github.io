@@ -82,6 +82,7 @@ function Kopf({
       )}
       {zuHeute ? (
         <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+          <Symbol name="heute" />
           Zu Heute
         </a>
       ) : null}
@@ -613,6 +614,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
         action={
           fehler.wiederholbar ? (
             <Button
+              symbol="erneut"
               variant="secondary"
               size="compact"
               disabled={sendet}
@@ -655,7 +657,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
 
   const speichernZeile = modus.korrektur ? (
     <div className="hv-messen-speichern">
-      <Button className="hv-messen-speichern-knopf" onClick={modus.korrektur.onWeiter}>
+      <Button symbol="weiter" className="hv-messen-speichern-knopf" onClick={modus.korrektur.onWeiter}>
         Rundgang fortsetzen
       </Button>
     </div>
@@ -682,26 +684,31 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
       {modus.rundgang?.nachfuellenAngebot ? (
         <>
           <Button
+            symbol="haken"
             className="hv-messen-speichern-knopf hv-btn-zweizeilig"
             disabled={!bereit || sendet}
             onClick={() => speichernTippen(false)}
           >
-            Speichern
-            <small>Pegel auf der Marke</small>
+            <span>
+              Speichern <small>Pegel auf der Marke</small>
+            </span>
           </Button>
           <Button
             variant="secondary"
+            symbol="nachfuellen"
             className="hv-messen-speichern-knopf hv-btn-zweizeilig"
             disabled={!bereit || sendet}
             onClick={() => speichernTippen(true)}
           >
-            Nachfüllen
-            <small>nach dem Speichern</small>
+            <span>
+              Nachfüllen <small>nach dem Speichern</small>
+            </span>
           </Button>
         </>
       ) : (
         <Button
-          className="hv-messen-speichern-knopf"
+          symbol="haken"
+          className={kratky ? 'hv-messen-speichern-knopf hv-btn-gestapelt' : 'hv-messen-speichern-knopf'}
           disabled={!bereit || sendet}
           onClick={() => speichernTippen(false)}
         >
@@ -781,6 +788,7 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
                       <>
                         <PhFormWahl kurz form={phForm} onWahl={setPhForm} gesperrt={sendet} />
                         <Button
+                          symbol="haken"
                           variant="secondary"
                           size="compact"
                           disabled={sendet || (!bereit && !modus.korrektur)}

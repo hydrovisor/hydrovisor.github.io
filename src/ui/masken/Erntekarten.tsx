@@ -29,7 +29,12 @@ const SPERRE_MS = 400;
 function AberntenTaste(p: { n: number; mehrfach: boolean; gesperrt: boolean; onTipp: () => void }) {
   if (p.n === 0) return null;
   return (
-    <Button variant={p.mehrfach ? 'ghost' : 'secondary'} disabled={p.gesperrt} onClick={p.onTipp}>
+    <Button
+      symbol="ernte"
+      variant={p.mehrfach ? 'ghost' : 'secondary'}
+      disabled={p.gesperrt}
+      onClick={p.onTipp}
+    >
       {p.n > 1 ? `Alle ${String(p.n)} abernten` : 'Abernten'}
     </Button>
   );
@@ -154,6 +159,7 @@ export function Erntekarten({ jetzt }: { jetzt: Date }) {
                 <span className="hv-aufgabe-text">{`${a.text} · ${a.ort}`}</span>
                 <span className="hv-ernte-zeile">
                   <Button
+                    symbol="beenden"
                     variant="secondary"
                     disabled={sendet}
                     onClick={() => entscheiden(a.satzId, sorte, 'beenden')}
@@ -161,6 +167,7 @@ export function Erntekarten({ jetzt }: { jetzt: Date }) {
                     Beenden
                   </Button>
                   <Button
+                    symbol="verlaengern"
                     variant="secondary"
                     disabled={sendet}
                     onClick={() => entscheiden(a.satzId, sorte, 'verlaengern')}

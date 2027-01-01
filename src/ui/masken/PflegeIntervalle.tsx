@@ -255,6 +255,7 @@ function Betriebsartkarte({
           />
         ) : null}
         <Button
+          symbol={fehler ? 'erneut' : 'haken'}
           variant="primary"
           block
           disabled={sendet || ungueltig || (!fehler && (fest || (!geaendert && betroffen.length === 0)))}

@@ -1,6 +1,7 @@
 // Blatt «Nachfüllen» auf der Gefässseite (Entscheid 0051, Plan 369; Konzept R4.9, R4.11, 8.1 Regel 2, 11.4): Liter
 // wählen, Micro, Grow und Bloom abmessen, «Nachgefüllt». Geht jederzeit; mit einer Messung, die nicht von heute ist,
 // heisst das Ergebnis «Schätzung». pH-Minus ist freiwillig und beginnt leer (Plan 370 A7). Eine fällige Aufgabe «Messen und nachfüllen» erledigt nur die Messung.
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import type { Teile } from '../../domain/teile.ts';
@@ -138,6 +139,7 @@ export function NachfuellBlatt({
 
   const messen = (
     <a className="hv-btn hv-btn-secondary hv-btn-compact" href={hashZu({ name: 'messen', code })}>
+      <Symbol name="messen" />
       Messen
     </a>
   );
@@ -279,7 +281,13 @@ export function NachfuellBlatt({
                 setPhForm(f);
               }}
             />
-            <Button variant="secondary" size="compact" disabled={gesperrt} onClick={() => setPhEingabe(true)}>
+            <Button
+              symbol="stift"
+              variant="secondary"
+              size="compact"
+              disabled={gesperrt}
+              onClick={() => setPhEingabe(true)}
+            >
               {phMenge ? 'Menge ändern' : 'Menge eintragen'}
             </Button>
           </div>
@@ -304,7 +312,7 @@ export function NachfuellBlatt({
         {b.ecErwartet !== undefined ? (
           <p className="hv-dosis-danach">{`EC danach etwa ${(b.ecErwartet / 100).toFixed(2)}`}</p>
         ) : null}
-        <Button block disabled={sendet || !ergebnis} onClick={() => void speichern()}>
+        <Button symbol="haken" block disabled={sendet || !ergebnis} onClick={() => void speichern()}>
           Nachgefüllt
         </Button>
       </div>

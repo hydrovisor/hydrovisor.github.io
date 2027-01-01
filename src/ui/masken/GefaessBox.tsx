@@ -1,6 +1,7 @@
 // Anzuchtbox in der Maske «Gefäss» (05_masken.md 3.3; Plan 388, Entscheid 0058): zuerst das Feld, dann die Handlung.
 // Das Würfelraster steht zuoberst; freie Würfel sind wählbar, ein belegter Würfel zeigt in der Leiste unten seine
 // Pflanze mit ihren Handlungen. Es gilt immer nur eine Auswahl (A7).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, type ReactNode } from 'react';
 import type { Gefaessansicht } from '../../domain/anlage/gefaess.ts';
 import type { Gefaesskopf } from '../../domain/anlage/gefaesskopf.ts';
@@ -56,11 +57,12 @@ function Handlungen({
             className="hv-btn hv-btn-secondary hv-btn-compact"
             href={hashZu({ name: 'keimung', satz: satzId })}
           >
+            <Symbol name="keimung" />
             Keimung prüfen
           </a>
         ) : null}
         {onVerschieben ? (
-          <Button variant="secondary" size="compact" onClick={onVerschieben}>
+          <Button symbol="verschieben" variant="secondary" size="compact" onClick={onVerschieben}>
             Verschieben
           </Button>
         ) : null}
@@ -68,6 +70,7 @@ function Handlungen({
           className="hv-btn hv-btn-secondary hv-btn-compact"
           href={hashZu({ name: 'pflanze', pflanzung: pflanzungId })}
         >
+          <Symbol name="pflanze" />
           Pflanze öffnen
         </a>
       </span>
@@ -236,6 +239,7 @@ export function Wuerfelleiste({
           <div className="hv-wuerfelleiste-eintrag">
             <p role="status">{l.text}</p>
             <Button
+              symbol="schliessen"
               variant="secondary"
               block
               disabled={wuerfel.sendet}
@@ -258,6 +262,7 @@ export function Wuerfelleiste({
             ...(l.art === 'waehlen' ? { wuerfel: l.nummern } : {}),
           })}
         >
+          <Symbol name="saeen" />
           {l.art === 'waehlen' ? l.text : 'Säen'}
         </a>
       )}

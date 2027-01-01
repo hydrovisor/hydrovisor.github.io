@@ -1,6 +1,7 @@
 // Rundgang am Regal (Plan 30; UC8 Ablauf 2, Ablauf Rundgang; Konzept 6.2, 11.4): je Ebene der Sammel-Tipp der
 // Kurzprüfung, je Ort die Kennung (1 s), die Messmaske im Modus rundgang, bei Bedarf Nachfüllen, bei Abweichung der
 // Halt; am Ende die Abschlussliste. Der Stand liegt nach jedem Tipp im Ablaufspeicher (Fortsetzen nach Neuladen).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { ablaufLesen, ablaufLoeschen, ablaufSchreiben, type AblaufEintrag } from '../../ablauf/speicher.ts';
 import { useWachhalten } from '../../ablauf/wachhalten.ts';
@@ -376,10 +377,11 @@ export function Rundgang({ kuerzel }: { kuerzel: string }) {
           ))}
         </ul>
         <div className="hv-rundgang-fuss">
-          <Button block onClick={() => weiter(amEnde(stand, uhrJetzt()))}>
+          <Button symbol="spaeter" block onClick={() => weiter(amEnde(stand, uhrJetzt()))}>
             Am Ende korrigieren
           </Button>
           <Button
+            symbol="stift"
             variant="secondary"
             block
             onClick={() => {
@@ -441,6 +443,11 @@ export function Rundgang({ kuerzel }: { kuerzel: string }) {
                       : { name: 'gefaess', code: z.code },
                 )}
               >
+                <Symbol
+                  name={
+                    z.knopf.route === 'messen' ? 'stift' : z.knopf.route === 'anlage' ? 'anlage' : 'gefaess'
+                  }
+                />
                 {z.knopf.text}
               </a>
             </li>
@@ -448,6 +455,7 @@ export function Rundgang({ kuerzel }: { kuerzel: string }) {
         </ul>
       ) : null}
       <Button
+        symbol="heute"
         block
         onClick={() => {
           void ablaufLoeschen(stand.id)
@@ -558,6 +566,7 @@ function Nachfuellen({
       {zuViel ? <Notice kompakt tone="warn" title={zuViel} /> : null}
       <div className="hv-rundgang-fuss">
         <Button
+          symbol="haken"
           block
           disabled={sendet || liter === undefined || zuViel !== undefined}
           onClick={() => liter !== undefined && onNachgefuellt(liter, ergebnis)}

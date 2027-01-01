@@ -1,9 +1,11 @@
 // Baustein Meldezeile (design-system/components/Meldezeile.md): fest über Leiste und festem Fuss, Text und Aktion
+import type { SymbolName } from '../../domain/symbole.ts';
 import { Button } from './Button.tsx';
 
 interface MeldezeileProps {
   text: string;
-  aktion?: { text: string; onClick: () => void; gesperrt?: boolean };
+  /** `name` = zugänglicher Name, wenn er mehr sagt als das sichtbare Wort («Rückgängig machen») */
+  aktion?: { text: string; name?: string; symbol: SymbolName; onClick: () => void; gesperrt?: boolean };
 }
 
 export function Meldezeile({ text, aktion }: MeldezeileProps) {
@@ -12,7 +14,14 @@ export function Meldezeile({ text, aktion }: MeldezeileProps) {
       <span className="hv-meldezeile-text">{text}</span>
       {aktion ? (
         <span className="hv-meldezeile-aktion">
-          <Button variant="secondary" disabled={aktion.gesperrt === true} onClick={aktion.onClick}>
+          <Button
+            symbol={aktion.symbol}
+            aria-label={aktion.name}
+            variant="secondary"
+            className="hv-btn-gestapelt"
+            disabled={aktion.gesperrt === true}
+            onClick={aktion.onClick}
+          >
             {aktion.text}
           </Button>
         </span>

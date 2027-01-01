@@ -39,6 +39,7 @@ export function Verschieben({ topf }: { topf: string }) {
         <h1 className="hv-seite-titel">Verschieben</h1>
         <p>{liest ? 'Daten werden geladen' : `Topf ${topf} nicht bekannt`}</p>
         <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'heute' })}>
+          <Symbol name="heute" />
           Zu Heute
         </a>
       </main>

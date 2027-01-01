@@ -193,7 +193,7 @@ function TuetenfotoKarte({ sorteId, titel }: { sorteId: string; titel: string })
       </h3>
       {auf ? (
         <>
-          <Button block disabled={gesperrt} onClick={() => setKamera({})}>
+          <Button symbol="kamera" block disabled={gesperrt} onClick={() => setKamera({})}>
             Vorder- und Rückseite aufnehmen
           </Button>
           {(['vorne', 'hinten'] as const).map((seite) => (
@@ -223,6 +223,7 @@ function TuetenfotoKarte({ sorteId, titel }: { sorteId: string; titel: string })
               ? [
                   {
                     text: 'Ohne Rückseite speichern',
+                    symbol: 'haken',
                     onClick: () => void reiheSpeichern(vorneAufgenommen.datei),
                   },
                 ]
@@ -235,7 +236,7 @@ function TuetenfotoKarte({ sorteId, titel }: { sorteId: string; titel: string })
       {gesperrt ? <p role="status">Foto wird gespeichert</p> : null}
       {meldung ? <Notice tone="danger">{meldung}</Notice> : null}
       {offen && !laeuft ? (
-        <Button variant="secondary" onClick={() => void wiederholen()}>
+        <Button symbol="erneut" variant="secondary" onClick={() => void wiederholen()}>
           Speichern wiederholen
         </Button>
       ) : null}
@@ -380,9 +381,11 @@ function VorratKarte({ sorteId, packungen }: { sorteId: string; packungen: Sorte
       ) : null}
       <div className="hv-sorte-knoepfe">
         <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'sorte-neu' })}>
+          <Symbol name="plus" />
           Packung erfassen
         </a>
         <Button
+          symbol={stand.vorraetig ? 'beenden' : 'rueckgaengig'}
           variant="secondary"
           disabled={gesperrt}
           onClick={() => erfassen(stand.vorraetig ? 'aufgebraucht' : 'vorraetig')}
@@ -393,7 +396,7 @@ function VorratKarte({ sorteId, packungen }: { sorteId: string; packungen: Sorte
       {gesperrt ? <p role="status">Wird gespeichert</p> : null}
       {meldung ? <Notice tone="danger">{meldung}</Notice> : null}
       {offen && !laeuft ? (
-        <Button variant="secondary" onClick={wiederholen}>
+        <Button symbol="erneut" variant="secondary" onClick={wiederholen}>
           Speichern wiederholen
         </Button>
       ) : null}
@@ -526,6 +529,7 @@ export function Sorte({ sorte }: { sorte: string }) {
       </header>
       {!d.zeile.vollstaendig ? (
         <Button
+          symbol="suchen"
           variant="secondary"
           disabled={recherche === 'laeuft'}
           onClick={() => {
@@ -592,7 +596,7 @@ export function Sorte({ sorte }: { sorte: string }) {
                     {s.bestaetigtAm ? ` · bestätigt am ${datum(s.bestaetigtAm)}` : ' · noch nicht bestätigt'}
                   </span>
                   {s.bestaetigtAm ? null : (
-                    <Button variant="secondary" onClick={() => void bestaetigen(s.id)}>
+                    <Button symbol="haken" variant="secondary" onClick={() => void bestaetigen(s.id)}>
                       Saatempfehlung bestätigen
                     </Button>
                   )}
@@ -614,7 +618,7 @@ export function Sorte({ sorte }: { sorte: string }) {
       {vorraetig ? (
         <div className="hv-saeen-fuss hv-sorte-fuss">
           <a className="hv-btn hv-btn-primary" href={hashZu({ name: 'saeen', sorte })}>
-            <Symbol name="keimung" />
+            <Symbol name="saeen" />
             Säen
           </a>
         </div>

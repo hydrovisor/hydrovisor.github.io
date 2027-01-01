@@ -120,6 +120,8 @@
 
 .hv-heute-fuss > .hv-btn {
   flex: 1 1 auto;
+  /* mit Symbol bleibt «Rundgang starten (n Orte)» auf 360 dp einzeilig (Plan 408) */
+  padding-inline: var(--space-2);
   white-space: normal;
   text-align: center;
 }

@@ -3,6 +3,7 @@
 // Nur Daten der Datenart echt zählen (Plan 18 A1).
 
 import { hauptanlage } from '../anlage/teile.ts';
+import type { SymbolName } from '../symbole.ts';
 
 export type Punktziel =
   | { art: 'anlage-neu' }
@@ -18,6 +19,21 @@ export type Punktziel =
   | { art: 'saeen' }
   /** Ablauf folgt mit dem genannten Paket (Plan 18 A6) */
   | { art: 'folgt'; paket: string };
+
+/** Taste des Punkts: Wort und Symbol (Symbol.md «Tasten», Plan 408); ohne Messstelle W führt Punkt 3 zuerst dorthin */
+export function punktTaste(p: Pick<Punkt, 'nr' | 'knopf' | 'ziel'>): { text: string; symbol: SymbolName } {
+  if (p.ziel.art === 'gefaess-neu' && p.ziel.rolle === 'messstelle')
+    return { text: 'Messstelle W erfassen', symbol: 'plus' };
+  return { text: p.knopf, symbol: PUNKT_SYMBOL[p.nr] ?? 'plus' };
+}
+
+const PUNKT_SYMBOL: Readonly<Record<number, SymbolName>> = {
+  2: 'starten',
+  3: 'messen',
+  6: 'drucken',
+  7: 'kurzpruefung',
+  8: 'saeen',
+};
 
 export interface Punkt {
   nr: number;

@@ -3,6 +3,7 @@
 // Tipp öffnet Gefäss oder Messen.
 // Darunter (darf scrollen) die eigenen wiederkehrenden Aufgaben der Anlage (Plan 249) und die Pflege-Intervalle je
 // Betriebsart (Plan 326).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useMemo, useState } from 'react';
 import { kuerzelAenderbar } from '../../domain/anlage/kuerzel.ts';
 import { anlagenAus } from '../../domain/anlage/teile.ts';
@@ -43,6 +44,7 @@ export function Anlage({ kuerzel }: { kuerzel?: string }) {
       <header className="hv-seite-kopf">
         <h1 className="hv-anlage-titel">{anlage ? `Anlage ${anlage.kuerzel}` : 'Anlage'}</h1>
         <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+          <Symbol name="heute" />
           Zu Heute
         </a>
       </header>
@@ -80,12 +82,14 @@ export function Anlage({ kuerzel }: { kuerzel?: string }) {
             className="hv-btn hv-btn-secondary"
             href={hashZu({ name: 'gefaess-neu', kuerzel: anlage.kuerzel })}
           >
+            <Symbol name="plus" />
             Gefäss erfassen
           </a>
           <a
             className="hv-btn hv-btn-secondary"
             href={hashZu({ name: 'etiketten', kuerzel: anlage.kuerzel })}
           >
+            <Symbol name="drucken" />
             Etiketten drucken
           </a>
         </div>
@@ -93,6 +97,7 @@ export function Anlage({ kuerzel }: { kuerzel?: string }) {
       {anlage ? <EigeneAufgaben teile={teile} anlageId={anlage.id} jetzt={jetzt} /> : null}
       {anlage ? <PflegeIntervalle teile={teile} anlageId={anlage.id} /> : null}
       <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'anlage-neu' })}>
+        <Symbol name="plus" />
         Anlage anlegen
       </a>
     </main>

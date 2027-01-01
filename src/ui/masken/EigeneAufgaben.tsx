@@ -110,10 +110,14 @@ export function EigeneAufgaben({
           footer={
             modus.art === 'liste' ? (
               <>
-                <Button variant="secondary" onClick={() => formularOeffnen(d)}>
+                <Button symbol="stift" variant="secondary" onClick={() => formularOeffnen(d)}>
                   Ändern
                 </Button>
-                <Button variant="secondary" onClick={() => setModus({ art: 'entfernen', definition: d })}>
+                <Button
+                  symbol="loeschen"
+                  variant="secondary"
+                  onClick={() => setModus({ art: 'entfernen', definition: d })}
+                >
                   Entfernen
                 </Button>
               </>
@@ -127,13 +131,19 @@ export function EigeneAufgaben({
               action={
                 <>
                   <Button
+                    symbol="loeschen"
                     variant="danger"
                     disabled={sendet}
                     onClick={() => void senden(eigeneEntfernenVorgang(d))}
                   >
                     Entfernen
                   </Button>
-                  <Button variant="secondary" disabled={sendet} onClick={() => setModus({ art: 'liste' })}>
+                  <Button
+                    symbol="schliessen"
+                    variant="secondary"
+                    disabled={sendet}
+                    onClick={() => setModus({ art: 'liste' })}
+                  >
                     Abbrechen
                   </Button>
                 </>
@@ -176,17 +186,22 @@ export function EigeneAufgaben({
             }}
           />
           <div className="hv-anlage-zweispaltig">
-            <Button type="submit" variant="primary" disabled={sendet || verstoesse.length > 0}>
+            <Button symbol="haken" type="submit" variant="primary" disabled={sendet || verstoesse.length > 0}>
               Speichern
             </Button>
-            <Button variant="secondary" disabled={sendet} onClick={() => setModus({ art: 'liste' })}>
+            <Button
+              symbol="schliessen"
+              variant="secondary"
+              disabled={sendet}
+              onClick={() => setModus({ art: 'liste' })}
+            >
               Abbrechen
             </Button>
           </div>
         </form>
       ) : null}
       {modus.art === 'liste' ? (
-        <Button variant="secondary" onClick={() => formularOeffnen()}>
+        <Button symbol="plus" variant="secondary" onClick={() => formularOeffnen()}>
           Aufgabe hinzufügen
         </Button>
       ) : null}

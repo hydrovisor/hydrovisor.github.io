@@ -15,6 +15,8 @@ import type { Teile } from '../../domain/anlage/teile.ts';
 import { ortAufloesen } from '../../domain/ort.ts';
 import { deckelReihen, lochArt, lochText } from '../../domain/pflanzung/topf.ts';
 import { Deckel } from '../bausteine/Deckel.tsx';
+import type { SymbolName } from '../../domain/symbole.ts';
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { hashZu, type Route } from '../router.ts';
 
 const platzVon = (a: Gefaessansicht, teile: Teile) =>
@@ -87,12 +89,23 @@ export function DeckelAnsicht({
   );
 }
 
-function Taste({ route, haupt, children }: { route: Route; haupt?: boolean; children: ReactNode }) {
+function Taste({
+  route,
+  symbol,
+  haupt,
+  children,
+}: {
+  route: Route;
+  symbol: SymbolName;
+  haupt?: boolean;
+  children: ReactNode;
+}) {
   return (
     <a
       className={`hv-btn ${haupt ? 'hv-btn-primary' : 'hv-btn-secondary hv-btn-compact'}`}
       href={hashZu(route)}
     >
+      <Symbol name={symbol} />
       {children}
     </a>
   );
@@ -115,12 +128,20 @@ export function Lochleiste({
   const l = lochLeiste({ a, kopf, teile, auswahl, direktsaat: direktsaatAmPlatz(teile, platzId) });
   if (l.art === 'leer') return null;
   const verschieben = (topf: string | undefined) =>
-    topf ? <Taste route={{ name: 'verschieben', topf }}>Verschieben</Taste> : null;
+    topf ? (
+      <Taste symbol="verschieben" route={{ name: 'verschieben', topf }}>
+        Verschieben
+      </Taste>
+    ) : null;
   if (l.art === 'saeen')
     return (
       <section className="hv-wuerfelleiste" aria-label="Auswahl">
         <span className="hv-wuerfel-handlungen">
-          <Taste route={{ name: 'saeen', ziel: a.code, von: 'gefaess', loecher: l.nummern }} haupt>
+          <Taste
+            symbol="saeen"
+            route={{ name: 'saeen', ziel: a.code, von: 'gefaess', loecher: l.nummern }}
+            haupt
+          >
             {l.text}
           </Taste>
           {verschieben(l.verschiebenTopf)}
@@ -135,10 +156,20 @@ export function Lochleiste({
           <div key={p.pflanzungId} className="hv-wuerfelleiste-eintrag">
             <p>{[p.sorte, p.phase].filter(Boolean).join(' · ')}</p>
             <span className="hv-wuerfel-handlungen">
-              {p.keimung ? <Taste route={{ name: 'keimung', satz: p.satzId }}>Keimung prüfen</Taste> : null}
-              {p.umsetzen ? <Taste route={{ name: 'umsetzen', satz: p.satzId }}>Umsetzen</Taste> : null}
+              {p.keimung ? (
+                <Taste symbol="keimung" route={{ name: 'keimung', satz: p.satzId }}>
+                  Keimung prüfen
+                </Taste>
+              ) : null}
+              {p.umsetzen ? (
+                <Taste symbol="umsetzen" route={{ name: 'umsetzen', satz: p.satzId }}>
+                  Umsetzen
+                </Taste>
+              ) : null}
               {verschieben(p.verschiebenTopf)}
-              <Taste route={{ name: 'pflanze', pflanzung: p.pflanzungId }}>Pflanze öffnen</Taste>
+              <Taste symbol="pflanze" route={{ name: 'pflanze', pflanzung: p.pflanzungId }}>
+                Pflanze öffnen
+              </Taste>
             </span>
           </div>
         ))
@@ -149,7 +180,7 @@ export function Lochleiste({
             <span className="hv-wuerfel-handlungen">
               {verschieben(l.verschiebenTopf)}
               {l.reserviertFuer ? (
-                <Taste route={{ name: 'pflanze', pflanzung: l.reserviertFuer.pflanzungId }}>
+                <Taste symbol="pflanze" route={{ name: 'pflanze', pflanzung: l.reserviertFuer.pflanzungId }}>
                   Pflanze öffnen
                 </Taste>
               ) : null}

@@ -5,6 +5,7 @@
 // mit capture, damit der Weg nicht endet.
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { Button } from './Button.tsx';
+import type { SymbolName } from '../../domain/symbole.ts';
 import { Symbol } from './Symbol.tsx';
 
 export type KameraFehler = 'verweigert' | 'fehlt' | 'unbekannt';
@@ -57,6 +58,7 @@ async function standbild(video: HTMLVideoElement): Promise<Blob> {
 
 export interface KameraAktion {
   text: string;
+  symbol: SymbolName;
   onClick: () => void;
 }
 
@@ -189,10 +191,10 @@ export function Kamera({
             aria-label="Schliessen"
             onClick={onSchliessen}
           >
-            <Symbol name="plus" />
+            <Symbol name="schliessen" />
           </button>
         ) : (
-          <Button variant="secondary" size="compact" onClick={onSchliessen}>
+          <Button symbol="beenden" variant="secondary" size="compact" onClick={onSchliessen}>
             Beenden
           </Button>
         )}
@@ -245,7 +247,14 @@ export function Kamera({
       {aktionen.length > 0 ? (
         <div className="hv-kamera-aktionen">
           {aktionen.map((a) => (
-            <Button key={a.text} variant="secondary" size="compact" disabled={gesperrt} onClick={a.onClick}>
+            <Button
+              symbol={a.symbol}
+              key={a.text}
+              variant="secondary"
+              size="compact"
+              disabled={gesperrt}
+              onClick={a.onClick}
+            >
               {a.text}
             </Button>
           ))}

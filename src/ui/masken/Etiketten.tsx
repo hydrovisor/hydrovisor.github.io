@@ -1,5 +1,6 @@
 // Etiketten drucken #/etiketten?a=<Kürzel> (UC14, 05_masken.md 4 «Etiketten»; Plan 22): Kontext Schreibtisch
 // (48 dp). Liste je Anlage mit Stand, Auswahl, Startfeld, Druckversatz X/Y und Testbogen; öffnet die Druckansicht.
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useState } from 'react';
 import { kuerzelAenderbar } from '../../domain/anlage/kuerzel.ts';
 import { anlagenAus } from '../../domain/anlage/teile.ts';
@@ -70,6 +71,7 @@ export function Etiketten({ kuerzel, codes }: { kuerzel?: string; codes?: string
           className="hv-btn hv-btn-ghost hv-btn-compact"
           href={hashZu(anlage ? { name: 'anlage', kuerzel: anlage.kuerzel } : { name: 'heute' })}
         >
+          <Symbol name={anlage ? 'anlage' : 'heute'} />
           {anlage ? 'Zur Anlage' : 'Zu Heute'}
         </a>
       </header>
@@ -102,7 +104,11 @@ export function Etiketten({ kuerzel, codes }: { kuerzel?: string; codes?: string
           <fieldset className="hv-anlage-feldgruppe">
             <legend>Etiketten {anlage.kuerzel}</legend>
             <div className="hv-etiketten-alle">
-              <Button variant="secondary" onClick={() => setGewaehlt(new Set(liste.map((z) => z.code)))}>
+              <Button
+                symbol="alle"
+                variant="secondary"
+                onClick={() => setGewaehlt(new Set(liste.map((z) => z.code)))}
+              >
                 Alle wählen
               </Button>
             </div>
@@ -157,7 +163,9 @@ export function Etiketten({ kuerzel, codes }: { kuerzel?: string; codes?: string
           {geprueft && gewaehlteCodes.length === 0 ? (
             <Notice tone="warn" title="Wähle mindestens ein Etikett" kompakt />
           ) : null}
-          <Button onClick={druckansicht}>Druckansicht öffnen</Button>
+          <Button symbol="drucken" onClick={druckansicht}>
+            Druckansicht öffnen
+          </Button>
         </>
       )}
     </main>

@@ -148,7 +148,7 @@ export function DeckelWahl<D extends DeckelZeile>({
           />
         ))}
         {verborgen > 0 || alle ? (
-          <Button variant="ghost" size="compact" onClick={() => setAlle(!alle)}>
+          <Button symbol="mehr" variant="ghost" size="compact" onClick={() => setAlle(!alle)}>
             {alle ? 'Nur passende zeigen' : 'Alle Deckel zeigen'}
           </Button>
         ) : null}
