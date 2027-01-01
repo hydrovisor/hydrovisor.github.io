@@ -7,6 +7,7 @@ import { wiederherstellbar } from '../anlage/entfernen.ts';
 import { jeLoch, kuerzelVon, ms, nachKennung, zeilen, type Teile } from '../anlage/teile.ts';
 import {
   stationenAus,
+  stationenDerGroesse,
   stationsGroesse,
   stationsHoechstzahl,
   stationsVorbelegung,
@@ -774,7 +775,10 @@ export function keimTermine(teile: Teile, jetzt: Date, zeitzone: Zeitzone): Keim
   return termine;
 }
 
-/** Knopf «Keimung prüfen»: offene Schwämme, oder in einer Box gekeimte ohne Stationsplatz, solange Platz erlaubt ist */
+/**
+ * Knopf «Keimung prüfen»: offene Schwämme, oder in einer Box gekeimte ohne Stationsplatz, solange Platz erlaubt ist und
+ * die Anlage eine Station der Grösse hat (Plan 405, ST-AK4)
+ */
 export function keimungOffen(teile: Teile, satzId: string, jetzt: Date, zeitzone: Zeitzone): boolean {
   const lage = lageVon(teile, satzId, jetzt, zeitzone);
   if (!lage) return false;
@@ -783,7 +787,11 @@ export function keimungOffen(teile: Teile, satzId: string, jetzt: Date, zeitzone
   const ungestellt = lage.schwaemme.filter(
     (s) => s.zustand === 'erledigt' && !s.station && (s.gekeimt ?? 0) > 0,
   );
-  return ungestellt.length > 0 && lage.aufStation < stationsHoechstzahl(lage.groesse, lage.reservierungen);
+  return (
+    ungestellt.length > 0 &&
+    lage.aufStation < stationsHoechstzahl(lage.groesse, lage.reservierungen) &&
+    stationenDerGroesse(teile, lage.anlageId, lage.groesse).length > 0
+  );
 }
 
 /**

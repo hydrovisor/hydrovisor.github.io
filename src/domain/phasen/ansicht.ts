@@ -2,8 +2,10 @@
 // Sollbereich, Zielbereich des Gefässes, Erntestand, Endzustand, nächster Schritt, Umfang je Satz und «Wie weiter?».
 // Rein: jetzt und Zeitzone als Parameter (G1, G2).
 import { kuerzelVon, zeilen, type Teile } from '../anlage/teile.ts';
+import { stationenDerGroesse, stationsGroesse } from '../anzucht/kapazitaet.ts';
 import { bewertungsband } from '../bewertung/sollband.ts';
 import type { Vorgang } from '../datenpfad/erfassung.ts';
+import { artDerSorte } from '../pflanzung/belegung.ts';
 import { keimAufgaben } from '../pflanzung/keimung.ts';
 import { KULTURFORM_NAME } from '../pflanzung/saeen.ts';
 import { sortenTitel } from '../sorten/titel.ts';
@@ -105,6 +107,26 @@ function wissenSchossen(teile: Teile, sorteId: string): string | undefined {
       ? karten.find((w) => w.ebene === 'kulturgruppe' && w.kulturgruppe_id === gruppe)?.text
       : undefined)
   );
+}
+
+/**
+ * Gekeimter Schwamm in der Box einer Anlage ohne Station seiner Grösse (Plan 405, ST-AK9): Er wird direkt aus der Box
+ * umgesetzt; ohne Zieltopf gäbe es sonst keinen Einstieg ins Umsetzen.
+ */
+function umsetzenAusBox(teile: Teile, z: Zustand, satz: Satz, anlageId: string | undefined): boolean {
+  if (!satz.anzuchtort_platz_id || z.platz_id || !anlageId) return false;
+  const keimung = zeilen<{
+    typ: string;
+    pflanzung_id: string | null;
+    daten?: Record<string, unknown> | null;
+    gilt_ab: string;
+    storniert_am: string | null;
+  }>(teile, 'ereignis_pflanzung')
+    .filter((e) => e.typ === 'keimung' && e.pflanzung_id === z.pflanzung_id && e.storniert_am === null)
+    .sort((a, b) => Date.parse(b.gilt_ab) - Date.parse(a.gilt_ab))[0];
+  if (!(Number(keimung?.daten?.['samen_gekeimt'] ?? 0) > 0)) return false;
+  const artId = artDerSorte(teile, satz.sorte_id);
+  return artId !== undefined && stationenDerGroesse(teile, anlageId, stationsGroesse(artId)).length === 0;
 }
 
 function ortText(teile: Teile, z: Zustand, satz: Satz, plaetze: readonly Platz[]): string {
@@ -232,7 +254,9 @@ export function pflanzenAnsicht(
       ? { ausloeserFrage: AUSLOESER_FRAGE }
       : {}),
     ...(wissen ? { wissenSchossen: wissen } : {}),
-    ...(aktiv && reservierung && satz.anzuchtort_platz_id ? { umsetzen: true as const } : {}),
+    ...(aktiv && ((reservierung && satz.anzuchtort_platz_id) || umsetzenAusBox(teile, z, satz, anlageId))
+      ? { umsetzen: true as const }
+      : {}),
     ...(aktiv && topf && anlageId ? { topf: `${kuerzelVon(teile, anlageId)}-${topf}` } : {}),
   };
 }

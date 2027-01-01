@@ -3,7 +3,12 @@
 // Belegung (A1). Das Feld «Wechseln» markiert beim Antippen seinen Inhalt (UC3-AK8: höchstens 5 Berührungen).
 import { useState, type MouseEvent } from 'react';
 import { neueClientId, schreiben, type Schreibergebnis } from '../../daten/schreiben.ts';
-import { aenderungPruefen, aenderungVorgang, type Aenderung } from '../../domain/anlage/aendern.ts';
+import {
+  aenderungPruefen,
+  aenderungVorgang,
+  festeDosisHinweis,
+  type Aenderung,
+} from '../../domain/anlage/aendern.ts';
 import type { Betriebsart } from '../../domain/anlage/anlegen.ts';
 import { entfernenPruefen, entfernenVorgang } from '../../domain/anlage/entfernen.ts';
 import { standardLesen } from '../../domain/anlage/erfassen.ts';
@@ -78,6 +83,12 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
     setErgebnis(undefined);
   };
 
+  const art = wert('betriebsart', alt.betriebsart);
+  // Schalter wie in «Gefäss erfassen»: nur bei Konstantpegel, nicht mit Direktsaat je Loch (Plan 405 A3)
+  const stationMoeglich = art === 'konstantpegel' && !jeLochAnlage;
+  const station = wert('feste_dosis', alt.feste_dosis ? 'ja' : 'nein') === 'ja';
+  const stationHinweis = festeDosisHinweis(teile, platzId, stationMoeglich && station);
+
   /** nur geänderte Werte */
   function aenderung(): Aenderung {
     const a: Aenderung = {};
@@ -104,6 +115,7 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
       // feste Dosis gibt es nur bei Konstantpegel (Befund 4)
       if (a.betriebsart !== 'konstantpegel' && alt.feste_dosis) a.festeDosis = false;
     }
+    if (stationMoeglich && station !== (alt.feste_dosis ?? false)) a.festeDosis = station;
     const pumpe = werte['luftpumpe'];
     if (pumpe !== undefined && (pumpe === '' ? null : pumpe) !== (alt.luftpumpe ?? null))
       a.luftpumpe = pumpe === '' ? null : (pumpe as 'P1' | 'P2' | 'P3' | 'P4');
@@ -148,7 +160,7 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
   const hindernisse = entfernenPruefen(teile, platzId);
   const schreibfehler = ergebnis?.status === 'nicht_gespeichert' ? ergebnis.fehler : undefined;
   const fehlerZu = (feld: string) => fehler.find((f) => f.feld === feld)?.grund;
-  const art = wert('betriebsart', alt.betriebsart);
+  const stationFehler = fehler.filter((f) => f.feld === 'feste_dosis');
 
   return (
     <main className="hv-seite">
@@ -236,6 +248,25 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
               {b.text}
             </label>
           ))}
+          {stationMoeglich ? (
+            <label className="hv-anlage-wahlfeld">
+              <input
+                type="checkbox"
+                checked={station}
+                onChange={(e) => {
+                  setzen('feste_dosis', e.target.checked ? 'ja' : 'nein');
+                  setFehler((x) => x.filter((f) => f.feld !== 'feste_dosis'));
+                }}
+              />
+              Feste Dosis (Station)
+            </label>
+          ) : null}
+          {stationFehler.map((f) => (
+            <Notice key={f.grund} tone="danger" title={f.grund} />
+          ))}
+          {stationHinweis && stationFehler.length === 0 ? (
+            <Notice tone="info" title={stationHinweis} />
+          ) : null}
         </fieldset>
         <fieldset className="hv-anlage-feldgruppe">
           <legend>Luftpumpe</legend>
