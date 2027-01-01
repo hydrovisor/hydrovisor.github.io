@@ -91,7 +91,16 @@ const MASKEN: Maske[] = [
   { name: 'Station', pfad: '/#/gefaess/R-4.4', daten: UMSETZEN },
   { name: 'Keimung der Box', pfad: '/#/keimung/box/R-A1', daten: KEIMUNG },
   { name: 'Keimung', pfad: `/#/keimung/${uid('27', KEIM_BOX_NR)}`, daten: KEIMUNG },
-  { name: 'Verschieben', pfad: '/#/verschieben/R-2.3.1', daten: VERSCHIEBEN },
+  {
+    // vor der Wahl zeigt die Maske nur Ziele und Löcher; die Tasten stehen nach dem Verschieben
+    name: 'Verschieben',
+    pfad: '/#/verschieben/R-2.3.1',
+    daten: VERSCHIEBEN,
+    bis: async (page) => {
+      await tippen(page, /^Loch 4/);
+      await expect(page.getByRole('link', { name: 'Zum Gefäss', exact: true })).toBeVisible();
+    },
+  },
   { name: 'Gefäss prüfen', pfad: '/#/pruefen/R-2.3', daten: MESSEN },
   {
     name: 'Säen Schritt 1',
@@ -141,6 +150,9 @@ const MASKEN: Maske[] = [
 /** Tasten der Maske, offener Blätter und der Meldezeile (steht im Rahmen ausserhalb von main) */
 const TASTEN = 'main .hv-btn, [role="dialog"] .hv-btn, .hv-meldezeile .hv-btn';
 
+const OHNE_DATEN =
+  /werden geladen|wird geladen|nicht bekannt|Keine Daten|Noch keine Anlage|Keine Anlage erfasst|Zuerst eine Anlage|Keine Einstellungen/;
+
 async function oeffnen(page: Page, { daten: [teile, jetzt], pfad, bis }: Maske): Promise<void> {
   const daten = teile();
   await sitzungSpeichern(page);
@@ -159,6 +171,10 @@ async function oeffnen(page: Page, { daten: [teile, jetzt], pfad, bis }: Maske):
   // ohne gültige Sitzung stünde hier die Anmeldung, und die Maske bliebe ungeprüft
   await expect(page.getByRole('heading', { name: 'Anmeldung', level: 1 })).toHaveCount(0);
   expect(new URL(page.url()).hash, 'richtige Maske').toBe(pfad.slice(1));
+  // geladen, nicht der Zwischenstand ohne Daten (dort steht oft nur «Zu Heute»)
+  await page.waitForLoadState('networkidle');
+  if (!pfad.startsWith('/#/e/'))
+    await expect(page.locator('main')).not.toContainText(OHNE_DATEN, { timeout: 15_000 });
   await bis?.(page);
   await expect(page.locator(TASTEN).locator('.hv-symbol').first()).toBeVisible({ timeout: 15_000 });
   await page.evaluate(async () => {
