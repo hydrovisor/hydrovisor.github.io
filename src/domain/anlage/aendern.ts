@@ -13,8 +13,17 @@ import {
   volumenPasst,
   type Intervalle,
 } from './erfassen.ts';
+import { deckelBelegung, topfOrt } from '../pflanzung/topf.ts';
 import { sorteDesSatzes } from '../sorten/titel.ts';
-import { deckeltyp, gefaessAm, gefaessmodell, zeilen, type PlatzZeile, type Teile } from './teile.ts';
+import {
+  deckeltyp,
+  gefaessAm,
+  gefaessmodell,
+  zeilen,
+  type AnlageZeile,
+  type PlatzZeile,
+  type Teile,
+} from './teile.ts';
 
 export interface Lochbild {
   topfdurchmesser_mm: number;
@@ -106,6 +115,61 @@ export function deckeltauschPruefen(teile: Teile, platzId: string, deckeltypId: 
   ];
 }
 
+const umschaltenGesperrt = (grund: string): Verstoss => ({
+  feld: 'feste_dosis',
+  grund: `Station umschalten gesperrt: ${grund}`,
+});
+
+/**
+ * Feste Dosis (Station) ein- oder ausschalten (Plan 405, ST-AK6): Das Gefäss wechselt die Rolle zwischen Zielgefäss und
+ * Station. Gesperrt, solange Pflanzen, Reservierungen oder fremde Töpfe am Gefäss hängen, auch bei 5 cm: ein Sämling
+ * stünde sonst ohne Topf im Zielgefäss. Leer, wenn der Wert dem Stand gleicht.
+ */
+export function festeDosisPruefen(teile: Teile, platzId: string, festeDosis: boolean): Verstoss[] {
+  const alt = gefaessAm(teile, platzId);
+  if (!alt || (alt.feste_dosis ?? false) === festeDosis) return [];
+  const anlageId = zeilen<PlatzZeile>(teile, 'platz').find((p) => p.id === platzId)?.anlage_id;
+  const anlage = zeilen<AnlageZeile>(teile, 'anlage').find((a) => a.id === anlageId);
+  if (festeDosis && anlage?.direktsaat_je_loch === true)
+    return [{ feld: 'feste_dosis', grund: 'In einer Anlage mit Direktsaat je Loch gibt es keine Station.' }];
+  const f: Verstoss[] = [];
+  // je Satz und Art einmal, wie entfernenPruefen()
+  const saetze = new Map(pflanzenAmPlatz(teile, platzId).map((p) => [`${p.satzId}|${p.art}`, p]));
+  if (saetze.size > 0) {
+    const wer = [...saetze.values()].map(
+      (p) =>
+        `${sortenDer(teile, [p.satzId])[0] ?? 'Satz'} ${p.art === 'reservierung' ? 'reserviert' : 'im Gefäss'}`,
+    );
+    f.push(umschaltenGesperrt(`zuerst umsetzen oder beenden (${wer.join(', ')})`));
+  }
+  // Töpfe ohne Pflanze zwischen zwei Gefässen (A2): ein fremder hier ergäbe beim Ausschalten zwei Töpfe im selben Loch,
+  // ein eigener anderswo verschwände beim Einschalten still von dort (Prüfer Runde 1, Befund 1)
+  const wer = deckelBelegung(teile, platzId).flatMap((l) => {
+    const ort = l.netztopfId && l.zustand !== 'belegt' ? topfOrt(teile, l.netztopfId) : undefined;
+    if (!ort) return [];
+    if (ort.platzId === platzId && ort.heimPlatzId !== platzId)
+      return [`Topf ${ort.kennung} steht noch in Loch ${String(l.lochNr)}`];
+    return l.abwesend && ort.platzId !== platzId
+      ? [`Topf ${l.abwesend.replace(' auf ', ' steht noch auf ')}`]
+      : [];
+  });
+  if (wer.length > 0) f.push(umschaltenGesperrt(wer.join(', ')));
+  return f;
+}
+
+/** Hinweis zur laufenden Lösung beim Umschalten (Plan 405 A4); nur mit Lösung und abweichendem Wert */
+export function festeDosisHinweis(teile: Teile, platzId: string, festeDosis: boolean): string | undefined {
+  const alt = gefaessAm(teile, platzId);
+  if (!alt || (alt.feste_dosis ?? false) === festeDosis) return undefined;
+  const fuell = zeilen<{ platz_id: string; fuellzustand: string }>(teile, 'v_fuellzustand').find(
+    (z) => z.platz_id === platzId,
+  )?.fuellzustand;
+  if (fuell !== 'loesung') return undefined;
+  return festeDosis
+    ? 'Die Lösung bleibt. Ab jetzt gilt das Kontrollband der Station, die feste Dosis ab dem nächsten Ansatz.'
+    : 'Die Lösung bleibt. Ab dem nächsten Ansatz rechnet der Düngerrechner nach den Pflanzen im Gefäss.';
+}
+
 export interface Aenderung {
   intervalle?: Partial<Intervalle>;
   naechsterWechselAm?: string | null;
@@ -177,14 +241,17 @@ export function aenderungPruefen(teile: Teile, platzId: string, a: Aenderung): V
   );
   if (b.feste_dosis && b.betriebsart !== 'konstantpegel')
     f.push({ feld: 'feste_dosis', grund: 'Feste Dosis nur bei Konstantpegel.' });
+  // auch wenn erst die neue Betriebsart die feste Dosis ausschaltet (Plan 405)
+  f.push(...festeDosisPruefen(teile, platzId, b.feste_dosis));
   return f;
 }
 
-/** neue Belegung (Konzept 8.2): Volumen, Betriebsart, Box oder Deckel; sonst Korrektur der Zeile */
+/** neue Belegung (Konzept 8.2): Volumen, Betriebsart, feste Dosis (Plan 405 A1), Box oder Deckel; sonst Korrektur */
 function neueBelegung(alt: Alt, b: Belegung): boolean {
   return (
     b.betriebsvolumen_l !== Number(alt.betriebsvolumen_l) ||
     b.betriebsart !== alt.betriebsart ||
+    b.feste_dosis !== (alt.feste_dosis ?? false) ||
     b.gefaessmodell_id !== alt.gefaessmodell_id ||
     b.deckeltyp_id !== (alt.deckeltyp_id ?? '')
   );
@@ -220,7 +287,8 @@ export function aenderungVorgang(
   schritte.push(zeile('gefaess', ids(), { ...basis, gueltig_bis: iso }));
   schritte.push(zeile('gefaess', ids(), { ...basis, ...b, gueltig_von: iso, gueltig_bis: null }));
   const deckelNeu = b.deckeltyp_id !== (alt.deckeltyp_id ?? '');
-  if (deckelNeu) {
+  // Töpfe nach dem Endstand: eine 8-cm-Station trägt keine eigenen (Plan 21 A5, Plan 405)
+  if (deckelNeu || b.feste_dosis !== (alt.feste_dosis ?? false)) {
     const platz = zeilen<PlatzZeile>(teile, 'platz').find((p) => p.id === platzId);
     const deckel = deckeltyp(teile, b.deckeltyp_id);
     if (platz && deckel)

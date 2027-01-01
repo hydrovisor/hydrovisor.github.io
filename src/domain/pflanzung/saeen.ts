@@ -11,7 +11,13 @@ import {
   zeilen,
   type Teile,
 } from '../anlage/teile.ts';
-import { keimdauerTyp, stationsVorschau, type GeplanterSatz } from '../anzucht/kapazitaet.ts';
+import {
+  keimdauerTyp,
+  stationsGroesse,
+  stationsPlaetze,
+  stationsVorschau,
+  type GeplanterSatz,
+} from '../anzucht/kapazitaet.ts';
 import {
   belegteWuerfel,
   rasterVon,
@@ -956,6 +962,7 @@ export function saatVorschlag(
       .map((s) => satzVorschlag(teile, eingabe, s, jetzt, zeitzone))
       .filter((s): s is SatzVorschlag => !!s),
   );
+  const plaetze = stationsPlaetze(teile, eingabe.anlageId);
   const hinweise = new Set<string>();
   // R1.6, A15: Termine vor heute liegen auf heute
   if (eingabe.saatdatum < kalendertag(jetzt, zeitzone))
@@ -968,7 +975,13 @@ export function saatVorschlag(
     const toepfe = eingabe.saetze.find((x) => x.sorteId === s.sorteId)?.zieltopfIds.length ?? 0;
     if (s.wuerfelFest && s.schwaemme > 0 && s.schwaemme < toepfe)
       hinweise.add(zuWenigWuerfel(s.name, s.schwaemme, toepfe));
-    if (!s.direktsaat && s.keimdauer.typ === undefined && keimdauerTyp(teile, s.sorteId) === undefined)
+    // ohne Station der Grösse sagt es schon die Meldung keine_station (Plan 405)
+    if (
+      !s.direktsaat &&
+      s.keimdauer.typ === undefined &&
+      keimdauerTyp(teile, s.sorteId) === undefined &&
+      plaetze[stationsGroesse(s.artId)] > 0
+    )
       hinweise.add(`${s.name}: Keimdauer fehlt, keine Stationsvorschau`);
   }
   const geplant: GeplanterSatz[] = saetze.map((s) => ({

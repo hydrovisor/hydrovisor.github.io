@@ -1056,7 +1056,7 @@ export function Saeen({
           </p>
         ))}
         {vorschlag?.vorschau.warnungen.map((w) => (
-          <Notice key={w.text} kompakt tone="warn" title={w.text} />
+          <Notice key={w.text} kompakt tone={w.art === 'keine_station' ? 'info' : 'warn'} title={w.text} />
         ))}
         {boxVoll.map((t) => (
           <Notice key={t} kompakt tone="warn" title={t} />

@@ -1,6 +1,14 @@
 // Kapazität der Stationen und Anzuchtboxen (R6.1, UC5-AK15, Konzept 5.8 und 14.1; Plan 23). Rein: Kalendertage als
 // Text 'JJJJ-MM-TT', keine Uhr. Belegung gilt nur am Keimtag (A2); Verweildauer nach A10.
-import { gefaessAm, nachKennung, plaetzeAus, zeilen, type Teile } from '../anlage/teile.ts';
+import {
+  gefaessAm,
+  gefaessStatus,
+  nachKennung,
+  plaetzeAus,
+  zeilen,
+  type AnlageZeile,
+  type Teile,
+} from '../anlage/teile.ts';
 import { tagKurz, tagPlus, tageZwischen } from '../zeit.ts';
 
 /** nur Stationen (50 oder 80); 40 gibt es nur im Atlas ohne Station (Plan 327) */
@@ -30,10 +38,13 @@ export interface GeplanterSatz {
 }
 
 export interface KapazitaetsWarnung {
-  art: 'zu_wenig_platz' | 'stationsgrenze' | 'box_voll';
+  art: 'zu_wenig_platz' | 'stationsgrenze' | 'box_voll' | 'keine_station';
   text: string;
   sorte?: string;
   tag?: string;
+  /** keine_station: fehlende Topfgrössen und betroffene Sorten (Plan 405) */
+  groessen?: Groesse[];
+  sorten?: string[];
 }
 
 /** R6.1: 5 cm höchstens Zieltöpfe + 1 Schwämme, 8 cm genau die Zieltöpfe; ohne Zieltöpfe alle Schwämme (A7) */
@@ -92,14 +103,14 @@ interface AnzuchtortZeile {
   storniert_am: string | null;
 }
 
-/** Stationsplätze: Gefässe mit fester Dosis, je Topfgrösse ihres Deckels → Anzahl Löcher */
+/** Stationsplätze: Gefässe mit fester Dosis, nicht entfernt, je Topfgrösse ihres Deckels → Anzahl Löcher */
 function stationen(teile: Teile, anlageId: string): Map<string, { groesse: Groesse; loecher: number }> {
   const deckel = zeilen<DeckeltypZeile>(teile, 'deckeltyp');
   const ergebnis = new Map<string, { groesse: Groesse; loecher: number }>();
   for (const p of plaetzeAus(teile, anlageId)) {
     if (p.rolle !== 'gefaess') continue;
     const g = gefaessAm(teile, p.id);
-    if (!g?.feste_dosis) continue;
+    if (!g?.feste_dosis || gefaessStatus(teile, g.id) === 'entfernt') continue;
     const d = deckel.find((x) => x.id === g.deckeltyp_id);
     if (!d) continue;
     const groesse: Groesse = Number(d.topfdurchmesser_mm) >= 80 ? 80 : 50;
@@ -259,9 +270,24 @@ export function fruehestesSaatdatum(
 
 const cm = (g: Groesse) => (g === 80 ? '8 cm' : '5 cm');
 
+/** Meldung beim Säen, wenn die Anlage keine Station oder keine der benötigten Topfgrösse hat (Plan 405, ST-AK1, ST-AK2) */
+export function keineStationText(e: {
+  anlageOhneStation: boolean;
+  groesse?: Groesse;
+  sorten?: readonly string[];
+}): string {
+  const was =
+    e.anlageOhneStation || e.groesse === undefined
+      ? 'Keine Station in dieser Anlage'
+      : `Keine Station mit ${cm(e.groesse)} für ${(e.sorten ?? []).join(', ')}`;
+  return `${was}: Keimlinge bleiben bis zum Umsetzen in der Box. Station einrichten: Gefäss ändern, «Feste Dosis (Station)».`;
+}
+
 /**
  * Stationsvorschau je Keimtag der geplanten Sätze mit Warnungen ohne Sperre: zu wenig Platz am Keimtag (mit
- * frühestem Saatdatum) und Stationsgrenze ab `stationsgrenzeAb` (je Satz höchstens die Hälfte der Plätze).
+ * frühestem Saatdatum) und Stationsgrenze ab `stationsgrenzeAb` (je Satz höchstens die Hälfte der Plätze). Ohne Station
+ * der benötigten Grösse gibt es dafür weder Zeile noch Warnung, sondern einmal `keine_station` (Plan 405); im Atlas
+ * (Direktsaat je Loch) nichts davon.
  */
 export function stationsVorschau(
   teile: Teile,
@@ -279,11 +305,14 @@ export function stationsVorschau(
   }[];
   warnungen: KapazitaetsWarnung[];
 } {
+  const anlage = zeilen<AnlageZeile>(teile, 'anlage').find((a) => a.id === anlageId);
+  if (anlage?.direktsaat_je_loch === true) return { zeilen: [], warnungen: [] };
   const plaetze = stationsPlaetze(teile, anlageId);
+  const hatStation = (g: GeplanterSatz) => plaetze[stationsGroesse(g.artId)] > 0;
   const tage = [
     ...new Set(
       geplant
-        .filter((g) => !g.direktsaat && g.keimdauerTyp !== undefined)
+        .filter((g) => !g.direktsaat && g.keimdauerTyp !== undefined && hatStation(g))
         .map((g) => tagPlus(g.saatdatum, g.keimdauerTyp as number)),
     ),
   ].sort();
@@ -291,19 +320,24 @@ export function stationsVorschau(
     const b = stationsBelegung(teile, anlageId, tag, geplant);
     const frei50 = Math.max(0, plaetze[50] - b[50]);
     const frei80 = Math.max(0, plaetze[80] - b[80]);
+    // nur vorhandene Grössen nennen (Plan 405): «frei 20 von 32 (5 cm)»
+    const freiText = [
+      ...(plaetze[50] > 0 ? [`${frei50} von ${plaetze[50]} (5 cm)`] : []),
+      ...(plaetze[80] > 0 ? [`${frei80} von ${plaetze[80]} (8 cm)`] : []),
+    ].join(', ');
     return {
       tag,
       frei50,
       plaetze50: plaetze[50],
       frei80,
       plaetze80: plaetze[80],
-      text: `Station am ${tagKurz(tag)}: frei ${frei50} von ${plaetze[50]} (5 cm), ${frei80} von ${plaetze[80]} (8 cm)`,
+      text: `Station am ${tagKurz(tag)}: frei ${freiText}`,
     };
   });
 
   const warnungen: KapazitaetsWarnung[] = [];
   geplant.forEach((g, i) => {
-    if (g.direktsaat) return;
+    if (g.direktsaat || !hatStation(g)) return;
     const groesse = stationsGroesse(g.artId);
     const bedarf = bedarfVon(g);
     const andere = geplant.filter((_, j) => j !== i);
@@ -334,7 +368,35 @@ export function stationsVorschau(
       });
     }
   });
+  warnungen.push(...ohneStation(geplant, plaetze));
   return { zeilen: vorschau, warnungen };
+}
+
+/** Sätze ohne Station ihrer Grösse: eine Meldung für die Anlage ohne Station, sonst je fehlender Grösse eine */
+function ohneStation(geplant: readonly GeplanterSatz[], plaetze: ProGroesse): KapazitaetsWarnung[] {
+  const anlageOhneStation = plaetze[50] === 0 && plaetze[80] === 0;
+  const fehlend = ([50, 80] as const).flatMap((groesse) => {
+    const sorten = geplant
+      .filter((g) => !g.direktsaat && stationsGroesse(g.artId) === groesse)
+      .map((g) => g.sorte);
+    return plaetze[groesse] === 0 && sorten.length > 0 ? [{ groesse, sorten: [...new Set(sorten)] }] : [];
+  });
+  if (fehlend.length === 0) return [];
+  if (anlageOhneStation)
+    return [
+      {
+        art: 'keine_station',
+        text: keineStationText({ anlageOhneStation }),
+        groessen: fehlend.map((f) => f.groesse),
+        sorten: [...new Set(geplant.filter((g) => !g.direktsaat).map((g) => g.sorte))],
+      },
+    ];
+  return fehlend.map(({ groesse, sorten }) => ({
+    art: 'keine_station',
+    text: keineStationText({ anlageOhneStation, groesse, sorten }),
+    groessen: [groesse],
+    sorten,
+  }));
 }
 
 /**
@@ -423,7 +485,8 @@ export function stationsHoechstzahl(groesse: Groesse, zieltoepfe: number): numbe
 /**
  * Vorbelegung der Stationsplätze (R6.1, Plan 24 A8): zuerst Schwämme mit Zieltopf, dann die übrigen in der gegebenen
  * Folge, bis zur Höchstzahl abzüglich der schon gestellten; über der Höchstzahl Reserve in der Box bis heute + 7,
- * ohne freies Loch in der Box bis heute + 4.
+ * ohne freies Loch in der Box bis heute + 4. Hat die Anlage keine Station der Grösse, gilt `ohneStation` ohne Frist:
+ * die Schwämme bleiben bis zum Umsetzen in der Box (Plan 405 A5).
  */
 export function stationsVorbelegung(
   teile: Teile,
@@ -441,6 +504,7 @@ export function stationsVorbelegung(
   reserveBis?: string;
   ohnePlatz: string[];
   reserve: string[];
+  ohneStation?: true;
 } {
   const groesse = stationsGroesse(e.artId);
   const platz = Math.max(0, stationsHoechstzahl(groesse, e.zieltoepfe) - e.schonAufStation);
@@ -456,9 +520,11 @@ export function stationsVorbelegung(
     lochNr: (frei[i] as Stationsloch).lochNr,
   }));
   const ohnePlatz = kandidaten.slice(frei.length);
+  const keine = stationenDerGroesse(teile, e.anlageId, groesse).length === 0;
   return {
     zuweisung,
-    ...(ohnePlatz.length > 0 ? { inBoxBis: tagPlus(heute, 4) } : {}),
+    ...(keine ? { ohneStation: true as const } : {}),
+    ...(ohnePlatz.length > 0 && !keine ? { inBoxBis: tagPlus(heute, 4) } : {}),
     ...(reserve.length > 0 ? { reserveBis: tagPlus(heute, 7) } : {}),
     ohnePlatz,
     reserve,

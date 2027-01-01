@@ -4,6 +4,7 @@
 // denselben Funktionen wie die Maske je Satz: je Satz entstehen dieselben Zeilen. Rein: jetzt und Zeitzone als
 // Parameter (G1, G2).
 import type { Teile } from '../anlage/teile.ts';
+import type { Groesse } from '../anzucht/kapazitaet.ts';
 import type { AufgabenZiel, Folgeaufgabe } from '../aufgaben-folge.ts';
 import type { Aufgabe } from '../aufgaben.ts';
 import type { Vorgang } from '../datenpfad/erfassung.ts';
@@ -241,15 +242,42 @@ export function keimGruppen<T extends KeimGruppenSatz>(ansichten: readonly T[]):
  * mit dem spätesten Tag; undefined, wenn jeder Schwamm einen Platz hat.
  */
 export function stationVollText(
-  vorschlaege: readonly ({ ohnePlatz: readonly string[]; inBoxBis?: string } | undefined)[],
+  vorschlaege: readonly (
+    { ohnePlatz: readonly string[]; inBoxBis?: string; ohneStation?: true } | undefined
+  )[],
 ): string | undefined {
   let n = 0;
   let bis: string | undefined;
   for (const v of vorschlaege) {
-    if (!v?.inBoxBis || v.ohnePlatz.length === 0) continue;
+    if (!v?.inBoxBis || v.ohneStation || v.ohnePlatz.length === 0) continue;
     n += v.ohnePlatz.length;
     if (bis === undefined || v.inBoxBis > bis) bis = v.inBoxBis;
   }
   if (n === 0 || bis === undefined) return undefined;
   return `Station voll: ${n} ${n === 1 ? 'Schwamm bleibt' : 'Schwämme bleiben'} bis ${tagKurz(bis)} in der Box`;
+}
+
+/** Keimung eines Satzes ohne Station seiner Grösse (Plan 405, ST-AK4) */
+export const stationFehltSatzText = (groesse: Groesse): string =>
+  `Keine Station mit ${String(groesse / 10)} cm in dieser Anlage: Gekeimte Schwämme bleiben bis zum Umsetzen in der Box.`;
+
+/** Ein Hinweis je Box ohne Station der Grösse: Summe der Schwämme über alle Sätze; sonst undefined (Plan 405, ST-AK4) */
+export function stationFehltText(
+  vorschlaege: readonly (
+    { ohnePlatz: readonly string[]; ohneStation?: true; groesse: Groesse } | undefined
+  )[],
+): string | undefined {
+  let n = 0;
+  const groessen = new Set<Groesse>();
+  for (const v of vorschlaege) {
+    if (!v?.ohneStation || v.ohnePlatz.length === 0) continue;
+    n += v.ohnePlatz.length;
+    groessen.add(v.groesse);
+  }
+  if (n === 0) return undefined;
+  const mit = [...groessen]
+    .sort((a, b) => a - b)
+    .map((g) => String(g / 10))
+    .join(' und ');
+  return `Keine Station mit ${mit} cm in dieser Anlage: ${n} ${n === 1 ? 'Schwamm bleibt' : 'Schwämme bleiben'} bis zum Umsetzen in der Box.`;
 }

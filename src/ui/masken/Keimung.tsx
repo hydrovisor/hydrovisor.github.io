@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { gefaessAm, zeilen, type Teile } from '../../domain/anlage/teile.ts';
 import type { Vorgang } from '../../domain/datenpfad/erfassung.ts';
+import { stationFehltSatzText } from '../../domain/pflanzung/keimbox.ts';
 import {
   keimAnsicht,
   keimEingabePruefen,
@@ -158,8 +159,10 @@ export function Keimung({ satz }: { satz: string }) {
     station: [],
   };
   const vorschlag = keimStationsvorschlag(teile, ohneStation, jetzt(), ZEITZONE);
+  // ohne Station der Grösse kein Schritt «Station bestätigen»: die Schwämme bleiben in der Box (Plan 405)
   const mitStationsschritt =
     !!vorschlag &&
+    !vorschlag.ohneStation &&
     (vorschlag.zuweisung.length > 0 || vorschlag.ohnePlatz.length > 0 || vorschlag.reserve.length > 0);
   const eingabe: KeimEingabe =
     schritt === 2 && vorschlag
@@ -450,6 +453,16 @@ export function Keimung({ satz }: { satz: string }) {
             </div>
           ))}
         </section>
+      ) : null}
+      {vorschlag?.ohneStation && vorschlag.ohnePlatz.length > 0 ? (
+        <Notice kompakt tone="info" title={stationFehltSatzText(vorschlag.groesse)} />
+      ) : null}
+      {vorschlag?.ohneStation && vorschlag.reserveBis ? (
+        <Notice
+          kompakt
+          tone="info"
+          title={`${vorschlag.reserve.map((p) => `Schwamm ${a.schwaemme.find((s) => s.pflanzungId === p)?.nr ?? 0}`).join(', ')}: Reserve in der Box bis ${tagKurz(vorschlag.reserveBis)}`}
+        />
       ) : null}
       {fehlerZeile}
       {teilweiseZeile}

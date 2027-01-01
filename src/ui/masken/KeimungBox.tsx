@@ -25,6 +25,7 @@ import {
   keimBoxSaetze,
   keimBoxVorgang,
   keimGruppen,
+  stationFehltText,
   stationVollText,
   type KeimBoxErgebnis,
   type KeimGruppe,
@@ -348,6 +349,7 @@ export function KeimungBox({ code }: { code: string }) {
   );
   const jeSatz = new Map(vorschau.je.map((j) => [j.satzId, j]));
   const stationVoll = stationVollText(vorschau.je.map((j) => j.vorschlag));
+  const stationFehlt = stationFehltText(vorschau.je.map((j) => j.vorschlag));
   const gesamt = summe(
     teile,
     vorschau.je.map((j) => j.eingabe),
@@ -716,6 +718,7 @@ export function KeimungBox({ code }: { code: string }) {
         </>
       )}
       {stationVoll ? <p className="hv-keimbox-station">{stationVoll}</p> : null}
+      {stationFehlt ? <p className="hv-keimbox-station">{stationFehlt}</p> : null}
       {keimGruppen(inListe).map(gruppenAbschnitt)}
       {mitRaster ? (
         // ein Feld mit Symbol und Wort; nicht vorbelegt, weil die Antwort die Keimrate steuert (Plan 344 A5)
