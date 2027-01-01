@@ -162,8 +162,9 @@ test('RB1-AK2 Umsetzen: zweiter Tipp 100 ms nach «Rückgängig machen» trifft 
   // Sperre nach dem Umsetzen abwarten
   await page.waitForTimeout(500);
   const unter = await doppeltipp(page, knopf(page, 'Rückgängig machen'));
-  expect(unter, 'nach 100 ms liegt noch «Rückgängig machen» unter dem Finger').toMatchObject({
-    text: 'Rückgängig machen',
+  // Plan 401: sichtbar «Rückgängig», der zugängliche Name bleibt «Rückgängig machen»
+  expect(unter, 'nach 100 ms liegt noch «Rückgängig» unter dem Finger').toMatchObject({
+    text: 'Rückgängig',
     gesperrt: true,
   });
   await expect(knopf(page, 'Wie geplant umsetzen')).toBeVisible();

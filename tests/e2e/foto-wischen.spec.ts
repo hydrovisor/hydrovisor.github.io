@@ -52,6 +52,7 @@ function regalMitFotos(): Teile {
 async function oeffnen(page: Page, pfad = BOX, teile = regalMitFotos()) {
   const daten = structuredClone(teile);
   const geschrieben: [string, Record<string, unknown>][] = [];
+  const storniert: [string, unknown][] = [];
   const vorne = await testbild(page, '#c62828', 'Vorne');
   const hinten = await testbild(page, '#1565c0', 'Hinten');
   await sitzungSpeichern(page);
@@ -77,7 +78,7 @@ async function oeffnen(page: Page, pfad = BOX, teile = regalMitFotos()) {
           });
       }
     },
-    () => undefined,
+    (tabelle, clientId) => storniert.push([tabelle, clientId]),
   );
   await page.route(SIGNIEREN, async (route: Route) => {
     const pfadFoto = decodeURIComponent(
@@ -94,7 +95,7 @@ async function oeffnen(page: Page, pfad = BOX, teile = regalMitFotos()) {
   await page.clock.setFixedTime(WAHL_JETZT);
   await page.goto(pfad);
   await expect(page.locator('main')).toBeVisible({ timeout: 15_000 });
-  return { geschrieben };
+  return { geschrieben, storniert };
 }
 
 const foto = (ort: Page | Locator, seite: 'Vorderseite' | 'Rückseite') =>
@@ -132,8 +133,27 @@ async function gesaet(page: Page) {
   await sorteOeffnen(page, 'Chili', 'Prairie Fire');
   await knopf(page, 'Diese säen').click();
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
+  await sperreBeobachten(page);
   await knopf(page, 'Säen speichern').click();
   await expect(page.getByText('Gespeichert: 1 Satz, 2 Schwämme')).toBeVisible({ timeout: 15_000 });
+}
+
+/** hält fest, welche Tasten der Bestätigung beim Einfügen ins Dokument ohne Wirkung sind (U13) */
+async function sperreBeobachten(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __sperre: Record<string, boolean> };
+    w.__sperre = {};
+    new MutationObserver((liste) => {
+      for (const n of liste.flatMap((e) => [...e.addedNodes]))
+        if (n instanceof Element)
+          for (const t of [n, ...n.querySelectorAll('.hv-btn')]) {
+            const text = (t.textContent ?? '').trim();
+            if (text === 'Weiter säen' || text === 'Rückgängig')
+              w.__sperre[text] ??=
+                t.getAttribute('aria-disabled') === 'true' || (t instanceof HTMLButtonElement && t.disabled);
+          }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
 }
 
 test.describe('mit Berührung', () => {
@@ -200,6 +220,14 @@ test('WT-AK1 ohne Wischen: ein Tipp auf die Anzeige und die Pfeiltasten wechseln
   await wechsel(page).click();
   await expect(wechsel(page)).toHaveText('Rückseite');
   await expect(foto(page, 'Rückseite')).toBeInViewport({ ratio: 0.9 });
+  await wechsel(page).click();
+  await expect(foto(page, 'Vorderseite')).toBeInViewport({ ratio: 0.9 });
+
+  // Pfeiltaste auf dem Foto: der Fokus geht mit auf die gezeigte Seite
+  await page.getByRole('button', { name: 'Tütenfoto vergrössern', exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(wechsel(page)).toHaveText('Rückseite');
+  await expect(page.getByRole('button', { name: 'Tütenfoto vergrössern', exact: true })).toBeFocused();
   await wechsel(page).click();
   await expect(foto(page, 'Vorderseite')).toBeInViewport({ ratio: 0.9 });
 
@@ -277,6 +305,10 @@ test('WT-AK4 «Weiter säen» ist die Hauptaktion und führt zu den Anzuchtboxen
   await expect(main.getByText('Keimt etwa am 17.1.', { exact: true })).toBeVisible();
 
   const weiter = knopf(main, 'Weiter säen');
+  // beim Erscheinen 400 ms ohne Wirkung, damit ein Doppeltipper auf «Säen speichern» nichts auslöst
+  expect(
+    await page.evaluate(() => (window as unknown as { __sperre: Record<string, boolean> }).__sperre),
+  ).toEqual({ 'Weiter säen': true, Rückgängig: true });
   await expect(main.locator('.hv-btn-primary')).toHaveCount(1);
   await expect(weiter).toHaveClass(/hv-btn-primary/);
   const reihe = [
@@ -317,6 +349,8 @@ test('WT-AK4 «Rückgängig» storniert den Vorgang; danach bleiben «Weiter sä
   await expect(main.getByRole('link', { name: /^Nächste Aufgabe:/ })).toHaveCount(0);
   const satz = m.geschrieben.filter(([t]) => t === 'satz').map(([, z]) => z);
   expect(satz[0]).toMatchObject({ sorte_id: SORTE_W.prairie, anzuchtort_platz_id: platzId('A3') });
+  // alle Zeilen des Vorgangs, in umgekehrter Reihenfolge
+  expect(m.storniert).toEqual(m.geschrieben.map(([t, z]) => [t, z['client_id']]).reverse());
 });
 
 test('WT-AK5 Tasten beim Säen und danach tragen Symbol und Wort, sind 68 dp hoch und passen auf 360 dp', async ({

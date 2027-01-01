@@ -239,7 +239,8 @@ test('UX6-AK2 zurück in Schritt 1 ohne gewähltes Ziel zeigt keine Stufe an den
   await expect(page.getByText(STUFE)).toHaveCount(0);
   await sorteOeffnen(page, 'Salat', 'Lollo Rossa');
   await expect(page.getByText(STUFE)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /anzeigen$/ })).toHaveCount(0);
+  // gemeint ist die Gruppe «Nicht empfohlen (n) anzeigen»; «Alle Angaben anzeigen» gehört seit Plan 401 zum Detail
+  await expect(page.getByRole('button', { name: /^Nicht empfohlen .*anzeigen$/ })).toHaveCount(0);
 });
 
 test('UX6-AK2 Status nie nur über Farbe: jede Stufe an einem Ziel ist ein Wort; 360 × 640 ohne waagrechtes Scrollen', async ({
