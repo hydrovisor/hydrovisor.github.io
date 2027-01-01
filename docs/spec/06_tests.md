@@ -119,7 +119,7 @@ Zusätzlich [Unit]: UC8-AK1 bis AK6, AK10, AK12, AK13; R5.6 (vier fällige Ansä
 | TP2 | Push-Antwort 410 | Abo inaktiv, Status abgemeldet (UC0-AK5) |
 | TP3 | Demo-Gefäss mit fälligen Aufgaben | nicht im Titel gezählt (UC8-AK11) |
 | TP4 | feste Uhr 27., 28., 29.3.2027, Gerätezeitzone ≠ Zürich | je genau ein Versand zur Ortszeit |
-| TP5 (A) | Timer-Lauf jede Minute, timer_ende erreicht; danach neuer Timer im selben Ansatz | genau eine Timer-Push je (Abo, Ansatz, timer_ende); der neue Timer erhält eine eigene |
+| TP5 (A) | Timer-Lauf jede Minute, timer_ende einer pH-Korrektur erreicht | genau eine Timer-Push je (Abo, Ansatz, timer_ende); ein Lösungswechsel löst seit #410 keine aus (Entscheid 0064) |
 | TP7 (A) | Kurzprüfung heute nur an der Demo-Anlage | Push «Kurzprüfung offen» um 20:00 wird trotzdem gesendet |
 | TP6 (A) | kein aktives Abo, `email_rueckfall` an | genau eine Sammel-Mail je Tag |
 | TK1 | Antwort mit Feld «ph: 6.0» | verworfen, Feldprotokoll «leer» |

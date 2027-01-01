@@ -6,7 +6,7 @@ Private PWA mit Supabase für Tims Hydroponikregal; einziger Nutzer Tim, bedient
 
 | Was | Wo |
 |---|---|
-| Fachkonzept (massgebend) | `docs/input/konzept_v1.25.md` (Fassung 1.25 vom 1.1.2027 mit E60 beauftragt am 1.1.2027; Fassung 1.24 vom 1.1.2027 mit E59 bestätigt am 1.1.2027; Fassung 1.23 vom 31.12.2026 mit E58 bestätigt am 31.12.2026; Fassung 1.22 vom 31.12.2026 mit E57 beauftragt am 31.12.2026; Fassung 1.21 vom 31.12.2026 mit E56 bestätigt am 31.12.2026; Fassung 1.20 vom 31.12.2026 mit E55 bestätigt am 31.12.2026; Fassung 1.19 vom 31.12.2026 mit E54 bestätigt am 31.12.2026; Fassung 1.18 vom 31.12.2026 mit E53 beauftragt am 31.12.2026; Fassung 1.17 vom 30.12.2026 mit E52 bestätigt am 31.12.2026; E47 bis E51 bestätigt am 31.12.2026; E43 bis E46 bestätigt am 6.12.2026; E37 bis E42 bestätigt am 29.11.2026; E31 bis E36 bestätigt am 28.11.2026; E26 bis E30 bestätigt am 28.11.2026; E24 und E25 bestätigt am 22.11.2026; E23 beauftragt am 21.11.2026; E17 bis E22 bestätigt am 18.11.2026; E16 Erntekalender beauftragt am 14.11.2026); Änderungen nur als neue Fassung mit Eintrag in Anhang B.2 |
+| Fachkonzept (massgebend) | `docs/input/konzept_v1.26.md` (Fassung 1.26 vom 1.1.2027 mit E61 beauftragt am 1.1.2027; Fassung 1.25 vom 1.1.2027 mit E60 beauftragt am 1.1.2027; Fassung 1.24 vom 1.1.2027 mit E59 bestätigt am 1.1.2027; Fassung 1.23 vom 31.12.2026 mit E58 bestätigt am 31.12.2026; Fassung 1.22 vom 31.12.2026 mit E57 beauftragt am 31.12.2026; Fassung 1.21 vom 31.12.2026 mit E56 bestätigt am 31.12.2026; Fassung 1.20 vom 31.12.2026 mit E55 bestätigt am 31.12.2026; Fassung 1.19 vom 31.12.2026 mit E54 bestätigt am 31.12.2026; Fassung 1.18 vom 31.12.2026 mit E53 beauftragt am 31.12.2026; Fassung 1.17 vom 30.12.2026 mit E52 bestätigt am 31.12.2026; E47 bis E51 bestätigt am 31.12.2026; E43 bis E46 bestätigt am 6.12.2026; E37 bis E42 bestätigt am 29.11.2026; E31 bis E36 bestätigt am 28.11.2026; E26 bis E30 bestätigt am 28.11.2026; E24 und E25 bestätigt am 22.11.2026; E23 beauftragt am 21.11.2026; E17 bis E22 bestätigt am 18.11.2026; E16 Erntekalender beauftragt am 14.11.2026); Änderungen nur als neue Fassung mit Eintrag in Anhang B.2 |
 | Rangfolge bei Widerspruch | Konzept vor `docs/input/use_cases_f4.md` vor `docs/input/duengeplan_v1.6.md` vor W0 |
 | Spezifikation (abgenommen 1.11.2026) | `docs/spec/` (Fachregeln, Datenmodell, Import W0, Architektur, Masken, Tests, Glossar) |
 | Entscheide | `docs/spec/00_rueckfragen.md` (Auftrag 1) und `docs/entscheide/` (je Entscheid eine Datei) |
@@ -173,6 +173,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0060 Tütenfoto wischen, Steckbrief neben dem Foto, «Weiter säen»](docs/entscheide/0060-tuetenfoto-wischen.md)
 - [0061 Sorten stehen überall mit ihrem Gemüse](docs/entscheide/0061-sorten-mit-gemuese.md)
 - [0062 Station verständlich melden und nachträglich setzen](docs/entscheide/0062-station-melden-und-setzen.md)
+- [0064 Lösungswechsel kürzen: kein Dünger bis zur Keimung, keine Wartezeit, kein Umrühren](docs/entscheide/0064-loesungswechsel-kuerzen.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung
