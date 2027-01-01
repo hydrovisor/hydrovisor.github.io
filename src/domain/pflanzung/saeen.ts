@@ -1353,7 +1353,7 @@ export function saatWuerfelZeilen(teile: Teile, vorgang: Vorgang): string[] {
 }
 
 /**
- * Bestätigung nach dem Säen (Plan 401): «Prairie Fire gesät» bzw. «2 Sorten gesät» und je Satz der erwartete Keimtag
+ * Bestätigung nach dem Säen (Plan 401, Entscheid 0061): «Chili Prairie Fire gesät» bzw. «2 Sorten gesät» und je Satz der erwartete Keimtag
  * (Saatdatum plus typische Keimdauer, wie in der Stationsvorschau R6.1); ohne Keimdauer keine Zeile.
  */
 export function saatErgebnis(teile: Teile, vorgang: Vorgang): { titel: string; keimt: string[] } {
@@ -1361,10 +1361,7 @@ export function saatErgebnis(teile: Teile, vorgang: Vorgang): { titel: string; k
     .filter((x): x is Extract<Schritt, { art: 'neu' }> => x.art === 'neu' && x.tabelle === 'satz')
     .map((x) => {
       const sorteId = String(x.felder['sorte_id']);
-      const name =
-        zeilen<{ sorte_id: string; name: string; gueltig_bis?: string | null }>(teile, 'sorte').find(
-          (z) => z.sorte_id === sorteId && (z.gueltig_bis ?? null) === null,
-        )?.name ?? 'Sorte';
+      const name = sortenTitel(teile, sorteId) ?? 'Sorte';
       const dauer = keimdauerTyp(teile, sorteId);
       return {
         name,

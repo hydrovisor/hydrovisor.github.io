@@ -293,7 +293,7 @@ export function SaeenSortenwahl({
           ]}
         />
         {gross?.sorteId === s.sorteId ? (
-          <Blatt titel={s.name} onSchliessen={() => setGross(undefined)}>
+          <Blatt titel={mitGemuese(s.artName, s.name)} onSchliessen={() => setGross(undefined)}>
             <TuetenfotoAnzeige sorteId={s.sorteId} ansicht="gross" start={gross.seite} />
           </Blatt>
         ) : null}
