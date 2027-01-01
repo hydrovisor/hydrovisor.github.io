@@ -162,7 +162,10 @@ function ecSollIstTeil(teile: Teile, a: Zeile, kJetzt: KSatz): number | undefine
   }).gerundet;
 }
 
-/** Ansatz ohne Dünger (Entscheid 0064): Kopf mit Dosis 0 oder alle Düngerpositionen mit Ist 0; sagt nichts über k */
+/**
+ * Ansatz ohne Dünger (Entscheid 0064), sagt nichts über k: Kopf mit Dosis 0, alle Düngerpositionen mit Ist 0 oder weder
+ * Düngerposition noch Kontrollmessung (beim Update noch vor Zeile 5, danach ohne Dünger beendet)
+ */
 function ohneDuengerAngesetzt(teile: Teile, a: Zeile): boolean {
   if (zahl(a['dosis_verwendet_ml_l']) === 0) return true;
   const duenger = teil(teile, 'ansatz_position').filter(
@@ -171,7 +174,8 @@ function ohneDuengerAngesetzt(teile: Teile, a: Zeile): boolean {
       (p['storniert_am'] ?? null) === null &&
       KOMPONENTEN.some((c) => c === p['produkt_id']),
   );
-  return duenger.length > 0 && duenger.every((p) => Number(p['ist_ml'] ?? p['soll_ml']) === 0);
+  if (duenger.length === 0) return (a['kontrollmessung_id'] ?? null) === null;
+  return duenger.every((p) => Number(p['ist_ml'] ?? p['soll_ml']) === 0);
 }
 
 /** Neuansätze im Bündel für kStabil (A12): nur abgeschlossene, Vergleich mit ECSoll_ist der Teil-Dosis */

@@ -22,6 +22,7 @@ import {
   aufzugAbhaken,
   defsUebernehmen,
   mengeAendern,
+  mitMerker,
   phFormWaehlen,
   phMengeAendern,
   rueckfrage,
@@ -326,7 +327,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
         lokal = undefined;
       }
       if (!aktiv) return;
-      if (lokal) setStand(lokal);
+      if (lokal) setStand(mitMerker(lokal, eingaben.ohneDuenger));
       else {
         const b = ausBuendel(teile, ort.platzId);
         const t = uhrJetzt();

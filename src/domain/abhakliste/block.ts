@@ -135,7 +135,10 @@ export function buendelZeile(schritte: readonly SchrittZeile[], ohneDuenger = fa
 export function buendelOhneDuenger(
   teile: Teile,
   kopf: { platz_id: string; dosis_verwendet_ml_l?: number | string | null } | undefined,
-  schritte: readonly (SchrittZeile & { ist_ml?: number | string | null })[],
+  schritte: readonly (SchrittZeile & {
+    ist_ml?: number | string | null;
+    soll_ml?: number | string | null;
+  })[],
 ): boolean {
   if (!kopf) return false;
   const dosis = kopf.dosis_verwendet_ml_l ?? undefined;
@@ -144,7 +147,7 @@ export function buendelOhneDuenger(
     ...(dosis === undefined ? {} : { kopfDosis: Number(dosis) }),
     zugabenMl: schritte
       .filter((x) => !x.storniert_am && x.erledigt_am && ZUGABEN.some((z) => z.nr === x.nr))
-      .map((x) => Number(x.ist_ml ?? 0)),
+      .map((x) => Number(x.ist_ml ?? x.soll_ml ?? 0)),
   });
 }
 

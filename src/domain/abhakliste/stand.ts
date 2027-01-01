@@ -148,6 +148,23 @@ export function zugabenMl(stand: AblaufStand): number[] {
     .map((z) => z.istMl ?? z.sollMl ?? 0);
 }
 
+/**
+ * Wechsel mit Kopf, aber ohne Merker (vor dem Update begonnen): den Merker beim Öffnen setzen, damit eine Keimung
+ * mitten im Wechsel keine Düngerzeilen mehr einfügt. Sonst unverändert.
+ */
+export function mitMerker(stand: AblaufStand, lage: boolean): AblaufStand {
+  if (!stand.kopfGeschrieben || stand.ohneDuenger !== undefined) return stand;
+  const dosis = stand.rechnung?.dosisVerwendet;
+  return {
+    ...stand,
+    ohneDuenger: wechselOhneDuenger({
+      lage,
+      ...(dosis ? { kopfDosis: dosis.grow + dosis.micro_hard_water + dosis.bloom } : {}),
+      zugabenMl: zugabenMl(stand),
+    }),
+  };
+}
+
 const zeileVon = (s: AblaufStand, nr: number) => s.zeilen.find((z) => z.nr === nr);
 
 export function aktiveZeile(stand: AblaufStand): number | undefined {
