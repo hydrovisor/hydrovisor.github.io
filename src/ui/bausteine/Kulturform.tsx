@@ -38,7 +38,8 @@ export function Kulturform({
   const id = useId();
   return (
     <section className="hv-kulturform" aria-labelledby={id}>
-      <p className="hv-kulturform-label" id={id}>
+      {/* Plan 401: der Name der Form spricht für sich, die Beschriftung bleibt für Vorlesehilfen */}
+      <p className="hv-visually-hidden" id={id}>
         Kulturform
       </p>
       {offen ? (

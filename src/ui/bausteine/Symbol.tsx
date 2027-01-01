@@ -96,6 +96,16 @@ const ZEICHNUNG: Readonly<Record<SymbolName, ReactNode>> = {
   haken: p('M5 12.5l4.5 4.5L19 7'),
   unlesbar: p('M4 8h3l2-2.5h6L17 8h3v11H4z', 'M9 11l6 5', 'M15 11l-6 5'),
   kein_netz: p('M4 10a12 12 0 0 1 16 0', 'M7.5 14a7 7 0 0 1 9 0', 'M12 18h.01', 'M4 4l16 16'),
+  weiter: p('M5 12h14', 'M13 6l6 6-6 6'),
+  zurueck: p('M15 5l-7 7 7 7'),
+  rueckgaengig: p('M9 14L4 9l5-5', 'M4 9h10a5.5 5.5 0 0 1 0 11h-3'),
+  schliessen: p('M6 6l12 12', 'M18 6L6 18'),
+  // dasselbe Bild wie das Ziel «Heute» der Leiste unten (Tabbar.tsx)
+  heute: [
+    <rect key="blatt" x={4} y={5} width={16} height={15} rx={2} />,
+    ...p('M4 9h16', 'M7 3v4', 'M17 3v4', 'M8 14l2.5 2.5L16 11'),
+  ],
+  vergroessern: p('M15 3h6v6', 'M9 21H3v-6', 'M21 3l-7 7', 'M3 21l7-7'),
 };
 
 /**

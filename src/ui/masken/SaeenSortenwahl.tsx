@@ -1,7 +1,7 @@
 // Säen, Schritt 1 (Plan 205, Entscheid 0023): erst das Gemüse auf einer Kachel, dann die Sorte, dann das Detail mit
-// Tütenfoto, Kulturform und Kurzinfo. Mehrfachwahl über «Wählen» und die Zeile «Gewählt», «Wählen und weiter» führt zu Schritt 2; Passung, «Wie letztes
-// Mal» und «Nicht empfohlen» wie Plan 36. Regal-Dichte, keine Systemtastatur, keine Wischgesten.
-import { useEffect, useMemo } from 'react';
+// Steckbrief (Tütenfoto wischbar, vier Werte), Kulturform und «Alle Angaben» (Plan 401, Entscheid 0060). Mehrfachwahl über «Weitere» und die Zeile «Gewählt», «Diese säen» führt zu Schritt 2; Passung, «Wie letztes
+// Mal» und «Nicht empfohlen» wie Plan 36. Regal-Dichte, keine Systemtastatur, Wischen nur im Tütenfoto.
+import { useEffect, useMemo, useState } from 'react';
 import type { Teile } from '../../domain/anlage/teile.ts';
 import type { Einstufung } from '../../domain/passung/passung.ts';
 import {
@@ -13,13 +13,17 @@ import {
   type SorteWahl,
   type Spanne,
 } from '../../domain/pflanzung/saeen.ts';
+import { Aufklappzeile } from '../bausteine/Aufklappzeile.tsx';
+import { Blatt } from '../bausteine/Blatt.tsx';
 import { Button } from '../bausteine/Button.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
 import { Faktenliste } from '../bausteine/Faktenliste.tsx';
 import { Kulturform, type KulturformHerkunft } from '../bausteine/Kulturform.tsx';
-import { HakenSymbol, PfeilSymbol, Sortenzeile } from '../bausteine/Sortenzeile.tsx';
+import { HakenSymbol, Sortenzeile } from '../bausteine/Sortenzeile.tsx';
+import { Steckbrief } from '../bausteine/Steckbrief.tsx';
 import { Stufe } from '../bausteine/Stufe.tsx';
 import { GemueseKachel } from '../bausteine/Tile.tsx';
+import type { TuetenSeite } from '../bausteine/Tuetenfoto.tsx';
 import { TuetenfotoAnzeige } from '../TuetenfotoAnzeige.tsx';
 import { KEIMART_TEXT } from '../../domain/sorten/ansicht.ts';
 import { tuetenbildPfad } from '../../domain/sorten/saatgut.ts';
@@ -156,6 +160,10 @@ export function SaeenSortenwahl({
     vorrang,
   );
 
+  // Plan 401: je Sorte aufgeklappte Angaben und das grosse Foto mit der Seite, die Tim eben sah
+  const [angaben, setAngaben] = useState<string>();
+  const [gross, setGross] = useState<{ sorteId: string; seite: TuetenSeite }>();
+
   // jede Ansicht beginnt oben (Regal: kein Suchen nach dem Anfang)
   const schluessel =
     ansicht.typ === 'gemuese' ? 'g' : ansicht.typ === 'art' ? ansicht.artId : ansicht.sorteId;
@@ -225,19 +233,20 @@ export function SaeenSortenwahl({
     const keim = s.keimart ? KEIMART_TEXT[s.keimart] : undefined;
     const st = stufe(s.sorteId);
     const grund = passungText(s.sorteId);
-    const zurueck = ansicht.von === 'art' ? `Zurück zu ${s.artName ?? s.artId}` : 'Zurück zu allen Gemüsen';
+    const gemuese = s.artName ?? s.artId;
     return (
       <>
         <Button
           variant="ghost"
           size="compact"
+          symbol="zurueck"
           className="hv-saeen-zurueck"
+          aria-label={ansicht.von === 'art' ? `Zurück zu ${gemuese}` : 'Zurück zu allen Gemüsen'}
           onClick={() =>
             setAnsicht(ansicht.von === 'art' ? { typ: 'art', artId: s.artId } : { typ: 'gemuese' })
           }
         >
-          <PfeilSymbol richtung="links" className="hv-btn-icon" />
-          {zurueck}
+          {ansicht.von === 'art' ? gemuese : 'Zurück'}
         </Button>
         {/* Plan 323 (BZ-AK2): Hinweis zur Box über dem Foto, damit er vor «Wählen» im Bild ist */}
         {boxHinweis?.(s.sorteId) ? (
@@ -245,19 +254,48 @@ export function SaeenSortenwahl({
             <Notice kompakt tone="warn" title={boxHinweis(s.sorteId) ?? ''} />
           </div>
         ) : null}
-        <TuetenfotoAnzeige sorteId={s.sorteId} />
         <div className="hv-saeen-sortekopf">
-          <p className="hv-saeen-sortegemuese">
-            {s.artName ?? s.artId} · {KULTURTYP[s.kulturtyp] ?? s.kulturtyp}
-          </p>
-          <h2 className="hv-saeen-sortetitel">{s.name}</h2>
-          {d?.nameWiss ? <p className="hv-saeen-sortewiss">{d.nameWiss}</p> : null}
+          <div className="hv-saeen-sortename">
+            <h2 className="hv-saeen-sortetitel">{s.name}</h2>
+            <p className="hv-saeen-sortegemuese">
+              {gemuese} · {KULTURTYP[s.kulturtyp] ?? s.kulturtyp}
+            </p>
+          </div>
           {st ? (
             <p className="hv-saeen-zeile">
               <Stufe einstufung={st} /> {grund}
             </p>
           ) : null}
         </div>
+        <Steckbrief
+          label={`Steckbrief ${s.name}`}
+          foto={
+            <TuetenfotoAnzeige
+              key={s.sorteId}
+              sorteId={s.sorteId}
+              onVergroessern={(seite) => setGross({ sorteId: s.sorteId, seite })}
+            />
+          }
+          werte={[
+            {
+              symbol: s.keimart === 'licht' ? 'licht' : s.keimart === 'dunkel' ? 'dunkel' : 'keimung',
+              wert: keim?.wort,
+              text: keim?.kurz ?? 'Keimart',
+            },
+            { symbol: 'temperatur', wert: bereich(s.keimtemp, '°C'), text: 'Keimtemperatur' },
+            { symbol: 'dauer', wert: bereich(s.keimdauer, 'Tage'), text: 'Keimdauer' },
+            {
+              symbol: 'wuerfel',
+              wert: saat ? `${String(saat.samenJeSchwamm)} Samen` : undefined,
+              text: saat ? 'je Schwamm' : 'Saatmenge',
+            },
+          ]}
+        />
+        {gross?.sorteId === s.sorteId ? (
+          <Blatt titel={s.name} onSchliessen={() => setGross(undefined)}>
+            <TuetenfotoAnzeige sorteId={s.sorteId} ansicht="gross" start={gross.seite} />
+          </Blatt>
+        ) : null}
         <Kulturform
           form={form}
           formen={s.kulturformen}
@@ -268,76 +306,95 @@ export function SaeenSortenwahl({
           ernte={(k) => ernteText(d?.ernte[k as keyof SorteDetail['ernte']])}
           onWahl={(k) => setKulturform(s.sorteId, k)}
         />
-        <Faktenliste
-          label={`Kurzinfo ${s.name}`}
-          zeilen={[
-            keim
-              ? { begriff: 'Keimung', wert: keim.wort, erklaerung: keim.erklaerung }
-              : { begriff: 'Keimung' },
-            {
-              begriff: 'Keimtemperatur',
-              wert: bereich(s.keimtemp, '°C'),
-              ...(s.keimtemp.typ !== undefined && s.keimtemp.min !== s.keimtemp.max
-                ? { erklaerung: `meist ${String(s.keimtemp.typ)} °C` }
-                : {}),
-            },
-            {
-              begriff: 'Keimdauer',
-              wert: bereich(s.keimdauer, 'Tage'),
-              ...(s.keimdauer.typ !== undefined && s.keimdauer.min !== s.keimdauer.max
-                ? { erklaerung: `meist ${String(s.keimdauer.typ)} Tage` }
-                : {}),
-            },
-            saat
-              ? {
-                  begriff: 'Saatmenge',
-                  wert: `${String(saat.samenJeSchwamm)} Samen je Schwamm`,
-                  erklaerung: `${saat.pflanzenStehenLassen === 1 ? '1 Pflanze' : `${String(saat.pflanzenStehenLassen)} Pflanzen`} stehen lassen, für ${kfName(form)}`,
-                }
-              : { begriff: 'Saatmenge', offen: 'noch offen, kommt mit dem Wissen' },
-            d?.umsetzenAbD !== undefined
-              ? { begriff: 'Umsetzen', wert: `ab Tag ${String(d.umsetzenAbD)} nach der Saat` }
-              : { begriff: 'Umsetzen', offen: 'keine Angabe' },
-            d?.packung
-              ? {
-                  begriff: 'Packung',
-                  // Plan 215 A10: kein Bestand in Korn mehr (Tims Wunsch, Entscheid 0025)
-                  wert: d.packung.kaufdatum ? `gekauft ${datumCh(d.packung.kaufdatum)}` : 'erfasst',
-                }
-              : { begriff: 'Packung', offen: 'keine Packung erfasst' },
-            d?.bezug ? { begriff: 'Bezug', wert: d.bezug } : { begriff: 'Bezug', offen: 'keine Angabe' },
-            d?.vollstaendig === undefined
-              ? { begriff: 'Wissen', offen: 'nicht bekannt' }
-              : {
-                  begriff: 'Wissen',
-                  wert: <span className="hv-badge">{d.vollstaendig ? 'vollständig' : 'unvollständig'}</span>,
-                  ...(!d.vollstaendig && d.fehlend
-                    ? { erklaerung: `${String(d.fehlend)} Angaben fehlen noch` }
-                    : {}),
-                },
-          ]}
+        <Aufklappzeile
+          titel="Alle Angaben"
+          offen={angaben === s.sorteId}
+          onWechsel={(offen) => setAngaben(offen ? s.sorteId : undefined)}
         />
+        {angaben === s.sorteId ? (
+          <Faktenliste
+            label={`Kurzinfo ${s.name}`}
+            zeilen={[
+              ...(d?.nameWiss ? [{ begriff: 'Botanisch', wert: d.nameWiss }] : []),
+              keim
+                ? { begriff: 'Keimung', wert: keim.wort, erklaerung: keim.erklaerung }
+                : { begriff: 'Keimung' },
+              {
+                begriff: 'Keimtemperatur',
+                wert: bereich(s.keimtemp, '°C'),
+                ...(s.keimtemp.typ !== undefined && s.keimtemp.min !== s.keimtemp.max
+                  ? { erklaerung: `meist ${String(s.keimtemp.typ)} °C` }
+                  : {}),
+              },
+              {
+                begriff: 'Keimdauer',
+                wert: bereich(s.keimdauer, 'Tage'),
+                ...(s.keimdauer.typ !== undefined && s.keimdauer.min !== s.keimdauer.max
+                  ? { erklaerung: `meist ${String(s.keimdauer.typ)} Tage` }
+                  : {}),
+              },
+              saat
+                ? {
+                    begriff: 'Saatmenge',
+                    wert: `${String(saat.samenJeSchwamm)} Samen je Schwamm`,
+                    erklaerung: `${saat.pflanzenStehenLassen === 1 ? '1 Pflanze' : `${String(saat.pflanzenStehenLassen)} Pflanzen`} stehen lassen, für ${kfName(form)}`,
+                  }
+                : { begriff: 'Saatmenge', offen: 'noch offen, kommt mit dem Wissen' },
+              d?.umsetzenAbD !== undefined
+                ? { begriff: 'Umsetzen', wert: `ab Tag ${String(d.umsetzenAbD)} nach der Saat` }
+                : { begriff: 'Umsetzen', offen: 'keine Angabe' },
+              d?.packung
+                ? {
+                    begriff: 'Packung',
+                    // Plan 215 A10: kein Bestand in Korn mehr (Tims Wunsch, Entscheid 0025)
+                    wert: d.packung.kaufdatum ? `gekauft ${datumCh(d.packung.kaufdatum)}` : 'erfasst',
+                  }
+                : { begriff: 'Packung', offen: 'keine Packung erfasst' },
+              d?.bezug ? { begriff: 'Bezug', wert: d.bezug } : { begriff: 'Bezug', offen: 'keine Angabe' },
+              d?.vollstaendig === undefined
+                ? { begriff: 'Wissen', offen: 'nicht bekannt' }
+                : {
+                    begriff: 'Wissen',
+                    wert: (
+                      <span className="hv-badge">{d.vollstaendig ? 'vollständig' : 'unvollständig'}</span>
+                    ),
+                    ...(!d.vollstaendig && d.fehlend
+                      ? { erklaerung: `${String(d.fehlend)} Angaben fehlen noch` }
+                      : {}),
+                  },
+            ]}
+          />
+        ) : null}
         <div className="hv-saeen-fuss">
-          {/* Plan 205 A6: «Wählen und weiter» spart den Tipp auf «Weiter» (UC5-AK1 höchstens 14 Berührungen) */}
+          {/* Plan 205 A6: «Diese säen» (bis Plan 401 «Wählen und weiter») spart den Tipp auf «Weiter» (UC5-AK1 höchstens 14 Berührungen) */}
           {an ? (
             <>
-              <Button variant="secondary" onClick={() => umschalten(s.sorteId)}>
+              <Button variant="secondary" symbol="schliessen" onClick={() => umschalten(s.sorteId)}>
                 Abwählen
               </Button>
-              <Button onClick={weiter}>Weiter</Button>
+              <Button symbol="weiter" onClick={weiter}>
+                Weiter
+              </Button>
             </>
           ) : (
             <>
-              <Button variant="secondary" onClick={() => waehlen(s, ansicht.von)}>
-                Wählen
+              {/* Plan 401: wählt diese Sorte und führt zurück zur Liste für eine weitere */}
+              <Button
+                variant="secondary"
+                symbol="plus"
+                aria-label="Weitere Sorte wählen"
+                onClick={() => waehlen(s, ansicht.von)}
+              >
+                Weitere
               </Button>
               <Button
+                symbol="weiter"
                 onClick={() => {
                   if (!gewaehlt.includes(s.sorteId)) umschalten(s.sorteId);
                   weiter();
                 }}
               >
-                Wählen und weiter
+                Diese säen
               </Button>
             </>
           )}
@@ -357,10 +414,10 @@ export function SaeenSortenwahl({
         <Button
           variant="ghost"
           size="compact"
+          symbol="zurueck"
           className="hv-saeen-zurueck"
           onClick={() => setAnsicht({ typ: 'gemuese' })}
         >
-          <PfeilSymbol richtung="links" className="hv-btn-icon" />
           Alle Gemüse
         </Button>
         <div className="hv-saeen-gemuesekopf">

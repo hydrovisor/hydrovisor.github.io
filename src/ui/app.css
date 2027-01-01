@@ -778,6 +778,8 @@ html:has(.hv-rahmen-leiste .hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
 
 .hv-saeen-schritt {
   color: var(--ink-muted);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
   font-weight: 600;
 }
 
@@ -820,6 +822,18 @@ html:has(.hv-rahmen-leiste .hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
   font-weight: 700;
 }
 
+/* Plan 401: Bestätigung nach dem Säen, Titel gross, Zeilen in body */
+.hv-saeen-erfolg .hv-notice-title {
+  font-size: var(--text-title-size);
+  line-height: var(--text-title-line);
+  font-weight: 700;
+}
+
+.hv-saeen-erfolg .hv-notice-text {
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+}
+
 /* Sortenwahl nach Gemüse (Plan 205): Leiste «Gewählt», Zurück-Knopf, Kopf des Gemüses und der Sorte */
 .hv-saeen-gewaehlt {
   display: flex;
@@ -848,8 +862,15 @@ html:has(.hv-rahmen-leiste .hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
   gap: var(--space-2);
 }
 
+/* Plan 401: «Zu Heute» im Kopf ebenso; der Kopf der Bestätigung hat keine Taste */
+.hv-saeen > .hv-seite-kopf:has(.hv-btn) {
+  margin-block: calc(-1 * var(--space-4));
+}
+
+/* Plan 401: die Taste bleibt 68 dp hoch, ihr leerer Rand oben und unten liegt in den Abständen der Seite */
 .hv-saeen-zurueck {
   align-self: flex-start;
+  margin-block: calc(-1 * var(--space-4));
   margin-left: calc(-1 * var(--space-3));
   padding-inline: var(--space-3);
 }
@@ -870,16 +891,19 @@ html:has(.hv-rahmen-leiste .hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
   overflow-wrap: anywhere;
 }
 
-.hv-saeen-gemuesekopf p,
-.hv-saeen-sortewiss {
+.hv-saeen-gemuesekopf p {
   margin: 0;
   font-size: var(--text-small-size);
   line-height: var(--text-small-line);
   color: var(--ink-muted);
 }
 
-.hv-saeen-sortewiss {
-  font-style: italic;
+.hv-saeen-sortename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-2);
 }
 
 .hv-saeen-sortegemuese {
@@ -905,6 +929,14 @@ html:has(.hv-rahmen-leiste .hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
 .hv-saeen-fuss > .hv-btn {
   flex: 1 1 auto;
   padding-inline: var(--space-3);
+}
+
+/* Plan 401: zwei Tasten mit Symbol passen auf 360 dp; bei grösserer Systemschrift bricht das Wort um */
+.hv-saeen-fuss > .hv-btn:has(.hv-symbol) {
+  min-width: 0;
+  gap: var(--space-1);
+  white-space: normal;
+  padding-inline: var(--space-2);
 }
 
 /* Plan 388: Raster je Box vor ihren Satzkarten, bei mehreren Sorten darüber die Wahl der Sorte */

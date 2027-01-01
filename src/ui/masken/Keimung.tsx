@@ -28,7 +28,7 @@ import { Stepper } from '../bausteine/Stepper.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { hashZu } from '../router.ts';
-import { NachSpeichern, useHeuteVorher } from '../NachSpeichern.tsx';
+import { NachSpeichern, RueckgaengigTaste, useHeuteVorher } from '../NachSpeichern.tsx';
 import { fertigText, schwammName, type Fertig } from './keimungErgebnis.ts';
 
 const SPERRE_MS = 400;
@@ -132,16 +132,14 @@ export function Keimung({ satz }: { satz: string }) {
         )}
         {fehler.length > 0 ? <Notice kompakt tone="danger" title={fehler.join(' · ')} /> : null}
         <div className="hv-keimung-fuss hv-keimung-fuss-spalte">
-          {fertig.zurueck ? null : (
-            <Button variant="secondary" disabled={sendet} onClick={() => void zuruecknehmen()}>
-              Rückgängig machen
-            </Button>
-          )}
           <NachSpeichern
             bezug={{ name: 'keimung', satz }}
             vorher={vorher}
             nurHeute={fertig.zurueck === true}
           />
+          {fertig.zurueck ? null : (
+            <RueckgaengigTaste gesperrt={sendet} onRueckgaengig={() => void zuruecknehmen()} />
+          )}
         </div>
       </main>
     );

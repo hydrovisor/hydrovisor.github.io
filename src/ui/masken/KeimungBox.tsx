@@ -50,7 +50,7 @@ import { Wuerfelraster } from '../bausteine/Wuerfelraster.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { hashZu } from '../router.ts';
-import { NachSpeichern, useHeuteVorher } from '../NachSpeichern.tsx';
+import { NachSpeichern, RueckgaengigTaste, useHeuteVorher } from '../NachSpeichern.tsx';
 import { fertigText, schwammName } from './keimungErgebnis.ts';
 
 const SPERRE_MS = 400;
@@ -294,11 +294,6 @@ export function KeimungBox({ code }: { code: string }) {
         )}
         {fehler.length > 0 ? <Notice kompakt tone="danger" title={fehler.join(' · ')} /> : null}
         <div className="hv-keimung-fuss hv-keimung-fuss-spalte">
-          {fertig.zurueck ? null : (
-            <Button variant="secondary" disabled={sendet} onClick={() => void zuruecknehmen()}>
-              Rückgängig machen
-            </Button>
-          )}
           {liste.length > 0 ? (
             <NachSpeichern
               bezug={{ name: 'keimung', satz: liste[liste.length - 1] ?? '' }}
@@ -307,6 +302,9 @@ export function KeimungBox({ code }: { code: string }) {
               erledigteBox={{ code: box.code, saetze: liste }}
             />
           ) : null}
+          {fertig.zurueck ? null : (
+            <RueckgaengigTaste gesperrt={sendet} onRueckgaengig={() => void zuruecknehmen()} />
+          )}
         </div>
       </main>
     );
