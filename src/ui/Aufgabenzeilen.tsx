@@ -8,7 +8,13 @@ import { useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } fro
 import { neueClientId, schreiben } from '../daten/schreiben.ts';
 import { aufschubVorgang, deckelVorgang, erledigtVorgang } from '../domain/aufgaben-aufschub.ts';
 import { faelligMarke, zeilenText } from '../domain/aufgaben-marke.ts';
-import { aufgabenTasten, tastenTeilen, type Aktion, type AufgabenTaste } from '../domain/aufgaben-tasten.ts';
+import {
+  aufgabenTasten,
+  tastenSymbol,
+  tastenTeilen,
+  type Aktion,
+  type AufgabenTaste,
+} from '../domain/aufgaben-tasten.ts';
 import type { Aufgabe } from '../domain/aufgaben.ts';
 import { rueckgaengigVorgang, type Vorgang } from '../domain/datenpfad/erfassung.ts';
 import type { KeimBox } from '../domain/pflanzung/keimbox.ts';
@@ -306,13 +312,17 @@ function Kurzfelder({
       <span className="hv-aufgabe-knoepfe">
         <Button
           variant="secondary"
+          symbol={tastenSymbol({
+            art: 'schreiben',
+            aktion: gedrueckt.size === 0 ? 'pruefung_ok' : 'pruefung_melden',
+          })}
           aria-label={taste}
           disabled={aktionen.sendet}
           onClick={() =>
             aktionen.ausfuehren(a, gedrueckt.size === 0 ? 'pruefung_ok' : 'pruefung_melden', gedrueckt)
           }
         >
-          {getrennt(taste)}
+          <span>{getrennt(taste)}</span>
         </Button>
       </span>
     </>
@@ -413,6 +423,7 @@ export function Aufgabenzeile({
     t.art === 'schreiben' ? (
       <Button
         key={t.text}
+        symbol={tastenSymbol(t)}
         variant={t.betont ? 'secondary' : 'ghost'}
         disabled={sendet}
         onClick={() => aktionen.ausfuehren(a, t.aktion)}
@@ -426,6 +437,7 @@ export function Aufgabenzeile({
         href={hashZu(t.ziel)}
         {...linkSperre}
       >
+        <Symbol name={tastenSymbol(t)} />
         {t.text}
       </a>
     );
@@ -499,12 +511,18 @@ export function KeimBoxZeile({ box, aktionen }: { box: KeimBox; aktionen: Aufgab
           href={hashZu({ name: 'keimung-box', code: box.code })}
           {...linkSperre}
         >
+          <Symbol name="keimung" />
           Prüfen
         </a>
       }
       neben={
         box.morgenErlaubt ? (
-          <Button variant="ghost" disabled={sendet} onClick={() => aktionen.ausfuehrenBox(box, 'morgen')}>
+          <Button
+            symbol="spaeter"
+            variant="ghost"
+            disabled={sendet}
+            onClick={() => aktionen.ausfuehrenBox(box, 'morgen')}
+          >
             Morgen
           </Button>
         ) : undefined

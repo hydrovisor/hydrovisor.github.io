@@ -1,5 +1,6 @@
 // Umsetzen (Regal, Plan 33; UC5-AK3, UC5-AK7, R6.2, TO2, TO8): Sämlinge eines Satzes «wie geplant» in ihre Zieltöpfe,
 // bei belegtem Zieltopf abernten, anderes Loch oder in der Station lassen, ohne Zieltopf in drei Schritten zuweisen.
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useMemo, useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { gefaessAm, gefaessStatus, plaetzeAus, zeilen } from '../../domain/anlage/teile.ts';
@@ -80,6 +81,7 @@ export function Umsetzen({ satz, wie }: { satz: string; wie?: 'geplant' }) {
         <h1 className="hv-seite-titel">Umsetzen</h1>
         <p>{liest ? 'Daten werden geladen' : 'Satz nicht bekannt'}</p>
         <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'heute' })}>
+          <Symbol name="heute" />
           Zu Heute
         </a>
       </main>
@@ -239,6 +241,7 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
         ) : null}
         {schritt.rest && rest.length > 0 ? (
           <Button
+            symbol="beenden"
             variant="secondary"
             disabled={sendet}
             onClick={() => senden({ ...leer(satz), ueberzaehlig: rest })}
@@ -296,6 +299,7 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
                       className="hv-btn hv-btn-secondary hv-btn-compact"
                       href={hashZu({ name: 'ansatz', code: o.code })}
                     >
+                      <Symbol name="loesung_wechseln" />
                       {wechselOrte.length > 1 ? `Lösung wechseln in ${o.kennung}` : 'Lösung wechseln'}
                     </a>
                   ))}
@@ -327,6 +331,7 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
         ) : null}
         <div className="hv-umsetzen-fuss">
           <Button
+            symbol="zurueck"
             variant="secondary"
             disabled={sendet}
             onClick={() =>
@@ -340,10 +345,12 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
             Zurück
           </Button>
           <Button
+            symbol="umsetzen"
+            aria-label={schritt.art === 'zusammen' ? undefined : 'Umsetzen bestätigen'}
             disabled={sendet || eingabe.zuweisung.length + eingabe.inStationLassen.length === 0}
             onClick={() => senden(eingabe)}
           >
-            {schritt.art === 'zusammen' ? 'Umsetzen' : 'Umsetzen bestätigen'}
+            Umsetzen
           </Button>
         </div>
       </main>
@@ -398,7 +405,7 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
           })}
         </div>
         <div className="hv-umsetzen-fuss">
-          <Button variant="secondary" onClick={() => setSchritt({ art: 'uebersicht' })}>
+          <Button symbol="zurueck" variant="secondary" onClick={() => setSchritt({ art: 'uebersicht' })}>
             Zurück
           </Button>
         </div>
@@ -449,14 +456,23 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
           className="hv-umsetzen-zahl"
           aria-live="polite"
         >{`${String(gewaehlt.length)} von ${String(anzahl)} gewählt`}</p>
-        <Button variant="secondary" onClick={() => setGewaehlt(alleFreienWaehlen(ziele, anzahl))}>
+        <Button
+          symbol="alle"
+          variant="secondary"
+          onClick={() => setGewaehlt(alleFreienWaehlen(ziele, anzahl))}
+        >
           Alle freien wählen
         </Button>
         <div className="hv-umsetzen-fuss">
-          <Button variant="secondary" onClick={() => setSchritt({ art: 'gefaess', fuer: schritt.fuer })}>
+          <Button
+            symbol="zurueck"
+            variant="secondary"
+            onClick={() => setSchritt({ art: 'gefaess', fuer: schritt.fuer })}
+          >
             Zurück
           </Button>
           <Button
+            symbol="weiter"
             disabled={gewaehlt.length === 0}
             onClick={() => setSchritt({ art: 'zusammen', fuer: schritt.fuer, platzId: schritt.platzId })}
           >
@@ -499,6 +515,7 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
                 <p>{`${z.kennung} belegt: ${z.belegtDurch?.sorte ?? 'Pflanze'}`}</p>
                 <div className="hv-umsetzen-knoepfe">
                   <Button
+                    symbol="ernte"
                     variant="secondary"
                     onClick={() =>
                       setSchritt({
@@ -517,6 +534,7 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
                     Jetzt abernten
                   </Button>
                   <Button
+                    symbol="ziel"
                     variant="secondary"
                     onClick={() => setSchritt({ art: 'gefaess', fuer: [s.pflanzungId] })}
                   >
@@ -524,6 +542,7 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
                   </Button>
                   {a.inStationLassenBis ? (
                     <Button
+                      symbol="spaeter"
                       variant="secondary"
                       onClick={() =>
                         setSchritt({
@@ -551,10 +570,15 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
           <h2 className="hv-umsetzen-titel">Ohne Ziel</h2>
           <p>{`${saemlingeText(ohneZiel.length)} ohne Zieltopf`}</p>
           <div className="hv-umsetzen-knoepfe">
-            <Button variant="secondary" onClick={() => setSchritt({ art: 'gefaess', fuer: ohneZiel })}>
+            <Button
+              symbol="ziel"
+              variant="secondary"
+              onClick={() => setSchritt({ art: 'gefaess', fuer: ohneZiel })}
+            >
               Ziel wählen
             </Button>
             <Button
+              symbol="beenden"
               variant="secondary"
               disabled={sendet}
               onClick={() => senden({ ...leer(satz), ueberzaehlig: ohneZiel })}
@@ -566,6 +590,7 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
       ) : null}
       <div className="hv-umsetzen-fuss">
         <Button
+          symbol="umsetzen"
           disabled={geplant.zuweisung.length === 0}
           onClick={() => setSchritt({ art: 'bestaetigen', eingabe: geplant })}
         >

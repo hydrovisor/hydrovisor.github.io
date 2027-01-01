@@ -3,6 +3,7 @@
 // deren Haupttaste schreibt (A7); «Morgen», «Überspringen» und «Pegel ok» folgen den Flags der Aufgabe.
 import { aufgabeZiel, type AufgabenZiel } from './aufgaben-folge.ts';
 import type { Aufgabe } from './aufgaben.ts';
+import type { SymbolName } from './symbole.ts';
 
 export type Aktion =
   | 'erledigt'
@@ -33,6 +34,37 @@ const WORT: Readonly<Record<AufgabenZiel['name'], string>> = {
   umsetzen: 'Umsetzen',
   gefaess: 'Öffnen',
 };
+
+/** Symbol je Ziel der Taste (Symbol.md «Tasten», Plan 408) */
+const ZIEL_SYMBOL: Readonly<Record<AufgabenZiel['name'], SymbolName>> = {
+  messen: 'messen',
+  pruefen: 'kurzpruefung',
+  keimung: 'keimung',
+  kurzpruefung: 'kurzpruefung',
+  ansatz: 'ansatz',
+  nachfuellen: 'nachfuellen',
+  umsetzen: 'umsetzen',
+  gefaess: 'gefaess',
+};
+
+/** Symbol je schreibender Aktion */
+const AKTION_SYMBOL: Readonly<Record<Aktion, SymbolName>> = {
+  erledigt: 'haken',
+  deckel: 'haken',
+  morgen: 'spaeter',
+  ueberspringen: 'ueberspringen',
+  pegel_ok: 'haken',
+  pruefung_ok: 'haken',
+  pruefung_auffaellig: 'melden',
+  pruefung_melden: 'melden',
+};
+
+/** Symbol einer Taste der Aufgabenzeile: gleiche Handlung, gleiches Symbol (Entscheid 0060) */
+export function tastenSymbol(
+  t: { art: 'schreiben'; aktion: Aktion } | { art: 'link'; ziel: { name: AufgabenZiel['name'] } },
+): SymbolName {
+  return t.art === 'schreiben' ? AKTION_SYMBOL[t.aktion] : ZIEL_SYMBOL[t.ziel.name];
+}
 
 const schreiben = (aktion: Aktion, text: string): Roh => ({ art: 'schreiben', aktion, text });
 

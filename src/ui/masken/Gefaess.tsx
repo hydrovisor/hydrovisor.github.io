@@ -1,6 +1,7 @@
 // Maske «Gefäss» (UC1, 05_masken.md 3.3; Plan 20, Plan 343): Kontext Regal. Ohne Scrollen sichtbar (360 × 780): Kopf,
 // Messanzeigen, Frist der Lösung, Lochbild mit Legende und Hauptknopf; darunter der Verlauf mit drei kleinen
 // Kurven (pH, EC, °C mit Zielband, #346) und der Zahlenreihe mit Ereignismarkern hinter «Alle Werte anzeigen».
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useMemo, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { leerenVorgang } from '../../domain/anlage/aendern.ts';
@@ -43,6 +44,7 @@ function Kopf({ titel, unter, status }: { titel: string; unter?: string; status?
         {status ? <p className="hv-gefaess-unter">{status}</p> : null}
       </div>
       <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+        <Symbol name="heute" />
         Zu Heute
       </a>
     </header>
@@ -167,10 +169,11 @@ export function Gefaess({ code }: { code: string }) {
             className="hv-btn hv-btn-primary hv-btn-block hv-gefaess-haupt"
             href={hashZu({ name: 'messen', code: a.hauptknopf.code })}
           >
+            <Symbol name="messen" />
             {a.hauptknopf.text}
           </a>
           {a.nachfuellen ? (
-            <Button variant="secondary" onClick={() => setNachfuellen(true)}>
+            <Button symbol="nachfuellen" variant="secondary" onClick={() => setNachfuellen(true)}>
               Nachfüllen
             </Button>
           ) : null}
@@ -278,10 +281,12 @@ function Nebenknoepfe({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
       {a.nebenknoepfe.map((k) =>
         k.art === 'pruefen' ? (
           <a key={k.art} className="hv-btn hv-btn-secondary" href={hashZu({ name: 'pruefen', code: a.code })}>
+            <Symbol name="kurzpruefung" />
             {k.text}
           </a>
         ) : k.art === 'wechseln' ? (
           <a key={k.art} className="hv-btn hv-btn-secondary" href={hashZu({ name: 'ansatz', code: a.code })}>
+            <Symbol name="loesung_wechseln" />
             {k.text}
           </a>
         ) : k.art === 'aendern' ? (
@@ -290,6 +295,7 @@ function Nebenknoepfe({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
             className="hv-btn hv-btn-secondary"
             href={hashZu({ name: 'gefaess-aendern', code: a.code })}
           >
+            <Symbol name="stift" />
             {k.text}
           </a>
         ) : k.art === 'saeen' ? (
@@ -298,11 +304,13 @@ function Nebenknoepfe({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
             className="hv-btn hv-btn-secondary"
             href={hashZu({ name: 'saeen', ziel: a.code, von: 'gefaess' })}
           >
+            <Symbol name="saeen" />
             {k.text}
           </a>
         ) : k.art === 'leeren' ? (
           <Button
             key={k.art}
+            symbol="leeren"
             variant="secondary"
             disabled={sendet || !platzId}
             onClick={() =>
@@ -314,6 +322,7 @@ function Nebenknoepfe({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
         ) : (
           <Button
             key={k.art}
+            symbol="rueckgaengig"
             variant="secondary"
             disabled={sendet || !platzId}
             onClick={() => {
@@ -382,6 +391,7 @@ function KuerzlichBeendet({ code, teile, jetzt: zeit }: { code: string; teile: T
               className="hv-btn hv-btn-secondary hv-btn-compact"
               href={hashZu({ name: 'pflanze', pflanzung: b.pflanzungId })}
             >
+              <Symbol name="pflanze" />
               {b.text}
             </a>
           </li>
@@ -455,6 +465,7 @@ function Legende({
                 className="hv-btn hv-btn-secondary hv-btn-compact"
                 href={hashZu({ name: 'keimung', satz: p.satzId })}
               >
+                <Symbol name="keimung" />
                 Keimung prüfen
               </a>
             ) : null}
@@ -464,6 +475,7 @@ function Legende({
                 className="hv-btn hv-btn-secondary hv-btn-compact"
                 href={hashZu({ name: 'pflanze', pflanzung })}
               >
+                <Symbol name="phase" />
                 Phase
               </a>
             ) : null}
@@ -472,6 +484,7 @@ function Legende({
                 className="hv-btn hv-btn-secondary hv-btn-compact"
                 href={hashZu({ name: 'umsetzen', satz: p.satzId })}
               >
+                <Symbol name="umsetzen" />
                 Umsetzen
               </a>
             ) : null}

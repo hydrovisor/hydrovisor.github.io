@@ -117,7 +117,9 @@ export function MeldungZeile() {
       {...(vorgang && vorgang.length > 0
         ? {
             aktion: {
-              text: 'Rückgängig machen',
+              text: 'Rückgängig',
+              name: 'Rückgängig machen',
+              symbol: 'rueckgaengig',
               gesperrt: sendet || freiNr !== zustand.nr,
               onClick: () => void zuruecknehmen(vorgang, zustand),
             },

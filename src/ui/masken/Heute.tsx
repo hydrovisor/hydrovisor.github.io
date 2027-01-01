@@ -1,6 +1,7 @@
 // Heute (Kontext Regal, docs/spec/05_masken.md 3.1): Kopf, Hinweise, Ortskarten aus der Aufgaben-Rechnung (Plan 27,
 // Plan 30; seit Plan 334 dicht: eine Zeile je Aufgabe), darunter Phasenkarten, Einrichtungs-Checkliste (Plan 18) und Push-Hinweis (UX1, Plan 223), unten im Daumenbereich «Rundgang starten (n Orte)» und «Stromausfall
 // erfassen» (Plan 30).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useState } from 'react';
 import { useAblaufOffen } from '../../ablauf/offen.ts';
 import { standAnzeige } from '../../domain/datenpfad/buendel.ts';
@@ -115,6 +116,7 @@ function HeuteEnde({ wahl }: { wahl: Anlagenwahl }) {
     <div className="hv-heute-ende">
       <Anlagenauswahl wahl={wahl} />
       <a className="hv-btn hv-btn-secondary hv-btn-block" href={hashZu({ name: 'stromausfall' })}>
+        <Symbol name="strom" />
         {wahl.zeigen ? `Stromausfall erfassen · ${anlage.kuerzel}` : 'Stromausfall erfassen'}
       </a>
     </div>
@@ -146,6 +148,7 @@ function RundgangFuss({
         className="hv-btn hv-btn-primary hv-btn-block"
         href={hashZu({ name: 'rundgang', kuerzel: anlage.kuerzel })}
       >
+        <Symbol name="starten" />
         {`Rundgang starten${wahl.zeigen ? ` · ${anlage.kuerzel}` : ''} (${String(n)} ${n === 1 ? 'Ort' : 'Orte'})`}
       </a>
     </nav>
@@ -158,6 +161,7 @@ function PushHinweis() {
   if (!stand || stand.art === 'nicht_unterstuetzt') return null;
   const einrichten = (
     <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'push' })}>
+      <Symbol name="push" />
       Push einrichten
     </a>
   );
@@ -170,6 +174,7 @@ function PushHinweis() {
         title="Seit 48 Stunden keine Erinnerung zugestellt"
         action={
           <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'push' })}>
+            <Symbol name="push" />
             Push prüfen
           </a>
         }
@@ -257,6 +262,7 @@ function Umsetzaufgaben({ jetzt }: { jetzt: Date }) {
                 : { name: 'umsetzen', satz: a.satzId },
             )}
           >
+            <Symbol name="umsetzen" />
             {a.wieGeplant ? 'Wie geplant umsetzen' : 'Umsetzen'}
           </a>
         </li>
