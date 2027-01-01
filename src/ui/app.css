@@ -701,6 +701,13 @@ html:has(.hv-rahmen-leiste .hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
   text-align: center;
 }
 
+/* mit Symbol enger, damit beide Tasten auch bei 130 % Schrift auf 360 dp passen (Plan 408) */
+.hv-keimung-fuss > .hv-btn:has(> .hv-symbol),
+.hv-keimung-haupt > .hv-btn:has(> .hv-symbol) {
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+}
+
 /* Schritt 2: «Zurück» so breit wie sein Text, «Keimung speichern» nimmt den Rest (360 dp) */
 .hv-keimung-haupt {
   display: flex;

@@ -43,7 +43,7 @@ function Kopf({ titel, unter, status }: { titel: string; unter?: string; status?
         {/* Prüfstatus als Wort unter den Merkmalen (Plan 343 A7) */}
         {status ? <p className="hv-gefaess-unter">{status}</p> : null}
       </div>
-      <a className="hv-btn hv-btn-ghost hv-btn-compact hv-btn-gestapelt" href={hashZu({ name: 'heute' })}>
+      <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
         <Symbol name="heute" />
         Zu Heute
       </a>

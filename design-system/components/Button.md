@@ -11,7 +11,7 @@ Löst eine Aktion aus; `primary` höchstens einmal pro Screen, für das, wofür 
 - In Listenzeilen (Aufgaben in Heute): die Aktion der Zeile steht zuerst und ist `secondary`, Nebenwege wie «Öffnen», «Morgen» oder «Überspringen» folgen als `ghost`. `primary` bleibt der einen Hauptaktion des Screens vorbehalten.
 
 - Gestapelt (`hv-btn-gestapelt`, Plan 408): Symbol über dem Wort, wo daneben kein Platz ist: dichte Aufgabenzeilen in Heute,
-  «Rückgängig» in der Meldezeile, Tasten in der Checkliste, «Zu Heute» im Kopf des Gefässes, «Umsetzen» je Satz neben dem Lochbild, «Abbrechen» und «Übernehmen» unter dem Ziffernblock, Glieder im Wechselblock und «Speichern» neben «über ⅓» und «unter ⅓». Die Taste ist dann so breit wie ihr Wort und im Regal weiterhin 68 dp hoch.
+  «Rückgängig» in der Meldezeile, Tasten in der Checkliste, «Zu Heute» und «Zurück» im Kopf der Regal-Masken, «Umsetzen» je Satz neben dem Lochbild, «Abbrechen» und «Übernehmen» unter dem Ziffernblock, Glieder im Wechselblock und «Speichern» neben «über ⅓» und «unter ⅓». Die Taste ist dann so breit wie ihr Wort und im Regal weiterhin 68 dp hoch.
 
 ## Ohne Symbol
 

@@ -770,6 +770,8 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-aufgabe .hv-btn { --symbol-groesse: 20px; gap: var(--space-1); }
 /* Symbol über dem Wort (Button.md «gestapelt», Plan 408): so breit wie das Wort allein */
 .hv-btn-gestapelt, .hv-aufgabe-dicht > .hv-aufgabe-knoepfe .hv-btn { flex-direction: column; gap: 2px; }
+/* Kopf der Regal-Masken («Zu Heute», «Zurück»): Symbol über dem Wort, damit weder Titel noch Untertitel umbrechen (Plan 408) */
+[data-density="regal"] :is(header, .hv-seite-kopf-aktionen) > .hv-btn-ghost:has(> .hv-symbol) { flex-direction: column; gap: 2px; white-space: nowrap; }
 .hv-aufgabe-dicht.hv-aufgabe-symbol > .hv-aufgabe-neben { grid-row: 5; }
 .hv-aufgabe-dicht.hv-aufgabe-symbol .hv-aufgabe-unter { line-height: 18px; }
 .hv-aufgabe-umbruch.hv-aufgabe-symbol { justify-content: flex-start; }
