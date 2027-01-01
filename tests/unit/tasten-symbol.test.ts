@@ -6,7 +6,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { tastenSymbol, ZIEL_WORT, type Aktion } from '../../src/domain/aufgaben-tasten.ts';
+import { aufgabenTasten, tastenSymbol, ZIEL_WORT, type Aktion } from '../../src/domain/aufgaben-tasten.ts';
+import type { Aufgabe, AufgabenArt } from '../../src/domain/aufgaben.ts';
 import { einrichtungsStand, punktTaste } from '../../src/domain/einrichtung/checkliste.ts';
 import { SYMBOLE } from '../../src/domain/symbole.ts';
 import { einrichtungsTeile } from '../fixtures/einrichtung.ts';
@@ -369,12 +370,31 @@ describe('Symbole auf allen Tasten', () => {
   });
 
   it('SY-AK2 die Tasten der Aufgabenzeilen (Wort aus der Domäne) tragen das Symbol ihrer Handlung', () => {
-    const quelle = readFileSync(join(process.cwd(), 'src', 'domain', 'aufgaben-tasten.ts'), 'utf8');
-    const schreibend = [...quelle.matchAll(/schreiben\('(\w+)', '([^']+)'\)/g)].map((m): [Aktion, string] => [
-      m[1] as Aktion,
-      m[2] ?? '',
-    ]);
-    expect(schreibend.length).toBeGreaterThan(7);
+    const aufgabe = (typ: AufgabenArt): Aufgabe => ({
+      schluessel: `${typ}|x|2027-01-01`,
+      typ,
+      bezug: 'x',
+      bezugArt: 'platz',
+      faelligAm: '2027-01-01',
+      anzeigeAb: '2027-01-01',
+      tageUeberfaellig: 0,
+      anlageId: 'x',
+      datenart: 'echt',
+      titel: '',
+      grund: '',
+      gewicht: 'routine',
+      morgen: { erlaubt: true, verschoben: 0 },
+      ueberspringen: true,
+      pegelOk: true,
+      erledigtKnopf: typ === 'eigene_aufgabe',
+    });
+    // aus den Funktionen selbst, nicht aus dem Quelltext: der Mutationstest (Stryker) schreibt ihn um
+    const schreibend = (
+      ['deckel_oeffnen', 'abdeckung_entfernen', 'kurzpruefung', 'wurzeln_pruefen', 'eigene_aufgabe'] as const
+    )
+      .flatMap((typ) => aufgabenTasten(aufgabe(typ), 'heute', false))
+      .flatMap((x): [Aktion, string][] => (x.art === 'schreiben' ? [[x.aktion, x.text]] : []));
+    expect(new Set(schreibend.map(([aktion]) => aktion)).size).toBe(7);
     // das Wort der Kurzprüfung mit gedrückten Feldern entsteht in der Zeile («Pumpe melden», «2 melden»)
     schreibend.push(['pruefung_melden', 'Pumpe melden'], ['pruefung_melden', '2 melden']);
     expect(
@@ -449,6 +469,18 @@ describe('Symbole auf allen Tasten', () => {
         expect(imCode, `${datei} «${wort}»`).toMatch(new RegExp(`['"]${symbol}['"]`));
       }
     }
+  });
+
+  it('SY-AK2 die Nebenknöpfe im Gefäss tragen je Art ihr eigenes Symbol, nicht nur irgendwo in der Maske', () => {
+    const quelle = readFileSync(join(UI, 'masken', 'Gefaess.tsx'), 'utf8');
+    const abschnitt = quelle.slice(quelle.indexOf('a.nebenknoepfe.map('));
+    const symbolVon = (art: string) =>
+      new RegExp(
+        `k\\.art === '${art}' \\? \\((?:(?!k\\.text\\}|k\\.art ===)[\\s\\S])*?(?:name|symbol)="(\\w+)"`,
+      ).exec(abschnitt)?.[1];
+    expect(
+      Object.fromEntries(['pruefen', 'aendern', 'saeen', 'leeren'].map((art) => [art, symbolVon(art)])),
+    ).toEqual({ pruefen: 'kurzpruefung', aendern: 'stift', saeen: 'saeen', leeren: 'leeren' });
   });
 
   it('SY-AK2 jede Taste mit festem Wort trägt das Symbol ihrer Handlung', () => {

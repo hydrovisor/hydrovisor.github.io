@@ -79,6 +79,16 @@ const MASKEN: Maske[] = [
   { name: 'Stromausfall', pfad: '/#/stromausfall', daten: RUNDGANG },
   { name: 'Pflanze', pfad: `/#/pflanze/${pflanzungVon(61, 1)}`, daten: PFLANZE },
   { name: 'Umsetzen', pfad: `/#/umsetzen/${SATZ.lollo}`, daten: UMSETZEN },
+  {
+    name: 'Umsetzen bestätigen',
+    pfad: `/#/umsetzen/${SATZ.lollo}`,
+    daten: UMSETZEN,
+    bis: async (page) => {
+      await tippen(page, 'Wie geplant umsetzen');
+      await expect(page.getByRole('button', { name: 'Umsetzen bestätigen', exact: true })).toBeVisible();
+    },
+  },
+  { name: 'Station', pfad: '/#/gefaess/R-4.4', daten: UMSETZEN },
   { name: 'Keimung der Box', pfad: '/#/keimung/box/R-A1', daten: KEIMUNG },
   { name: 'Keimung', pfad: `/#/keimung/${uid('27', KEIM_BOX_NR)}`, daten: KEIMUNG },
   { name: 'Verschieben', pfad: '/#/verschieben/R-2.3.1', daten: VERSCHIEBEN },
@@ -116,7 +126,7 @@ const MASKEN: Maske[] = [
     },
   },
   { name: 'Etikett ohne Gefäss', pfad: '/#/e/R-4.9', daten: RUNDGANG },
-  { name: 'Ernte', pfad: `/#/ernte/${satzId(61)}`, daten: PFLANZE },
+  { name: 'Erntekalender mit Auswahl', pfad: `/#/ernte/${satzId(61)}`, daten: PFLANZE },
   { name: 'Anlagen', pfad: '/#/anlagen', daten: RUNDGANG },
   { name: 'Anlage', pfad: '/#/anlage?a=R', daten: RUNDGANG },
   { name: 'Gefäss ändern', pfad: '/#/gefaess/R-2.3/aendern', daten: MESSEN },
@@ -146,6 +156,9 @@ async function oeffnen(page: Page, { daten: [teile, jetzt], pfad, bis }: Maske):
   await page.clock.setFixedTime(jetzt);
   await page.goto(pfad);
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 15_000 });
+  // ohne gültige Sitzung stünde hier die Anmeldung, und die Maske bliebe ungeprüft
+  await expect(page.getByRole('heading', { name: 'Anmeldung', level: 1 })).toHaveCount(0);
+  expect(new URL(page.url()).hash, 'richtige Maske').toBe(pfad.slice(1));
   await bis?.(page);
   await expect(page.locator(TASTEN).locator('.hv-symbol').first()).toBeVisible({ timeout: 15_000 });
   await page.evaluate(async () => {
@@ -179,8 +192,11 @@ const ohneScrollen = (page: Page): Promise<boolean> =>
   page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight);
 
 async function axeBefund(page: Page): Promise<string[]> {
-  const { violations } = await new AxeBuilder({ page })
-    .include('main')
+  // Blätter und Meldezeile stehen ausserhalb von main und kommen dazu, sobald sie offen sind
+  const axe = new AxeBuilder({ page }).include('main');
+  for (const ort of ['[role="dialog"]', '.hv-meldezeile'])
+    if ((await page.locator(ort).count()) > 0) axe.include(ort);
+  const { violations } = await axe
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
