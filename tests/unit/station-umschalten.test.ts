@@ -433,6 +433,30 @@ describe('ST-AK6 Umschalten gesperrt (R8.2, R8.3, A2, A3)', () => {
     expect(grund).toContain('Loch 3');
   });
 
+  // Prüfer Runde 1, Befund 1: der Topf verschwände beim Einschalten still von 2.1
+  it('ST-AK6 eigener Topf ohne Pflanze anderswo: gesperrt mit Kennung und Ort', () => {
+    const t = zielgefaess42();
+    for (const n of t['v_netztopf_platz'] ?? [])
+      if (n['netztopf_id'] === TOEPFE_42[2]) {
+        n['platz_id'] = platzId('2.1');
+        n['loch_nr'] = 1;
+        n['ausser_heim'] = true;
+      }
+    expect(festeDosisPruefen(t, platzId('4.2'), true)).toEqual([
+      { feld: 'feste_dosis', grund: 'Station umschalten gesperrt: Topf 4.2.3 steht noch auf 2.1.1' },
+    ]);
+  });
+
+  it('ST-AK6 eigene Töpfe im selben Gefäss vertauscht: nicht gesperrt', () => {
+    const t = zielgefaess42();
+    for (const n of t['v_netztopf_platz'] ?? [])
+      if (n['netztopf_id'] === TOEPFE_42[0] || n['netztopf_id'] === TOEPFE_42[1]) {
+        n['loch_nr'] = n['netztopf_id'] === TOEPFE_42[0] ? 2 : 1;
+        n['ausser_heim'] = true;
+      }
+    expect(festeDosisPruefen(t, platzId('4.2'), true)).toEqual([]);
+  });
+
   it('ST-AK6 Atlas: gesperrt', () => {
     const t = atlasSaatTeile(JETZT);
     expect(festeDosisPruefen(t, PLATZ_AT, true)).toEqual([{ feld: 'feste_dosis', grund: ATLAS }]);

@@ -224,6 +224,20 @@ describe('ST-AK1 Anlage ohne Station (R6.1, 8.1 Regel 10)', () => {
 // ST-AK2 Nur die benötigte Topfgrösse fehlt
 // ---------------------------------------------------------------------------------------------------------------
 
+describe('ST-AK1 entfernte Station (Prüfer Runde 1, Befund 2)', () => {
+  it('ST-AK1 ein entferntes Gefäss mit fester Dosis zählt nicht als Station', () => {
+    const t = leer();
+    const ids = new Set(
+      (t['gefaess'] ?? []).filter((g) => g['feste_dosis'] === true).map((g) => g['id'] as string),
+    );
+    for (const s of t['v_gefaess_status'] ?? [])
+      if (ids.has(s['gefaess_id'] as string)) s['status'] = 'entfernt';
+    const v = stationsVorschau(t, ANLAGE_R, [chili()], GRENZE);
+    expect(v.zeilen).toEqual([]);
+    expect(v.warnungen.map((w) => w.art)).toEqual(['keine_station']);
+  });
+});
+
 describe('ST-AK2 nur eine Topfgrösse fehlt (R6.1)', () => {
   it('ST-AK2 nur 8 cm fehlt: Meldung nennt 8 cm und Chili und Tomate; Salat behält Zeile und Warnung', () => {
     const t = ohneFesteDosis(leer(), STATIONEN_8CM);
