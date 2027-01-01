@@ -24,4 +24,4 @@ Unter dem Würfelraster von A3 stand «S1 Prairie Fire · 1.3 bis 1.4». Der Ern
 ## Folgen
 
 - `docs/spec/05_masken.md` und die Beispiele in `design-system/components/` sind nachgeführt.
-- Das Konzept erhält den Punkt mit der nächsten Fassung (Anhang B.2).
+- Konzept: nachgeführt in der Fassung 1.27 mit E62 (6.3; von Tim bestätigt am 1.1.2027).

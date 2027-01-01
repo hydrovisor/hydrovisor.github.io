@@ -25,4 +25,4 @@ Seit #401 tragen die Tasten in «Säen» und in den Bestätigungen ein Symbol, d
 
 - `Symbol.md`, `Button.md`, `Meldezeile.md` und `docs/spec/05_masken.md` sind nachgeführt.
 - Eine neue Taste nimmt ein Wort der Tabelle oder ergänzt sie; sonst scheitert `tests/unit/tasten-symbol.test.ts`.
-- Vorschlag fürs Konzept 6.3: «Jede Taste mit einer Handlung trägt Symbol und Wort; gleiche Handlung, gleiches Symbol.»
+- Konzept: nachgeführt in der Fassung 1.27 mit E62 (6.3, 10; von Tim bestätigt am 1.1.2027).
