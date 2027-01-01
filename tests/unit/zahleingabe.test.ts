@@ -7,8 +7,8 @@
 //   tasteAnwenden(e: Eingabe, taste: Taste, o: { dezimalen: number; schritt: number }): Eingabe
 // Regeln wie bisher in zahleingabe.tsx: höchstens `dezimalen` Nachkommastellen, höchstens 6 Zeichen, ohne Dezimalen
 // kein Punkt, ± um `schritt` und nie unter 0, «leeren» leert, Rücktaste löscht das letzte Zeichen. Neu: solange der
-// Startwert unberührt ist, ersetzen Ziffer und Punkt ihn; Rücktaste, «leeren» und ± arbeiten mit ihm, danach hängen
-// Ziffern an.
+// Startwert unberührt ist, ersetzen Ziffer und Punkt ihn; Rücktaste und «leeren» arbeiten mit ihm, danach hängen
+// Ziffern an; nach ± gilt das Ergebnis wieder als unberührt, die nächste Ziffer oder der Punkt ersetzt es.
 import { describe, expect, it } from 'vitest';
 import type { Taste } from '../../src/ui/bausteine/NumPad.tsx';
 
@@ -84,7 +84,11 @@ describe('LK-AK6 erste Ziffer ersetzt den Startwert (R4.6, Entscheid 0064 Punkt 
     expect(await tippen(0.3, ['minus'])).toBe('0.0');
     const m = await laden();
     const gerechnet = m.tasteAnwenden(m.eingabeStart(7, 1), 'plus', { dezimalen: 1, schritt: 0.5 });
-    expect(gerechnet.unberuehrt).toBe(false);
+    // ± liefert alle Dezimalen; das Ergebnis gilt wieder als Startwert, die nächste Ziffer oder der Punkt ersetzt es
+    expect(gerechnet).toEqual({ puffer: '7.5', unberuehrt: true });
+    expect(await tippen(7, ['plus', '3'])).toBe('3');
+    expect(await tippen(7, ['minus', '.', '5'])).toBe('0.5');
+    expect(await tippen(7, ['plus', 'plus'])).toBe('8.0');
   });
 
   it('LK-AK6 ohne Startwert hängt an', async () => {
