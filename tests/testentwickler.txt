@@ -481,3 +481,4 @@ tests/unit/wechsel-kurz-alt.test.ts
 tests/unit/zahleingabe.test.ts
 tests/e2e/wechsel-kurz.spec.ts
 supabase/functions/push-taeglich/wechsel_kurz_test.ts
+tests/unit/wechsel-kurz-buendel.test.ts
