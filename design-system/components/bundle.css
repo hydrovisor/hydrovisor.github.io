@@ -828,10 +828,12 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 [data-muster="4"]::after { border-width: 4px; border-style: double; }
 .hv-legende { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-width: 0; }
 .hv-legende-zeile { flex: 1 1 8.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
+/* Taste je Satz in der schmalen Spalte neben dem Lochbild: Symbol über dem Wort (Plan 408) */
+.hv-legende-zeile .hv-btn:has(> .hv-symbol) { --symbol-groesse: 20px; flex-direction: column; gap: 2px; padding-inline: var(--space-2); }
 .hv-legende-marke { position: relative; flex: none; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: var(--text-small-size); line-height: 1; font-weight: 800; color: var(--ink); }
 .hv-legende-marke::after { inset: 2px; }
 .hv-legende-text { flex: 1 1 6.5rem; min-width: 0; display: flex; flex-direction: column; font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; }
-.hv-legende .hv-legende-text small { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 500; color: var(--ink-muted); white-space: nowrap; }
+.hv-legende .hv-legende-text small { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 500; color: var(--ink-muted); }
 /* Verlaufskurve (Verlaufskurve.md, Issue #346): kleine Kurve je Messgrösse mit Zielband, Marken und Legende */
 .hv-verlaufskurven { display: grid; gap: var(--space-3); }
 .hv-verlaufskurve { color: var(--chart-ph); }
