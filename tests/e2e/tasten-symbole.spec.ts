@@ -6,17 +6,24 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { ansatzTeile, JETZT as ANSATZ_JETZT } from '../fixtures/ansatz.ts';
-import { KEIM_JETZT, keimBoxTeile } from '../fixtures/keimung.ts';
+import { KEIM_BOX_NR, KEIM_JETZT, keimBoxTeile } from '../fixtures/keimung.ts';
 import { messTeile, JETZT as MESS_JETZT } from '../fixtures/messen.ts';
 import { buendelTeile, pflanzungVon, phasenNachrechnen, satzId } from '../fixtures/phasen.ts';
-import type { Teile } from '../fixtures/regal.ts';
+import { uid, type Teile } from '../fixtures/regal.ts';
 import { rundgangTeile, JETZT as RUNDGANG_JETZT } from '../fixtures/rundgang.ts';
 import { ansichtTeile, JETZT as SAATGUT_JETZT } from '../fixtures/saatgut-ansicht.ts';
-import { sichtenNachrechnen, umsetzSichtenNachrechnen } from '../fixtures/sichten.ts';
-import { SATZ, UMSETZ_JETZT, umsetzTeile } from '../fixtures/umsetzen.ts';
+import { saatTeile } from '../fixtures/saeen.ts';
+import {
+  sichtenNachrechnen,
+  stornoAufnehmen,
+  umsetzSichtenNachrechnen,
+  zeileAufnehmen,
+} from '../fixtures/sichten.ts';
+import { SATZ, UMSETZ_JETZT, umsetzTeile, verschiebTeile } from '../fixtures/umsetzen.ts';
 import { schriftImBrowser } from '../honor/regeln.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
+import { sorteWaehlen } from './sortenwahl-hilfe.ts';
 
 test.use({ viewport: { width: 360, height: 640 } });
 
@@ -34,10 +41,33 @@ const UMSETZEN: Daten = [
   () => umsetzSichtenNachrechnen(sichtenNachrechnen(umsetzTeile({ bestand23: true }))),
   UMSETZ_JETZT,
 ];
+const VERSCHIEBEN: Daten = [
+  () => umsetzSichtenNachrechnen(sichtenNachrechnen(verschiebTeile())),
+  UMSETZ_JETZT,
+];
+const SAEEN: Daten = [
+  () => sichtenNachrechnen(saatTeile(SAATGUT_JETZT, { ohneSatzIn23: true })),
+  SAATGUT_JETZT,
+];
 const SAATGUT: Daten = [() => ansichtTeile(), SAATGUT_JETZT];
 
-/** Name, Pfad, Daten; `fest` = ohne Scrollen auf 360 × 640 */
-const MASKEN: { name: string; pfad: string; daten: Daten; fest?: boolean }[] = [
+interface Maske {
+  name: string;
+  pfad: string;
+  daten: Daten;
+  /** ohne Scrollen auf 360 × 640 */
+  fest?: boolean;
+  /** Schritte bis zur gemessenen Ansicht */
+  bis?: (page: Page) => Promise<void>;
+}
+
+const tippen = (page: Page, name: string | RegExp) =>
+  page
+    .getByRole('button', { name, ...(typeof name === 'string' ? { exact: true } : {}) })
+    .first()
+    .click();
+
+const MASKEN: Maske[] = [
   { name: 'Heute', pfad: '/#/heute', daten: RUNDGANG },
   { name: 'Gefäss', pfad: '/#/gefaess/R-2.3', daten: MESSEN },
   { name: 'Messen', pfad: '/#/messen/R-2.3', daten: MESSEN, fest: true },
@@ -50,6 +80,42 @@ const MASKEN: { name: string; pfad: string; daten: Daten; fest?: boolean }[] = [
   { name: 'Pflanze', pfad: `/#/pflanze/${pflanzungVon(61, 1)}`, daten: PFLANZE },
   { name: 'Umsetzen', pfad: `/#/umsetzen/${SATZ.lollo}`, daten: UMSETZEN },
   { name: 'Keimung der Box', pfad: '/#/keimung/box/R-A1', daten: KEIMUNG },
+  { name: 'Keimung', pfad: `/#/keimung/${uid('27', KEIM_BOX_NR)}`, daten: KEIMUNG },
+  { name: 'Verschieben', pfad: '/#/verschieben/R-2.3.1', daten: VERSCHIEBEN },
+  { name: 'Gefäss prüfen', pfad: '/#/pruefen/R-2.3', daten: MESSEN },
+  {
+    name: 'Säen Schritt 1',
+    pfad: '/#/saeen',
+    daten: SAEEN,
+    bis: (page) => sorteWaehlen(page, 'Salat', 'Lollo Rossa'),
+  },
+  {
+    name: 'Säen Schritt 2',
+    pfad: '/#/saeen',
+    daten: SAEEN,
+    bis: async (page) => {
+      await sorteWaehlen(page, 'Salat', 'Lollo Rossa', undefined, { weiter: true });
+    },
+  },
+  {
+    name: 'Nachfüllen Blatt',
+    pfad: '/#/gefaess/R-2.3',
+    daten: MESSEN,
+    bis: async (page) => {
+      await tippen(page, 'Nachfüllen');
+      await expect(page.getByRole('button', { name: /^Nachgefüllt/ })).toBeVisible();
+    },
+  },
+  {
+    name: 'Meldezeile',
+    pfad: '/#/heute',
+    daten: RUNDGANG,
+    bis: async (page) => {
+      await tippen(page, /^Alles ok/);
+      await expect(page.locator('.hv-meldezeile .hv-btn .hv-symbol')).toBeVisible();
+    },
+  },
+  { name: 'Etikett ohne Gefäss', pfad: '/#/e/R-4.9', daten: RUNDGANG },
   { name: 'Ernte', pfad: `/#/ernte/${satzId(61)}`, daten: PFLANZE },
   { name: 'Anlagen', pfad: '/#/anlagen', daten: RUNDGANG },
   { name: 'Anlage', pfad: '/#/anlage?a=R', daten: RUNDGANG },
@@ -62,15 +128,26 @@ const MASKEN: { name: string; pfad: string; daten: Daten; fest?: boolean }[] = [
   { name: 'Saatgut', pfad: '/#/saatgut', daten: SAATGUT },
 ];
 
-async function oeffnen(page: Page, [teile, jetzt]: Daten, pfad: string): Promise<void> {
+/** Tasten der Maske, offener Blätter und der Meldezeile (steht im Rahmen ausserhalb von main) */
+const TASTEN = 'main .hv-btn, [role="dialog"] .hv-btn, .hv-meldezeile .hv-btn';
+
+async function oeffnen(page: Page, { daten: [teile, jetzt], pfad, bis }: Maske): Promise<void> {
   const daten = teile();
   await sitzungSpeichern(page);
   await authNachbilden(page);
-  await restNachbilden(page, () => daten);
+  await restNachbilden(
+    page,
+    () => daten,
+    (tabelle, zeilen) => {
+      for (const z of zeilen) zeileAufnehmen(daten, tabelle, z, jetzt);
+    },
+    (tabelle, clientId) => stornoAufnehmen(daten, tabelle, clientId, jetzt),
+  );
   await page.clock.setFixedTime(jetzt);
   await page.goto(pfad);
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('main .hv-btn .hv-symbol').first()).toBeVisible({ timeout: 15_000 });
+  await bis?.(page);
+  await expect(page.locator(TASTEN).locator('.hv-symbol').first()).toBeVisible({ timeout: 15_000 });
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
@@ -78,11 +155,11 @@ async function oeffnen(page: Page, [teile, jetzt]: Daten, pfad: string): Promise
 
 /** Mängel der sichtbaren Tasten und der Seite als lesbare Zeilen */
 async function mangelDerTasten(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+  return page.evaluate((auswahl) => {
     const befunde: string[] = [];
     const quer = document.documentElement.scrollWidth - window.innerWidth;
     if (quer > 0) befunde.push(`Seite ${String(quer)} px zu breit`);
-    for (const taste of document.querySelectorAll<HTMLElement>('main .hv-btn')) {
+    for (const taste of document.querySelectorAll<HTMLElement>(auswahl)) {
       const k = taste.getBoundingClientRect();
       if (k.width === 0 || k.height === 0) continue;
       const name = taste.textContent.trim();
@@ -91,11 +168,11 @@ async function mangelDerTasten(page: Page): Promise<string[]> {
       if (k.left < -0.5 || k.right > window.innerWidth + 0.5) befunde.push(`«${name}» über dem Rand`);
       const symbol = taste.querySelector('.hv-symbol')?.getBoundingClientRect();
       if (symbol && symbol.width < 16) befunde.push(`«${name}» Symbol zusammengedrückt`);
-      if (taste.closest('[data-density="regal"]') && k.height < 67.5)
+      if (taste.closest('[data-density="regal"], .hv-meldezeile') && k.height < 67.5)
         befunde.push(`«${name}» nur ${k.height.toFixed(0)} dp hoch`);
     }
     return befunde;
-  });
+  }, TASTEN);
 }
 
 const ohneScrollen = (page: Page): Promise<boolean> =>
@@ -109,11 +186,12 @@ async function axeBefund(page: Page): Promise<string[]> {
   return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
 
-for (const { name, pfad, daten, fest } of MASKEN) {
+for (const maske of MASKEN) {
+  const { name, fest } = maske;
   test(`SY-AK3 SY-AK4 ${name}: Tasten mit Symbol passen auf 360 × 640, axe in Hell und Dunkel, lesbar bei 130 % Schrift`, async ({
     page,
   }) => {
-    await oeffnen(page, daten, pfad);
+    await oeffnen(page, maske);
     expect(await mangelDerTasten(page), 'Schrift 100 %').toEqual([]);
     if (fest) expect(await ohneScrollen(page), 'ohne Scrollen').toBe(true);
     for (const thema of ['light', 'dark']) {
