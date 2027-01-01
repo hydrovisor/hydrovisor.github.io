@@ -472,3 +472,12 @@ tests/e2e/foto-wischen.spec.ts
 tests/unit/station-melden.test.ts
 tests/unit/station-umschalten.test.ts
 tests/e2e/station.spec.ts
+
+# #410 Lösungswechsel kürzen (Plan 410, Entscheid 0064)
+tests/unit/wechsel-kurz.test.ts
+tests/unit/zielbereich-ohne-duenger.test.ts
+tests/unit/nachfuellen-ohne-duenger.test.ts
+tests/unit/wechsel-kurz-alt.test.ts
+tests/unit/zahleingabe.test.ts
+tests/e2e/wechsel-kurz.spec.ts
+supabase/functions/push-taeglich/wechsel_kurz_test.ts

@@ -80,16 +80,33 @@ describe('UX8-AK2 alter lokaler Stand ohne defsUebernehmen', () => {
     expect(g?.zeilenText).toBe('absaugen');
   });
 
+  it('LK-AK5 alter Stand mit offener Zeile 10, 11, 13 oder 16: Anzeige und Wechselblock nennen die nächste verbleibende Zeile', () => {
+    const faelle: [number, number, string][] = [
+      [10, 12, 'pH einstellen'],
+      [11, 12, 'pH einstellen'],
+      [13, 14, 'Kontrollmessung'],
+      [16, 17, 'Endmessung'],
+    ];
+    for (const [offen, naechste, text] of faelle) {
+      const s = alterStand(offen);
+      expect(aktiveZeile(s), `offen ${offen}`).toBe(naechste);
+      const g = gliedAusStand(ohneEntfallene(s), ORT);
+      expect(g?.zeile, `offen ${offen}`).toBe(naechste);
+      expect(g?.zeilenText, `offen ${offen}`).toBe(text);
+    }
+  });
+
   it('UX8-AK2 alles abgehakt: keine aktive Zeile', () => {
     expect(aktiveZeile(alterStand(18))).toBeUndefined();
   });
 
   // Issue #369 (Entscheid 0051 Punkt 3): Zeile 3 «Frischwasser messen» entfällt wie 6 und 8, die Nummern bleiben
-  it('GR-AK8 alter Stand mit offener Zeile 3: aktiv ist 4, ohneEntfallene ohne 0, 3, 6 und 8, der Wechselblock nennt Zeile 4', () => {
+  // seit Entscheid 0064 (Plan 410) entfallen auch Umrühren und Wartezeit 10, 11, 13 und 16
+  it('GR-AK8 LK-AK5 alter Stand mit offener Zeile 3: aktiv ist 4, ohneEntfallene ohne 0, 3, 6, 8, 10, 11, 13 und 16, der Wechselblock nennt Zeile 4', () => {
     const s = alterStand(3);
     expect(aktiveZeile(s)).toBe(4);
     const ohne = ohneEntfallene(s);
-    expect(ohne.zeilen.map((z) => z.nr)).toEqual([1, 2, 4, 5, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    expect(ohne.zeilen.map((z) => z.nr)).toEqual([1, 2, 4, 5, 7, 9, 12, 14, 15, 17]);
     expect(gliedAusStand(ohne, ORT)?.zeile).toBe(4);
   });
 

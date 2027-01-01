@@ -11,7 +11,9 @@
 //   100 %. Rechnung 2.3 nach R4.2 und UC7-AK1: Grow 10.5, Micro 7.0, Bloom 3.5 ml.
 // - laufenderWechsel(t, bisNr): Kopf eines Neuansatzes in 2.3 (laufend, begonnen 12.1. 18:31 Zürich, wie aus einem
 //   anderen Gerät), Frischwassermessung 0.50 / 20.0 °C und die Schritte 0 bis bisNr mit erledigt_am nach
-//   WECHSEL_ZEITEN; timer_ende wie die Datenbank (erledigt_am(t − 1) + 15 min der höchsten Timerzeile).
+//   WECHSEL_ZEITEN; timer_ende wie die Datenbank (erledigt_am(t − 1) + 15 min der höchsten Timerzeile). Der Wechsel
+//   ist bewusst einer von vor den Entscheiden 0027, 0051, 0053 und 0064 (alle Nummern 0 bis 17, auch Umrühren und
+//   Timer): die App muss solche Bündel weiter lesen (LK-AK5); seit Plan 410 liest niemand timer_ende für den Wechsel.
 import { JETZT as MESSEN_JETZT, MESSGERAET, messTeile, mitKalibrierung, SORTE } from './messen.ts';
 import { platzId, uid, type Teile } from './regal.ts';
 

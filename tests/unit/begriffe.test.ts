@@ -25,15 +25,12 @@ describe('UB-AK1 Texte des Wechselblocks', () => {
     expect(schrittText(schritt(1, 'absaugen'))).toBe('1.1: Absaugen');
     expect(schrittText(schritt(5, 'Micro'))).toBe('1.1: Micro');
     expect(schrittText(schritt(12))).toBe('1.1: Schritt 12');
-    // eine Timerzeile ist nur nächster Schritt, wenn ihr Timer nicht mehr läuft
-    expect(schrittText(schritt(11, 'warten'))).toBe('1.1: Wartezeit vorbei');
+    // LK-AK1: ohne Wartezeit (Entscheid 0064) gibt es kein «Wartezeit vorbei» mehr
+    expect(schrittText(schritt(11, 'warten'))).not.toContain('Wartezeit vorbei');
   });
 
   it('UB-AK1 naechsterText: «Lösung wechseln 1.1: Absaugen», ohne «Zeile» und «Nächster Schritt»', () => {
     expect(naechsterText(schritt(1, 'absaugen'), ZEITZONE)).toBe('Lösung wechseln 1.1: Absaugen');
-    expect(naechsterText({ art: 'warten', bis: '2027-01-12T18:02:00.000Z' }, ZEITZONE)).toBe(
-      'Alle Timer laufen · weiter ab 19:02',
-    );
     expect(naechsterText({ art: 'fertig' }, ZEITZONE)).toBeUndefined();
   });
 

@@ -9,7 +9,9 @@
 //   zeilen.ts  zeilenAus() ohne Zeilen 6 und 8; hinweis 'danach Messbecher spülen' an 5 und 7;
 //              ENTFALLENE_ZEILEN = [6, 8] (A1); seit Issue #369 [3, 6, 8] (Zeile 3 «Frischwasser messen» entfällt,
 //              Entscheid 0051 Punkt 3, GR-AK8): die Abhakliste hat 15 Zeilen, alte Stände mit Zeile 3 bleiben gültig;
-//              seit Entscheid 0053 (Plan 376) [0, 3, 6, 8]: ohne Zeile 0 «Kalibrierung prüfen» 14 Zeilen
+//              seit Entscheid 0053 (Plan 376) [0, 3, 6, 8]: ohne Zeile 0 «Kalibrierung prüfen» 14 Zeilen;
+//              seit Entscheid 0064 (Plan 410) [0, 3, 6, 8, 10, 11, 13, 16]: ohne Umrühren, Wartezeit und den Hinweis
+//              «danach Messbecher spülen» 10 Zeilen (LK-AK1)
 //   stand.ts   defsUebernehmen() lässt Zeilen ohne Definition weg; abwaehlbar() prüft die nächste Zeile der Liste;
 //              standAusSchritten() übergeht Schritte 6 und 8
 //   block.ts   buendelZeile(): nächste Zeile der Liste nach der höchsten erledigten, Schritte spuelen zählen nicht
@@ -26,7 +28,6 @@ import {
   rueckfrageBeantworten,
   standAusSchritten,
   standNeu,
-  timerEnde,
   type AblaufStand,
 } from '../../src/domain/abhakliste/stand.ts';
 import { abschlussVorgang } from '../../src/domain/abhakliste/vorgaenge.ts';
@@ -44,9 +45,9 @@ const min = (m: number, s = 0) => new Date(T0.getTime() + (m * 60 + s) * 1000);
 const PLATZ = '2b000000-0000-4000-8000-000000000005';
 const ANSATZ = '29000000-0000-4000-8000-000000000001';
 const K = { grow: 300, micro_hard_water: 300, bloom: 300 } as const;
-const SPUELHINWEIS = 'danach Messbecher spülen';
-/** Zeilen der Abhakliste (14; ohne 0 seit Entscheid 0053, ohne 3 seit Issue #369, ohne 6 und 8 seit UX8) */
-const NEUE_NR = [1, 2, 4, 5, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+/** Zeilen der Abhakliste (10; ohne 0 seit Entscheid 0053, ohne 3 seit Issue #369, ohne 6 und 8 seit UX8, ohne 10, 11,
+ * 13 und 16 seit Entscheid 0064) */
+const NEUE_NR = [1, 2, 4, 5, 7, 9, 12, 14, 15, 17];
 
 function rechnung(): NeuansatzErgebnis {
   const r = neuansatz({
@@ -132,15 +133,13 @@ function bis(s: AblaufStand, nrs: readonly number[], ab: number): AblaufStand {
   }, s);
 }
 
-/** hakt ab der aktiven Zeile alles bis 17 ab; Timerzeilen genau an ihrem Ende */
+/** hakt ab der aktiven Zeile alles bis 17 ab, je eine Minute nach `ab` (ohne Wartezeit, LK-AK1) */
 function fertig(s: AblaufStand, ab: Date): AblaufStand {
   let st = s;
   let t = ab;
   for (let runde = 0; runde < 30; runde += 1) {
     const nr = aktiveZeile(st);
     if (nr === undefined) return st;
-    const ende = timerEnde(st, nr);
-    if (ende && ende > t) t = ende;
     const m = MESSUNG[nr];
     const vorher = st;
     st = abhaken(m ? messungZuordnen(st, nr, m) : st, nr, t);
@@ -160,24 +159,27 @@ function zaehler(praefix = '4e'): () => string {
   };
 }
 
-describe('UX8-AK1 14 Zeilen, Spülen in der Dosierzeile', () => {
-  it('UX8-AK1 GR-AK8 zeilenAus liefert 14 Zeilen mit nr 1, 2, 4, 5, 7, 9–17 und ohne Schritt spuelen', () => {
+describe('UX8-AK1 10 Zeilen, ohne Spülen (LK-AK1)', () => {
+  it('UX8-AK1 GR-AK8 LK-AK1 zeilenAus liefert 10 Zeilen mit nr 1, 2, 4, 5, 7, 9, 12, 14, 15, 17 und ohne Schritt spuelen', () => {
     const d = defs();
-    expect(d).toHaveLength(14);
+    expect(d).toHaveLength(10);
     expect(d.map((z) => z.nr)).toEqual(NEUE_NR);
     expect(d.map((z) => z.schritt)).not.toContain('spuelen');
     expect(d.map((z) => z.titel)).not.toContain('Messbecher spülen');
     // ENTFALLENE_ZEILEN als benannte Konstante (A1)
-    expect((zeilenModul as Record<string, unknown>)['ENTFALLENE_ZEILEN']).toEqual([0, 3, 6, 8]);
+    expect((zeilenModul as Record<string, unknown>)['ENTFALLENE_ZEILEN']).toEqual([
+      0, 3, 6, 8, 10, 11, 13, 16,
+    ]);
     expect(d.map((z) => z.schritt)).not.toContain('frischwasser_messen');
   });
 
-  it('UX8-AK1 Micro und Grow tragen den Hinweis «danach Messbecher spülen», Bloom nicht', () => {
+  it('UX8-AK1 LK-AK1 Micro, Grow und Bloom ohne den Hinweis «danach Messbecher spülen» (Entscheid 0064)', () => {
     const d = defs();
-    expect(def(d, 5).hinweis).toBe(SPUELHINWEIS);
-    expect(def(d, 7).hinweis).toBe(SPUELHINWEIS);
+    expect(def(d, 5).hinweis).toBeUndefined();
+    expect(def(d, 7).hinweis).toBeUndefined();
     expect(def(d, 9).hinweis).toBeUndefined();
-    // der Hinweis hängt nicht am Messmittel (A5): auch ohne Rechnung
+    expect((zeilenModul as Record<string, unknown>)['SPUELHINWEIS']).toBeUndefined();
+    // auch ohne Rechnung
     const ohne = zeilenAus({
       rechnung: undefined,
       ersterAnsatz: false,
@@ -185,13 +187,14 @@ describe('UX8-AK1 14 Zeilen, Spülen in der Dosierzeile', () => {
       phZiel: 625,
     });
     expect([def(ohne, 5).hinweis, def(ohne, 7).hinweis, def(ohne, 9).hinweis]).toEqual([
-      SPUELHINWEIS,
-      SPUELHINWEIS,
+      undefined,
+      undefined,
       undefined,
     ]);
+    expect(JSON.stringify(ohne)).not.toMatch(/spülen/);
   });
 
-  it('UX8-AK1 Mengen 70 / 105 / 35, Timer 11, 13, 16 und Messfelder 14, 17 unverändert; Timer 11 endet Haken 10 + 15 min', () => {
+  it('UX8-AK1 LK-AK1 Mengen 70 / 105 / 35 und Messfelder 14, 17 unverändert; ohne Timer: nach Bloom sofort pH einstellen', () => {
     const d = defs();
     expect(d.map((z) => z.schritt)).toEqual([
       'absaugen',
@@ -200,27 +203,21 @@ describe('UX8-AK1 14 Zeilen, Spülen in der Dosierzeile', () => {
       'micro',
       'grow',
       'bloom',
-      'umruehren',
-      'timer',
       'ph_einstellen',
-      'timer',
       'kontrollmessung',
       'restdosis',
-      'timer',
       'endmessung',
     ]);
     expect([def(d, 5).sollMl, def(d, 7).sollMl, def(d, 9).sollMl]).toEqual([70, 105, 35]);
     expect([def(d, 5).zugabe, def(d, 7).zugabe, def(d, 9).zugabe]).toEqual(['Micro', 'Grow', 'Bloom']);
-    expect([def(d, 11).timerMin, def(d, 13).timerMin, def(d, 16).timerMin]).toEqual([15, 15, 15]);
+    for (const z of d) expect(Object.keys(z), `Zeile ${z.nr}`).not.toContain('timerMin');
     expect(def(d, 14).messfelder).toEqual(['ph', 'ec', 'temperatur']);
     expect(def(d, 17).messfelder).toEqual(['ph', 'ec', 'temperatur']);
-    // Zeile 10 um T0 + 7 min (sieben Haken 1, 2, 4, 5, 7, 9, 10 ab T0 + 1 min): Zeile 11 frei genau 15 min danach
-    const s = bis(neu(), [1, 2, 4, 5, 7, 9, 10], 1);
-    expect(erledigt(s)).toEqual([1, 2, 4, 5, 7, 9, 10]);
-    expect(aktiveZeile(s)).toBe(11);
-    expect(timerEnde(s, 11)?.toISOString()).toBe(min(22).toISOString());
-    expect(abhaken(s, 11, min(21, 59))).toEqual(s);
-    expect(zeile(abhaken(s, 11, min(22)), 11).erledigtAm).toBe(min(22).toISOString());
+    // Bloom um T0 + 6 min (sechs Haken 1, 2, 4, 5, 7, 9 ab T0 + 1 min): Zeile 12 in derselben Minute abhakbar
+    const s = bis(neu(), [1, 2, 4, 5, 7, 9], 1);
+    expect(erledigt(s)).toEqual([1, 2, 4, 5, 7, 9]);
+    expect(aktiveZeile(s)).toBe(12);
+    expect(zeile(abhaken(s, 12, min(6)), 12).erledigtAm).toBe(min(6).toISOString());
   });
 });
 
@@ -346,12 +343,12 @@ describe('UX8-AK2 laufende Wechsel mit Zeilen 6 und 8 (8.1 Regel 2)', () => {
         erledigt_am: min(nr).toISOString(),
         storniert_am: null as string | null,
       }));
-    expect(buendelZeile(schritte(5), null).zeile).toBe(7);
-    expect(buendelZeile(schritte(6), null).zeile).toBe(7);
-    expect(buendelZeile(schritte(7), null).zeile).toBe(9);
-    expect(buendelZeile(schritte(8), null).zeile).toBe(9);
+    expect(buendelZeile(schritte(5)).zeile).toBe(7);
+    expect(buendelZeile(schritte(6)).zeile).toBe(7);
+    expect(buendelZeile(schritte(7)).zeile).toBe(9);
+    expect(buendelZeile(schritte(8)).zeile).toBe(9);
     const storno5 = schritte(6).map((x) => (x.nr === 5 ? { ...x, storniert_am: min(7).toISOString() } : x));
-    expect(buendelZeile(storno5, null).zeile).toBe(5);
+    expect(buendelZeile(storno5).zeile).toBe(5);
 
     // Text im Block: «2.3 · Zeile 7 Grow», «2.3 · Zeile 9 Bloom» (Gerätewechsel, Bündel mit Altdaten)
     const glied = (bisNr: number): BlockGlied | undefined =>
