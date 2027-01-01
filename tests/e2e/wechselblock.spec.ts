@@ -1,13 +1,14 @@
 // Wechselblock in Heute und Block-Leiste in der Maske Ansatz (Plan 139 Testliste; WB-AK4, WB-AK5; Konzept R5.6, R4.6,
 // 8.1 Regel 2; 05_masken.md 3.1, 3.5; 04_architektur 4.3). REST nachgebildet (tests/e2e/rest.ts), feste Uhr mit
 // page.clock am 12.1.2027 (Zürich), 360 × 640 aus der Konfiguration. Regal R aus tests/fixtures/wechselblock.ts:
-// 2.3 läuft aus dem Bündel bis Zeile 10 (Timer bis 19:02), «Lösung wechseln» fällig in 1.1 und 2.1.
+// 2.3 läuft aus dem Bündel bis Bloom (Zeile 9); seit Entscheid 0064 (Issue #410) ohne Umrühren und Wartezeit, also
+// sofort auf Zeile 12 «pH einstellen»; «Lösung wechseln» fällig in 1.1 und 2.1.
 //
 // Erwartete Oberfläche (Plan 139 Lösungsweg 5, A9):
 // - Heute: <section aria-label="Wechselblock"> mit der Kopfzeile «Lösung wechseln <Kennung>: <Schritt>» (seit #337) und Knopf
 //   «Weiter» (Link oder Button zu #/ansatz/<Code>); danach je Glied eine Zeile: nicht begonnen «Wechseln 1.1» mit
-//   «noch nicht begonnen» (seit #337), laufend die bestehende Zeile «2.3 Wechsel läuft · Zeile 11 · weiter ab 19:02» mit
-//   «Fortsetzen» – nur innerhalb des Abschnitts, jede genau einmal.
+//   «noch nicht begonnen» (seit #337), laufend die bestehende Zeile «2.3 Wechsel läuft · Zeile 12 …» ohne «weiter ab»
+//   (Entscheid 0064) mit «Fortsetzen» – nur innerhalb des Abschnitts, jede genau einmal.
 // - Maske Ansatz: Block-Leiste «Weiter mit 2.1: Absaugen» (seit #337; seit Entscheid 0053, Plan 376, beginnt der
 //   Wechsel mit Zeile 1 «Absaugen» statt Zeile 0 «Kalibrierung prüfen») (Link oder Button), wenn der nächste Schritt in
 //   einem anderen Gefäss liegt.
@@ -60,8 +61,9 @@ const abhaken = (page: Page, nr: number) =>
 
 async function listeGeladen(page: Page): Promise<void> {
   await expect(page.locator('main[data-density="regal"]')).toBeVisible({ timeout: 15_000 });
-  // 14 Zeilen: ohne 6 und 8 (UX8), ohne 3 «Frischwasser messen» (Issue #369, GR-AK8) und ohne 0 (Entscheid 0053)
-  await expect(zeilen(page)).toHaveCount(14, { timeout: 15_000 });
+  // 10 Zeilen: ohne 6 und 8 (UX8), ohne 3 «Frischwasser messen» (Issue #369, GR-AK8), ohne 0 (Entscheid 0053) und
+  // ohne 10, 11, 13, 16 (Entscheid 0064)
+  await expect(zeilen(page)).toHaveCount(10, { timeout: 15_000 });
 }
 
 async function hash(page: Page, ziel: string): Promise<void> {
@@ -70,7 +72,7 @@ async function hash(page: Page, ziel: string): Promise<void> {
   }, ziel);
 }
 
-const ZEILE_23 = /2\.3 Wechsel läuft · Zeile 11 · weiter ab 19:02/;
+const ZEILE_23 = /2\.3 Wechsel läuft · Zeile 12(?!\d)/;
 const ansatzSchreiben = (m: Mitschnitt) =>
   m.geschrieben.filter(([t]) => ['naehrloesungsansatz', 'ansatz_schritt'].includes(t));
 
@@ -134,6 +136,7 @@ test('WB-AK4 Heute zeigt Wechselblock mit allen Gliedern', async ({ page }) => {
   await expect(b.getByRole('link', { name: /^Wechseln 1\.1\s*noch nicht begonnen$/ })).toHaveCount(1);
   await expect(b.getByRole('link', { name: /^Wechseln 2\.1\s*noch nicht begonnen$/ })).toHaveCount(1);
   await expect(b.getByText(ZEILE_23)).toHaveCount(1);
+  await expect(b).not.toContainText('weiter ab');
   // jede Zeile genau einmal auf der ganzen Seite, die laufende nur innerhalb des Abschnitts (A9)
   await expect(page.getByRole('link', { name: /^Wechseln 1\.1/ })).toHaveCount(1);
   await expect(page.getByRole('link', { name: /^Wechseln 2\.1/ })).toHaveCount(1);
@@ -154,13 +157,27 @@ test('WB-AK4 Heute zeigt Wechselblock mit allen Gliedern', async ({ page }) => {
   await expect(page).toHaveURL(/#\/ansatz\/R-2\.3$/);
 });
 
-test('WB-AK4 abgelaufener Timer wird nächster Schritt', async ({ page }) => {
+test('WB-AK4 LK-AK1 laufender Wechsel ohne Wartezeit: kein Timer, kein «weiter ab», «Fortsetzen» auf Zeile 12', async ({
+  page,
+}) => {
+  // 19:03 lag früher nach dem Timer von Zeile 11 («Wartezeit vorbei»); ohne Timer gilt dasselbe Bild wie um 18:50
   await mitDaten(page, wechselblockTeile(), '/#/heute', um('19:03'));
   const b = block(page);
   await expect(b).toBeVisible({ timeout: 15_000 });
-  await expect(b).toContainText('Lösung wechseln 2.3: Wartezeit vorbei');
-  await knopfIn(b, 'Weiter').click();
+  await expect(b.getByText(ZEILE_23)).toHaveCount(1);
+  await expect(b).not.toContainText('weiter ab');
+  await expect(b).not.toContainText('Wartezeit vorbei');
+  await expect(b).not.toContainText('Alle Timer laufen');
+  // ohne Timer entscheidet die kleinste Zeile (Plan 139 Regel b): 1.1 auf Zeile 1
+  await expect(b).toContainText('Lösung wechseln 1.1: Absaugen');
+  await zeileMitKnopf(b, ZEILE_23, 'Fortsetzen').click();
   await expect(page).toHaveURL(/#\/ansatz\/R-2\.3$/);
+  await listeGeladen(page);
+  await expect(page.locator('ol.hv-checklist li.hv-check-row[data-zustand="aktiv"] .hv-check-nr')).toHaveText(
+    '12',
+  );
+  await expect(page.getByRole('timer')).toHaveCount(0);
+  await expect(abhaken(page, 12)).toBeEnabled();
 });
 
 test('WB-AK4 Regal-Masse 360 × 640', async ({ page }) => {
