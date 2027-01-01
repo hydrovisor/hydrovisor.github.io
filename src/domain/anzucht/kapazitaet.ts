@@ -1,6 +1,14 @@
 // Kapazität der Stationen und Anzuchtboxen (R6.1, UC5-AK15, Konzept 5.8 und 14.1; Plan 23). Rein: Kalendertage als
 // Text 'JJJJ-MM-TT', keine Uhr. Belegung gilt nur am Keimtag (A2); Verweildauer nach A10.
-import { gefaessAm, nachKennung, plaetzeAus, zeilen, type AnlageZeile, type Teile } from '../anlage/teile.ts';
+import {
+  gefaessAm,
+  gefaessStatus,
+  nachKennung,
+  plaetzeAus,
+  zeilen,
+  type AnlageZeile,
+  type Teile,
+} from '../anlage/teile.ts';
 import { tagKurz, tagPlus, tageZwischen } from '../zeit.ts';
 
 /** nur Stationen (50 oder 80); 40 gibt es nur im Atlas ohne Station (Plan 327) */
@@ -95,14 +103,14 @@ interface AnzuchtortZeile {
   storniert_am: string | null;
 }
 
-/** Stationsplätze: Gefässe mit fester Dosis, je Topfgrösse ihres Deckels → Anzahl Löcher */
+/** Stationsplätze: Gefässe mit fester Dosis, nicht entfernt, je Topfgrösse ihres Deckels → Anzahl Löcher */
 function stationen(teile: Teile, anlageId: string): Map<string, { groesse: Groesse; loecher: number }> {
   const deckel = zeilen<DeckeltypZeile>(teile, 'deckeltyp');
   const ergebnis = new Map<string, { groesse: Groesse; loecher: number }>();
   for (const p of plaetzeAus(teile, anlageId)) {
     if (p.rolle !== 'gefaess') continue;
     const g = gefaessAm(teile, p.id);
-    if (!g?.feste_dosis) continue;
+    if (!g?.feste_dosis || gefaessStatus(teile, g.id) === 'entfernt') continue;
     const d = deckel.find((x) => x.id === g.deckeltyp_id);
     if (!d) continue;
     const groesse: Groesse = Number(d.topfdurchmesser_mm) >= 80 ? 80 : 50;

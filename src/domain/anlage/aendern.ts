@@ -13,7 +13,7 @@ import {
   volumenPasst,
   type Intervalle,
 } from './erfassen.ts';
-import { deckelBelegung } from '../pflanzung/topf.ts';
+import { deckelBelegung, topfOrt } from '../pflanzung/topf.ts';
 import { sorteDesSatzes } from '../sorten/titel.ts';
 import {
   deckeltyp,
@@ -142,14 +142,18 @@ export function festeDosisPruefen(teile: Teile, platzId: string, festeDosis: boo
     );
     f.push(umschaltenGesperrt(`zuerst umsetzen oder beenden (${wer.join(', ')})`));
   }
-  // fremder Topf ohne Pflanze: beim Ausschalten entstünde ein zweiter Topf im selben Loch (A2)
-  const fremd = deckelBelegung(teile, platzId).filter(
-    (l) => l.zustand !== 'belegt' && (l.fremd !== undefined || l.ziel !== undefined),
-  );
-  if (fremd.length > 0) {
-    const wer = fremd.map((l) => `Topf ${l.kennung ?? ''} steht noch in Loch ${String(l.lochNr)}`);
-    f.push(umschaltenGesperrt(wer.join(', ')));
-  }
+  // Töpfe ohne Pflanze zwischen zwei Gefässen (A2): ein fremder hier ergäbe beim Ausschalten zwei Töpfe im selben Loch,
+  // ein eigener anderswo verschwände beim Einschalten still von dort (Prüfer Runde 1, Befund 1)
+  const wer = deckelBelegung(teile, platzId).flatMap((l) => {
+    const ort = l.netztopfId && l.zustand !== 'belegt' ? topfOrt(teile, l.netztopfId) : undefined;
+    if (!ort) return [];
+    if (ort.platzId === platzId && ort.heimPlatzId !== platzId)
+      return [`Topf ${ort.kennung} steht noch in Loch ${String(l.lochNr)}`];
+    return l.abwesend && ort.platzId !== platzId
+      ? [`Topf ${l.abwesend.replace(' auf ', ' steht noch auf ')}`]
+      : [];
+  });
+  if (wer.length > 0) f.push(umschaltenGesperrt(wer.join(', ')));
   return f;
 }
 

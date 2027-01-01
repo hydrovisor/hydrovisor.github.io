@@ -17,7 +17,8 @@ Tim hat am 1.1.2027 in der Anlage IHD Prairie Fire gesät und sah «Station am 8
 
 ## Annahmen (A, Lead)
 
-- Ein fremder Topf ohne Pflanze auf dem Gefäss sperrt das Umschalten ebenfalls, sonst gäbe es zwei Töpfe im selben Loch.
+- Ein fremder Topf ohne Pflanze auf dem Gefäss sperrt das Umschalten ebenfalls, sonst gäbe es zwei Töpfe im selben Loch. Dasselbe gilt für einen eigenen Topf, der auf einem anderen Gefäss steht; er verschwände sonst dort.
+- Ein entferntes Gefäss zählt nicht als Station.
 - In einer Anlage mit Direktsaat je Loch (Atlas) gibt es keine Station, darum weder Meldung noch Schalter.
 - Steht Lösung im Gefäss, sagt ein Hinweis, dass die feste Dosis erst ab dem nächsten Ansatz gilt.
 
