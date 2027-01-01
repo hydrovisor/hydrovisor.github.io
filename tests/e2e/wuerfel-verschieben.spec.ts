@@ -83,14 +83,14 @@ const eintrag = (page: Page) => leiste(page).locator('.hv-wuerfelleiste-eintrag'
 const meldezeile = (page: Page) => page.locator('.hv-meldezeile[role="status"]');
 const rueckgaengig = (page: Page) =>
   meldezeile(page).getByRole('button', { name: 'Rückgängig machen', exact: true });
-const QUELLE = 'Würfel 1.1, Vilma F1, wird verschoben';
+const QUELLE = 'Würfel 1.1, Tomate Vilma F1, wird verschoben';
 
 /** Tipp auf Vilma 1.1 und «Verschieben»: der Verschiebe-Zustand steht */
 async function verschiebenBeginnen(m: Mitschnitt, page: Page): Promise<void> {
-  await tipp(m, wuerfelKnopf(page, 'Würfel 1.1, Vilma F1'));
+  await tipp(m, wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1'));
   await expect(eintrag(page)).toHaveCount(1);
   await tipp(m, knopf(eintrag(page), 'Verschieben'));
-  await expect(leiste(page)).toContainText('Vilma F1 von 1.1 verschieben');
+  await expect(leiste(page)).toContainText('Tomate Vilma F1 von 1.1 verschieben');
   await expect(leiste(page)).toContainText('Freien Würfel antippen');
 }
 
@@ -112,11 +112,11 @@ test('WV-AK1 Vilma auf 1.1: Tipp 1.1, «Verschieben», Tipp 2.4 – Pflanze auf 
   await expect(knopf(leiste(page), 'Abbrechen')).toBeVisible();
 
   // belegte Würfel und die Quelle sind keine Tasten; nur die 23 freien Würfel sind wählbar
-  await expect(wuerfelBild(page, 'Würfel 1.2, Vilma F1')).toHaveCount(1);
-  await expect(wuerfelKnopf(page, 'Würfel 1.2, Vilma F1')).toHaveCount(0);
+  await expect(wuerfelBild(page, 'Würfel 1.2, Tomate Vilma F1')).toHaveCount(1);
+  await expect(wuerfelKnopf(page, 'Würfel 1.2, Tomate Vilma F1')).toHaveCount(0);
   await expect(wuerfelMitNamen(page, QUELLE)).toHaveCount(1);
   await expect(wuerfelKnopf(page, QUELLE)).toHaveCount(0);
-  await expect(wuerfelKnopf(page, 'Würfel 1.1, Vilma F1')).toHaveCount(0);
+  await expect(wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1')).toHaveCount(0);
   await expect(raster(page).getByRole('button')).toHaveCount(23);
   await expect(wuerfelKnopf(page, 'Würfel 2.4, frei')).toBeVisible();
   // im Verschiebe-Zustand keine Würfelwahl zum Säen
@@ -137,10 +137,10 @@ test('WV-AK1 Vilma auf 1.1: Tipp 1.1, «Verschieben», Tipp 2.4 – Pflanze auf 
   // Tipp 1.1, «Verschieben», Tipp 2.4 (05 3.3: höchstens 3)
   expect(m.tipper, 'vom belegten Würfel bis gespeichert').toBeLessThanOrEqual(3);
 
-  await expect(wuerfelKnopf(page, 'Würfel 2.4, Vilma F1')).toBeVisible();
+  await expect(wuerfelKnopf(page, 'Würfel 2.4, Tomate Vilma F1')).toBeVisible();
   await expect(wuerfelKnopf(page, 'Würfel 1.1, frei')).toBeVisible();
   await expect(wuerfelMitNamen(page, QUELLE)).toHaveCount(0);
-  await expect(meldezeile(page)).toContainText('Vilma F1 auf 2.4 verschoben');
+  await expect(meldezeile(page)).toContainText('Tomate Vilma F1 auf 2.4 verschoben');
   // nach dem Speichern ist die Auswahl leer (A14)
   await expect(knopf(leiste(page), 'Säen')).toBeVisible();
 
@@ -153,7 +153,7 @@ test('WV-AK1 Vilma auf 1.1: Tipp 1.1, «Verschieben», Tipp 2.4 – Pflanze auf 
   expect(felder?.['storno_grund']).toBe('rueckgaengig');
   expect(felder?.['storniert_am']).toBeTruthy();
   await expect(meldezeile(page)).toContainText('Rückgängig gemacht');
-  await expect(wuerfelKnopf(page, 'Würfel 1.1, Vilma F1')).toBeVisible({ timeout: 15_000 });
+  await expect(wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1')).toBeVisible({ timeout: 15_000 });
   await expect(wuerfelKnopf(page, 'Würfel 2.4, frei')).toBeVisible();
   expect(m.geschrieben).toHaveLength(1);
 });
@@ -164,17 +164,17 @@ test('WV-AK1 «Abbrechen» schreibt nichts und zeigt wieder die Pflanze von 1.1;
   const m = await boxOeffnen(page);
   await verschiebenBeginnen(m, page);
 
-  await wuerfelMitNamen(page, 'Würfel 1.2, Vilma F1').click({ force: true });
+  await wuerfelMitNamen(page, 'Würfel 1.2, Tomate Vilma F1').click({ force: true });
   await wuerfelMitNamen(page, QUELLE).click({ force: true });
   await expect(leiste(page)).toContainText('Freien Würfel antippen');
   await expect(wuerfelMitNamen(page, QUELLE)).toHaveCount(1);
 
   await tipp(m, knopf(leiste(page), 'Abbrechen'));
   await expect(leiste(page)).not.toContainText('Freien Würfel antippen');
-  await expect(wuerfelKnopf(page, 'Würfel 1.1, Vilma F1')).toHaveAttribute('aria-pressed', 'true');
+  await expect(wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1')).toHaveAttribute('aria-pressed', 'true');
   await expect(leiste(page)).toContainText('Würfel 1.1');
   await expect(eintrag(page)).toHaveCount(1);
-  await expect(eintrag(page)).toContainText('Vilma F1');
+  await expect(eintrag(page)).toContainText('Tomate Vilma F1');
   await expect(knopf(eintrag(page), 'Verschieben')).toBeVisible();
   await expect(raster(page).getByRole('button')).toHaveCount(25);
   await expect(meldezeile(page)).toHaveCount(0);
@@ -186,14 +186,14 @@ test('WV-AK1 RF Pflanzen ohne Würfelplatz haben kein «Verschieben» (A5); dopp
   page,
 }) => {
   const m = await boxOeffnen(page, a3MitVilma({ ohneWuerfelplatz: true }));
-  const ohne = page.getByRole('listitem').filter({ hasText: 'Ohne Würfelplatz: Cayenne 2' });
+  const ohne = page.getByRole('listitem').filter({ hasText: 'Ohne Würfelplatz: Chili Cayenne 2' });
   await expect(ohne).toHaveCount(1);
   await expect(knopf(ohne, 'Pflanze öffnen')).toBeVisible();
   await expect(knopf(ohne, 'Verschieben')).toHaveCount(0);
   // ohne Tipp nirgends «Verschieben»
   await expect(page.getByRole('button', { name: 'Verschieben', exact: true })).toHaveCount(0);
 
-  await tipp(m, wuerfelKnopf(page, 'Würfel 1.1, Vilma F1'));
+  await tipp(m, wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1'));
   await expect(page.getByRole('button', { name: 'Verschieben', exact: true })).toHaveCount(1);
   await expect(knopf(ohne, 'Verschieben')).toHaveCount(0);
 });
@@ -229,15 +229,15 @@ test('WV-AK1 TO2 ohne Netz: Schreiben scheitert mit Hinweis, Zustand bleibt; ern
   // der Zustand bleibt: Leiste und Quelle wie vorher, 2.4 frei
   await expect(leiste(page)).toContainText('Freien Würfel antippen');
   await expect(wuerfelMitNamen(page, QUELLE)).toHaveCount(1);
-  await expect(page.getByText('Vilma F1 auf 2.4 verschoben')).toHaveCount(0);
+  await expect(page.getByText('Tomate Vilma F1 auf 2.4 verschoben')).toHaveCount(0);
 
   ohneNetz = false;
   await tipp(m, wuerfelKnopf(page, 'Würfel 2.4, frei'));
   await expect.poll(() => zeilenVon(m, 'ereignis').length, { timeout: 15_000 }).toBe(1);
   expect(zeilenVon(m, 'ereignis')[0]?.['client_id']).toBe(clientId);
   expect(new Set(posts)).toEqual(new Set([clientId]));
-  await expect(meldezeile(page)).toContainText('Vilma F1 auf 2.4 verschoben');
-  await expect(wuerfelKnopf(page, 'Würfel 2.4, Vilma F1')).toBeVisible();
+  await expect(meldezeile(page)).toContainText('Tomate Vilma F1 auf 2.4 verschoben');
+  await expect(wuerfelKnopf(page, 'Würfel 2.4, Tomate Vilma F1')).toBeVisible();
 
   // Rückgängig ohne Netz
   await expect(rueckgaengig(page)).toBeEnabled();
@@ -255,7 +255,7 @@ test('WV-AK1 TO2 ohne Netz: Schreiben scheitert mit Hinweis, Zustand bleibt; ern
   expect(m.storniert[0]?.[1]).toBe(clientId);
   expect(m.storniert[0]?.[2]['storno_grund']).toBe('rueckgaengig');
   await expect(meldezeile(page)).toContainText('Rückgängig gemacht');
-  await expect(wuerfelKnopf(page, 'Würfel 1.1, Vilma F1')).toBeVisible({ timeout: 15_000 });
+  await expect(wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1')).toBeVisible({ timeout: 15_000 });
 });
 
 test('WV-AK1 Säen nach dem Verschieben: «Würfel 1.1, frei» ist in der Box wählbar, «1 Würfel säen» führt zu #/saeen?…&wuerfel=1', async ({
@@ -264,7 +264,7 @@ test('WV-AK1 Säen nach dem Verschieben: «Würfel 1.1, frei» ist in der Box w�
   const m = await boxOeffnen(page);
   await verschiebenBeginnen(m, page);
   await tipp(m, wuerfelKnopf(page, 'Würfel 2.4, frei'));
-  await expect(wuerfelKnopf(page, 'Würfel 2.4, Vilma F1')).toBeVisible({ timeout: 15_000 });
+  await expect(wuerfelKnopf(page, 'Würfel 2.4, Tomate Vilma F1')).toBeVisible({ timeout: 15_000 });
 
   await tipp(m, wuerfelKnopf(page, 'Würfel 1.1, frei'));
   await expect(wuerfelKnopf(page, 'Würfel 1.1, frei, gewählt')).toHaveAttribute('aria-pressed', 'true');
@@ -286,10 +286,10 @@ test('WV-AK1 Doppeltipp auf 2.4: der zweite Tipp kurz nach dem Speichern markier
   const r = await rahmen(wuerfelKnopf(page, 'Würfel 2.4, frei'));
   const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
   await page.mouse.click(x, y);
-  await page.waitForSelector('[aria-label="Würfel 2.4, Vilma F1"]');
+  await page.waitForSelector('[aria-label="Würfel 2.4, Tomate Vilma F1"]');
   await page.mouse.click(x, y);
   // nach der Sperre ist 2.4 wieder eine Taste und nicht markiert
-  await expect(wuerfelKnopf(page, 'Würfel 2.4, Vilma F1')).toHaveAttribute('aria-pressed', 'false');
+  await expect(wuerfelKnopf(page, 'Würfel 2.4, Tomate Vilma F1')).toHaveAttribute('aria-pressed', 'false');
   await expect(eintrag(page)).toHaveCount(0);
   await expect(knopf(leiste(page), 'Säen')).toBeVisible();
   expect(m.geschrieben).toHaveLength(1);
@@ -317,7 +317,7 @@ test('WV-AK1 «Verschieben» lässt das Raster stehen: alle freien Würfel bleib
   page,
 }) => {
   const m = await boxOeffnen(page);
-  await tipp(m, wuerfelKnopf(page, 'Würfel 1.1, Vilma F1'));
+  await tipp(m, wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1'));
   const taste = knopf(eintrag(page), 'Verschieben');
   await expect(taste).toBeInViewport();
   const tasten = eintrag(page).locator('.hv-btn');
@@ -363,7 +363,7 @@ for (const thema of ['hell', 'dunkel'] as const) {
     });
 
     // Leiste eines belegten Würfels mit drei Tasten
-    await tipp(m, wuerfelKnopf(page, 'Würfel 1.1, Vilma F1'));
+    await tipp(m, wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1'));
     await expect(knopf(eintrag(page), 'Verschieben')).toBeInViewport();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),

@@ -224,9 +224,9 @@ describe('WP-AK3 Säen schreibt Würfelplätze (R6.4)', () => {
     expect(boxBelegung(t, platzId('A1'), 3)).toEqual({ belegt: 27, platzzahl: 25 });
   });
 
-  it('WP-AK3 Bestätigungszeile «Lollo Rossa · A1 · 1.1 bis 1.4»', () => {
+  it('WP-AK3 Bestätigungszeile «Salat Lollo Rossa · A1 · 1.1 bis 1.4»', () => {
     const t = saatTeile(JETZT);
-    expect(saatWuerfelZeilen(t, vorgang(t, eingabe()))).toEqual(['Lollo Rossa · A1 · 1.1 bis 1.4']);
+    expect(saatWuerfelZeilen(t, vorgang(t, eingabe()))).toEqual(['Salat Lollo Rossa · A1 · 1.1 bis 1.4']);
     const zwei = eingabe({
       saetze: [
         lollo(),
@@ -239,8 +239,8 @@ describe('WP-AK3 Säen schreibt Würfelplätze (R6.4)', () => {
       ],
     });
     expect(saatWuerfelZeilen(t, vorgang(t, zwei))).toEqual([
-      'Lollo Rossa · A1 · 1.1 bis 1.4',
-      'Eichblatt · A1 · 2.1 bis 2.4',
+      'Salat Lollo Rossa · A1 · 1.1 bis 1.4',
+      'Salat Eichblatt · A1 · 2.1 bis 2.4',
     ]);
   });
 });

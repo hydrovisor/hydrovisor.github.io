@@ -10,6 +10,7 @@ import { rasterDerBox, wuerfelplatz } from '../anzucht/wuerfel.ts';
 import type { Schritt, Vorgang } from '../datenpfad/erfassung.ts';
 import { kulturEntscheide } from '../pflanzung/belegung.ts';
 import { reservierungVergeben, wiederherstellenVorgang } from '../pflanzung/keimung.ts';
+import { sortenTitel } from '../sorten/titel.ts';
 import { kalendertag, tagKurz, type Zeitzone } from '../zeit.ts';
 import { phasenVerlauf } from './fragen.ts';
 
@@ -556,15 +557,13 @@ export function kuerzlichBeendet(
       s,
     ]),
   );
-  const sorten = zeilen<{ sorte_id: string; name: string; gueltig_bis?: string | null }>(teile, 'sorte');
   const liste: { pflanzungId: string; sorte: string; text: string; tag: string }[] = [];
   for (const z of zeilen<Zustand>(teile, 'v_pflanzung_zustand')) {
     const satz = saetze.get(z.satz_id);
     if (z.status === 'aktiv' || !satz || (z.platz_id ?? satz.direktsaat_platz_id) !== platzId) continue;
     const e = endzustand(teile, z.pflanzung_id, jetzt, zeitzone);
     if (!e?.wiederherstellbar) continue;
-    const sorte =
-      sorten.find((s) => s.sorte_id === satz.sorte_id && (s.gueltig_bis ?? null) === null)?.name ?? 'Sorte';
+    const sorte = sortenTitel(teile, satz.sorte_id) ?? 'Sorte';
     const ort = z.loch_nr !== null && z.loch_nr !== undefined ? ` · Loch ${String(z.loch_nr)}` : '';
     liste.push({
       pflanzungId: z.pflanzung_id,

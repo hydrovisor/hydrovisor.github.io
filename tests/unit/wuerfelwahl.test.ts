@@ -118,8 +118,8 @@ describe('Fixture des Auftrags (Plan 388 A12)', () => {
     expect(keimungOffen(t, SATZ_W.cayenne, WAHL_JETZT, Z)).toBe(true);
     const b = wuerfelBelegung(t, A3);
     expect(b.belegt.map((x) => [x.nr, x.sorte])).toEqual([
-      [1, 'Vilma F1'],
-      [2, 'Vilma F1'],
+      [1, 'Tomate Vilma F1'],
+      [2, 'Tomate Vilma F1'],
     ]);
     expect(b.ohneNummer.map((x) => x.satzId)).toEqual([SATZ_W.cayenne, SATZ_W.cayenne]);
   });
@@ -230,12 +230,12 @@ describe('WS-AK5 Säen mit gewählten Würfeln (R6.4 ergänzt)', () => {
       [
         'leer',
         () => ({ t: a3MitVilma(), e: eingabe([prairie({ wuerfel: [] })]) }),
-        'Prairie Fire: Würfel wählen',
+        'Chili Prairie Fire: Würfel wählen',
       ],
       [
         'ohne Box',
         () => ({ t: a3MitVilma(), e: eingabe([satz({ sorteId: SORTE_W.prairie, wuerfel: [3, 4] })]) }),
-        'Prairie Fire: Würfel nur mit Anzuchtbox',
+        'Chili Prairie Fire: Würfel nur mit Anzuchtbox',
       ],
       [
         'Direktsaat mit Wahl',
@@ -259,7 +259,7 @@ describe('WS-AK5 Säen mit gewählten Würfeln (R6.4 ergänzt)', () => {
       [
         'Schwämme ungleich Würfelzahl',
         () => ({ t: a3MitVilma(), e: eingabe([prairie({ wuerfel: [3, 4], schwaemme: 3 })]) }),
-        'Prairie Fire: 3 Schwämme, aber 2 Würfel gewählt',
+        'Chili Prairie Fire: 3 Schwämme, aber 2 Würfel gewählt',
       ],
       [
         'weniger Würfel als Zieltöpfe',
@@ -275,7 +275,7 @@ describe('WS-AK5 Säen mit gewählten Würfeln (R6.4 ergänzt)', () => {
             { zielPlatzId: platzId('2.1') },
           ),
         }),
-        'Prairie Fire: 2 Würfel für 3 Zieltöpfe',
+        'Chili Prairie Fire: 2 Würfel für 3 Zieltöpfe',
       ],
     ];
     for (const [fall, bauen, grund] of faelle)
@@ -478,14 +478,14 @@ describe('WS-AK4 saatRasterWahl', () => {
     expect(w(cayenneAktiv, 1)).toMatchObject({
       art: 'belegt',
       antippbar: false,
-      name: 'Würfel 1.1, Vilma F1',
+      name: 'Würfel 1.1, Tomate Vilma F1',
       text: '1.1',
     });
     const doppelt = w(cayenneAktiv, 2);
     expect(doppelt).toMatchObject({ art: 'belegt', antippbar: false });
     expect(doppelt?.name).toMatch(/^Würfel 1\.2, /);
-    expect(doppelt?.name).toContain('Vilma F1');
-    expect(doppelt?.name).toContain('Cayenne');
+    expect(doppelt?.name).toContain('Tomate Vilma F1');
+    expect(doppelt?.name).toContain('Chili Cayenne');
     expect(w(cayenneAktiv, 3)).toMatchObject({
       art: 'fremd',
       antippbar: false,
@@ -551,13 +551,13 @@ describe('WS-AK3 Box-Maske', () => {
     expect(w(liste, 1)).toMatchObject({
       art: 'belegt',
       antippbar: true,
-      name: 'Würfel 1.1, Vilma F1',
+      name: 'Würfel 1.1, Tomate Vilma F1',
       marke: 'S1',
     });
     expect(w(liste, 1)?.gedrueckt ?? false).toBe(false);
 
     const markiert = boxRasterWahl({ basis: b, gewaehlt: [], markiert: 1 });
-    expect(w(markiert, 1)).toMatchObject({ gedrueckt: true, name: 'Würfel 1.1, Vilma F1' });
+    expect(w(markiert, 1)).toMatchObject({ gedrueckt: true, name: 'Würfel 1.1, Tomate Vilma F1' });
     expect(w(markiert, 2)?.gedrueckt ?? false).toBe(false);
     for (const x of markiert) expect(x.antippbar, x.name).toBe(true);
   });
@@ -586,7 +586,7 @@ describe('WS-AK3 Box-Maske', () => {
         expect.objectContaining({
           pflanzungId: PFLANZUNG_W.vilma11,
           satzId: SATZ_W.vilma,
-          sorte: 'Vilma F1',
+          sorte: 'Tomate Vilma F1',
         }),
       ],
     });
@@ -601,12 +601,12 @@ describe('WS-AK3 Box-Maske', () => {
         expect.objectContaining({
           pflanzungId: PFLANZUNG_W.vilma12,
           satzId: SATZ_W.vilma,
-          sorte: 'Vilma F1',
+          sorte: 'Tomate Vilma F1',
         }),
         expect.objectContaining({
           pflanzungId: cay,
           satzId: expect.any(String) as unknown,
-          sorte: 'Cayenne',
+          sorte: 'Chili Cayenne',
         }),
       ]),
     );

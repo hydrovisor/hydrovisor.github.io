@@ -120,7 +120,7 @@ test('UC6-AK9 Keimung versehentlich mit 0 erfasst: nach dem Wiederherstellen ist
   page,
 }) => {
   const m = await mitDaten(page, keimTeile());
-  await expect(page.getByText('Lollo Rossa · Kopf · A1 · gesät 7.1. · Tag 4')).toBeVisible();
+  await expect(page.getByText('Salat Lollo Rossa · Kopf · A1 · gesät 7.1. · Tag 4')).toBeVisible();
   await expect(page.getByText(/Ziel 2\.3\.4/).first()).toBeVisible();
 
   // Schwamm 4 (Zieltopf 2.3.4) von 2 auf 0, Keimtemperatur ja, Station bestätigen, speichern: 5 Berührungen
@@ -193,7 +193,7 @@ test('UC6 Einstieg aus Heute und aus der Maske Gefäss A1', async ({ page }) => 
     .getByRole('region', { name: 'R-A1', exact: true })
     .getByRole('listitem')
     .filter({ hasText: 'Keimung prüfen' })
-    .filter({ hasText: 'Lollo Rossa' });
+    .filter({ hasText: 'Salat Lollo Rossa' });
   await expect(eintrag).toHaveCount(1);
   await knopf(eintrag, 'Prüfen').click();
   await expect(page).toHaveURL(new RegExp(`#/keimung/${KEIM_SATZ}$`));
@@ -204,7 +204,7 @@ test('UC6 Einstieg aus Heute und aus der Maske Gefäss A1', async ({ page }) => 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 
   await page.goto('/#/gefaess/R-A1');
-  await expect(page.getByText(/Lollo Rossa/).first()).toBeVisible();
+  await expect(page.getByText(/Salat Lollo Rossa/).first()).toBeVisible();
   await knopf(page.locator('main'), 'Keimung prüfen').click();
   await expect(page).toHaveURL(new RegExp(`#/keimung/${KEIM_SATZ}$`));
   await expect(page.getByRole('heading', { name: 'Keimung prüfen', level: 1 })).toBeVisible();

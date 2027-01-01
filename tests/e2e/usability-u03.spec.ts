@@ -118,7 +118,7 @@ for (const hoehe of [640, 780]) {
       page,
     }) => {
       await oeffnen(page, duplizierRegal(), '/#/saeen', JETZT_W4);
-      await knopf(page, 'Lollo Rossa vom 7.1. duplizieren').click();
+      await knopf(page, 'Salat Lollo Rossa vom 7.1. duplizieren').click();
       await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
       await schriftBereit(page);
       for (const name of ['Zurück', 'Säen speichern']) {
@@ -169,7 +169,7 @@ for (const hoehe of [640, 780]) {
       const eintrag = page
         .getByRole('listitem')
         .filter({ hasText: 'Umsetzen' })
-        .filter({ hasText: 'Lollo Rossa' });
+        .filter({ hasText: 'Salat Lollo Rossa' });
       await knopf(eintrag, 'Wie geplant umsetzen').click();
       await expect(page.getByRole('heading', { level: 1, name: 'Umsetzen' })).toBeVisible();
       await schriftBereit(page);

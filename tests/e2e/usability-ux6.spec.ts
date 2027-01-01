@@ -180,7 +180,7 @@ test('UX6-AK2 Ziele nach Urteil geordnet; das beste empfohlene Ziel ist vorgewä
   // Ziele und der Deckel ohne weiteres Scrollen sichtbar (vorher: Überschrift «Wohin?» oben in Schritt 2)
   await zielReservieren(page).evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await expect(loecher(page).first()).toBeInViewport();
-  await expect(page.getByText(/^Lollo Rossa: Empfohlen/)).toBeVisible();
+  await expect(page.getByText(/^Salat Lollo Rossa: Empfohlen/)).toBeVisible();
   await expect(knopf(page, 'Alle freien wählen')).toBeEnabled();
 });
 
@@ -200,14 +200,16 @@ test('UX6-AK2 ohne empfohlenes Ziel ist nichts vorgewählt und nichts reserviert
   await expect(zielGruppe(page).locator('button[aria-pressed="true"]')).toHaveCount(0);
   await expect(loecher(page)).toHaveCount(0);
   // seit #323 stehen Hinweise wie «Ochsenherz: Keine Saatempfehlung» im selben Schritt; nur die Passung zählt
-  await expect(page.getByText(/^Ochsenherz: (Empfohlen|Möglich|Nicht empfohlen)/)).toHaveCount(0);
+  await expect(page.getByText(/^Tomate Ochsenherz: (Empfohlen|Möglich|Nicht empfohlen)/)).toHaveCount(0);
   // Plan 323: statt «Weiter» gesperrt bleibt ohne Vorwahl nichts reserviert; der Titel nennt keinen Stand
   await expect(zielReservieren(page)).toHaveAccessibleName('Ziel jetzt reservieren einklappen');
-  await expect(page.getByRole('region', { name: 'Ochsenherz', exact: true })).toContainText('Ziel später');
+  await expect(page.getByRole('region', { name: 'Tomate Ochsenherz', exact: true })).toContainText(
+    'Ziel später',
+  );
   // nicht empfohlene Ziele bleiben mit einem Tipp wählbar (A10)
   await tipp(m, zielgefaess(page, '1.1'));
   await expect(zielgefaess(page, '1.1')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText(/^Ochsenherz: Nicht empfohlen/)).toBeVisible();
+  await expect(page.getByText(/^Tomate Ochsenherz: Nicht empfohlen/)).toBeVisible();
 });
 
 test('UX6-AK2 Einstieg aus Gefäss (?ziel=R-3.3&von=gefaess) behält das Ziel aus der Adresse, auch wenn ein anderes besser passt', async ({
@@ -431,7 +433,7 @@ const seiteAktiv = (page: Page, seite: 'Vorderseite' | 'Rückseite') =>
   expect(kameraSeite(page, seite)).toHaveAttribute('aria-current', 'step');
 const stimmtDas = (page: Page) => page.getByRole('heading', { name: 'Stimmt das?', level: 1 });
 const gespeichert = (page: Page, name: string) =>
-  page.getByRole('heading', { name: `${name} gespeichert`, level: 1 });
+  page.getByRole('heading', { name: `Salat ${name} gespeichert`, level: 1 });
 
 /** Foto über die Galerie der Kamera wählen und als einen Tipper zählen («Foto aufnehmen»; A9) */
 async function fotoTipp(s: Tuete, page: Page, seite: 'Vorderseite' | 'Rückseite', farbe: string) {

@@ -283,10 +283,10 @@ test('LS-AK2 Kratky 3.1: zwei freie Löcher, «2 Löcher säen», speichern ergi
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel), { weiter: true });
   await expect(
-    page.getByRole('button', { name: 'Loch 2, gewählt für Lollo Rossa', exact: true }),
+    page.getByRole('button', { name: 'Loch 2, gewählt für Salat Lollo Rossa', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Loch 3, gewählt für Lollo Rossa', exact: true }),
+    page.getByRole('button', { name: 'Loch 3, gewählt für Salat Lollo Rossa', exact: true }),
   ).toBeVisible();
   await expect(page.locator('[aria-label*="gewählt für"]')).toHaveCount(2);
 
@@ -378,14 +378,14 @@ test('LS-AK3 belegtes Loch zeigt Sorte, Phase und Tag mit «Keimung prüfen», �
 }) => {
   await gefaessOeffnen(page, atlasMitLoechern(), 'AT-1.1');
   const l1 = lochKnopf(page, 1);
-  await expect(l1).toHaveAccessibleName('Loch 1, 1.1.1 · Genoveser · belegt');
+  await expect(l1).toHaveAccessibleName('Loch 1, 1.1.1 · Basilikum Genoveser · belegt');
   await l1.click();
   // die Pflanze öffnet sich nicht mehr direkt (Entscheid 0058 Punkt 8)
   await expect(page).toHaveURL(/#\/gefaess\/AT-1\.1$/);
   await expect(l1).toHaveAttribute('aria-pressed', 'true');
   const l = leiste(page);
   await expect(l).toContainText('Loch 1 · Topf 1.1.1');
-  await expect(l).toContainText('Genoveser');
+  await expect(l).toContainText('Basilikum Genoveser');
   await expect(l).toContainText('Keimung · Tag 4');
   await expect(knopf(l, 'Keimung prüfen')).toHaveAttribute('href', `#/keimung/${SATZ_AT}`);
   await expect(knopf(l, 'Verschieben')).toHaveAttribute('href', '#/verschieben/AT-1.1.1');
@@ -458,12 +458,12 @@ test('LS-AK3 belegte Löcher sind im Gefäss nicht wählbar und in Säen «bel.�
 test('LS-AK3 Station: belegtes Loch zeigt «Umsetzen»', async ({ page }) => {
   await gefaessOeffnen(page, regalMitLoechern(), 'R-4.4');
   const l1 = lochKnopf(page, 1);
-  await expect(l1).toHaveAccessibleName('Loch 1, Lollo Rossa · belegt');
+  await expect(l1).toHaveAccessibleName('Loch 1, Salat Lollo Rossa · belegt');
   await l1.click();
   await expect(page).toHaveURL(/#\/gefaess\/R-4\.4$/);
   const l = leiste(page);
   await expect(l).toContainText('Loch 1');
-  await expect(l).toContainText('Lollo Rossa');
+  await expect(l).toContainText('Salat Lollo Rossa');
   await expect(l).toContainText('Anzucht · Tag 28');
   await expect(knopf(l, 'Umsetzen')).toHaveAttribute('href', `#/umsetzen/${SATZ_R.station44}`);
   await expect(knopf(l, 'Pflanze öffnen')).toHaveAttribute('href', `#/pflanze/${PFLANZUNG_R.station44}`);

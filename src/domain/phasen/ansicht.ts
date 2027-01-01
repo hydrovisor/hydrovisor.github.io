@@ -6,6 +6,7 @@ import { bewertungsband } from '../bewertung/sollband.ts';
 import type { Vorgang } from '../datenpfad/erfassung.ts';
 import { keimAufgaben } from '../pflanzung/keimung.ts';
 import { KULTURFORM_NAME } from '../pflanzung/saeen.ts';
+import { sortenTitel } from '../sorten/titel.ts';
 import { tagKurz, type Zeitzone } from '../zeit.ts';
 import { endzustand, teileNach, type Endzustand } from './ende.ts';
 import { ernteStand, ernteUmfang, type ErnteStand } from './ernte.ts';
@@ -138,10 +139,7 @@ export function pflanzenAnsicht(
   const satz = zeilen<Satz>(teile, 'satz').find((s) => s.id === z.satz_id);
   if (!satz) return undefined;
   const plaetze = zeilen<Platz>(teile, 'platz');
-  const sorte =
-    zeilen<{ sorte_id: string; name: string; gueltig_bis?: string | null }>(teile, 'sorte').find(
-      (s) => s.sorte_id === satz.sorte_id && (s.gueltig_bis ?? null) === null,
-    )?.name ?? 'Sorte';
+  const sorte = sortenTitel(teile, satz.sorte_id) ?? 'Sorte';
   const platzId = z.platz_id ?? satz.direktsaat_platz_id ?? undefined;
   const platz = plaetze.find((p) => p.id === platzId);
   const aktiv = z.status === 'aktiv';

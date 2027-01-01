@@ -151,12 +151,12 @@ test('SW1-AK4 Kulturform als Vorgabe, «Kulturform ändern» nur bei mehreren Fo
 
   await knopf(page, 'Wählen').click();
   await expect(sortenZeile(page, 'Lollo Rossa')).toContainText('gewählt · Schnitt');
-  await expect(page.getByLabel('Gewählte Sorten')).toHaveText('Gewählt: Lollo Rossa (Schnitt)');
+  await expect(page.getByLabel('Gewählte Sorten')).toHaveText('Gewählt: Salat Lollo Rossa (Schnitt)');
   await knopf(page, 'Weiter').click();
   // Plan 323: kein Knopf «Ziel später»; ohne Zieltöpfe trägt die Satzkarte in Schritt 2 «Ziel später»
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await expect(knopf(page, 'Ziel später')).toHaveCount(0);
-  await expect(page.getByText('Lollo Rossa · Schnitt · Ziel später')).toBeVisible();
+  await expect(page.getByText('Salat Lollo Rossa · Schnitt · Ziel später')).toBeVisible();
   await knopf(page, 'Säen speichern').click();
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible();
   const satz = geschrieben.filter(([t]) => t === 'satz').map(([, z]) => z);
@@ -178,7 +178,7 @@ test('SW1-AK5 Zeile «Gewählt» nennt alle gewählten Sorten, «Abwählen» im 
   await expect(gemueseKachel(page, 'Salat')).toContainText('2 gewählt');
   const zeile = page.getByLabel('Gewählte Sorten');
   await expect(zeile).toHaveText(
-    'Gewählt: Lollo Rossa (Kopf), Eichblatt (Kopf), Cayenne (Dauerkultur Frucht)',
+    'Gewählt: Salat Lollo Rossa (Kopf), Salat Eichblatt (Kopf), Chili Cayenne (Dauerkultur Frucht)',
   );
   // alle Kacheln bleiben ohne Scrollen sichtbar (360 × 640)
   for (const k of await page.getByRole('group', { name: 'Gemüse' }).getByRole('button').all())
@@ -191,7 +191,7 @@ test('SW1-AK5 Zeile «Gewählt» nennt alle gewählten Sorten, «Abwählen» im 
   await knopf(page, 'Abwählen').click();
   await expect(knopf(page, 'Wählen')).toBeVisible();
   await knopf(page, 'Zurück zu Salat').click();
-  await expect(zeile).toHaveText('Gewählt: Lollo Rossa (Kopf), Cayenne (Dauerkultur Frucht)');
+  await expect(zeile).toHaveText('Gewählt: Salat Lollo Rossa (Kopf), Chili Cayenne (Dauerkultur Frucht)');
   await knopf(page, 'Alle Gemüse').click();
   await expect(gemueseKachel(page, 'Salat')).toContainText('1 gewählt');
 
@@ -201,6 +201,6 @@ test('SW1-AK5 Zeile «Gewählt» nennt alle gewählten Sorten, «Abwählen» im 
   await knopf(page, 'Zurück').click();
   await expect(gemueseKachel(page, 'Salat')).toContainText('1 gewählt');
   await expect(page.getByLabel('Gewählte Sorten')).toHaveText(
-    'Gewählt: Lollo Rossa (Kopf), Cayenne (Dauerkultur Frucht)',
+    'Gewählt: Salat Lollo Rossa (Kopf), Chili Cayenne (Dauerkultur Frucht)',
   );
 });

@@ -26,7 +26,8 @@ export type KeimZustand = 'gekeimt' | 'teils' | 'nicht';
 
 export interface KeimRasterEingabe {
   raster: Raster;
-  belegt: readonly { nr: number; pflanzungId: string; satzId: string; sorte: string }[];
+  /** `name`: Sortenname ohne Gemüse, Grundlage des Kürzels; fehlt er, gilt `sorte` */
+  belegt: readonly { nr: number; pflanzungId: string; satzId: string; sorte: string; name?: string }[];
   ohneNummer: readonly { pflanzungId: string; satzId: string }[];
   /** fällige Sätze der Box in der Reihenfolge von Heute */
   faellig: readonly { satzId: string; sorte: string; schwaemme: readonly Schwamm[] }[];
@@ -100,7 +101,10 @@ export function keimRasterZuordnung(e: KeimRasterEingabe): KeimRasterZuordnung {
   const amRaster = new Set(imRaster);
 
   const nummern = Array.from({ length: wuerfelZahl(e.raster) }, (_, i) => i + 1);
-  const kuerzel = sortenKuerzel(nummern.flatMap((nr) => (anNr.get(nr) ?? []).map((b) => b.sorte)));
+  // Kürzel aus dem Sortennamen, Legende mit Gemüse: sonst begännen alle Tomaten mit «T» (Entscheid 0061)
+  const amPlatz = nummern.flatMap((nr) => anNr.get(nr) ?? []);
+  const jeName = sortenKuerzel(amPlatz.map((b) => b.name ?? b.sorte));
+  const kuerzel = new Map(amPlatz.map((b) => [b.sorte, jeName.get(b.name ?? b.sorte) ?? '']));
   const k = (sorte: string) => kuerzel.get(sorte) ?? '';
 
   const wuerfel = nummern.map((nr): KeimWuerfel => {

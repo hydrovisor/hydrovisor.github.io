@@ -192,8 +192,8 @@ describe('UC6-AK8 anderes Gefäss nur bis 10 Tage nach dem Umsetzen (R8.4)', () 
     const a = verschiebAnsicht(t, 'R-2.3.1', J, Z);
     expect(a).toMatchObject({
       topf: { netztopfId: netztopfId('2.3.1'), kennung: '2.3.1', platzId: platzId('2.3'), lochNr: 1 },
-      pflanzung: { pflanzungId: EICHBLATT_23, sorte: 'Eichblatt', umgesetztAm: '2027-01-09', tag: 10 },
-      kopf: 'Topf 2.3.1 · Eichblatt · umgesetzt am 9.1.',
+      pflanzung: { pflanzungId: EICHBLATT_23, sorte: 'Salat Eichblatt', umgesetztAm: '2027-01-09', tag: 10 },
+      kopf: 'Topf 2.3.1 · Salat Eichblatt · umgesetzt am 9.1.',
     });
     expect(a?.zielgefaesse[0]).toMatchObject({ platzId: platzId('2.3'), kennung: '2.3', erlaubt: true });
     expect(a?.zielgefaesse.find((g) => g.kennung === '2.1')).toMatchObject({ erlaubt: true });

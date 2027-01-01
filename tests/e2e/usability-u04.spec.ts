@@ -201,7 +201,7 @@ test('U04-AK4 Nachfolge-Topf im Deckel zeigt «bis 4.3.» statt «4.3.», zugän
   page,
 }) => {
   await oeffnen(page, duplizierRegal(), '/#/saeen', JETZT_W4);
-  await knopf(page, 'Lollo Rossa vom 7.1. duplizieren').click();
+  await knopf(page, 'Salat Lollo Rossa vom 7.1. duplizieren').click();
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   // Plan 323: der Deckel steht im Teil «Ziel jetzt reservieren»
   await zielTeilOeffnen(page);

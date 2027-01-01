@@ -235,13 +235,13 @@ describe('VH-AK2 Boxzeile «Keimung prüfen · n Sätze»', () => {
   it('VH-AK2 keimbox: sorten und aelteste der Boxzeile; grund unverändert', () => {
     const heute = kalendertag(KEIM_JETZT, ZONE);
     const b = box(keimTeile({ zweiterSatz: true, dritterSatz: true }));
-    expect(b.sorten).toBe('Lollo Rossa × 2, Eichblatt × 1');
+    expect(b.sorten).toBe('Salat Lollo Rossa × 2, Salat Eichblatt × 1');
     // alle am 11.1. fällig: die erste Aufgabe
     expect(b.aelteste).toBe(b.aufgaben[0]);
     expect(b.aelteste.bezug).toBe(KEIM_SATZ);
     expect(faelligMarke(b.aelteste, heute)).toEqual({ text: 'heute', warn: false });
     // der Grund bleibt (UX5-AK1)
-    expect(b.grund).toBe('Lollo Rossa × 2, Eichblatt × 1 · heute fällig');
+    expect(b.grund).toBe('Salat Lollo Rossa × 2, Salat Eichblatt × 1 · heute fällig');
 
     // Satz 82 gesät 4.1., fällig seit 8.1.: die älteste Aufgabe ist Satz 82, Eichblatt zuerst
     const t = keimTeile({ zweiterSatz: true, dritterSatz: true });
@@ -250,7 +250,7 @@ describe('VH-AK2 Boxzeile «Keimung prüfen · n Sätze»', () => {
     s82['saatdatum'] = '2027-01-04';
     pflanzSichtenNachrechnen(t);
     const spaet = box(t);
-    expect(spaet.sorten).toBe('Eichblatt × 1, Lollo Rossa × 2');
+    expect(spaet.sorten).toBe('Salat Eichblatt × 1, Salat Lollo Rossa × 2');
     expect(spaet.aelteste.bezug).toBe(KEIM_SATZ_3);
     expect(spaet.aufgaben).toContain(spaet.aelteste);
     expect(faelligMarke(spaet.aelteste, heute)).toEqual({ text: '3 Tage überfällig', warn: true });

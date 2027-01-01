@@ -396,7 +396,7 @@ describe('LS-AK3 belegtes Loch', () => {
         expect.objectContaining({
           pflanzungId: PFLANZUNG_AT.loch1,
           satzId: SATZ_AT,
-          sorte: 'Genoveser',
+          sorte: 'Basilikum Genoveser',
           phase: 'Keimung · Tag 4',
           keimung: true,
           umsetzen: false,
@@ -426,7 +426,7 @@ describe('LS-AK3 belegtes Loch', () => {
         expect.objectContaining({
           pflanzungId: PFLANZUNG_23.loch1,
           satzId: SATZ_IN_23,
-          sorte: 'Lollo Rossa',
+          sorte: 'Salat Lollo Rossa',
           phase: 'Wachstum · Tag 30',
           keimung: false,
           umsetzen: false,
@@ -444,7 +444,7 @@ describe('LS-AK3 belegtes Loch', () => {
     expect(sp[0]).toMatchObject({
       pflanzungId: PFLANZUNG_R.station44,
       satzId: SATZ_R.station44,
-      sorte: 'Lollo Rossa',
+      sorte: 'Salat Lollo Rossa',
       phase: 'Anzucht · Tag 28',
       keimung: false,
       umsetzen: true,
@@ -481,7 +481,7 @@ describe('LS-AK3 belegtes Loch', () => {
       nr: 6,
       titel: 'Loch 6 · Topf 2.3.6 · reserviert',
       verschiebenTopf: 'R-2.3.6',
-      reserviertFuer: { pflanzungId: PFLANZUNG_R.station44, sorte: 'Lollo Rossa' },
+      reserviertFuer: { pflanzungId: PFLANZUNG_R.station44, sorte: 'Salat Lollo Rossa' },
     });
 
     // Loch ohne Topf (Station 4.4 Loch 2)
@@ -530,11 +530,11 @@ describe('LS-AK3 belegtes Loch', () => {
     expect(w(wahl, 5)?.gedrueckt ?? false).toBe(false);
     expect(w(wahl, 5)?.zustandName).toBe(lochName(loch(t, PLATZ_AT, 5)));
     expect(w(wahl, 1)?.gedrueckt ?? false).toBe(false);
-    expect(w(wahl, 1)?.zustandName).toBe('1.1.1 · Genoveser · belegt');
+    expect(w(wahl, 1)?.zustandName).toBe('1.1.1 · Basilikum Genoveser · belegt');
 
     const markiert = deckelWahl(loecher, { gewaehlt: [], markiert: 1 });
     expect(w(markiert, 1)).toMatchObject({ gedrueckt: true, art: 'markiert' });
-    expect(w(markiert, 1)?.zustandName).toBe('1.1.1 · Genoveser · belegt');
+    expect(w(markiert, 1)?.zustandName).toBe('1.1.1 · Basilikum Genoveser · belegt');
     expect(w(markiert, 3)?.gedrueckt ?? false).toBe(false);
     expect(markiert.filter((x) => x.gedrueckt === true)).toHaveLength(1);
     // ohne Auswahl nichts gedrückt, Namen wie bisher

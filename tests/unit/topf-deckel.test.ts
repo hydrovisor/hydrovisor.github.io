@@ -80,7 +80,7 @@ describe('UC6-AK3 Deckelgrafik nach dem Tausch', () => {
       netztopfId: netztopfId('2.3.1'),
       kennung: '2.3.1',
       zustand: 'belegt',
-      sorte: 'Eichblatt',
+      sorte: 'Salat Eichblatt',
       pflanzungId: EICHBLATT_23,
     });
     expect(loch(vorher, '2.3', 1)?.fremd).toBeUndefined();
@@ -91,14 +91,14 @@ describe('UC6-AK3 Deckelgrafik nach dem Tausch', () => {
     expect(loch(t, '2.3', 1)).toMatchObject({
       kennung: '2.3.4',
       zustand: 'belegt',
-      sorte: 'Lollo Rossa',
+      sorte: 'Salat Lollo Rossa',
       pflanzungId: LOLLO_ALT,
       fremd: '2.3.4 auf 2.3.1',
     });
     expect(loch(t, '2.3', 4)).toMatchObject({
       kennung: '2.3.1',
       zustand: 'belegt',
-      sorte: 'Eichblatt',
+      sorte: 'Salat Eichblatt',
       fremd: '2.3.1 auf 2.3.4',
     });
     expect(loch(t, '2.3', 2)).toMatchObject({ kennung: '2.3.2', zustand: 'frei' });
@@ -124,7 +124,7 @@ describe('R8.3 R1-2 Topf auf der Station', () => {
       netztopfId: netztopfId('2.1.2'),
       kennung: '2.1.2',
       zustand: 'belegt',
-      sorte: 'Ochsenherz',
+      sorte: 'Tomate Ochsenherz',
       satzId: SATZ.tomate,
       pflanzungId: TOMATE,
       ziel: '→ 2.1',
@@ -135,7 +135,11 @@ describe('R8.3 R1-2 Topf auf der Station', () => {
     // 5-cm-Station: Sämlinge ohne Netztopf
     const station = deckelBelegung(t, platzId('4.4'));
     expect(station).toHaveLength(13);
-    expect(loch(t, '4.4', 1)).toMatchObject({ zustand: 'belegt', sorte: 'Lollo Rossa', pflanzungId: L[1] });
+    expect(loch(t, '4.4', 1)).toMatchObject({
+      zustand: 'belegt',
+      sorte: 'Salat Lollo Rossa',
+      pflanzungId: L[1],
+    });
     expect(loch(t, '4.4', 1)?.kennung).toBeUndefined();
     expect(loch(t, '4.4', 12)).toMatchObject({ zustand: 'frei' });
     // Hilfen

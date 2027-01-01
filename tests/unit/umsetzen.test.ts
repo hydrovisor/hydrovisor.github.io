@@ -114,10 +114,10 @@ describe('UC5-AK3 Wie geplant umsetzen (R6.2)', () => {
     expect(a).toBeDefined();
     expect(a).toMatchObject({
       satzId: SATZ.lollo,
-      sorte: 'Lollo Rossa',
+      sorte: 'Salat Lollo Rossa',
       saatdatum: '2027-01-07',
       tagSeitSaat: 12,
-      kopf: 'Lollo Rossa · Kopf · gesät 7.1. · Tag 12',
+      kopf: 'Salat Lollo Rossa · Kopf · gesät 7.1. · Tag 12',
       ohneKeimpruefung: 0,
     });
     // 6 Sämlinge auf 4.4 Loch 1 bis 6, 5 mit Zieltopf 2.3.1 bis 2.3.5, die Reserve ohne
@@ -261,12 +261,12 @@ describe('UC5-AK3 Wie geplant umsetzen (R6.2)', () => {
     expect(s(1)).toMatchObject({
       kennung: '2.3.1',
       frei: false,
-      belegtDurch: { sorte: 'Eichblatt', pflanzungIds: [EICHBLATT_23] },
+      belegtDurch: { sorte: 'Salat Eichblatt', pflanzungIds: [EICHBLATT_23] },
     });
     expect(s(4)).toMatchObject({
       kennung: '2.3.4',
       frei: false,
-      belegtDurch: { sorte: 'Lollo Rossa', pflanzungIds: [LOLLO_ALT] },
+      belegtDurch: { sorte: 'Salat Lollo Rossa', pflanzungIds: [LOLLO_ALT] },
     });
     expect(s(2)).toMatchObject({ frei: true });
     expect(s(2)?.belegtDurch).toBeUndefined();
@@ -752,9 +752,9 @@ describe('R5.2 Aufgabe «Umsetzen» (Übergangsliste bis I1b-02)', () => {
       ueberfaellig: false,
       wieGeplant: true,
     });
-    expect(lollo?.text).toMatch(/^Umsetzen · Lollo Rossa · 4\.4 → 2\.3/);
+    expect(lollo?.text).toMatch(/^Umsetzen · Salat Lollo Rossa · 4\.4 → 2\.3/);
     expect(aufgabe(t, am28, SATZ.tomate)).toMatchObject({ faelligAm: '2027-01-28', wieGeplant: true });
-    expect(aufgabe(t, am28, SATZ.tomate)?.text).toMatch(/^Umsetzen · Ochsenherz · 4\.2 → 2\.1/);
+    expect(aufgabe(t, am28, SATZ.tomate)?.text).toMatch(/^Umsetzen · Tomate Ochsenherz · 4\.2 → 2\.1/);
     // nach Fälligkeit sortiert: Rucola zuerst
     expect(umsetzAufgaben(t, am28, Z)[0]?.satzId).toBe(SATZ.rucola);
     // eine Pflanzung früher geplant (Ereignis am 20.1.: 25.1.) → frühestes Datum zählt

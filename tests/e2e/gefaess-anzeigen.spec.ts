@@ -83,7 +83,7 @@ test('VG-AK3 Lochbild mit vier belegten Löchern und Kürzel; Tipp auf ein beleg
   const legende = zustand.getByRole('list', { name: 'Pflanzen' }).getByRole('listitem');
   await expect(legende).toHaveCount(2);
   await expect(legende.nth(0)).toContainText('LR');
-  await expect(legende.nth(0)).toContainText('Lollo Rossa Loka');
+  await expect(legende.nth(0)).toContainText('Salat Lollo Rossa Loka');
   await expect(legende.nth(0)).toContainText(/Wachstum · Tag \d+/);
   await expect(legende.nth(1)).toContainText('Ro');
   await expect(legende.nth(1)).toContainText('Roxette');
@@ -92,7 +92,7 @@ test('VG-AK3 Lochbild mit vier belegten Löchern und Kürzel; Tipp auf ein beleg
   expect((await zustand.innerText()).replace(/\s+/g, ' ')).not.toMatch(/\d × .* · seit \d+ Tagen/);
 
   // das erste belegte Loch trägt eine Lollo Rossa Loka: die Pflanzenansicht nennt dieselbe Sorte
-  await expect(belegt.first()).toHaveAccessibleName(/Lollo Rossa Loka/);
+  await expect(belegt.first()).toHaveAccessibleName(/Salat Lollo Rossa Loka/);
   await belegt.first().click();
   // seit #390 (Entscheid 0058 Punkt 8) zeigt der Tipp das Loch in der Leiste unten; dort «Pflanze öffnen»
   await page
@@ -101,7 +101,7 @@ test('VG-AK3 Lochbild mit vier belegten Löchern und Kürzel; Tipp auf ein beleg
     .click();
   await expect(page).toHaveURL(/#\/pflanze\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { name: 'Pflanze', level: 1 })).toBeVisible();
-  await expect(page.locator('main')).toContainText('Lollo Rossa Loka');
+  await expect(page.locator('main')).toContainText('Salat Lollo Rossa Loka');
   await expect(page.locator('main')).not.toContainText('Roxette');
 });
 

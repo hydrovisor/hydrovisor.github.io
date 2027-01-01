@@ -23,18 +23,18 @@ describe('WP-AK6 Randfall doppelt vergebener Würfel (Plan 319 A10)', () => {
     const rucola = inDerBox(t, { satzNr: 71, sorteId: SORTE.rucola, saatdatum: '2027-01-05', schwaemme: 2 });
     nummern(t, rucola, [2, 3]);
     const r = wuerfelRaster(t, platzId('A1'));
-    expect(r.wuerfel[0]).toMatchObject({ nr: 1, sorte: 'Lollo Rossa', marke: 1 });
+    expect(r.wuerfel[0]).toMatchObject({ nr: 1, sorte: 'Salat Lollo Rossa', marke: 1 });
     expect(r.wuerfel[0]?.marken).toBeUndefined();
     expect(r.wuerfel[1]).toMatchObject({
       nr: 2,
       text: '1.2',
-      sorte: 'Lollo Rossa, Rucola',
+      sorte: 'Salat Lollo Rossa, Rucola',
       marke: 1,
       marken: [1, 2],
     });
     expect(r.wuerfel[2]).toMatchObject({ nr: 3, sorte: 'Rucola', marke: 2 });
     expect(r.sorten).toEqual([
-      { marke: 1, sorte: 'Lollo Rossa', text: '1.1 bis 1.2' },
+      { marke: 1, sorte: 'Salat Lollo Rossa', text: '1.1 bis 1.2' },
       { marke: 2, sorte: 'Rucola', text: '1.2 bis 1.3' },
     ]);
     expect(r.ohneWuerfel).toEqual([]);

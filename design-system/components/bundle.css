@@ -652,7 +652,7 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-belegung-kennung { flex: none; width: 56px; font-size: var(--text-status-regal-size); line-height: var(--text-status-regal-line); font-weight: var(--text-status-regal-weight); overflow-wrap: anywhere; }
 .hv-belegung-text { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; }
 .hv-belegung-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-weight: 600; }
-.hv-belegung-zusatz { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); }
+.hv-belegung-zusatz { overflow-wrap: anywhere; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); }
 .hv-belegung-punkte { display: flex; flex-wrap: wrap; gap: 2px; }
 .hv-belegung-teil { white-space: nowrap; }
 .hv-topfpunkt { box-sizing: border-box; width: 10px; height: 10px; border-radius: var(--radius-full); border: 2px solid var(--line-control); }

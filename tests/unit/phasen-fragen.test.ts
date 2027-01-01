@@ -141,7 +141,7 @@ describe('R1.6 Phasen nachführen', () => {
     const zeile = (nr: number) => k.nachfuehren?.zeilen.find((z) => z.satzId === satzId(nr));
     // Lollo Rossa: 7.1. + 4 = 11.1. Anzucht, + 12 = 23.1. Wachstum (Kopf endet in Wachstum)
     expect(zeile(WELLE1.lollo)).toMatchObject({
-      sorte: 'Lollo Rossa',
+      sorte: 'Salat Lollo Rossa',
       phaseHeute: 'wachstum',
       wechsel: [
         {
@@ -160,7 +160,7 @@ describe('R1.6 Phasen nachführen', () => {
     });
     // Ochsenherz: 7.1. + 7 = 14.1. Anzucht; 14.1. + 25 = 8.2. liegt nach heute
     expect(zeile(WELLE1.tomaten[0])).toMatchObject({
-      sorte: 'Ochsenherz',
+      sorte: 'Tomate Ochsenherz',
       phaseHeute: 'anzucht',
       wechsel: [{ phase: 'anzucht', am: '2027-01-14' }],
     });

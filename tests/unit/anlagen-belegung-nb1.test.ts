@@ -79,7 +79,10 @@ describe('NB1-AK10 anlagenBelegung', () => {
     expect(gefaess(b, '3.3')).toMatchObject({ pflanzen: 0, sorten: [] });
     for (const x of b.boxen) expect(x).toMatchObject({ belegt: 0, sorten: [] });
     // der Satz in 2.3 bleibt unverändert
-    expect(gefaess(b, '2.3')).toMatchObject({ pflanzen: 3, sorten: [{ sorte: 'Lollo Rossa', anzahl: 3 }] });
+    expect(gefaess(b, '2.3')).toMatchObject({
+      pflanzen: 3,
+      sorten: [{ sorte: 'Salat Lollo Rossa', anzahl: 3 }],
+    });
   });
 
   it('NB1-AK10 Pflanzungen eines stornierten Satzes zählen weder als Pflanze noch als Sorte noch im Inhalt der Box', () => {
@@ -101,7 +104,7 @@ describe('NB1-AK10 anlagenBelegung', () => {
     satzOhneOrt(t, { nr: 65, sorteId: SORTE.cayenne, anzahl: 1, box: 'A2' });
 
     const b = anlagenBelegung(t, ANLAGE_R);
-    expect(box(b, 'A2')).toMatchObject({ belegt: 1, sorten: [{ sorte: 'Cayenne', anzahl: 1 }] });
+    expect(box(b, 'A2')).toMatchObject({ belegt: 1, sorten: [{ sorte: 'Chili Cayenne', anzahl: 1 }] });
     expect(box(b, 'A1')).toMatchObject({ belegt: 0, sorten: [] });
     expect(gefaess(b, '3.2')).toMatchObject({ pflanzen: 0, sorten: [] });
     expect(gefaess(b, '2.1')).toMatchObject({ pflanzen: 0, sorten: [] });
@@ -110,8 +113,8 @@ describe('NB1-AK10 anlagenBelegung', () => {
       ...b.ebenen.flatMap((e) => e.gefaesse.flatMap((g) => g.sorten.map((s) => s.sorte))),
       ...b.boxen.flatMap((x) => x.sorten.map((s) => s.sorte)),
     ];
-    expect(alleSorten).not.toContain('Eichblatt');
-    expect(alleSorten).not.toContain('Ochsenherz');
+    expect(alleSorten).not.toContain('Salat Eichblatt');
+    expect(alleSorten).not.toContain('Tomate Ochsenherz');
     expect(alleSorten).not.toContain('Rucola');
     // Pflanzen je Gefäss wie vorher
     for (const e of b.ebenen)

@@ -331,7 +331,7 @@ describe('BZ-AK3 wuerfelMitNeuen: neue Würfel im Raster (Wuerfelraster.md Zusta
     expect(l).toHaveLength(25);
     expect(l.map((w) => w.nr)).toEqual(Array.from({ length: 25 }, (_, i) => i + 1));
     // belegter Würfel 1.4 bleibt Lollo Rossa, nicht neu
-    expect(an(l, 4)).toMatchObject({ nr: 4, text: '1.4', sorte: 'Lollo Rossa' });
+    expect(an(l, 4)).toMatchObject({ nr: 4, text: '1.4', sorte: 'Salat Lollo Rossa' });
     expect(an(l, 4)?.neu ?? false).toBe(false);
     // freie Würfel 1.5 und 2.1 werden neu für Eichblatt
     expect(an(l, 5)).toMatchObject({ nr: 5, text: '1.5', sorte: 'Eichblatt', neu: true });

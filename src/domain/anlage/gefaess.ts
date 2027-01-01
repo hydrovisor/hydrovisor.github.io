@@ -11,6 +11,7 @@ import { ortAufloesen } from '../ort.ts';
 import { istPhMinus, phMengeAusPosition, phMengeText } from '../ph-minus.ts';
 import { pruefStand } from '../etikett/pruefung.ts';
 import { kalendertag, tagKurz, tageZwischen, uhrzeit, type Zeitzone } from '../zeit.ts';
+import { sortenTitel } from '../sorten/titel.ts';
 import { keimungOffen } from '../pflanzung/keimung.ts';
 import { wiederherstellbar } from './entfernen.ts';
 import { anzuchtortAm, ereignisseAm, gefaessAm, gefaessStatus, ms, zeilen, type Teile } from './teile.ts';
@@ -406,7 +407,6 @@ export function gefaessAnsicht(
   }>(teile, 'v_pflanzung_zustand').filter(
     (p) => p.status === 'aktiv' && (p.platz_id ?? satzOrt.get(p.satz_id)) === ort.platzId,
   );
-  const sorten = zeilen<{ sorte_id: string; name: string }>(teile, 'sorte');
   const heute = kalendertag(jetzt, zeitzone);
   for (const satzId of [...new Set(zustaende.map((p) => p.satz_id))]) {
     const satz = saetze.find((s) => s.id === satzId && s.storniert_am === null);
@@ -414,7 +414,7 @@ export function gefaessAnsicht(
     const hier = zustaende.filter((p) => p.satz_id === satzId);
     ansicht.pflanzen.push({
       satzId,
-      sorte: sorten.find((s) => s.sorte_id === satz.sorte_id)?.name ?? 'Sorte',
+      sorte: sortenTitel(teile, satz.sorte_id) ?? 'Sorte',
       anzahl: hier.length,
       phase: PHASE[hier[0]?.phase ?? ''] ?? hier[0]?.phase ?? '',
       seitTagen: tageZwischen(satz.saatdatum, heute),

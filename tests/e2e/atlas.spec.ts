@@ -147,7 +147,7 @@ test('AT-AK7 zwei echte Anlagen bei 360 × 640: Anlagenauswahl sichtbar, Heute n
   await expect(page.getByRole('button', { name: /^Ziel jetzt reservieren/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Loch \d+,/ })).toHaveCount(17);
   await page.getByRole('button', { name: /^Loch 3,/ }).click();
-  await expect(page.getByRole('button', { name: /^Loch 3, gewählt für Genoveser/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Loch 3, gewählt für Basilikum Genoveser/ })).toBeVisible();
   await ohneWaagrechtesScrollen(page);
 
   await page.getByRole('button', { name: 'Säen speichern', exact: true }).click();

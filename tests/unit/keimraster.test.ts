@@ -78,7 +78,7 @@ describe('Fixture keimRasterTeile', () => {
     expect(an16).toMatchObject({
       pflanzungId: pflanzungId(93, 1),
       satzId: rasterSatzId(93),
-      sorte: 'Lollo Rossa',
+      sorte: 'Salat Lollo Rossa',
     });
   });
 });
@@ -154,7 +154,7 @@ describe('keimRasterZuordnung', () => {
       expect(am(ergebnis.wuerfel, nr), `Würfel ${nr}`).toMatchObject({
         art: 'fest',
         grund: 'in der Liste',
-        sorte: 'Lollo Rossa',
+        sorte: 'Salat Lollo Rossa',
       });
     expect(am(ergebnis.wuerfel, 3)).toMatchObject({ art: 'leer' });
   });
@@ -203,14 +203,14 @@ describe('keimRasterZuordnung', () => {
       text: '4.1',
       art: 'fest',
       grund: 'nicht fällig',
-      sorte: 'Lollo Rossa',
+      sorte: 'Salat Lollo Rossa',
       kuerzel: 'Lo',
     });
     expect(am(ergebnis.wuerfel, 8)).toMatchObject({
       art: 'faellig',
       satzId: rasterSatzId(92),
       pflanzungId: pflanzungId(92, 1),
-      sorte: 'Eichblatt',
+      sorte: 'Salat Eichblatt',
       kuerzel: 'Ei',
       samen: 5,
     });
@@ -218,9 +218,9 @@ describe('keimRasterZuordnung', () => {
     expect(ergebnis.wuerfel.filter((w) => w.art === 'leer')).toHaveLength(18);
     // Kürzel je Sorte nach dem ersten Würfel: Lollo Rossa (1), Rucola (6), Eichblatt (8)
     expect([...ergebnis.kuerzel]).toEqual([
-      ['Lollo Rossa', 'Lo'],
+      ['Salat Lollo Rossa', 'Lo'],
       ['Rucola', 'Ru'],
-      ['Eichblatt', 'Ei'],
+      ['Salat Eichblatt', 'Ei'],
     ]);
   });
 

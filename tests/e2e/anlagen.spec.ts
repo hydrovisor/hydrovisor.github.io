@@ -71,7 +71,7 @@ test('NV4-AK4 Indoor zeigt je Ebene die Gefässe mit Belegung und Sorten als Wor
   // seit #321: Anzuchtboxen zuoberst (Tim arbeitet meist von der Anzucht aus)
   await expect(ebenen).toHaveText(['Anzuchtboxen', 'Ebene 4', 'Ebene 3', 'Ebene 2', 'Ebene 1', 'Messstelle']);
 
-  await expect(zeile(page, '2.3, 3 belegt · 3 frei, Lollo Rossa 3')).toBeVisible();
+  await expect(zeile(page, '2.3, 3 belegt · 3 frei, Salat Lollo Rossa 3')).toBeVisible();
   await expect(zeile(page, '2.1, 1 reserviert · 5 frei')).toBeVisible();
   await expect(zeile(page, '2.2, 2 frei')).toBeVisible();
   // Prüfstatus als Wort, nicht nur Farbe
@@ -79,12 +79,14 @@ test('NV4-AK4 Indoor zeigt je Ebene die Gefässe mit Belegung und Sorten als Wor
   await expect(zeile(page, '3.3, 8 frei, nicht geprüft')).toBeVisible();
   // Boxen mit Inhalt
   await expect(zeile(page, 'A1, Anzucht hell · 5 × 5 · leer')).toBeVisible();
-  await expect(zeile(page, 'A2, Anzucht hell · 5 × 5 · 1 von 25, Ochsenherz 1')).toBeVisible();
+  await expect(zeile(page, 'A2, Anzucht hell · 5 × 5 · 1 von 25, Tomate Ochsenherz 1')).toBeVisible();
   await expect(zeile(page, 'A3, Anzucht dunkel · 5 × 5 · 5 von 25, Rucola 5')).toBeVisible();
   await expect(zeile(page, 'W, Leitungswasser')).toBeVisible();
   // sichtbarer Text der Zeile trägt die Belegung als Wort
-  await expect(zeile(page, '2.3, 3 belegt · 3 frei, Lollo Rossa 3')).toContainText('3 belegt · 3 frei');
-  await expect(zeile(page, '2.3, 3 belegt · 3 frei, Lollo Rossa 3')).toContainText('Lollo Rossa 3');
+  await expect(zeile(page, '2.3, 3 belegt · 3 frei, Salat Lollo Rossa 3')).toContainText('3 belegt · 3 frei');
+  await expect(zeile(page, '2.3, 3 belegt · 3 frei, Salat Lollo Rossa 3')).toContainText(
+    'Salat Lollo Rossa 3',
+  );
 
   const zeilen = page.locator('a.hv-belegung');
   await expect(zeilen).toHaveCount(13 + 4 + 1);
@@ -101,7 +103,7 @@ test('NV4-AK5 ein Tipp öffnet das Gefäss, die Box oder bei W die Messmaske', a
   await oeffnen(page, belegtesRegal(), '/#/anlagen');
   // seit #345 eingeklappt; nach «zurück» bleibt die Liste offen
   await listeZeigen(page);
-  await zeile(page, '2.3, 3 belegt · 3 frei, Lollo Rossa 3').click();
+  await zeile(page, '2.3, 3 belegt · 3 frei, Salat Lollo Rossa 3').click();
   await expect(page).toHaveURL(/#\/gefaess\/R-2\.3$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('2.3');
 

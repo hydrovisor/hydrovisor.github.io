@@ -218,7 +218,7 @@ test('UC4-AK9 Neue Sorte aus Tütentext: KI-Vorschlag, Art bestätigen, Packung,
   await ohneWaagrechtesScrollen(page);
   await knopf(page, 'Sorte speichern').click();
 
-  await expect(page.getByText('Gespeichert: Testsorte Rot mit Packung')).toBeVisible();
+  await expect(page.getByText('Gespeichert: Salat Testsorte Rot mit Packung')).toBeVisible();
   await expect(page.getByText(/noch nicht eingerichtet/)).toBeVisible();
 
   const sorteNeu = m.wissen.find((a) => a.aktion === 'sorte_neu');
@@ -257,8 +257,8 @@ test('UC4 Sorte gibt es schon → Packung erfassen schreibt nur saatgut und Feld
 }) => {
   const m = await mitDaten(page, { ki: { ...KI_OK, felder: { ...KI_OK.felder, name: 'lollo rossa' } } });
   await tuetentextLesen(page, 'Lollo Rossa\nLactuca sativa\nBeispiel Saaten');
-  await expect(page.getByText(/Lollo Rossa gibt es schon/i)).toBeVisible();
-  await knopf(page, 'Packung zu Lollo Rossa erfassen').click();
+  await expect(page.getByText(/Salat Lollo Rossa gibt es schon/i)).toBeVisible();
+  await knopf(page, 'Packung zu Salat Lollo Rossa erfassen').click();
   await knopf(page, 'Sorte speichern').or(knopf(page, 'Packung speichern')).first().click();
   await expect(page.getByText(/Gespeichert/)).toBeVisible();
 

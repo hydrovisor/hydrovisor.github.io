@@ -8,6 +8,7 @@ import { rechercheStarten } from '../../daten/ki.ts';
 import { neueClientId } from '../../daten/schreiben.ts';
 import { wissenSchreiben } from '../../daten/wissen.ts';
 import type { RechercheErgebnis } from '../../domain/ki/recherche.ts';
+import { mitGemuese } from '../../domain/sorten/titel.ts';
 import type { Vorgang } from '../../domain/datenpfad/erfassung.ts';
 import { PHASE_NAME, type Phase } from '../../domain/phasen/profil.ts';
 import {
@@ -606,7 +607,7 @@ export function Sorte({ sorte }: { sorte: string }) {
 
       <QuellenKarte sorteId={sorte} />
       <VorratKarte sorteId={sorte} packungen={d.packungen} />
-      <TuetenfotoKarte sorteId={sorte} titel={`${d.zeile.artName} ${d.zeile.name}`} />
+      <TuetenfotoKarte sorteId={sorte} titel={mitGemuese(d.zeile.artName, d.zeile.name)} />
       {/* Plan 388 (Entscheid 0058): Säen mit vorgewählter Sorte; aufgebrauchte Sorten zeigt Säen nicht (Plan 215). Unten
           haftend, damit der Steckbrief und die Phasen oben bleiben (SV-AK5) */}
       {vorraetig ? (

@@ -173,12 +173,16 @@ describe('WV-AK2 aktueller Würfel (R6.3)', () => {
     expect(aktuell(t, V11)).toBe(W.w31);
   });
 
-  it('WV-AK2 wuerfelRaster und wuerfelBelegung: Vilma auf 2.4 und 1.2, 1.1 frei; Sortenliste «S1 Vilma F1 · 1.2, 2.4»; belegteWuerfel enthält 9, nicht 1', () => {
+  it('WV-AK2 wuerfelRaster und wuerfelBelegung: Vilma auf 2.4 und 1.2, 1.1 frei; Sortenliste «S1 Tomate Vilma F1 · 1.2, 2.4»; belegteWuerfel enthält 9, nicht 1', () => {
     const t = verschoben();
     const r = wuerfel.wuerfelRaster(t, A3);
-    expect(r.wuerfel.find((w) => w.nr === W.w24)).toMatchObject({ text: '2.4', sorte: 'Vilma F1', marke: 1 });
+    expect(r.wuerfel.find((w) => w.nr === W.w24)).toMatchObject({
+      text: '2.4',
+      sorte: 'Tomate Vilma F1',
+      marke: 1,
+    });
     expect(r.wuerfel.find((w) => w.nr === W.w11)?.sorte).toBeUndefined();
-    expect(r.sorten).toEqual([{ marke: 1, sorte: 'Vilma F1', text: '1.2, 2.4' }]);
+    expect(r.sorten).toEqual([{ marke: 1, sorte: 'Tomate Vilma F1', text: '1.2, 2.4' }]);
     expect(r.ohneWuerfel).toEqual([]);
 
     const b = wuerfel.wuerfelBelegung(t, A3);
@@ -235,7 +239,7 @@ describe('WV-AK2 aktueller Würfel (R6.3)', () => {
       raster: b.raster,
       belegt: b.belegt,
       ohneNummer: b.ohneNummer,
-      faellig: [{ satzId: SATZ_W.vilma, sorte: 'Vilma F1', schwaemme: ansicht?.schwaemme ?? [] }],
+      faellig: [{ satzId: SATZ_W.vilma, sorte: 'Tomate Vilma F1', schwaemme: ansicht?.schwaemme ?? [] }],
     });
     expect(z.imRaster).toEqual([SATZ_W.vilma]);
     expect(z.wuerfel.find((w) => w.nr === W.w24)).toMatchObject({ art: 'faellig', pflanzungId: V11 });
@@ -321,7 +325,7 @@ describe('WV-AK2 wuerfelVerschiebenPruefen und wuerfelVerschiebenVorgang', () =>
       [
         'RF ohne Würfelplatz (A5)',
         () => ({ t: a3MitVilma({ ohneWuerfelplatz: true }), e: e(W.w24, PFLANZUNG_W.cayenne1) }),
-        'Cayenne hat keinen Würfelplatz',
+        'Chili Cayenne hat keinen Würfelplatz',
       ],
     ];
     for (const [fall, bauen, grund] of faelle)
@@ -333,11 +337,11 @@ describe('WV-AK2 wuerfelVerschiebenPruefen und wuerfelVerschiebenVorgang', () =>
       });
   });
 
-  it('WV-AK2 wuerfelVerschiebenVorgang: genau ein Schritt neu, typ wuerfel_verschieben, pflanzung_id, gilt_ab = jetzt, daten {box_platz_id, von_wuerfel_nr 1, nach_wuerfel_nr 9}, kein satz_id/platz_id/netztopf_id; vorgangPruefen ohne Verstoss; Text «Vilma F1 auf 2.4 verschoben»', async () => {
+  it('WV-AK2 wuerfelVerschiebenVorgang: genau ein Schritt neu, typ wuerfel_verschieben, pflanzung_id, gilt_ab = jetzt, daten {box_platz_id, von_wuerfel_nr 1, nach_wuerfel_nr 9}, kein satz_id/platz_id/netztopf_id; vorgangPruefen ohne Verstoss; Text «Tomate Vilma F1 auf 2.4 verschoben»', async () => {
     const { wuerfelVerschiebenVorgang } = await ortModul();
     const t = einfrieren(a3MitVilma());
     const { vorgang, text } = wuerfelVerschiebenVorgang(t, e(W.w24), neueIds(), JETZT, Z);
-    expect(text).toBe('Vilma F1 auf 2.4 verschoben');
+    expect(text).toBe('Tomate Vilma F1 auf 2.4 verschoben');
     expect(vorgang).toHaveLength(1);
     const [s] = neue(vorgang);
     expect(s?.tabelle).toBe('ereignis');
@@ -358,7 +362,7 @@ describe('WV-AK2 wuerfelVerschiebenPruefen und wuerfelVerschiebenVorgang', () =>
   it('WV-AK2 Vorgang vom aktuellen Würfel aus: zweites Verschieben 2.4 → 3.1 schreibt von_wuerfel_nr 9', async () => {
     const { wuerfelVerschiebenVorgang } = await ortModul();
     const { vorgang, text } = wuerfelVerschiebenVorgang(verschoben(), e(W.w31), neueIds(), JETZT, Z);
-    expect(text).toBe('Vilma F1 auf 3.1 verschoben');
+    expect(text).toBe('Tomate Vilma F1 auf 3.1 verschoben');
     expect(neue(vorgang)[0]?.felder['daten']).toEqual({
       box_platz_id: A3,
       von_wuerfel_nr: W.w24,
@@ -406,14 +410,18 @@ describe('WV-AK2 wuerfelVerschiebenPruefen und wuerfelVerschiebenVorgang', () =>
     const { vorgang } = wuerfelVerschiebenVorgang(t, e(W.w24), neueIds(), JETZT, Z);
     const nach = teileNach(t, vorgang, JETZT, Z);
     expect(aktuell(nach, V11)).toBe(W.w24);
-    expect(wuerfel.wuerfelRaster(nach, A3).wuerfel.find((w) => w.nr === W.w24)?.sorte).toBe('Vilma F1');
+    expect(wuerfel.wuerfelRaster(nach, A3).wuerfel.find((w) => w.nr === W.w24)?.sorte).toBe(
+      'Tomate Vilma F1',
+    );
     expect(wuerfel.wuerfelRaster(nach, A3).wuerfel.find((w) => w.nr === W.w11)?.sorte).toBeUndefined();
     expect(zustandVon(nach, V11)).toEqual(vorher);
     expect(pflanzungenInBox(nach, A3).map((p) => p.pflanzungId)).toContain(V11);
 
     const zurueck = teileNach(nach, rueckgaengigVorgang(vorgang), JETZT, Z);
     expect(aktuell(zurueck, V11)).toBe(W.w11);
-    expect(wuerfel.wuerfelRaster(zurueck, A3).wuerfel.find((w) => w.nr === W.w11)?.sorte).toBe('Vilma F1');
+    expect(wuerfel.wuerfelRaster(zurueck, A3).wuerfel.find((w) => w.nr === W.w11)?.sorte).toBe(
+      'Tomate Vilma F1',
+    );
     expect(wuerfel.wuerfelRaster(zurueck, A3).wuerfel.find((w) => w.nr === W.w24)?.sorte).toBeUndefined();
     expect(zustandVon(zurueck, V11)).toEqual(vorher);
   });
@@ -430,18 +438,18 @@ describe('WV-AK2 wuerfelVerschiebenPruefen und wuerfelVerschiebenVorgang', () =>
 // WV-AK2 Raster und Leiste der Box im Verschiebe-Zustand
 
 describe('WV-AK2 verschiebRasterWahl und boxLeiste', () => {
-  it('WV-AK2 verschiebRasterWahl: freie antippbar «Würfel 2.4, frei», belegte nicht antippbar, Quelle «Würfel 1.1, Vilma F1, wird verschoben» gedrückt und nicht antippbar; Länge Reihen × Plätze', async () => {
+  it('WV-AK2 verschiebRasterWahl: freie antippbar «Würfel 2.4, frei», belegte nicht antippbar, Quelle «Würfel 1.1, Tomate Vilma F1, wird verschoben» gedrückt und nicht antippbar; Länge Reihen × Plätze', async () => {
     const { verschiebRasterWahl } = await wahlModul();
     const liste = verschiebRasterWahl({ basis: wuerfel.wuerfelRaster(a3MitVilma(), A3), von: W.w11 });
     expect(liste).toHaveLength(25);
     const w = (nr: number) => liste.find((x) => x.nr === nr);
     expect(w(W.w24)).toMatchObject({ art: 'frei', antippbar: true, name: 'Würfel 2.4, frei' });
-    expect(w(W.w12)).toMatchObject({ art: 'belegt', antippbar: false, name: 'Würfel 1.2, Vilma F1' });
+    expect(w(W.w12)).toMatchObject({ art: 'belegt', antippbar: false, name: 'Würfel 1.2, Tomate Vilma F1' });
     expect(w(W.w11)).toMatchObject({
       art: 'wahl',
       antippbar: false,
       gedrueckt: true,
-      name: 'Würfel 1.1, Vilma F1, wird verschoben',
+      name: 'Würfel 1.1, Tomate Vilma F1, wird verschoben',
     });
     for (const x of liste) expect(x.antippbar, x.name).toBe(x.art === 'frei');
     expect(liste.filter((x) => x.antippbar)).toHaveLength(23);
@@ -456,11 +464,11 @@ describe('WV-AK2 verschiebRasterWahl und boxLeiste', () => {
     );
     expect(q).toMatchObject({ antippbar: false, gedrueckt: true });
     expect(q?.name).toMatch(/^Würfel 1\.2, .*, wird verschoben$/);
-    expect(q?.name).toContain('Vilma F1');
-    expect(q?.name).toContain('Cayenne');
+    expect(q?.name).toContain('Tomate Vilma F1');
+    expect(q?.name).toContain('Chili Cayenne');
   });
 
-  it('WV-AK2 boxLeiste verschieben: Titel «Vilma F1 von 1.1 verschieben», Text «Freien Würfel antippen»; volle Box «Kein freier Würfel» und verschiebbar false; Pflanzung nach dem Nachladen nicht mehr in der Box → «saeen»', async () => {
+  it('WV-AK2 boxLeiste verschieben: Titel «Tomate Vilma F1 von 1.1 verschieben», Text «Freien Würfel antippen»; volle Box «Kein freier Würfel» und verschiebbar false; Pflanzung nach dem Nachladen nicht mehr in der Box → «saeen»', async () => {
     const { boxLeiste } = await wahlModul();
     const t = a3MitVilma();
     const belegung = wuerfel.wuerfelBelegung(t, A3);
@@ -469,9 +477,9 @@ describe('WV-AK2 verschiebRasterWahl und boxLeiste', () => {
     ).toMatchObject({
       art: 'verschieben',
       pflanzungId: V11,
-      sorte: 'Vilma F1',
+      sorte: 'Tomate Vilma F1',
       von: W.w11,
-      titel: 'Vilma F1 von 1.1 verschieben',
+      titel: 'Tomate Vilma F1 von 1.1 verschieben',
       text: 'Freien Würfel antippen',
     });
     // nach dem Verschieben auf 2.4 nennt die Leiste den aktuellen Würfel
@@ -482,14 +490,14 @@ describe('WV-AK2 verschiebRasterWahl und boxLeiste', () => {
         markiert: undefined,
         verschieben: { pflanzungId: V11 },
       }),
-    ).toMatchObject({ art: 'verschieben', von: W.w24, titel: 'Vilma F1 von 2.4 verschieben' });
+    ).toMatchObject({ art: 'verschieben', von: W.w24, titel: 'Tomate Vilma F1 von 2.4 verschieben' });
 
     // markierter belegter Würfel: je Pflanzung verschiebbar
     const markiert = boxLeiste({ belegung, gewaehlt: [], markiert: W.w11 });
     expect(markiert).toMatchObject({
       art: 'belegt',
       nr: W.w11,
-      pflanzungen: [{ pflanzungId: V11, satzId: SATZ_W.vilma, sorte: 'Vilma F1', verschiebbar: true }],
+      pflanzungen: [{ pflanzungId: V11, satzId: SATZ_W.vilma, sorte: 'Tomate Vilma F1', verschiebbar: true }],
     });
 
     // volle Box: 23 weitere Würfel belegt
