@@ -539,13 +539,39 @@ a.hv-sortenzeile, a.hv-sortenzeile:hover { color: var(--ink); text-decoration: n
 .hv-sortenzeile-zusatz svg { flex: none; width: var(--size-icon-sm); height: var(--size-icon-sm); }
 .hv-sortenzeile-gewaehlt .hv-sortenzeile-zusatz { color: var(--brand); font-weight: 600; }
 .hv-sortenzeile-pfeil { flex: none; width: var(--size-icon); height: var(--size-icon); color: var(--ink-muted); }
-.hv-tuetenfoto { position: relative; box-sizing: border-box; width: 100%; max-width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface-sunken); }
-.hv-tuetenfoto img { width: 100%; height: 100%; object-fit: contain; }
+/* Tuetenfoto (Tuetenfoto.md; Entscheid 0060): beide Seiten im Band, das waagrecht einrastet; Anzeige der Seite als Taste */
+.hv-tuetenfoto { position: relative; box-sizing: border-box; width: 100%; max-width: 100%; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface-sunken); }
+.hv-tuetenfoto-schmal { min-height: 250px; }
+.hv-tuetenfoto-gross { height: calc(85dvh - 104px); }
+.hv-tuetenfoto-band { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.hv-tuetenfoto-band::-webkit-scrollbar { display: none; }
+.hv-tuetenfoto-band:focus-visible, .hv-tuetenfoto-taste:focus-visible, .hv-tuetenfoto-wechsel:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: var(--radius-lg); }
+.hv-tuetenfoto-spur { display: flex; width: 100%; height: 100%; }
+.hv-tuetenfoto-spur[data-seiten="2"] { width: 200%; }
+.hv-tuetenfoto-wahl { position: sticky; left: 0; z-index: 1; flex: 0 0 50%; display: flex; align-items: flex-end; margin-right: -50%; pointer-events: none; }
+.hv-tuetenfoto-seite { position: relative; flex: 1 1 0; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always; }
+.hv-tuetenfoto img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hv-tuetenfoto-taste { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+.hv-tuetenfoto-lupe { position: absolute; top: var(--space-2); right: var(--space-2); display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--surface-brand); color: var(--ink-on-brand); pointer-events: none; }
+.hv-tuetenfoto-lupe .hv-symbol { --symbol-groesse: 20px; }
+.hv-tuetenfoto-wechsel { pointer-events: auto; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: var(--size-touch-regal); padding: 0 0 var(--space-2); border: 0; background: none; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hv-tuetenfoto-marke { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 var(--space-3); border-radius: var(--radius-full); background: var(--surface-brand); color: var(--ink-on-brand); font-size: var(--text-small-size); line-height: 1; font-weight: 600; white-space: nowrap; }
+.hv-tuetenfoto-marke i { width: 8px; height: 8px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: var(--radius-full); }
+.hv-tuetenfoto-marke[data-seite="vorne"] i:first-child, .hv-tuetenfoto-marke[data-seite="hinten"] i:nth-child(2) { background: currentColor; }
 .hv-tuetenfoto-leer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-4);
   border: 2px dashed var(--line-control); text-align: center; color: var(--ink-muted); font-size: var(--text-small-size); line-height: var(--text-small-line); }
 .hv-tuetenfoto-leer svg { width: 40px; height: 40px; }
 .hv-tuetenfoto-leer strong { color: var(--ink); font-size: var(--text-body-size); line-height: var(--text-body-line); }
-.hv-tuetenfoto-block { display: flex; flex-direction: column; gap: var(--space-2); }
+/* Steckbrief (Steckbrief.md): Foto links, vier Werte mit Symbol rechts */
+.hv-steckbrief { display: grid; grid-template-columns: 146px minmax(0, 1fr); gap: var(--space-3); }
+.hv-steckbrief-werte { display: grid; grid-auto-rows: 1fr; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); overflow: hidden; }
+.hv-steckbrief-wert { display: flex; align-items: center; gap: 10px; min-height: 62px; box-sizing: border-box; padding: var(--space-1) 10px; }
+.hv-steckbrief-wert + .hv-steckbrief-wert { border-top: 1px solid var(--line); }
+.hv-steckbrief-wert > .hv-symbol { color: var(--brand); }
+.hv-steckbrief-wert > span { min-width: 0; }
+.hv-steckbrief-wert strong, .hv-steckbrief-wert em { display: block; font-size: 17px; line-height: 22px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.hv-steckbrief-wert em { font-weight: 500; color: var(--ink-muted); }
+.hv-steckbrief-wert small { display: block; font-size: var(--text-small-size); line-height: 18px; color: var(--ink-muted); }
 .hv-photo .hv-btn[aria-disabled="true"] { cursor: not-allowed; pointer-events: none; background: var(--surface-sunken); border-color: transparent; color: var(--ink-muted); }
 .hv-fakten { display: flex; flex-direction: column; margin: 0; border-top: 1px solid var(--line); }
 .hv-fakten-zeile { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
@@ -553,11 +579,11 @@ a.hv-sortenzeile, a.hv-sortenzeile:hover { color: var(--ink); text-decoration: n
 .hv-fakten dd { min-width: 0; margin: 0; font-size: var(--text-body-size); line-height: var(--text-body-line); }
 .hv-fakten dd small { display: block; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); }
 .hv-fakten-offen { font-style: italic; color: var(--ink-muted); }
-.hv-kulturform { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); }
-.hv-kulturform-label { margin: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; color: var(--ink-muted); }
-.hv-kulturform-titel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-weight: 700; }
-.hv-kulturform-wirkung { margin: 0; font-size: var(--text-body-size); line-height: var(--text-body-line); }
-.hv-kulturform-wirkung small { display: block; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); }
+.hv-kulturform { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); }
+.hv-kulturform-titel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: 17px; line-height: 24px; font-weight: 700; }
+.hv-kulturform-wirkung { margin: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); }
+.hv-kulturform-wirkung small { display: block; font-size: inherit; color: var(--ink-muted); }
+.hv-kulturform > .hv-choice { margin-top: var(--space-1); }
 .hv-kulturform > .hv-btn { align-self: flex-start; }
 .hv-kulturform .hv-choice-item { align-items: flex-start; }
 .hv-kulturform .hv-choice-zusatz { font-size: var(--text-small-size); line-height: var(--text-small-line); }
@@ -620,12 +646,11 @@ a.hv-sortenzeile, a.hv-sortenzeile:hover { color: var(--ink); text-decoration: n
 .hv-meldezeile-aktion .hv-btn { max-width: calc(2 * var(--size-touch-regal)); padding: var(--space-1) var(--space-3); white-space: normal; text-align: center; }
 @media print { .hv-meldezeile { display: none; } }
 
-/* Weiterführung nach dem Speichern (Button.md): «Nächste Aufgabe: …» als Hauptaktion, daneben «Zu Heute» */
-.hv-weiter { display: flex; align-items: stretch; gap: var(--space-2); }
-.hv-weiter > .hv-btn:first-child { flex: 1 1 auto; min-width: 0; padding: var(--space-2) var(--space-3); white-space: normal; text-align: center; }
-.hv-weiter > .hv-btn:first-child { flex-direction: column; gap: 0; }
-.hv-weiter > .hv-btn > small { font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; }
-.hv-weiter > .hv-btn + .hv-btn { flex: none; padding: 0 var(--space-3); }
+/* Weiterführung nach dem Speichern (Button.md): Hauptaktion zuoberst, darunter «Nächste Aufgabe: …» und «Zu Heute» */
+.hv-weiter { display: flex; flex-direction: column; gap: var(--space-2); }
+.hv-weiter-folge { justify-content: flex-start; padding-block: var(--space-2); white-space: normal; text-align: left; }
+.hv-weiter-folge > span { min-width: 0; overflow-wrap: anywhere; }
+.hv-weiter-folge small { display: block; font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; }
 .hv-weiter > .hv-btn[aria-disabled="true"], .hv-aufgabe .hv-btn[aria-disabled="true"] { cursor: not-allowed; background: var(--surface-sunken); border-color: transparent; color: var(--ink-muted); }
 
 /* Navigationsliste (Tabbar.md): Unterseiten einer Hauptseite, etwa «Mehr»; Zeilen 68 dp mit Pfeil */

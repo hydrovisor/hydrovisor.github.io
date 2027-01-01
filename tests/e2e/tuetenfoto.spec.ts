@@ -48,12 +48,11 @@ import { sorteOeffnen } from './sortenwahl-hilfe.ts';
 // Hilfen (gemeinsame in lokal-db.ts, Plan 211 A21)
 // ---------------------------------------------------------------------
 
-const seitenwahl = (page: Page, seite: 'Vorderseite' | 'Rückseite') => {
-  const gruppe = page.getByRole('group', { name: 'Seite der Tüte' });
-  return gruppe
-    .getByRole('button', { name: seite, exact: true })
-    .or(gruppe.getByRole('radio', { name: seite, exact: true }));
-};
+/** seit Plan 401 eine Taste mit der gezeigten Seite: «Vorderseite, Rückseite zeigen» */
+const seitenwahl = (page: Page, seite: 'Vorderseite' | 'Rückseite') =>
+  page
+    .getByRole('group', { name: 'Seite der Tüte' })
+    .getByRole('button', { name: new RegExp(`, ${seite} zeigen$`) });
 
 /** ki-tuete und ki-recherche über page.route; liefert die Anfragen an ki-tuete */
 async function kiNachbilden(page: Page, antwort: object): Promise<Record<string, unknown>[]> {

@@ -134,12 +134,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Ports der lokalen Datenbank (supabase/config.toml) liegen im Bereich, aus dem Linux Ports für ausgehende Verbindungen
+      # vergibt; reserviert sind sie beim Start frei (#401, von Tim am 1.1.2027 bestätigt)
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
         with: { version: 3.0.0 } # fest wie lokal (I0-03, Typen-Abgleich)
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: needs.vorhanden.outputs.app == 'true'
         with: { node-version: 22, cache: npm }
-      - run: supabase start
+      - run: |
+          supabase start || { echo "::error::Lokale Datenbank startet nicht; Ports 54320 bis 54329:"; sudo ss -tanp | grep -E ':5432[0-9]' || true; exit 1; }
       - run: supabase db reset
       - name: pgTAP (--debug gibt die TAP-Zeilen mit Testnamen für die AK-Abdeckung aus, I0-03)
         run: mkdir -p reports && supabase test db --debug | tee reports/pgtap.txt
@@ -188,6 +192,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Ports der lokalen Datenbank (supabase/config.toml) liegen im Bereich, aus dem Linux Ports für ausgehende Verbindungen
+      # vergibt; reserviert sind sie beim Start frei (#401, von Tim am 1.1.2027 bestätigt)
+      - if: needs.vorhanden.outputs.db == 'true'
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -197,7 +205,7 @@ jobs:
       - name: Lokale Datenbank mit Demo-Szenarien
         if: needs.vorhanden.outputs.db == 'true'
         run: |
-          supabase start
+          supabase start || { echo "::error::Lokale Datenbank startet nicht; Ports 54320 bis 54329:"; sudo ss -tanp | grep -E ':5432[0-9]' || true; exit 1; }
           supabase db reset
           # W0 aus freigegeben/: die Demo-Szenarien nutzen echte Sorten (#199)
           npm run seed -- --ziel lokal

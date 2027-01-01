@@ -2,7 +2,7 @@
 
 Löst eine Aktion aus; `primary` höchstens einmal pro Screen, für das, wofür der Screen da ist.
 
-- Props: `variant` = `primary` (Standard), `secondary`, `ghost`, `danger`; `size` = `default` (48px hoch) oder `compact` (40px); `block` für volle Breite; `icon` (ein Lucide-Symbol, 24px); alle Attribute von `<button>`.
+- Props: `variant` = `primary` (Standard), `secondary`, `ghost`, `danger`; `size` = `default` (48px hoch) oder `compact` (40px); `block` für volle Breite; `symbol` (ein Name aus `Symbol.md`, 24px, links neben dem Wort; je Handlung in der ganzen App dasselbe, Entscheid 0060; in der Vorlage `bundle.js` heisst die Prop noch `icon`); alle Attribute von `<button>`.
 - Beschriftung beginnt mit dem Verb: «Messwert speichern». Keine Ausrufezeichen.
 - `danger` nur für Aktionen, die etwas entfernen; vorher bestätigen lassen.
 - Am Handy steht der Hauptbutton unten im Daumenbereich, mit `block`.
@@ -14,12 +14,15 @@ Löst eine Aktion aus; `primary` höchstens einmal pro Screen, für das, wofür 
 
 Nach dem Speichern einer Erfassung (Messen, Keimung, Umsetzen, Säen) führt die Bestätigung weiter, ohne Umweg über Heute.
 
-- `div.hv-weiter`: links die Hauptaktion `primary` «Nächste Aufgabe: <Titel> <Ort>» («Nächste Aufgabe:» als kleine Zeile oben in `<small>`, darunter Titel und Ort, die
-  umbrechen dürfen),
-  rechts daneben `secondary` «Zu Heute». Gibt es keine weitere Aufgabe mit eigener Maske, steht nur «Zu Heute» als
-  `primary` über die ganze Breite. Es bleibt bei einer `primary` je Maske.
+- `div.hv-weiter`: Tasten untereinander über die ganze Breite, jede mit Symbol. Zuoberst die Hauptaktion `primary`, sonst
+  `secondary`: eine eigene Hauptaktion der Maske (`haupt`; Säen: «Weiter säen»), dann «Nächste Aufgabe: <Titel> <Ort>»
+  (`hv-weiter-folge`, «Nächste Aufgabe:» als kleine Zeile oben in `<small>`, darunter Titel und Ort, die umbrechen dürfen),
+  dann «Zu Heute». Ohne `haupt` ist die nächste Aufgabe `primary`, ohne nächste Aufgabe «Zu Heute». Es bleibt bei einer
+  `primary` je Maske.
+- Zuletzt «Rückgängig» (`RueckgaengigTaste`, `ghost`, volle Breite, zugänglicher Name «Rückgängig machen»), in jeder
+  Bestätigung an derselben Stelle (Konzept 6.3, Entscheid 0060).
 - Die nächste Aufgabe ist die folgende in der Reihenfolge von Heute (Laufweg), nicht die dringendste.
-- Beide Tasten sind nach dem Erscheinen 400 ms gesperrt (`aria-disabled="true"`, ohne Wirkung), weil sie dort
+- Alle Tasten sind nach dem Erscheinen 400 ms gesperrt (Links mit `aria-disabled="true"`, «Rückgängig» mit `disabled`), weil sie dort
   erscheinen, wo eben «Speichern» getippt wurde.
 - Nachbau in `src/ui/NachSpeichern.tsx`.
 - In der Aufgabenliste von Heute sind nach einer Aktion («Erledigt», «Morgen», «Überspringen», «Pegel ok», Deckel) alle

@@ -243,6 +243,8 @@ test('VR1-AK6 Säen-Detail zeigt keinen Bestand in Korn', async ({ page, konto }
     await page.goto('/#/saeen');
     await expect(page.getByRole('heading', { name: 'Säen', level: 1 })).toBeVisible({ timeout: 15_000 });
     await sorteOeffnen(page, sorte.nameDe, sorte.name);
+    // Plan 401: die Packung steht hinter «Alle Angaben»
+    await page.getByRole('button', { name: 'Alle Angaben anzeigen', exact: true }).click();
     const packung = page
       .getByRole('term')
       .filter({ hasText: /^Packung$/ })

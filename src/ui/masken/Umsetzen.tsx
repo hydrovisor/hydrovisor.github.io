@@ -28,7 +28,7 @@ import {
 import { kalendertag, tagKurz, tagPlus, tageZwischen } from '../../domain/zeit.ts';
 import { Stepper } from '../bausteine/Stepper.tsx';
 import { ZEITZONE } from '../../domain/zeit.ts';
-import { NachSpeichern, useHeuteVorher } from '../NachSpeichern.tsx';
+import { NachSpeichern, RueckgaengigTaste, useHeuteVorher } from '../NachSpeichern.tsx';
 
 import { Button } from '../bausteine/Button.tsx';
 import { Deckel } from '../bausteine/Deckel.tsx';
@@ -246,10 +246,8 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
             Überzählige beenden
           </Button>
         ) : null}
-        <Button variant="secondary" disabled={sendet} onClick={() => zuruecknehmen(schritt.vorgang)}>
-          Rückgängig machen
-        </Button>
         <NachSpeichern bezug={{ name: 'umsetzen', satz }} vorher={vorher} />
+        <RueckgaengigTaste gesperrt={sendet} onRueckgaengig={() => void zuruecknehmen(schritt.vorgang)} />
       </main>
     );
   }

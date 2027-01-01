@@ -191,9 +191,9 @@ test('LS-AK1 Atlas: Loch 3 und 9 antippen, «2 Löcher säen», Genoveser, speic
   await expect(page.locator('.hv-saeen-sortetitel')).toHaveCount(0);
   await expect(page.locator('.hv-saeen-gemuesekopf')).toHaveCount(0);
 
-  // Schritt 1: der Ort bestimmt die Anlage AT; Basilikum → Genoveser → «Wählen und weiter»
+  // Schritt 1: der Ort bestimmt die Anlage AT; Basilikum → Genoveser → «Diese säen»
   await sorteOeffnen(page, 'Basilikum', 'Genoveser', (ziel) => tipp(m, ziel));
-  await tipp(m, page.getByRole('button', { name: 'Wählen und weiter', exact: true }));
+  await tipp(m, page.getByRole('button', { name: 'Diese säen', exact: true }));
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
 
   // Schritt 2 «Ins Loch · AT-1.1»: die Löcher aus der Adresse gehören der ersten Sorte
@@ -225,7 +225,7 @@ test('LS-AK1 Atlas: Loch 3 und 9 antippen, «2 Löcher säen», Genoveser, speic
   }
   expect(zeilenVon(m, 'reservierung')).toEqual([]);
   expect(zeilenVon(m, 'pflanzvorgang')[0]?.['einstieg']).toBe('gefaess');
-  // Loch 3, Loch 9, «2 Löcher säen», Basilikum, «Wählen und weiter», «Säen speichern»
+  // Loch 3, Loch 9, «2 Löcher säen», Basilikum, «Diese säen», «Säen speichern»
   expect(m.tipper, 'ab dem ersten Loch').toBeLessThanOrEqual(7);
 });
 
@@ -429,7 +429,7 @@ test('LS-AK3 belegte Löcher sind im Gefäss nicht wählbar und in Säen «bel.�
   await page.goto('/#/saeen?ziel=AT-1.1&von=gefaess&loecher=1,3');
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
   await sorteOeffnen(page, 'Basilikum', 'Genoveser');
-  await page.getByRole('button', { name: 'Wählen und weiter', exact: true }).click();
+  await page.getByRole('button', { name: 'Diese säen', exact: true }).click();
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   const belegt = deckel(page).locator('[aria-label="Loch 1, belegt"]');
   await expect(belegt).toHaveCount(1);

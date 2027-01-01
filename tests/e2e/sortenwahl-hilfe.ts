@@ -1,4 +1,4 @@
-// Sortenwahl in Säen, Schritt 1 (Plan 205): Gemüse-Kachel, Sorte, «Wählen» oder «Wählen und weiter». Für alle Säen-Abläufe, damit die
+// Sortenwahl in Säen, Schritt 1 (Plan 205): Gemüse-Kachel, Sorte, «Weitere» oder «Diese säen» (seit Plan 401, vorher «Wählen» und «Wählen und weiter»). Für alle Säen-Abläufe, damit die
 // Tests die Bedienung genau so zählen, wie Tim sie am Regal ausführt. Seit Plan 323 (Entscheid 0042) hat Säen zwei
 // Schritte; die Zielwahl steht in Schritt 2 hinter der Aufklappzeile «Ziel jetzt reservieren».
 import { expect, type Locator, type Page } from '@playwright/test';
@@ -34,8 +34,8 @@ export async function sorteOeffnen(
 }
 
 /**
- * Sorte wählen: Kachel, Sorte, «Wählen» (bei weiteren Sorten bleibt die Sortenliste offen, Plan 205 A1); mit
- * `weiter` «Wählen und weiter» direkt zu Schritt 2 (A6; seit Plan 323 «Schritt 2 von 2»)
+ * Sorte wählen: Kachel, Sorte, «Weitere» (bei weiteren Sorten bleibt die Sortenliste offen, Plan 205 A1); mit
+ * `weiter` «Diese säen» direkt zu Schritt 2 (A6; seit Plan 323 «Schritt 2 von 2»)
  */
 export async function sorteWaehlen(
   page: Page,
@@ -45,7 +45,7 @@ export async function sorteWaehlen(
   { weiter = false }: { weiter?: boolean } = {},
 ): Promise<void> {
   await sorteOeffnen(page, gemuese, sorte, tipp);
-  await tipp(page.getByRole('button', { name: weiter ? 'Wählen und weiter' : 'Wählen', exact: true }));
+  await tipp(page.getByRole('button', { name: weiter ? 'Diese säen' : 'Weitere Sorte wählen', exact: true }));
   if (weiter) await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   else await expect(page.locator('.hv-saeen-sortetitel')).toHaveCount(0);
 }

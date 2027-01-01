@@ -42,12 +42,13 @@ import { Button } from '../bausteine/Button.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
 import { NumPad, type Taste } from '../bausteine/NumPad.tsx';
 import { StatusBadge } from '../bausteine/StatusBadge.tsx';
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { Ergebniszone, MesswertKachel, Rueckfrage } from '../bausteine/Tile.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { messgeraet, messungenIm, zustandVon } from '../bundeldaten.ts';
 import { PhFormWahl, usePhForm } from '../phform.tsx';
 import { hashZu, oeffnen } from '../router.ts';
-import { NachSpeichern, useHeuteVorher } from '../NachSpeichern.tsx';
+import { NachSpeichern, RueckgaengigTaste, useHeuteVorher } from '../NachSpeichern.tsx';
 import '../messen.css';
 
 const BEZEICHNUNG: Record<Groesse, string> = { ph: 'pH', ec: 'EC mS/cm', temperatur: '°C' };
@@ -581,23 +582,22 @@ export function Messmaske({ ort, modus }: { ort: Ort; modus: Ablaufmodus }) {
             {fehler.text}
           </Notice>
         ) : null}
-        {/* im Modus Korrektur gehört die Messung dem Rundgang, ohne Rückgängig (Plan 113 A8) */}
-        {rueckgaengig || modus.korrektur ? null : (
-          <Button variant="secondary" block onClick={() => void zuruecknehmen()}>
-            Rückgängig machen
-          </Button>
-        )}
         {modus.korrektur ? (
-          <Button block onClick={modus.korrektur.onWeiter}>
+          <Button symbol="weiter" block onClick={modus.korrektur.onWeiter}>
             Rundgang fortsetzen
           </Button>
         ) : modus.zeile || modus.nachmessen ? (
           <a className="hv-btn hv-btn-primary hv-btn-block" href={hashZu({ name: 'heute' })}>
+            <Symbol name="heute" />
             Zu Heute
           </a>
         ) : (
           // UX2 (Plan 224): weiter zur nächsten Aufgabe in der Reihenfolge von Heute
           <NachSpeichern bezug={{ name: 'messen', code: ort.code }} vorher={vorher} nurHeute={rueckgaengig} />
+        )}
+        {/* im Modus Korrektur gehört die Messung dem Rundgang, ohne Rückgängig (Plan 113 A8) */}
+        {rueckgaengig || modus.korrektur ? null : (
+          <RueckgaengigTaste onRueckgaengig={() => void zuruecknehmen()} />
         )}
       </main>
     );

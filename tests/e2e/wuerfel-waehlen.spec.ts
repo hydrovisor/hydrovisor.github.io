@@ -158,7 +158,7 @@ test('WS-AK1 A3 mit Vilma auf 1.1 und 1.2: 1.3 und 1.4 antippen, «2 Würfel sä
   await tipp(m, saeen);
   await expect(page).toHaveURL(/#\/saeen\?box=R-A3&von=gefaess&wuerfel=3,4$/);
 
-  // Schritt 1 mit Box wie Plan 323: Chili → Prairie Fire → «Wählen und weiter»
+  // Schritt 1 mit Box wie Plan 323: Chili → Prairie Fire → «Diese säen»
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
   await sorteWaehlen(page, 'Chili', 'Prairie Fire', (ziel) => tipp(m, ziel), { weiter: true });
 
@@ -183,7 +183,7 @@ test('WS-AK1 A3 mit Vilma auf 1.1 und 1.2: 1.3 und 1.4 antippen, «2 Würfel sä
 
   await endstandPruefen(m);
   expect(zeilenVon(m, 'pflanzvorgang')[0]?.['einstieg']).toBe('gefaess');
-  // zwei Würfel, «2 Würfel säen», Chili, Prairie Fire, «Wählen und weiter», «Säen speichern»
+  // zwei Würfel, «2 Würfel säen», Chili, Prairie Fire, «Diese säen», «Säen speichern»
   expect(m.tipper, 'ab dem ersten Würfel').toBeLessThanOrEqual(7);
 });
 
@@ -368,7 +368,7 @@ test('WS-AK4 belegte Würfel sind beim Säen keine Tasten, auch mit zwei Sorten;
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
   await sorteWaehlen(page, 'Chili', 'Prairie Fire', (ziel) => tipp(m, ziel));
   await sorteOeffnen(page, 'Chili', 'Cayenne', (ziel) => tipp(m, ziel));
-  await tipp(m, page.getByRole('button', { name: 'Wählen und weiter', exact: true }));
+  await tipp(m, page.getByRole('button', { name: 'Diese säen', exact: true }));
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
 
   // belegt: keine Taste, Name mit Sorte

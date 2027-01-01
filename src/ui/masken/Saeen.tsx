@@ -9,7 +9,7 @@ import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { anlagenAus, anzuchtortAm, plaetzeAus, type Teile } from '../../domain/anlage/teile.ts';
 import { mitGemuese } from '../../domain/sorten/titel.ts';
 import { boxBelegung } from '../../domain/anzucht/kapazitaet.ts';
-import { wuerfelRaster } from '../../domain/anzucht/wuerfel.ts';
+import { wuerfelRaster, wuerfelText } from '../../domain/anzucht/wuerfel.ts';
 import { naechsteWahl, saatRasterWahl } from '../../domain/anzucht/wuerfelwahl.ts';
 import type { Vorgang } from '../../domain/datenpfad/erfassung.ts';
 import { ortAufloesen } from '../../domain/ort.ts';
@@ -25,6 +25,7 @@ import {
   gueltigeWahl,
   KULTURFORM_NAME,
   saatEingabePruefen,
+  saatErgebnis,
   saatRueckgaengig,
   saatVorgang,
   saatWuerfelZeilen,
@@ -57,13 +58,14 @@ import { Choice } from '../bausteine/Choice.tsx';
 import { Deckel, type Loch } from '../bausteine/Deckel.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
 import { Stepper } from '../bausteine/Stepper.tsx';
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { Wuerfelraster } from '../bausteine/Wuerfelraster.tsx';
 import { Anlagenauswahl, useAnlagenwahl } from '../anlagenwahl.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
 import { useEingabeOffen, useLeisteAus } from '../leisteKontext.tsx';
 import { hashZu } from '../router.ts';
-import { NachSpeichern } from '../NachSpeichern.tsx';
+import { NachSpeichern, RueckgaengigTaste } from '../NachSpeichern.tsx';
 
 import { SaeenSortenwahl, type SortenAnsicht } from './SaeenSortenwahl.tsx';
 
@@ -122,7 +124,7 @@ export function Saeen({
   const [zielWahl, setZielWahl] = useState<string>();
   // UX6 (Plan 228 R1): Vorwahl als Zustand, nur beim Übergang von Schritt 1 nach 2 gesetzt
   const [vorwahl, setVorwahl] = useState<string>();
-  // nach dem Schrittwechsel aus der Zielliste bestimmen: «Wählen und weiter» setzt Sorte und Schritt im selben Tipp
+  // nach dem Schrittwechsel aus der Zielliste bestimmen: «Diese säen» setzt Sorte und Schritt im selben Tipp
   const [vorwahlOffen, setVorwahlOffen] = useState(false);
   const [aktiv, setAktiv] = useState(1);
   const [toepfe, setToepfe] = useState<Map<string, number>>(new Map());
@@ -267,7 +269,7 @@ export function Saeen({
     }
   }
   // Würfel aus der Box an die erste Sorte ohne eigene Wahl; die Box gilt auch bei anderer Keimart (Plan 388 A2, A4). Erst
-  // nach dem Schrittwechsel: «Wählen und weiter» setzt Sorte und Schritt im selben Tipp
+  // nach dem Schrittwechsel: «Diese säen» setzt Sorte und Schritt im selben Tipp
   const ersteOhneWahl = gewaehlt.find((id) => !wuerfelWahl[id]);
   if (schritt === 2 && adressWahl && scanBox && ersteOhneWahl) {
     setWuerfelWahl({ ...wuerfelWahl, [ersteOhneWahl]: adressWahl });
@@ -368,42 +370,59 @@ export function Saeen({
   const vorschlag =
     teile && eingabe && schritt === 2 ? saatVorschlag(teile, eingabe, jetzt(), ZEITZONE) : undefined;
 
-  const kopf = (
-    <>
-      <header className="hv-seite-kopf">
-        <h1 className="hv-seite-titel">{wahl.zeigen && anlage ? `Säen · ${anlage.kuerzel}` : 'Säen'}</h1>
-        <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
-          Zu Heute
-        </a>
-      </header>
-      {scanBox ? (
-        <p>
-          Anzuchtbox {scanBox.kennung} · {scanTyp === 'box_dunkel' ? 'Dunkelkeimer' : 'Lichtkeimer'}
-        </p>
-      ) : null}
-    </>
+  const titel = (
+    <h1 className="hv-seite-titel">{wahl.zeigen && anlage ? `Säen · ${anlage.kuerzel}` : 'Säen'}</h1>
   );
+  const kopf = (
+    <header className="hv-seite-kopf">
+      {titel}
+      <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+        <Symbol name="heute" />
+        Zu Heute
+      </a>
+    </header>
+  );
+  // Plan 401: Ort und Schritt in einer Zeile; aus der Box gewählte Würfel, bis sie einer Sorte gehören, sonst die Keimart
+  const ortText = scanBox
+    ? adressWahl && teile
+      ? `${scanBox.kennung} · Würfel ${wuerfelText(adressWahl, wuerfelRaster(teile, scanBox.platzId).raster)} · `
+      : `${scanBox.kennung} · ${scanTyp === 'box_dunkel' ? 'Dunkelkeimer' : 'Lichtkeimer'} · `
+    : '';
 
   if (fertig) {
+    const ergebnis = saatErgebnis(teile ?? {}, fertig.vorgang);
     return (
       <main className="hv-seite hv-saeen" data-density="regal">
-        {kopf}
-        <p className="hv-saeen-bestaetigung">{fertig.zurueck ? 'Rückgängig gemacht' : fertig.text}</p>
-        {/* Plan 319: Würfelplätze je Satz, damit die Kärtchen beschriftet werden können (WP-AK7) */}
-        {fertig.zurueck
-          ? null
-          : saatWuerfelZeilen(teile, fertig.vorgang).map((z) => (
-              <p key={z} className="hv-saeen-bestaetigung">
-                {z}
-              </p>
-            ))}
-        {fehler.length > 0 ? <Notice kompakt tone="danger" title={fehler.join(' · ')} /> : null}
-        {fertig.zurueck ? null : (
-          <Button variant="secondary" block disabled={sendet} onClick={() => void zuruecknehmen()}>
-            Rückgängig machen
-          </Button>
+        <header className="hv-seite-kopf">{titel}</header>
+        {fertig.zurueck ? (
+          <p className="hv-saeen-bestaetigung">Rückgängig gemacht</p>
+        ) : (
+          <div className="hv-saeen-erfolg">
+            <Notice tone="ok" title={ergebnis.titel}>
+              {/* Plan 319: Würfelplätze je Satz, damit die Kärtchen beschriftet werden können (WP-AK7) */}
+              {[...saatWuerfelZeilen(teile, fertig.vorgang), fertig.text, ...ergebnis.keimt].map((z) => (
+                <p key={z}>{z}</p>
+              ))}
+            </Notice>
+          </div>
         )}
-        <NachSpeichern nurHeute={fertig.zurueck === true} />
+        {fehler.length > 0 ? <Notice kompakt tone="danger" title={fehler.join(' · ')} /> : null}
+        {/* Plan 401 (Entscheid 0060): weiter säen zuerst, Rückgängig zuletzt */}
+        <NachSpeichern
+          nurHeute={fertig.zurueck === true}
+          haupt={{
+            text: 'Weiter säen',
+            symbol: 'keimung',
+            route: {
+              name: 'anlagen',
+              ...(anlage?.standort === 'outdoor' ? { standort: 'outdoor' as const } : {}),
+              ...(anlage ? { anzucht: anlage.kuerzel } : {}),
+            },
+          }}
+        />
+        {fertig.zurueck ? null : (
+          <RueckgaengigTaste gesperrt={sendet} onRueckgaengig={() => void zuruecknehmen()} />
+        )}
       </main>
     );
   }
@@ -631,7 +650,12 @@ export function Saeen({
       setFehler([antwort.status === 'nicht_gespeichert' ? antwort.fehler.text : 'Nicht rückgängig gemacht']);
   }
 
-  const schrittText = <p className="hv-saeen-schritt">Schritt {schritt} von 2</p>;
+  const schrittText = (
+    <p className="hv-saeen-schritt">
+      {scanBox ? <span className="hv-visually-hidden">Anzuchtbox </span> : null}
+      {`${ortText}Schritt ${String(schritt)} von 2`}
+    </p>
+  );
 
   if (schritt === 1) {
     const kopien = duplizierbareSaetze(teile, anlageId);
@@ -751,7 +775,7 @@ export function Saeen({
         ) : null}
         {imDetail ? null : (
           <div className="hv-saeen-fuss">
-            <Button block disabled={gewaehlt.length === 0} onClick={zuSchritt2}>
+            <Button symbol="weiter" block disabled={gewaehlt.length === 0} onClick={zuSchritt2}>
               Weiter
             </Button>
           </div>
@@ -1064,6 +1088,7 @@ export function Saeen({
         <div className="hv-saeen-fuss">
           <Button
             variant="secondary"
+            symbol="zurueck"
             disabled={teilweise}
             onClick={() => {
               // Plan 205: zurück zu den Kacheln, nicht ins Detail der zuletzt gewählten Sorte (Runde 1 Befund 7)
@@ -1073,7 +1098,7 @@ export function Saeen({
           >
             Zurück
           </Button>
-          <Button disabled={sendet || saetze.length === 0} onClick={() => void speichern()}>
+          <Button symbol="haken" disabled={sendet || saetze.length === 0} onClick={() => void speichern()}>
             Säen speichern
           </Button>
         </div>

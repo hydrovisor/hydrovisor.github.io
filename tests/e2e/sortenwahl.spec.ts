@@ -80,17 +80,20 @@ test('SW1-AK2 Kacheln je Gemüse, Sorten mit gemeinsamen Angaben und «Alle Gem�
   await expect(kacheln).toHaveCount(5);
 });
 
-test('SW1-AK3 Detail mit Platzhalter, botanischem Namen und Faktenliste, fehlende Werte als Text statt leerem Feld', async ({
+test('SW1-AK3 Detail mit Platzhalter, «Alle Angaben» mit botanischem Namen und Faktenliste, fehlende Werte als Text statt leerem Feld', async ({
   page,
 }) => {
   await oeffnen(page, salatMitWissen);
   await sorteOeffnen(page, 'Salat', 'Lollo Rossa');
   await expect(page.getByRole('img', { name: 'Noch kein Tütenfoto' })).toBeVisible();
   await expect(page.getByText('Salat · Blattkultur')).toBeVisible();
-  await expect(page.getByText('Lactuca sativa L.')).toBeVisible();
   const fakten = page.getByRole('definition');
   const begriffe = page.getByRole('term');
+  // Plan 401: die Faktenliste steht hinter «Alle Angaben», der botanische Name ist ihre erste Zeile
+  await expect(begriffe).toHaveCount(0);
+  await knopf(page, 'Alle Angaben anzeigen').click();
   await expect(begriffe).toHaveText([
+    'Botanisch',
     'Keimung',
     'Keimtemperatur',
     'Keimdauer',
@@ -100,27 +103,29 @@ test('SW1-AK3 Detail mit Platzhalter, botanischem Namen und Faktenliste, fehlend
     'Bezug',
     'Wissen',
   ]);
+  await expect(fakten.nth(0)).toHaveText('Lactuca sativa L.');
   // Fachbegriff nie allein: Lichtkeimer mit Erklärung
-  await expect(fakten.nth(0)).toHaveText(/^Lichtkeimer.*braucht Licht zum Keimen/);
-  await expect(fakten.nth(1)).toHaveText(/^15\u2060–\u206020\s°C\s*meist 18\s°C$/);
-  await expect(fakten.nth(2)).toHaveText(/^2\u2060–\u20607\sTage\s*meist 4 Tage$/);
-  await expect(fakten.nth(3)).toContainText('1 Samen je Schwamm');
-  await expect(fakten.nth(4)).toHaveText('ab Tag 21 nach der Saat');
-  await expect(fakten.nth(5)).toContainText('gekauft 20.11.2026');
+  await expect(fakten.nth(1)).toHaveText(/^Lichtkeimer.*braucht Licht zum Keimen/);
+  await expect(fakten.nth(2)).toHaveText(/^15\u2060–\u206020\s°C\s*meist 18\s°C$/);
+  await expect(fakten.nth(3)).toHaveText(/^2\u2060–\u20607\sTage\s*meist 4 Tage$/);
+  await expect(fakten.nth(4)).toContainText('1 Samen je Schwamm');
+  await expect(fakten.nth(5)).toHaveText('ab Tag 21 nach der Saat');
+  await expect(fakten.nth(6)).toContainText('gekauft 20.11.2026');
   // Plan 215 Abweichung 5: das Säen-Detail zeigt keinen Bestand in Korn
-  await expect(fakten.nth(5)).not.toContainText('Korn');
+  await expect(fakten.nth(6)).not.toContainText('Korn');
   // ohne Shop-Link: Text statt leerem Feld; Wissen mit Wort und Zahl der Lücken
-  await expect(fakten.nth(6)).toHaveText('keine Angabe');
-  await expect(fakten.nth(7)).toHaveText(/^unvollständig\s*3 Angaben fehlen noch$/);
-  // im Detail kein «Weiter», sondern «Wählen» und «Wählen und weiter»
+  await expect(fakten.nth(7)).toHaveText('keine Angabe');
+  await expect(fakten.nth(8)).toHaveText(/^unvollständig\s*3 Angaben fehlen noch$/);
+  // im Detail kein «Weiter», sondern «Weitere» und «Diese säen»
   await expect(knopf(page, 'Weiter')).toHaveCount(0);
-  await expect(knopf(page, 'Wählen')).toBeVisible();
-  await expect(knopf(page, 'Wählen und weiter')).toBeVisible();
+  await expect(knopf(page, 'Weitere Sorte wählen')).toBeVisible();
+  await expect(knopf(page, 'Diese säen')).toBeVisible();
 
   // Eichblatt ohne Zeile in v_vollstaendigkeit: «nicht bekannt» statt leerem Feld
   await knopf(page, 'Zurück zu Salat').click();
   await sorteOeffnen(page, 'Salat', 'Eichblatt');
-  await expect(fakten.nth(7)).toHaveText('nicht bekannt');
+  await knopf(page, 'Alle Angaben anzeigen').click();
+  await expect(fakten.nth(8)).toHaveText('nicht bekannt');
   await expect(page.locator('.hv-fakten-offen')).not.toHaveCount(0);
 });
 
@@ -146,10 +151,15 @@ test('SW1-AK4 Kulturform als Vorgabe, «Kulturform ändern» nur bei mehreren Fo
   await expect(page.getByRole('button', { name: /^Kopf · Vorgabe/ })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: /^Schnitt/ }).click();
   await expect(block.locator('.hv-kulturform-titel')).toHaveText('Schnitt geändert');
-  await expect(page.getByRole('definition').nth(3)).toContainText('3 Samen je Schwamm');
-  await expect(page.getByRole('definition').nth(3)).toContainText('für Schnitt');
+  await expect(page.getByRole('list', { name: 'Steckbrief Lollo Rossa' })).toContainText(
+    '3 Samen je Schwamm',
+  );
+  await knopf(page, 'Alle Angaben anzeigen').click();
+  await expect(page.getByRole('definition').filter({ hasText: 'für Schnitt' })).toContainText(
+    '3 Samen je Schwamm',
+  );
 
-  await knopf(page, 'Wählen').click();
+  await knopf(page, 'Weitere Sorte wählen').click();
   await expect(sortenZeile(page, 'Lollo Rossa')).toContainText('gewählt · Schnitt');
   await expect(page.getByLabel('Gewählte Sorten')).toHaveText('Gewählt: Salat Lollo Rossa (Schnitt)');
   await knopf(page, 'Weiter').click();
@@ -189,7 +199,7 @@ test('SW1-AK5 Zeile «Gewählt» nennt alle gewählten Sorten, «Abwählen» im 
   // im Detail abwählen
   await sorteOeffnen(page, 'Salat', 'Eichblatt');
   await knopf(page, 'Abwählen').click();
-  await expect(knopf(page, 'Wählen')).toBeVisible();
+  await expect(knopf(page, 'Weitere Sorte wählen')).toBeVisible();
   await knopf(page, 'Zurück zu Salat').click();
   await expect(zeile).toHaveText('Gewählt: Salat Lollo Rossa (Kopf), Chili Cayenne (Dauerkultur Frucht)');
   await knopf(page, 'Alle Gemüse').click();

@@ -463,3 +463,7 @@ tests/fixtures/lochwahl.ts
 tests/unit/lochwahl.test.ts
 tests/unit/router-saeen-loecher.test.ts
 tests/e2e/loecher-waehlen.spec.ts
+
+# #401 Tütenfoto wischen, Steckbrief, «Weiter säen» (Routine, Tests vom Lead; Entscheid 0060)
+tests/unit/saeen-ergebnis.test.ts
+tests/e2e/foto-wischen.spec.ts

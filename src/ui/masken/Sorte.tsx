@@ -47,6 +47,7 @@ import { Phasenmarke, Phasentabelle, Phasenwechsel } from '../bausteine/Phasenta
 import { PhotoField } from '../bausteine/PhotoField.tsx';
 import { Quellenzeile } from '../bausteine/Quellenzeile.tsx';
 import { KameraSymbol, PfeilSymbol } from '../bausteine/Sortenzeile.tsx';
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { StatusBadge } from '../bausteine/StatusBadge.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { RechercheHinweis } from '../RechercheHinweis.tsx';
@@ -284,7 +285,7 @@ function KopfBild({ sorteId }: { sorteId: string }) {
       </div>
       {gross ? (
         <Blatt titel="Tütenfoto" onSchliessen={() => setGross(false)}>
-          <TuetenfotoAnzeige sorteId={sorteId} />
+          <TuetenfotoAnzeige sorteId={sorteId} ansicht="gross" start={seite} />
         </Blatt>
       ) : null}
     </>
@@ -613,6 +614,7 @@ export function Sorte({ sorte }: { sorte: string }) {
       {vorraetig ? (
         <div className="hv-saeen-fuss hv-sorte-fuss">
           <a className="hv-btn hv-btn-primary" href={hashZu({ name: 'saeen', sorte })}>
+            <Symbol name="keimung" />
             Säen
           </a>
         </div>

@@ -44,6 +44,13 @@ export const SYMBOLE = [
   'haken',
   'unlesbar',
   'kein_netz',
+  // Tasten (Plan 401, Entscheid 0060): je Handlung ein Symbol
+  'weiter',
+  'zurueck',
+  'rueckgaengig',
+  'schliessen',
+  'heute',
+  'vergroessern',
 ] as const;
 
 export type SymbolName = (typeof SYMBOLE)[number];

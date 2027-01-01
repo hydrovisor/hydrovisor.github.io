@@ -10,7 +10,7 @@
 //   (Demo und Test zählen nicht) gibt es keine solche Gruppe.
 // - Heute gruppiert je Anlage mit Überschrift h2 «Anlage R · Indoor-Regal» und «Anlage AT · Atlas» (wie UC1-AK5);
 //   Aufgaben am Ort nennen den Code «AT-1.1» bzw. «R-…» im Namen des Ort-Knopfs.
-// - Säen (#/saeen): Anlagenauswahl in Schritt 1; mit AT führt «Wählen und weiter» zu Schritt 2 mit einer Überschrift
+// - Säen (#/saeen): Anlagenauswahl in Schritt 1; mit AT führt «Diese säen» zu Schritt 2 mit einer Überschrift
 //   h2, die «Ins Loch» enthält, und dem Deckel mit 17 Löchern als Knöpfe «Loch n, …» (gewählt «Loch n, gewählt für
 //   <Sorte>»), ohne «In die Box», ohne Würfelraster «Anzuchtbox …» und ohne «Ziel jetzt reservieren». Speichern mit
 //   «Säen speichern» (heutiger Knopf, Saeen.tsx), Bestätigung «Gespeichert: 1 Satz».
@@ -138,7 +138,7 @@ test('AT-AK7 zwei echte Anlagen bei 360 × 640: Anlagenauswahl sichtbar, Heute n
 
   // Basilikum «Genoveser» (einzige Sorte der Kachel) wählen und weiter
   await sorteOeffnen(page, 'Basilikum', 'Genoveser');
-  await page.getByRole('button', { name: 'Wählen und weiter', exact: true }).click();
+  await page.getByRole('button', { name: 'Diese säen', exact: true }).click();
 
   // Schritt 2 «Ins Loch»: Deckel mit 17 Löchern, ohne Box, ohne Würfel, ohne Reservierung
   await expect(page.getByRole('heading', { level: 2, name: /Ins Loch/ })).toBeVisible();

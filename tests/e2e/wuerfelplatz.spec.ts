@@ -270,7 +270,7 @@ test('WP-AK7 Säen mit einer Sorte in eine Box: Bestätigung nennt 1.1 bis 1.n, 
   await tipp(m, page.locator('main').getByRole('link', { name: 'Säen', exact: true }));
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel), { weiter: true });
-  // Plan 323: nach «Wählen und weiter» direkt Schritt 2 mit Box und Würfeln, ohne Zielwahl
+  // Plan 323: nach «Diese säen» direkt Schritt 2 mit Box und Würfeln, ohne Zielwahl
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   // Satzkarte: Würfeltext in der vorhandenen Boxzeile, ohne eigenen Tipp
   // seit #321 stehen die Würfel in einer eigenen Zeile unter der Box

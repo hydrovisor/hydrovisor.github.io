@@ -1,7 +1,7 @@
 // Anlagen (Entscheid 0025, Plan 212 und 216): Hauptseite der Leiste unten mit Wahl Indoor oder Outdoor; je Anlage eine
 // Karte mit den Ebenen und ihren Gefässen (belegte, reservierte und freie Töpfe), den Anzuchtboxen mit Inhalt und der
 // Messstelle. Ein Tipp öffnet Gefäss oder Box, W die Messmaske; der Fuss öffnet das Regalbild der Anlage.
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   anlagenBelegung,
   type BoxBelegung,
@@ -171,7 +171,14 @@ function AnlageKarte({
   );
 }
 
-export function Anlagen({ standort = 'indoor' }: { standort?: Standort }) {
+export function Anlagen({
+  standort = 'indoor',
+  anzucht,
+}: {
+  standort?: Standort;
+  /** Plan 401: Kürzel der Anlage, deren Anzuchtboxen beim Öffnen im Bild stehen («Weiter säen») */
+  anzucht?: string;
+}) {
   const { buendel, liest } = useBuendel();
   const teile = buendel?.teile;
   const alle = anlagenAus(teile);
@@ -189,6 +196,16 @@ export function Anlagen({ standort = 'indoor' }: { standort?: Standort }) {
         : [],
     [teile, jetzt],
   );
+  // einmal je Öffnen, sobald die Karte steht; eine Anlage ohne Anzuchtboxen (Direktsaat je Loch) zeigt ihr Regalbild
+  const liste = useRef<HTMLUListElement>(null);
+  const offen = useRef(anzucht);
+  useEffect(() => {
+    if (!offen.current) return;
+    const karte = liste.current?.querySelector(`[data-anlage="${offen.current}"]`);
+    if (!karte) return;
+    offen.current = undefined;
+    (karte.querySelector('[data-art="anzucht"]') ?? karte).scrollIntoView({ block: 'center' });
+  });
   return (
     <main className="hv-seite hv-anlagen">
       <h1 className="hv-seite-titel">Anlagen</h1>
@@ -223,9 +240,13 @@ export function Anlagen({ standort = 'indoor' }: { standort?: Standort }) {
           </Card>
         )
       ) : (
-        <ul className="hv-anlagen-liste" aria-label={standort === 'outdoor' ? 'Outdoor' : 'Indoor'}>
+        <ul
+          ref={liste}
+          className="hv-anlagen-liste"
+          aria-label={standort === 'outdoor' ? 'Outdoor' : 'Indoor'}
+        >
           {anlagen.map((a) => (
-            <li key={a.id}>
+            <li key={a.id} data-anlage={a.kuerzel}>
               <AnlageKarte anlage={a} teile={teile} faellig={faellig} />
             </li>
           ))}

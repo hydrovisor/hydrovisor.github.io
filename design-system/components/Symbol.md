@@ -54,10 +54,19 @@ immer neben einem Wort oder trägt einen zugänglichen Namen; es ersetzt nie den
 | `haken` | Haken | Tüte gespeichert, Seite aufgenommen |
 | `unlesbar` | Fotoapparat mit Kreuz | Tüte nicht lesbar |
 | `kein_netz` | Funkwellen, durchgestrichen | kein Netz beim Hochladen oder Lesen |
+| `weiter` | Pfeil nach rechts | «Weiter», «Diese säen», «Nächste Aufgabe» |
+| `zurueck` | Winkel nach links | «Zurück» |
+| `rueckgaengig` | Pfeil zurück im Bogen | «Rückgängig» |
+| `schliessen` | Kreuz | «Abwählen», «Abbrechen» |
+| `heute` | Kalenderblatt mit Haken | «Zu Heute» |
+| `vergroessern` | zwei Pfeile nach aussen | Tütenfoto gross zeigen |
 
 - Welche Aufgabenart welches Symbol trägt, steht in der Tabelle `AUFGABEN_SYMBOL` (`src/domain/symbole.ts`); die 21
   Aufgabenarten der Tabelle R5.2 haben je ein eigenes Symbol, die Aufgaben nach Stromausfall das der gleichen
   Tätigkeit.
+- **Tasten (Plan 401, Entscheid 0060):** Jede Handlung trägt in der ganzen App dasselbe Symbol links neben dem Wort:
+  säen `keimung`, speichern `haken`, eine weitere dazu `plus`, sonst nach der Tabelle. Mit Plan 401 in Säen und in den
+  Bestätigungen nach dem Speichern; die übrigen Masken folgen.
 - Ein neues Symbol kommt zuerst hier in die Tabelle, dann in `SYMBOLE` und in die Zeichnungen von
   `src/ui/bausteine/Symbol.tsx`; die Musterseite `#/muster` zeigt alle mit Namen.
 - Nachbau: `Symbol` mit `name` und optional `titel` (zugänglicher Name).

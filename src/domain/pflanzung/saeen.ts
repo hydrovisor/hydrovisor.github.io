@@ -1352,6 +1352,31 @@ export function saatWuerfelZeilen(teile: Teile, vorgang: Vorgang): string[] {
   return zeilenText;
 }
 
+/**
+ * Bestätigung nach dem Säen (Plan 401, Entscheid 0061): «Chili Prairie Fire gesät» bzw. «2 Sorten gesät» und je Satz der erwartete Keimtag
+ * (Saatdatum plus typische Keimdauer, wie in der Stationsvorschau R6.1); ohne Keimdauer keine Zeile.
+ */
+export function saatErgebnis(teile: Teile, vorgang: Vorgang): { titel: string; keimt: string[] } {
+  const saetze = vorgang
+    .filter((x): x is Extract<Schritt, { art: 'neu' }> => x.art === 'neu' && x.tabelle === 'satz')
+    .map((x) => {
+      const sorteId = String(x.felder['sorte_id']);
+      const name = sortenTitel(teile, sorteId) ?? 'Sorte';
+      const dauer = keimdauerTyp(teile, sorteId);
+      return {
+        name,
+        keimtag: dauer === undefined ? undefined : tagKurz(tagPlus(String(x.felder['saatdatum']), dauer)),
+      };
+    });
+  const einer = saetze.length === 1 ? saetze[0] : undefined;
+  return {
+    titel: einer ? `${einer.name} gesät` : `${String(saetze.length)} Sorten gesät`,
+    keimt: saetze.flatMap((s) =>
+      s.keimtag ? [einer ? `Keimt etwa am ${s.keimtag}` : `${s.name} keimt etwa am ${s.keimtag}`] : [],
+    ),
+  };
+}
+
 /** Rückgängig (U4): Storno aller Zeilen in umgekehrter Reihenfolge, Grund rueckgaengig */
 export function saatRueckgaengig(vorgang: Vorgang): Vorgang {
   return [...vorgang]

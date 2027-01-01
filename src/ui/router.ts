@@ -51,7 +51,8 @@ export type Route =
   | { name: 'anlage'; kuerzel?: string }
   | { name: 'anlage-neu' }
   // Entscheid 0025 (Plan 212): Hauptseiten der Leiste unten; Standortwahl in der Adresse (A4)
-  | { name: 'anlagen'; standort?: 'outdoor' }
+  // Plan 401: anzucht = Kürzel der Anlage, deren Anzuchtboxen beim Öffnen im Bild stehen («Weiter säen»)
+  | { name: 'anlagen'; standort?: 'outdoor'; anzucht?: string }
   | { name: 'mehr' }
   | { name: 'vorlagen' }
   | { name: 'einstellungen' }
@@ -215,10 +216,15 @@ export function routeAusHash(hash: string): Route {
   const sorte = /^\/sorten\/([^/]+)$/.exec(pfad);
   if (sorte?.[1]) return UUID.test(sorte[1]) ? { name: 'sorte', sorte: sorte[1] } : { name: 'sorten' };
   if (pfad === '/anlage/neu') return { name: 'anlage-neu' };
-  if (pfad === '/anlagen')
-    return new URLSearchParams(abfrage).get('standort') === 'outdoor'
-      ? { name: 'anlagen', standort: 'outdoor' }
-      : { name: 'anlagen' };
+  if (pfad === '/anlagen') {
+    const p = new URLSearchParams(abfrage);
+    const anzucht = p.get('anzucht');
+    return {
+      name: 'anlagen',
+      ...(p.get('standort') === 'outdoor' ? { standort: 'outdoor' as const } : {}),
+      ...(anzucht && KUERZEL.test(anzucht) ? { anzucht } : {}),
+    };
+  }
   if (pfad === '/anlage') {
     const kuerzel = new URLSearchParams(abfrage).get('a');
     return kuerzel && KUERZEL.test(kuerzel) ? { name: 'anlage', kuerzel } : { name: 'anlage' };
@@ -274,7 +280,13 @@ export function hashZu(route: Route): string {
   if (route.name === 'pruefen') return `#/pruefen/${route.code}${route.scan ? '?scan=1' : ''}`;
   if (route.name === 'etikett') return `#/e/${route.code}`;
   if (route.name === 'sorten') return '#/saatgut';
-  if (route.name === 'anlagen') return route.standort ? `#/anlagen?standort=${route.standort}` : '#/anlagen';
+  if (route.name === 'anlagen') {
+    const teile = [
+      route.standort ? `standort=${route.standort}` : '',
+      route.anzucht ? `anzucht=${route.anzucht}` : '',
+    ].filter(Boolean);
+    return teile.length > 0 ? `#/anlagen?${teile.join('&')}` : '#/anlagen';
+  }
   if (route.name === 'sorte-neu') return '#/sorten/neu';
   if (route.name === 'sorte') return `#/sorten/${route.sorte}`;
   if (route.name === 'keimung') return `#/keimung/${route.satz}`;

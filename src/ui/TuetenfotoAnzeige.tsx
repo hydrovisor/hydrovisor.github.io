@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { fotoLink } from '../daten/ki.ts';
 import { aktuelleTuetenfotos, type TuetenfotoZeile } from '../domain/sorten/tuetenfoto.ts';
-import { Tuetenfoto } from './bausteine/Tuetenfoto.tsx';
+import { Tuetenfoto, type TuetenSeite } from './bausteine/Tuetenfoto.tsx';
 import { useBuendel } from './buendel.tsx';
 
 interface Links {
@@ -22,7 +22,16 @@ function vorladen(url: string | undefined) {
   if (url && typeof Image !== 'undefined') new Image().src = url;
 }
 
-export function TuetenfotoAnzeige({ sorteId, leerText }: { sorteId: string; leerText?: string }) {
+export function TuetenfotoAnzeige({
+  sorteId,
+  ...anzeige
+}: {
+  sorteId: string;
+  /** Darstellung und Start wie im Baustein Tuetenfoto */
+  ansicht?: 'schmal' | 'gross';
+  start?: TuetenSeite | undefined;
+  onVergroessern?: (seite: TuetenSeite) => void;
+}) {
   const { buendel } = useBuendel();
   const zeilen = (buendel?.teile['tuetenfoto'] ?? []) as TuetenfotoZeile[];
   const aktuell = aktuelleTuetenfotos(zeilen, sorteId);
@@ -58,11 +67,12 @@ export function TuetenfotoAnzeige({ sorteId, leerText }: { sorteId: string; leer
     };
   }, [schluessel, pfadVorne, pfadHinten]);
 
-  if (!pfadVorne && !pfadHinten) return <Tuetenfoto leerText={leerText} />;
-  if (!links || links.schluessel !== schluessel) return <Tuetenfoto hinweis="laedt" />;
-  if (links.fehler) return <Tuetenfoto hinweis="offline" />;
+  if (!pfadVorne && !pfadHinten) return <Tuetenfoto {...anzeige} />;
+  if (!links || links.schluessel !== schluessel) return <Tuetenfoto {...anzeige} hinweis="laedt" />;
+  if (links.fehler) return <Tuetenfoto {...anzeige} hinweis="offline" />;
   return (
     <Tuetenfoto
+      {...anzeige}
       bild={links.vorne}
       rueckseite={links.hinten}
       onFehler={() => {
