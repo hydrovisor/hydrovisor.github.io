@@ -16,12 +16,12 @@ Der Lead schlug in einem klickbaren Entwurf drei Varianten vor: A (Foto links, W
 2. **Wischen im Tütenfoto:** Waagrechtes Wischen wechselt zwischen Vorder- und Rückseite, auch in der grossen Ansicht, die ein Tipp aufs Foto öffnet. Die zwei Tasten entfallen.
 3. **Die Ausnahme gilt nur für Tütenfotos.** Jede Wischgeste hat einen gleichwertigen Tipp (hier die Anzeige «Vorderseite»), weil nasse Finger schlecht wischen. Keine Handlung, die etwas speichert, hängt an einer Wischgeste. Sonst bleiben Wischgesten ausgeschlossen.
 4. **Nach dem Säen** ist «Weiter säen» die Hauptaktion. Sie führt zu «Anlagen», die Anzuchtboxen der Anlage stehen im Bild; dort wählt Tim das nächste Gefäss. Darunter folgen «Nächste Aufgabe» und «Zu Heute».
-5. **«Rückgängig»** steht in der Bestätigung als letzte Taste, in allen Masken mit dieser Bestätigung (Säen, Keimung, Umsetzen, Messen) an derselben Stelle.
+5. **«Rückgängig»** steht in der Bestätigung als letzte Taste, in allen Masken, die nach dem Speichern eine Bestätigung zeigen (Säen, Keimung, Umsetzen, Verschieben, Messen), an derselben Stelle. Meldezeile und Ergebniszeile in der Pflanze bleiben, wie sie sind.
 6. **Symbole:** Jede Handlung trägt in der ganzen App dasselbe Symbol, immer neben einem kurzen Wort. Mit diesem Paket in Säen und in den Bestätigungen, der Rest der App in einem eigenen Paket.
 
 ## Annahmen (A, Lead)
 
-- Die Tasten im Detail heissen «Diese säen» (bisher «Wählen und weiter») und «Weitere» (bisher «Wählen»). Mit Symbol passen die bisherigen Wörter nicht auf 360 dp.
+- Die Tasten im Detail heissen «Diese säen» (bisher «Wählen und weiter») und «Weitere» (bisher «Wählen»). Mit Symbol passen die bisherigen Wörter nicht auf 360 dp. Beide beginnen nicht mit einem Verb; das weicht bewusst von der Textregel in `CLAUDE.md` ab und stand so im Entwurf, den Tim gewählt hat. Vorlesehilfen hören «Weitere Sorte wählen».
 - «Rückgängig» ist in den ersten 400 ms ohne Wirkung wie die übrigen Tasten der Bestätigung, weil es jetzt näher bei «Speichern» steht.
 - «Weiter säen» erscheint auch nach «Rückgängig», ohne «Nächste Aufgabe».
 - Die Bestätigung nennt den erwarteten Keimtag (Saatdatum plus typische Keimdauer).

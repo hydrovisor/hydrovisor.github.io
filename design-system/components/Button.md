@@ -2,7 +2,7 @@
 
 Löst eine Aktion aus; `primary` höchstens einmal pro Screen, für das, wofür der Screen da ist.
 
-- Props: `variant` = `primary` (Standard), `secondary`, `ghost`, `danger`; `size` = `default` (48px hoch) oder `compact` (40px); `block` für volle Breite; `symbol` (ein Name aus `Symbol.md`, 24px, links neben dem Wort; je Handlung in der ganzen App dasselbe, Entscheid 0060); alle Attribute von `<button>`.
+- Props: `variant` = `primary` (Standard), `secondary`, `ghost`, `danger`; `size` = `default` (48px hoch) oder `compact` (40px); `block` für volle Breite; `symbol` (ein Name aus `Symbol.md`, 24px, links neben dem Wort; je Handlung in der ganzen App dasselbe, Entscheid 0060; in der Vorlage `bundle.js` heisst die Prop noch `icon`); alle Attribute von `<button>`.
 - Beschriftung beginnt mit dem Verb: «Messwert speichern». Keine Ausrufezeichen.
 - `danger` nur für Aktionen, die etwas entfernen; vorher bestätigen lassen.
 - Am Handy steht der Hauptbutton unten im Daumenbereich, mit `block`.

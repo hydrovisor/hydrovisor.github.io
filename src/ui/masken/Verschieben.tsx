@@ -10,6 +10,8 @@ import { ZEITZONE } from '../../domain/zeit.ts';
 import { Button } from '../bausteine/Button.tsx';
 import { Deckel } from '../bausteine/Deckel.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
+import { Symbol } from '../bausteine/Symbol.tsx';
+import { RueckgaengigTaste } from '../NachSpeichern.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { hashZu } from '../router.ts';
 import '../umsetzen.css';
@@ -125,12 +127,11 @@ export function Verschieben({ topf }: { topf: string }) {
           <p className="hv-umsetzen-ergebnis" role="status">
             {ergebnis.text}
           </p>
-          <Button variant="secondary" disabled={sendet} onClick={() => zuruecknehmen()}>
-            Rückgängig machen
-          </Button>
           <a className="hv-btn hv-btn-primary" href={hashZu({ name: 'gefaess', code: gefaessCode })}>
+            <Symbol name="gefaess" />
             Zum Gefäss
           </a>
+          <RueckgaengigTaste gesperrt={sendet} onRueckgaengig={() => zuruecknehmen()} />
         </>
       ) : (
         <>

@@ -114,7 +114,13 @@ export function Tuetenfoto({
         {...(beide && !onVergroessern ? { tabIndex: 0, role: 'group', 'aria-label': 'Fotos der Tüte' } : {})}
         onScrollEnd={(e) => {
           const el = e.currentTarget;
-          if (beide) setGezeigt(el.scrollLeft * 2 > el.clientWidth ? 'hinten' : 'vorne');
+          if (!beide) return;
+          const neu: TuetenSeite = el.scrollLeft * 2 > el.clientWidth ? 'hinten' : 'vorne';
+          // lag der Fokus auf dem Foto, das jetzt verborgen ist, geht er auf das gezeigte über
+          const tasten = [...el.querySelectorAll<HTMLButtonElement>('.hv-tuetenfoto-taste')];
+          if (tasten.some((t) => t === document.activeElement))
+            tasten[SEITEN.indexOf(neu)]?.focus({ preventScroll: true });
+          setGezeigt(neu);
         }}
       >
         <div className="hv-tuetenfoto-spur" data-seiten={seiten.length}>
