@@ -68,7 +68,7 @@ const karte = (page: Page, titel: string) =>
 const ernteZeile = (page: Page) =>
   karte(page, 'Ernte und Kulturende')
     .getByRole('listitem')
-    .filter({ hasText: 'Ernte möglich · Lollo Rossa' });
+    .filter({ hasText: 'Ernte möglich · Salat Lollo Rossa' });
 const abernten = (page: Page) =>
   ernteZeile(page).getByRole('button', { name: 'Alle 2 abernten', exact: true });
 const ereignisse = (m: Mitschnitt, typ: string) =>
@@ -116,7 +116,7 @@ test('UX4-AK4 «Alle 2 abernten» in der Zeile «Ernte möglich · Lollo Rossa»
   expect(ereignisse(m, 'abschluss')).toHaveLength(0);
   expect(ereignisse(m, 'kultur_entscheid')).toHaveLength(0);
 
-  await expect(meldezeile(page)).toContainText('Abgeerntet: 2 Pflanzen Lollo Rossa');
+  await expect(meldezeile(page)).toContainText('Abgeerntet: 2 Pflanzen Salat Lollo Rossa');
   await expect(meldezeile(page)).toBeInViewport({ ratio: 1 });
   await ohneScrollenTippbar(rueckgaengig(page));
   await expect(ernteZeile(page)).toHaveCount(0);
@@ -152,7 +152,7 @@ test('UX4-AK4 der Link «Ernte möglich · Lollo Rossa» führt weiter zur Pflan
   page,
 }) => {
   const m = await heute(page);
-  const link = ernteZeile(page).getByRole('link', { name: 'Ernte möglich · Lollo Rossa', exact: true });
+  const link = ernteZeile(page).getByRole('link', { name: 'Ernte möglich · Salat Lollo Rossa', exact: true });
   await expect(link).toHaveAttribute('href', `#/pflanze/${L1}`);
   // Link und Taste sind getrennte Ziele
   await expect(knopf(ernteZeile(page), 'Alle 2 abernten')).toHaveCount(1);
@@ -184,5 +184,5 @@ test('UX4-AK4 U13 Doppeltipper: ein zweiter Klick 100 ms nach «Alle 2 abernten�
   expect(ereignisse(m, 'ernte')).toHaveLength(2);
   expect(m.geschrieben, 'nur die beiden ernte').toHaveLength(2);
   expect(m.storniert).toEqual([]);
-  await expect(meldezeile(page)).toContainText('Abgeerntet: 2 Pflanzen Lollo Rossa');
+  await expect(meldezeile(page)).toContainText('Abgeerntet: 2 Pflanzen Salat Lollo Rossa');
 });

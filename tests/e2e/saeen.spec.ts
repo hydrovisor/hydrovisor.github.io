@@ -183,7 +183,7 @@ test('UC5 Ziel später speichert ohne Reservierung', async ({ page }) => {
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   // Plan 323: kein Knopf «Ziel später»; ohne Zieltöpfe gilt «Ziel später», direkt «Säen speichern»
   await expect(knopf(page, 'Ziel später')).toHaveCount(0);
-  await expect(page.getByText('Eichblatt · Kopf · Ziel später')).toBeVisible();
+  await expect(page.getByText('Salat Eichblatt · Kopf · Ziel später')).toBeVisible();
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible();
   await expect.poll(() => zeilenVon(m, 'pflanzung').length).toBeGreaterThan(0);
@@ -263,7 +263,7 @@ test('TO8 Säen ohne Netz: «nicht gespeichert», Schritt 2 von 2 mit Eingaben b
   await expect(page.getByRole('alert').filter({ hasText: /nicht gespeichert/ })).toBeVisible();
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Loch \d+, gewählt für / })).toHaveCount(3);
-  await expect(page.getByText(/Lollo Rossa/).first()).toBeVisible();
+  await expect(page.getByText(/Salat Lollo Rossa/).first()).toBeVisible();
   await expect(knopf(page, 'Säen speichern')).toBeVisible();
   await expect(page.getByText(/Gespeichert: /)).toHaveCount(0);
   expect(m.geschrieben).toEqual([]);
@@ -356,7 +356,7 @@ test('UC5-AK21 Umsetzen am mit −/+ 68 dp, Vorschlag, Grenzen deaktiviert, Spei
   for (let i = 0; i < 12; i += 1) await weniger.click();
   await expect(gruppe.getByText('29.1.', { exact: true })).toBeVisible();
   // die Satzkarte nennt den gewählten Tag als Text (A8)
-  await expect(page.getByRole('region', { name: 'Lollo Rossa', exact: true })).toContainText(
+  await expect(page.getByRole('region', { name: 'Salat Lollo Rossa', exact: true })).toContainText(
     'Umsetzen am 29.1.',
   );
   await expect(page.getByRole('button', { name: /^Loch \d+, gewählt für / })).toHaveCount(3);
@@ -388,7 +388,7 @@ test('UC5-AK21 ohne Tipp auf «Umsetzen am» kein Ereignis, Reservierung am Vors
   await tipp(m, zielgefaess(page, '2.3'));
   await tipp(m, reihe(page, 1));
   await expect(page.getByRole('group', { name: 'Umsetzen am', exact: true })).toHaveCount(1);
-  await expect(page.getByRole('region', { name: 'Lollo Rossa', exact: true })).toContainText(
+  await expect(page.getByRole('region', { name: 'Salat Lollo Rossa', exact: true })).toContainText(
     'Umsetzen am 28.1.',
   );
   await tipp(m, knopf(page, 'Säen speichern'));
@@ -487,7 +487,7 @@ test('UC5-AK21 Schritt 2: Umsetzen am macht einen Nachfolge-Topf wählbar, die S
   await expect(loch1).not.toHaveAttribute('aria-disabled', 'true');
   await tipp(m, loch1);
   await expect(
-    page.getByRole('button', { name: 'Loch 1, gewählt für Lollo Rossa', exact: true }),
+    page.getByRole('button', { name: 'Loch 1, gewählt für Salat Lollo Rossa', exact: true }),
   ).toHaveCount(1);
 
   // Plan 323 (A8): kein dritter Schritt; der Stepper steht einmal, die Satzkarte nennt denselben Tag als Text
@@ -495,7 +495,7 @@ test('UC5-AK21 Schritt 2: Umsetzen am macht einen Nachfolge-Topf wählbar, die S
   const gruppe3 = page.getByRole('group', { name: 'Umsetzen am', exact: true });
   await expect(gruppe3).toHaveCount(1);
   await expect(gruppe3.getByText('1.2.', { exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Lollo Rossa', exact: true })).toContainText(
+  await expect(page.getByRole('region', { name: 'Salat Lollo Rossa', exact: true })).toContainText(
     'Umsetzen am 1.2.',
   );
 

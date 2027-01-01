@@ -109,7 +109,7 @@ test('UC6-AK3 Tausch zweier Töpfe in 2.3 in höchstens 4 Berührungen; Deckelgr
   await tipp(m, knopf(page.getByRole('region', { name: 'Auswahl', exact: true }), 'Verschieben'));
   await expect(page).toHaveURL(/#\/verschieben\/R-2\.3\.1$/);
   await expect(page.getByRole('heading', { name: 'Verschieben', level: 1 })).toBeVisible();
-  await expect(page.getByText('Topf 2.3.1 · Eichblatt · umgesetzt am 9.1.')).toBeVisible();
+  await expect(page.getByText('Topf 2.3.1 · Salat Eichblatt · umgesetzt am 9.1.')).toBeVisible();
   await expect(gefaessWahl(page, '2.3')).toHaveAttribute('aria-pressed', 'true');
   await tipp(m, loch(page, 4));
   await expect(page.getByText('Getauscht: 2.3.1 ↔ 2.3.4')).toBeVisible();

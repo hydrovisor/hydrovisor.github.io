@@ -593,7 +593,7 @@ test('UX2-AK5 Tipperzahl «Umsetzen wie geplant»: 2 Tipper bis gespeichert; die
   const eintrag = page
     .getByRole('listitem')
     .filter({ hasText: 'Umsetzen' })
-    .filter({ hasText: 'Lollo Rossa' });
+    .filter({ hasText: 'Salat Lollo Rossa' });
   await expect(eintrag).toHaveCount(1);
   m.tipper = 0;
   await tipp(m, knopf(eintrag, 'Wie geplant umsetzen'));
@@ -753,7 +753,7 @@ test('UX2-AK6 Pflanze hat «Zu Heute» im Kopf; 1 Tipper nach Heute, nichts gesc
     ueberschrift: 'Pflanze',
     nachrechnen: phasenNachrechnen,
   });
-  await expect(page.getByText('Lollo Rossa · Kopf · 4.4', { exact: true })).toBeVisible();
+  await expect(page.getByText('Salat Lollo Rossa · Kopf · 4.4', { exact: true })).toBeVisible();
   const zurueck = zuHeuteKopf(page);
   await expect(zurueck).toHaveCount(1);
   await ohneScrollenTippbar(zurueck);

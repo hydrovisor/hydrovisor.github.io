@@ -128,7 +128,10 @@ test('04 Satz duplizieren in zwei Berührungen (wie saeen-duplizieren.spec.ts)',
   await sim.start(duplizierRegal(), '/#/saeen', JETZT_W4);
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await sim.zeige('Schritt 1: Abschnitt «Satz duplizieren» unter den Sorten');
-  await sim.tippe(knopf(page, 'Lollo Rossa vom 7.1. duplizieren'), 'Duplizieren (Lollo Rossa vom 7.1.)');
+  await sim.tippe(
+    knopf(page, 'Salat Lollo Rossa vom 7.1. duplizieren'),
+    'Duplizieren (Salat Lollo Rossa vom 7.1.)',
+  );
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await sim.regeln('Duplizieren Schritt 2');
   await sim.tippe(knopf(page, 'Säen speichern'), 'Säen speichern');
@@ -240,7 +243,7 @@ test('10 Wie geplant umsetzen von Heute aus (wie umsetzen.spec.ts)', async ({ pa
   const eintrag = page
     .getByRole('listitem')
     .filter({ hasText: 'Umsetzen' })
-    .filter({ hasText: 'Lollo Rossa' });
+    .filter({ hasText: 'Salat Lollo Rossa' });
   await sim.tippe(knopf(eintrag, 'Wie geplant umsetzen'), 'Wie geplant umsetzen');
   await expect(ueberschrift(page, 'Umsetzen')).toBeVisible();
   await sim.regeln('Umsetzen Bestätigung');
@@ -280,7 +283,7 @@ test('12 Phasenkarte auf Heute und Pflanzenansicht (wie phasen.spec.ts)', async 
   await sim.regeln('Phasenkarte');
   await sim.tippe(
     karte.getByRole('group', { name: /^Eichblatt/ }).getByRole('button', { name: 'Noch nicht', exact: true }),
-    'Noch nicht (Eichblatt)',
+    'Noch nicht (Salat Eichblatt)',
   );
   await sim.tippe(knopf(karte, 'Alle Ja'), 'Alle Ja');
   await expect(page.getByText(/Gespeichert/).first()).toBeVisible();
@@ -289,8 +292,8 @@ test('12 Phasenkarte auf Heute und Pflanzenansicht (wie phasen.spec.ts)', async 
   const zeile = page
     .getByRole('list', { name: 'Pflanzen' })
     .getByRole('listitem')
-    .filter({ hasText: 'Eichblatt' });
-  await sim.tippe(knopf(zeile, 'Phase'), 'Phase (Eichblatt)');
+    .filter({ hasText: 'Salat Eichblatt' });
+  await sim.tippe(knopf(zeile, 'Phase'), 'Phase (Salat Eichblatt)');
   await expect(ueberschrift(page, 'Pflanze')).toBeVisible();
   await sim.zeige('Pflanzenansicht: Tag seit Saat, Phase, nächste Phase mit Datum');
   await sim.regeln('Pflanze');

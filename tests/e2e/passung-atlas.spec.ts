@@ -282,7 +282,7 @@ test('PA-AK5 fünf gesäte Genoveser in AT-1.1: Basilikum ohne Aufklappen sichtb
   for (const n of LOECHER_POURPRE) {
     await loch(page, n).click();
     await expect(
-      page.getByRole('button', { name: new RegExp(`^Loch ${n}, gewählt für Pourpre`) }),
+      page.getByRole('button', { name: new RegExp(`^Loch ${n}, gewählt für Basilikum Pourpre`) }),
     ).toBeVisible();
   }
   await ohneWaagrechtesScrollen(page);

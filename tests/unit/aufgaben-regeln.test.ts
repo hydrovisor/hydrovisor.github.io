@@ -685,7 +685,7 @@ describe('R5.2 Keimung prüfen', () => {
     expect(a).toMatchObject({
       schluessel: schluessel('keimung_pruefen', satzId(14), HEUTE),
       bezugArt: 'satz',
-      titel: 'Keimung prüfen · Lollo Rossa',
+      titel: 'Keimung prüfen · Salat Lollo Rossa',
     });
     expect(a.ort).toMatchObject({ code: 'R-A1' });
     expect(von(faellig(fertig(lollo('2027-01-09').t)), 'keimung_pruefen')).toEqual([]);
@@ -736,7 +736,7 @@ describe('R5.2 Umsetzen und Reservierung prüfen', () => {
     expect(a).toMatchObject({
       schluessel: schluessel('umsetzen', satzId(15), HEUTE),
       bezugArt: 'satz',
-      titel: 'Umsetzen · Lollo Rossa',
+      titel: 'Umsetzen · Salat Lollo Rossa',
     });
     expect(a.hinweis).toBeUndefined();
     expect(a.morgen.erlaubt).toBe(true);
@@ -776,7 +776,7 @@ describe('R5.2 Umsetzen und Reservierung prüfen', () => {
     expect(a).toMatchObject({
       schluessel: schluessel('reservierung_pruefen', satzId(15), '2027-01-17'),
       bezugArt: 'satz',
-      titel: 'Reservierung prüfen · Lollo Rossa',
+      titel: 'Reservierung prüfen · Salat Lollo Rossa',
     });
     expect(a.morgen.erlaubt).toBe(true);
     expect(von(faellig(t, jetztAm('2027-01-16')), 'reservierung_pruefen')).toEqual([]);
@@ -822,7 +822,7 @@ describe('UC5-AK19 Umsetzen am beim Säen gewählten Tag (R6.2, R5.3)', () => {
     expect(am).toMatchObject({
       schluessel: schluessel('umsetzen', satzId(17), '2027-01-20'),
       bezugArt: 'satz',
-      titel: 'Umsetzen · Lollo Rossa',
+      titel: 'Umsetzen · Salat Lollo Rossa',
       faelligAm: '2027-01-20',
     });
     expect(am.hinweis).toBeUndefined();

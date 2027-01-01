@@ -147,7 +147,7 @@ test('UC6-AK6 Phase je Satz in höchstens 2 Berührungen, eine Karte je Ort, Art
   const zeile = page
     .getByRole('list', { name: 'Pflanzen' })
     .getByRole('listitem')
-    .filter({ hasText: 'Eichblatt' });
+    .filter({ hasText: 'Salat Eichblatt' });
   await expect(zeile).toHaveCount(1);
   await tipp(m, knopf(zeile, 'Phase'));
   await expect(page).toHaveURL(new RegExp(`#/pflanze/${pflanzungVon(62, 1)}$`));
@@ -186,8 +186,8 @@ test('R1.6 Karte «Phasen nachführen» mit [Alle übernehmen] in einem Tipp', a
   const m = await mitDaten(page, rueckdatiertTeile(), RUECK_JETZT, '/#/heute', 'Heute');
   const nachfuehren = karte(page, 'Phasen nachführen (2 Sätze)');
   await expect(nachfuehren).toHaveCount(1);
-  await expect(nachfuehren.getByText(/Lollo Rossa/).first()).toBeVisible();
-  await expect(nachfuehren.getByText(/Ochsenherz/).first()).toBeVisible();
+  await expect(nachfuehren.getByText(/Salat Lollo Rossa/).first()).toBeVisible();
+  await expect(nachfuehren.getByText(/Tomate Ochsenherz/).first()).toBeVisible();
   // keine Einzelfrage vor dem Erfassungstag
   await expect(page.getByRole('button', { name: 'Alle Ja', exact: true })).toHaveCount(0);
 
@@ -219,7 +219,7 @@ test('R1.5 Pflanzenansicht ohne Systemtastatur, data-density regal, Kopf ohne Sc
   );
   await ohneTastatur(page);
   const main = page.locator('main');
-  await expect(main.getByText('Lollo Rossa · Kopf · 4.4', { exact: true })).toBeVisible();
+  await expect(main.getByText('Salat Lollo Rossa · Kopf · 4.4', { exact: true })).toBeVisible();
   await expect(main.getByText('Tag 16 seit Saat', { exact: true })).toBeVisible();
   const phase = main.getByText('Anzucht · Tag 12 von 10–14', { exact: true });
   await expect(phase).toBeVisible();
@@ -239,7 +239,7 @@ test('R1.5 Pflanzenansicht ohne Systemtastatur, data-density regal, Kopf ohne Sc
   // Ochsenherz in Anzucht seit 14.1. (min 21): «Phase wechseln» gesperrt bis 4.2.
   await page.goto(`/#/pflanze/${pflanzungVon(64, 1)}`);
   await expect(page.getByRole('heading', { name: 'Pflanze', level: 1 })).toBeVisible();
-  await expect(main.getByText(/Ochsenherz/).first()).toBeVisible();
+  await expect(main.getByText(/Tomate Ochsenherz/).first()).toBeVisible();
   await expect(knopf(main, 'Phase wechseln')).toBeDisabled();
   await expect(main.getByText(/möglich ab 4\.2\./)).toBeVisible();
   await ohneTastatur(page);

@@ -595,8 +595,8 @@ test('VH-AK2 Boxzeile: Sorten als Text, Marke der ältesten Aufgabe', async ({ p
   await heute(page, keimBoxAlt(), KEIM_JETZT, nachPflanzen);
   const box = zeileIn(page, 'R-A1', 'Keimung prüfen · 3 Sätze');
   await expect(box).toHaveCount(1);
-  await expect(box).toContainText('Lollo Rossa × 2');
-  await expect(box).toContainText('Eichblatt × 1');
+  await expect(box).toContainText('Salat Lollo Rossa × 2');
+  await expect(box).toContainText('Salat Eichblatt × 1');
   const warn = box.locator('.hv-aufgabe-unter .hv-marke.hv-marke-warn');
   await expect(warn).toHaveCount(1);
   await expect(warn).toContainText('3 Tage überfällig');

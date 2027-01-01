@@ -25,6 +25,7 @@ import type { Schritt, Verstoss, Vorgang } from '../datenpfad/erfassung.ts';
 import { keimrate, keimrateArt, saatmenge, type Empfehlung, type Keimrate } from '../saatmenge/saatmenge.ts';
 import { kalendertag, tagKurz, tagPlus, tageZwischen, versatz, type Zeitzone } from '../zeit.ts';
 import { sortenPassung } from '../passung/kontext.ts';
+import { mitGemuese, sortenTitel } from '../sorten/titel.ts';
 import { vorratAus } from '../sorten/vorrat.ts';
 import type { Einstufung, Passung } from '../passung/passung.ts';
 import { topfPrognose } from './belegung.ts';
@@ -870,7 +871,7 @@ function satzVorschlag(
         : tagPlus(e.saatdatum, umsetzenAb);
   return {
     sorteId: s.sorteId,
-    name: sorte.name,
+    name: mitGemuese(wahl.artName, sorte.name),
     artId: sorte.art_id,
     kulturform: s.kulturform,
     direktsaat,
@@ -1022,6 +1023,7 @@ export function saatEingabePruefen(
       continue;
     }
     const art = artZeile(teile, sorte.art_id);
+    const name = mitGemuese(art?.name_de, sorte.name);
     const formen = kulturformen(
       {
         kulturformen_erlaubt: art?.kulturformen_erlaubt ?? [],
@@ -1030,13 +1032,12 @@ export function saatEingabePruefen(
       sorte.kulturtyp,
     );
     if (!(formen.erlaubt as string[]).includes(s.kulturform))
-      v.push({ feld: 'kulturform', grund: `${sorte.name}: Kulturform nicht erlaubt` });
+      v.push({ feld: 'kulturform', grund: `${name}: Kulturform nicht erlaubt` });
     if (s.zieltopfIds.length === 0) {
-      if (direktsaat) v.push({ feld: 'ziel', grund: `${sorte.name}: Direktsaat braucht Zieltöpfe` });
-      if ((s.pflanzenOhneZiel ?? 1) < 1)
-        v.push({ feld: 'pflanzen', grund: `${sorte.name}: Pflanzenzahl fehlt` });
+      if (direktsaat) v.push({ feld: 'ziel', grund: `${name}: Direktsaat braucht Zieltöpfe` });
+      if ((s.pflanzenOhneZiel ?? 1) < 1) v.push({ feld: 'pflanzen', grund: `${name}: Pflanzenzahl fehlt` });
     } else if (!direktsaat && zahl(art?.umsetzen_ab_d) === undefined) {
-      v.push({ feld: 'ziel', grund: `${sorte.name}: ${HINWEIS_OHNE_UMSETZEN}` });
+      v.push({ feld: 'ziel', grund: `${name}: ${HINWEIS_OHNE_UMSETZEN}` });
     }
     // Plan 278: Wahl des Umsetztags nur bei Anzucht mit Zieltöpfen und Fenster, im Fenster
     const fenster =
@@ -1045,11 +1046,11 @@ export function saatEingabePruefen(
         : undefined;
     const wahl = s.umsetzenGeplantAm;
     if (wahl !== undefined) {
-      if (!fenster) v.push({ feld: 'umsetzen', grund: `${sorte.name}: Umsetzdatum hier nicht wählbar` });
+      if (!fenster) v.push({ feld: 'umsetzen', grund: `${name}: Umsetzdatum hier nicht wählbar` });
       else if (geplanterTag(fenster, wahl) !== wahl)
         v.push({
           feld: 'umsetzen',
-          grund: `${sorte.name}: Umsetzen am ${KALENDERTAG.test(wahl) ? tagKurz(wahl) : wahl} liegt ausserhalb ${tagKurz(fenster.vorschlag)} bis ${tagKurz(fenster.letzter)}`,
+          grund: `${name}: Umsetzen am ${KALENDERTAG.test(wahl) ? tagKurz(wahl) : wahl} liegt ausserhalb ${tagKurz(fenster.vorschlag)} bis ${tagKurz(fenster.letzter)}`,
         });
     }
     // Zieltöpfe am geplanten Umsetztag dieses Satzes (Plan 25, Plan 278, R11.2); ohne Umsetzdatum wie Plan 23
@@ -1068,19 +1069,19 @@ export function saatEingabePruefen(
     if (!direktsaat || s.zieltopfIds.length === 0) {
       const box = boxFuer(teile, eingabe.anlageId, undefined, s.boxPlatzId);
       if (!box.platzId || (s.boxPlatzId && box.platzId !== s.boxPlatzId))
-        v.push({ feld: 'box', grund: `${sorte.name}: Anzuchtbox fehlt` });
+        v.push({ feld: 'box', grund: `${name}: Anzuchtbox fehlt` });
     }
     if (s.samenJeSchwamm !== undefined && (!Number.isInteger(s.samenJeSchwamm) || s.samenJeSchwamm < 1))
-      v.push({ feld: 'samen_je_schwamm', grund: `${sorte.name}: mindestens 1 Samen je Schwamm` });
+      v.push({ feld: 'samen_je_schwamm', grund: `${name}: mindestens 1 Samen je Schwamm` });
     if (s.schwaemme !== undefined && (!Number.isInteger(s.schwaemme) || s.schwaemme < 1 || s.schwaemme > 100))
-      v.push({ feld: 'anzahl_schwaemme', grund: `${sorte.name}: 1 bis 100 Schwämme` });
+      v.push({ feld: 'anzahl_schwaemme', grund: `${name}: 1 bis 100 Schwämme` });
     if (s.schwaemme !== undefined && s.schwaemme < s.zieltopfIds.length)
-      v.push({ feld: 'anzahl_schwaemme', grund: `${sorte.name}: weniger Schwämme als Zieltöpfe` });
+      v.push({ feld: 'anzahl_schwaemme', grund: `${name}: weniger Schwämme als Zieltöpfe` });
     if (s.wuerfel)
       for (const grund of wahlVerstoesse(
         teile,
         eingabe.anlageId,
-        sorte.name,
+        name,
         { ...s, wuerfel: s.wuerfel },
         direktsaat && s.zieltopfIds.length > 0,
         gewaehlteWuerfel,
@@ -1342,10 +1343,7 @@ export function saatWuerfelZeilen(teile: Teile, vorgang: Vorgang): string[] {
       .map((x) => x.felder['wuerfel_nr'])
       .filter((n): n is number => typeof n === 'number');
     if (nummern.length === 0) continue;
-    const sorte =
-      zeilen<{ sorte_id: string; name: string; gueltig_bis?: string | null }>(teile, 'sorte').find(
-        (z) => z.sorte_id === satz.felder['sorte_id'] && (z.gueltig_bis ?? null) === null,
-      )?.name ?? 'Sorte';
+    const sorte = sortenTitel(teile, satz.felder['sorte_id'] as string) ?? 'Sorte';
     const kennung =
       zeilen<{ id: string; kennung: string }>(teile, 'platz').find((p) => p.id === boxId)?.kennung ?? '';
     const box = anzuchtortAm(teile, boxId) as AnzuchtortVoll | undefined;

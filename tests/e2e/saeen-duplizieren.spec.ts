@@ -101,14 +101,14 @@ test('UC5 Satz duplizieren aus Schritt 1: vorbelegt, zwei Berührungen bis Speic
   const m = await mitDaten(page, regal(56, true), '/#/saeen');
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Satz duplizieren' })).toBeVisible();
-  await expect(page.getByText('Lollo Rossa · Schnitt · gesät 7.1. · 2.3, 2 Töpfe')).toBeVisible();
+  await expect(page.getByText('Salat Lollo Rossa · Schnitt · gesät 7.1. · 2.3, 2 Töpfe')).toBeVisible();
 
-  await tipp(m, knopf(page, 'Lollo Rossa vom 7.1. duplizieren'));
+  await tipp(m, knopf(page, 'Salat Lollo Rossa vom 7.1. duplizieren'));
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   // Plan 323: mit übernommenen Töpfen ist der Teil «Ziel jetzt reservieren» offen
   await expect(zielReservieren(page)).toHaveAttribute('aria-expanded', 'true');
   // übernommene Töpfe 1 und 2 gewählt für Lollo Rossa, 3 frei als Nachfolge (Text, nicht nur Farbe)
-  await expect(page.getByRole('button', { name: /^Loch [12], .*für Lollo Rossa$/ })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /^Loch [12], .*für Salat Lollo Rossa$/ })).toHaveCount(2);
   await expect(
     page.getByRole('button', { name: /^Loch 3, frei als Nachfolge, belegt bis 4\.3\.$/ }),
   ).toBeVisible();
@@ -149,17 +149,17 @@ test('UC5 Satz duplizieren mit belegten Töpfen zeigt den Hinweis «belegt bis v
 }) => {
   // Kulturdauer max. 57: Ende 5.3. nach dem Umsetzdatum 4.3. → Ziel später
   const m = await mitDaten(page, regal(57), '/#/saeen');
-  await tipp(m, knopf(page, 'Lollo Rossa vom 7.1. duplizieren'));
+  await tipp(m, knopf(page, 'Salat Lollo Rossa vom 7.1. duplizieren'));
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   // Plan 323: ohne übernommene Töpfe ist der Teil zu, es gilt «Ziel später»
   await expect(zielReservieren(page)).toHaveAttribute('aria-expanded', 'false');
   await expect(knopf(page, 'Ziel später')).toHaveCount(0);
-  await expect(page.getByText('Lollo Rossa · Schnitt · Ziel später')).toBeVisible();
+  await expect(page.getByText('Salat Lollo Rossa · Schnitt · Ziel später')).toBeVisible();
   const hinweis =
     /2\.3 belegt bis voraussichtlich 5\.3\.; frei gleicher Grösse: 2\.3\.3, 2\.3\.4, 2\.3\.5, 2\.3\.6/;
   await expect(page.getByText(hinweis).first()).toBeVisible();
   // die Töpfe des Originals sind nicht gewählt
-  await expect(page.getByRole('button', { name: /^Loch \d+, .*für Lollo Rossa$/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Loch \d+, .*für Salat Lollo Rossa$/ })).toHaveCount(0);
 
   await expect(page.getByText(hinweis).first()).toBeVisible();
   await tipp(m, knopf(page, 'Säen speichern'));

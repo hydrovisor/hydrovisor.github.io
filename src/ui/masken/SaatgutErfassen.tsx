@@ -20,6 +20,7 @@ import {
   type SorteZeile,
   type SortenFormular,
 } from '../../domain/sorten/erfassung.ts';
+import { mitGemuese } from '../../domain/sorten/titel.ts';
 import type { TuetenfotoSeite } from '../../domain/sorten/tuetenfoto.ts';
 import { artZuordnen, kulturtypHerleiten, nameOhneAutor } from '../../domain/sorten/zuordnung.ts';
 import type { SymbolName } from '../../domain/symbole.ts';
@@ -143,6 +144,7 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
   const kulturtyp = f.kulturtyp ?? kulturtypZu({ artId, neueArt });
   const formular: SortenFormular = { ...f, artId, neueArt, kulturtyp };
   const name = (f.tuete.name ?? '').trim();
+  const gemuese = neueArt?.nameDe ?? arten.find((a) => a.art_id === artId)?.name_de;
   // die eigene, eben angelegte Sorte ist keine «vorhandene», sonst verdrängt sie nach einem Teilerfolg das Fortsetzen
   const andere = sorten.filter((s) => s.sorte_id !== ids.sorteId);
   const vorhandenId = artId && name ? vorhandeneSorte(andere, name, artId) : undefined;
@@ -326,7 +328,10 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
     if (modus === 'neu' && !sorteSteht) {
       const alle: Feldfehler[] = formularPruefen(formular, alleArten, gruppen);
       if (vorhanden)
-        alle.unshift({ feld: 'name', text: `${vorhanden.name} hast du schon. Gib einen anderen Namen ein` });
+        alle.unshift({
+          feld: 'name',
+          text: `${mitGemuese(gemuese, vorhanden.name)} hast du schon. Gib einen anderen Namen ein`,
+        });
       const erster = alle.map((x) => blattZuFehler(x.feld)).find((x) => x !== undefined);
       setFehler(alle);
       if (erster) {
@@ -375,7 +380,10 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
       setMeldung(r.meldung);
       return;
     }
-    setErgebnis({ titel: ziel ? 'Packung hinzugefügt' : `${name} gespeichert`, neu: !ziel });
+    setErgebnis({
+      titel: ziel ? 'Packung hinzugefügt' : `${mitGemuese(gemuese, name)} gespeichert`,
+      neu: !ziel,
+    });
     zeigen('fertig');
     if (!ziel) {
       const sorteId = ids.sorteId;
@@ -537,7 +545,7 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
   if (schonDa)
     return (
       <Seite
-        titel={`${vorhanden.name} hast du schon`}
+        titel={`${mitGemuese(gemuese, vorhanden.name)} hast du schon`}
         mitte
         kopf={schliessen}
         fuss={
@@ -555,7 +563,6 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
         }
       >
         {bilder}
-        <p className="hv-mitte">{arten.find((a) => a.art_id === vorhanden.art_id)?.name_de}</p>
       </Seite>
     );
 

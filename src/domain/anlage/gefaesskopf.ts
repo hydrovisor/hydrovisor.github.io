@@ -5,6 +5,7 @@ import { inHundertstel, type Band } from '../bewertung/bewertung.ts';
 import { bewertungsband } from '../bewertung/sollband.ts';
 import { spurLage } from '../bewertung/verlauf.ts';
 import { ortAufloesen } from '../ort.ts';
+import { sortennameDesSatzes } from '../sorten/titel.ts';
 import { sortenKuerzel } from '../pflanzung/kuerzel.ts';
 import type { Zeitzone } from '../zeit.ts';
 import type { Gefaessansicht, Ton } from './gefaess.ts';
@@ -211,7 +212,9 @@ export function gefaessKopf(
   }
 
   // Legende je Satz; Kürzel und Muster je Sorte in der Reihenfolge der Sätze
-  const kuerzel = sortenKuerzel(ansicht.pflanzen.map((p) => p.sorte));
+  // aus dem Sortennamen ohne Gemüse, damit «Prairie Fire» weiter «PF» heisst (Entscheid 0061)
+  const nameVon = (p: Gefaessansicht['pflanzen'][number]) => sortennameDesSatzes(teile, p.satzId) ?? p.sorte;
+  const kuerzel = sortenKuerzel(ansicht.pflanzen.map(nameVon));
   const sorten = [...kuerzel.keys()];
   const phasen = new Map(
     zeilen<{ satz_id: string; phase: string; status: string }>(teile, 'v_pflanzung_zustand')
@@ -221,8 +224,8 @@ export function gefaessKopf(
   kopf.legende = ansicht.pflanzen.map((p) => ({
     satzId: p.satzId,
     sorte: p.sorte,
-    kuerzel: kuerzel.get(p.sorte) ?? '?',
-    muster: sorten.indexOf(p.sorte) % 5,
+    kuerzel: kuerzel.get(nameVon(p)) ?? '?',
+    muster: sorten.indexOf(nameVon(p)) % 5,
     phase: phasen.get(p.satzId) ?? '',
     text: `${p.phase} · Tag ${String(p.seitTagen)}`,
   }));

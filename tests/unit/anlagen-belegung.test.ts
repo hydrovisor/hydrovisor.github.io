@@ -43,7 +43,7 @@ describe('NV4 Belegung je Ebene', () => {
       pflanzen: 3,
       ohneGefaess: false,
     });
-    expect(g.sorten).toEqual([{ sorte: 'Lollo Rossa', anzahl: 3 }]);
+    expect(g.sorten).toEqual([{ sorte: 'Salat Lollo Rossa', anzahl: 3 }]);
     expect(g.punkte).toEqual(['belegt', 'belegt', 'belegt', 'frei', 'frei', 'frei']);
     const leer = gefaess(anlagenBelegung(teile(), ANLAGE_R), '2.2');
     expect(leer).toMatchObject({ loecher: 2, belegt: 0, reserviert: 0, frei: 2, sorten: [] });
@@ -125,9 +125,9 @@ describe('NV4 Belegung je Ebene', () => {
     neu(3, uid('27', 82), 6);
     const g = gefaess(anlagenBelegung(t, ANLAGE_R), '2.3');
     expect(g.sorten).toEqual([
-      { sorte: 'Lollo Rossa', anzahl: 3 },
+      { sorte: 'Salat Lollo Rossa', anzahl: 3 },
       { sorte: 'Rucola', anzahl: 2 },
-      { sorte: 'Eichblatt', anzahl: 1 },
+      { sorte: 'Salat Eichblatt', anzahl: 1 },
     ]);
     expect(g).toMatchObject({ belegt: 6, frei: 0 });
   });
@@ -153,7 +153,7 @@ describe('NV4 Anzuchtboxen und Messstelle', () => {
     expect(a3).toMatchObject({ belegt: 7, platzzahl: 25 });
     expect(a3?.sorten).toEqual([
       { sorte: 'Rucola', anzahl: 5 },
-      { sorte: 'Cayenne', anzahl: 2 },
+      { sorte: 'Chili Cayenne', anzahl: 2 },
     ]);
     // der Satz Lollo Rossa aus A1 steht schon auf 2.3 und zählt nicht mehr in der Box
     expect(anlagenBelegung(t, ANLAGE_R).boxen[0]).toMatchObject({ kennung: 'A1', belegt: 0 });
@@ -182,7 +182,7 @@ describe('NV4 was nicht zählt', () => {
     z['status'] = 'abgeschlossen';
     const g = gefaess(anlagenBelegung(t, ANLAGE_R), '2.3');
     expect(g).toMatchObject({ belegt: 2, frei: 4, pflanzen: 2 });
-    expect(g.sorten).toEqual([{ sorte: 'Lollo Rossa', anzahl: 2 }]);
+    expect(g.sorten).toEqual([{ sorte: 'Salat Lollo Rossa', anzahl: 2 }]);
   });
 
   it('NV4-AK3 andere Anlagen zählen nicht', () => {
@@ -209,7 +209,7 @@ describe('NV4 was nicht zählt', () => {
     g23['deckeltyp_id'] = uid('2f', 99);
     const g = gefaess(anlagenBelegung(t, ANLAGE_R), '2.3');
     expect(g).toMatchObject({ ohneGefaess: false, loecher: 0, pflanzen: 3, belegt: 0, frei: 0, punkte: [] });
-    expect(g.sorten).toEqual([{ sorte: 'Lollo Rossa', anzahl: 3 }]);
+    expect(g.sorten).toEqual([{ sorte: 'Salat Lollo Rossa', anzahl: 3 }]);
   });
 
   it('NV4-AK3 Prüfstatus als Wort: 1.2 ruht, 3.3 nicht geprüft, sonst kein Badge', () => {

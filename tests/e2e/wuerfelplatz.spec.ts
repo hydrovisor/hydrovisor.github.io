@@ -192,11 +192,11 @@ test('WP-AK6 Box zeigt 25 Würfelplätze, 1.1 vorne links bis 5.5 hinten rechts,
   await expect(alle).toHaveCount(25);
   // belegte Würfel nennen die Sorte, freie «frei» (Status nicht nur über Farbe)
   for (const t of ['1.1', '1.2', '1.3', '1.4'])
-    await expect(box.locator(`[aria-label="Würfel ${t}, Lollo Rossa"]`)).toHaveCount(1);
+    await expect(box.locator(`[aria-label="Würfel ${t}, Salat Lollo Rossa"]`)).toHaveCount(1);
   await expect(box.locator('[aria-label="Würfel 1.5, frei"]')).toHaveCount(1);
   await expect(box.locator('[aria-label="Würfel 5.5, frei"]')).toHaveCount(1);
   await expect(box.locator('[aria-label$=", frei"]')).toHaveCount(21);
-  await expect(box.locator('[aria-label="Würfel 1.1, Lollo Rossa"]')).toBeVisible();
+  await expect(box.locator('[aria-label="Würfel 1.1, Salat Lollo Rossa"]')).toBeVisible();
   // sichtbarer Text: Nummer und Marke im Würfel
   await expect(wuerfel(box, '1.1')).toContainText('1.1');
   await expect(wuerfel(box, '1.1')).toContainText('S1');
@@ -223,7 +223,7 @@ test('WP-AK6 Box zeigt 25 Würfelplätze, 1.1 vorne links bis 5.5 hinten rechts,
   expect(w55.y).toBeCloseTo(Math.min(...ys), 0);
 
   // Liste der Sorten unter dem Raster
-  await expect(page.getByText(/S1 Lollo Rossa · 1\.1 bis 1\.4/)).toBeVisible();
+  await expect(page.getByText(/S1 Salat Lollo Rossa · 1\.1 bis 1\.4/)).toBeVisible();
   // 5 × 5 passt ohne waagrechtes Scrollen
   await ohneWaagrechtesScrollen(page);
   const breiter = await box.evaluate((el) => el.scrollWidth > el.clientWidth);
@@ -236,10 +236,10 @@ test('WP-AK6 Anlagen nennt 5 × 5', async ({ page }) => {
   // seit #345 steht die Liste eingeklappt unter dem Regalbild
   await page.getByRole('button', { name: 'Belegung als Liste anzeigen', exact: true }).click();
   const zeile = (name: string) => page.getByRole('link', { name, exact: true });
-  await expect(zeile('A1, Anzucht hell · 5 × 5 · 4 von 25, Lollo Rossa 4')).toBeVisible();
+  await expect(zeile('A1, Anzucht hell · 5 × 5 · 4 von 25, Salat Lollo Rossa 4')).toBeVisible();
   await expect(zeile('A2, Anzucht hell · 5 × 5 · leer')).toBeVisible();
   await expect(zeile('A3, Anzucht dunkel · 5 × 5 · leer')).toBeVisible();
-  await expect(zeile('A1, Anzucht hell · 5 × 5 · 4 von 25, Lollo Rossa 4')).toContainText('5 × 5');
+  await expect(zeile('A1, Anzucht hell · 5 × 5 · 4 von 25, Salat Lollo Rossa 4')).toContainText('5 × 5');
   await ohneWaagrechtesScrollen(page);
 });
 
@@ -278,7 +278,7 @@ test('WP-AK7 Säen mit einer Sorte in eine Box: Bestätigung nennt 1.1 bis 1.n, 
   await expect(page.getByText(/^Würfel 1\.1 bis 1\.\d$/)).toBeVisible();
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/Lollo Rossa · A1 · 1\.1 bis 1\.\d/)).toBeVisible();
+  await expect(page.getByText(/Salat Lollo Rossa · A1 · 1\.1 bis 1\.\d/)).toBeVisible();
 
   // Tipper ohne Ziel wie BZ-AK1 (vorher mit Ziel wie UX6-AK3: 6 und 7)
   expect(m.tipper - abLeiste, 'ab «Säen» in Saatgut').toBeLessThanOrEqual(5);
@@ -297,5 +297,5 @@ test('WP-AK7 Säen mit einer Sorte in eine Box: Bestätigung nennt 1.1 bis 1.n, 
   expect(nummern).toEqual(Array.from({ length: nummern.length }, (_, i) => i + 1));
   const n = nummern.length;
   const erwartet = n <= 5 ? `1.1 bis 1.${n}` : `1.1 bis 1.5, 2.1${n > 6 ? ` bis 2.${n - 5}` : ''}`;
-  await expect(page.getByText(`Lollo Rossa · A1 · ${erwartet}`, { exact: false })).toBeVisible();
+  await expect(page.getByText(`Salat Lollo Rossa · A1 · ${erwartet}`, { exact: false })).toBeVisible();
 });

@@ -98,7 +98,7 @@ test('R1.7 Teilernte und Abernten in der Pflanzenansicht ohne Systemtastatur, Ab
   const m = await mitDaten(page, jetzt, `/#/pflanze/${L1}`, 'Pflanze');
   await ohneTastatur(page);
   const main = page.locator('main');
-  const kopf = main.getByText('Lollo Rossa · Schnitt · 2.3', { exact: true });
+  const kopf = main.getByText('Salat Lollo Rossa · Schnitt · 2.3', { exact: true });
   await expect(kopf).toBeVisible();
   const kasten = await kopf.boundingBox();
   expect((kasten?.y ?? 0) + (kasten?.height ?? 0)).toBeLessThanOrEqual(640);
@@ -147,10 +147,10 @@ test('R1.7 Kulturfrage in Heute mit [Beenden] in einer Berührung, Rückgängig 
   const m = await mitDaten(page, ERNTE_JETZT, '/#/heute', 'Heute');
   const ernte = karte(page, 'Ernte und Kulturende');
   await expect(ernte).toHaveCount(1);
-  await expect(knopf(ernte, 'Ernte möglich · Lollo Rossa')).toHaveAttribute('href', `#/pflanze/${L1}`);
+  await expect(knopf(ernte, 'Ernte möglich · Salat Lollo Rossa')).toHaveAttribute('href', `#/pflanze/${L1}`);
   const frage = ernte
     .getByRole('listitem')
-    .filter({ hasText: 'Kultur beenden oder verlängern? · Lollo Rossa' });
+    .filter({ hasText: 'Kultur beenden oder verlängern? · Salat Lollo Rossa' });
   await expect(frage).toHaveCount(1);
   await expect(knopf(frage, 'Verlängern um 14 Tage')).toBeVisible();
 
@@ -166,8 +166,8 @@ test('R1.7 Kulturfrage in Heute mit [Beenden] in einer Berührung, Rückgängig 
   expect(daten(entscheid)).toEqual({ entscheid: 'beenden' });
   for (const z of ereignisse(m, 'ernte')) expect(daten(z)).toEqual({ art: 'ab' });
   expect(ereignisse(m, 'abschluss')).toHaveLength(0);
-  await expect(page.getByText('Beendet: 3 Pflanzen Lollo Rossa').first()).toBeVisible();
-  await expect(ernte.getByRole('listitem').filter({ hasText: 'Lollo Rossa' })).toHaveCount(0);
+  await expect(page.getByText('Beendet: 3 Pflanzen Salat Lollo Rossa').first()).toBeVisible();
+  await expect(ernte.getByRole('listitem').filter({ hasText: 'Salat Lollo Rossa' })).toHaveCount(0);
 
   // Rückgängig: Stornos in umgekehrter Reihenfolge, die Frage ist wieder da
   const neu = [entscheid, ...ereignisse(m, 'ernte')].map((z) => String(z?.['client_id']));
@@ -178,7 +178,7 @@ test('R1.7 Kulturfrage in Heute mit [Beenden] in einer Berührung, Rückgängig 
   await expect(
     karte(page, 'Ernte und Kulturende')
       .getByRole('listitem')
-      .filter({ hasText: 'Kultur beenden oder verlängern? · Lollo Rossa' }),
+      .filter({ hasText: 'Kultur beenden oder verlängern? · Salat Lollo Rossa' }),
   ).toHaveCount(1);
 });
 

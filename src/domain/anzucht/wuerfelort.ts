@@ -3,7 +3,7 @@
 // `pflanzung.wuerfel_nr` bleibt der Startplatz. Rückgängig ist ein Storno (rueckgaengigVorgang()). Rein, ohne Uhr.
 import { zeilen, type Teile } from '../anlage/teile.ts';
 import type { Verstoss, Vorgang } from '../datenpfad/erfassung.ts';
-import { sorteDesSatzes } from '../pflanzung/topf.ts';
+import { sorteDesSatzes } from '../sorten/titel.ts';
 import type { Zeitzone } from '../zeit.ts';
 import { wuerfelBelegung, wuerfelplatz, wuerfelZahl } from './wuerfel.ts';
 

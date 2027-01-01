@@ -124,7 +124,7 @@ test('UC5-AK3 «Wie geplant umsetzen» setzt 5 Sämlinge mit 1 Berührung plus B
   page,
 }) => {
   const m = await mitDaten(page, umsetzTeile({ jetzt: UMSETZ_FAELLIG }), '/#/heute', 'Heute', UMSETZ_FAELLIG);
-  const eintrag = aufgabe(page, 'Lollo Rossa');
+  const eintrag = aufgabe(page, 'Salat Lollo Rossa');
   await expect(eintrag).toHaveCount(1);
   await tipp(m, knopf(eintrag, 'Wie geplant umsetzen'));
   await expect(page).toHaveURL(new RegExp(`#/umsetzen/${SATZ.lollo}\\?wie=geplant$`));
@@ -165,7 +165,7 @@ test('UC5-AK3 Rückgängig nach dem Umsetzen storniert alle Ereignisse; Reservie
   page,
 }) => {
   const m = await mitDaten(page, umsetzTeile(), `/#/umsetzen/${SATZ.lollo}`);
-  await expect(page.getByText('Lollo Rossa · Kopf · gesät 7.1. · Tag 12')).toBeVisible();
+  await expect(page.getByText('Salat Lollo Rossa · Kopf · gesät 7.1. · Tag 12')).toBeVisible();
   await tipp(m, knopf(page, 'Wie geplant umsetzen'));
   await tipp(m, knopf(page, 'Umsetzen bestätigen'));
   await expect(page.getByText('Umgesetzt: 5 Sämlinge')).toBeVisible();
@@ -196,7 +196,7 @@ test('UC5-AK3 8-cm-Zieltopf: vorher «2.1.2 → 2.1» auf 4.2, nachher in 2.1 Lo
 
   await page.goto('/#/heute');
   await page.reload();
-  const eintrag = aufgabe(page, 'Ochsenherz');
+  const eintrag = aufgabe(page, 'Tomate Ochsenherz');
   await expect(eintrag).toHaveCount(1);
   await tipp(m, knopf(eintrag, 'Wie geplant umsetzen'));
   await expect(page.getByText('8-cm-Topf samt Blähton ins Zielgefäss')).toBeVisible();
@@ -224,8 +224,8 @@ test('UC5-AK3 Zieltopf belegt zeigt Jetzt abernten, Anderes Loch und In der Stat
 }) => {
   // 2.3.1 steht mit Eichblatt, 2.3.4 mit Lollo Rossa (umgesetzt 9.1.)
   await mitDaten(page, umsetzTeile({ bestand23: true }), `/#/umsetzen/${SATZ.lollo}`);
-  await expect(page.getByText('2.3.1 belegt: Eichblatt')).toBeVisible();
-  await expect(page.getByText('2.3.4 belegt: Lollo Rossa')).toBeVisible();
+  await expect(page.getByText('2.3.1 belegt: Salat Eichblatt')).toBeVisible();
+  await expect(page.getByText('2.3.4 belegt: Salat Lollo Rossa')).toBeVisible();
   for (const name of ['Jetzt abernten', 'Anderes Loch', 'In der Station lassen'])
     await expect(knopf(page, name).first(), name).toBeVisible();
   await expect(knopf(page, 'Jetzt abernten')).toHaveCount(2);
@@ -356,7 +356,7 @@ test('UC5-AK3 TO2 Umsetzen nach Zeitüberschreitung erneut senden schreibt diese
 }) => {
   const m = await mitDaten(page, umsetzTeile(), `/#/umsetzen/${SATZ.lollo}?wie=geplant`);
   // erst nach dem Laden des Bündels abfangen, sonst trifft der Fehler rpc/ist_tim
-  await expect(page.getByText('Lollo Rossa · Kopf · gesät 7.1. · Tag 12')).toBeVisible();
+  await expect(page.getByText('Salat Lollo Rossa · Kopf · gesät 7.1. · Tag 12')).toBeVisible();
   let fehler = true;
   const versucht: string[] = [];
   await page.route(`${REST}/**`, async (route) => {
@@ -419,9 +419,9 @@ test('UC5-AK3 Heute zeigt «Umsetzen · Lollo Rossa» mit «Wie geplant umsetzen
     'Heute',
     UMSETZ_FAELLIG,
   );
-  const eintrag = aufgabe(page, 'Lollo Rossa');
+  const eintrag = aufgabe(page, 'Salat Lollo Rossa');
   await expect(eintrag).toHaveCount(1);
-  await expect(eintrag).toContainText(/Umsetzen · Lollo Rossa · 4\.4 → 2\.3/);
+  await expect(eintrag).toContainText(/Umsetzen · Salat Lollo Rossa · 4\.4 → 2\.3/);
   await expect(knopf(eintrag, 'Wie geplant umsetzen')).toBeVisible();
   // Heute auf 360 dp ohne waagrechtes Scrollen
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
@@ -432,6 +432,6 @@ test('UC5-AK3 Heute zeigt «Umsetzen · Lollo Rossa» mit «Wie geplant umsetzen
   await page.goto('/#/heute');
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Heute', level: 1 })).toBeVisible();
-  await expect(aufgabe(page, 'Ochsenherz')).toHaveCount(1);
-  await expect(aufgabe(page, 'Lollo Rossa')).toHaveCount(0);
+  await expect(aufgabe(page, 'Tomate Ochsenherz')).toHaveCount(1);
+  await expect(aufgabe(page, 'Salat Lollo Rossa')).toHaveCount(0);
 });

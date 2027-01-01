@@ -15,6 +15,7 @@ import {
 import { keimPruefTermin } from '../anzucht/termine.ts';
 import { keimbilanz, keimrateGeglaettet } from '../saatmenge/saatmenge.ts';
 import type { Schritt, Verstoss, Vorgang } from '../datenpfad/erfassung.ts';
+import { sortenTitel } from '../sorten/titel.ts';
 import { kalendertag, tagPlus, tageZwischen, type Zeitzone } from '../zeit.ts';
 
 export interface Schwamm {
@@ -285,7 +286,7 @@ function lageVon(teile: Teile, satzId: string, jetzt: Date, zeitzone: Zeitzone):
   const artId = sorteZeile?.art_id ?? '';
   return {
     satz,
-    sorte: sorteZeile?.name ?? 'Sorte',
+    sorte: sortenTitel(teile, satz.sorte_id) ?? 'Sorte',
     artId,
     ort: {
       platzId: platz.id,

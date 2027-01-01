@@ -13,7 +13,7 @@ test('W199-AK3 Pflanze aus S8 zeigt Sweet Pickle in der Keimung', async ({ page,
   await page.goto(`/#/pflanze/${idFuer('X-s8-p1')}`);
   await expect(page.getByRole('heading', { name: 'Pflanze', level: 1 })).toBeVisible();
   const kopf = page.locator('main[data-density="regal"] .hv-pflanze-kopf');
-  await expect(kopf).toHaveText(/^Sweet Pickle · Dauerkultur Frucht/, { timeout: 15_000 });
+  await expect(kopf).toHaveText(/^Chili Sweet Pickle · Dauerkultur Frucht/, { timeout: 15_000 });
   await expect(page.getByText(/^Keimung · /)).toBeVisible();
   await expect(page.getByText('Pflanze nicht bekannt')).toHaveCount(0);
 });

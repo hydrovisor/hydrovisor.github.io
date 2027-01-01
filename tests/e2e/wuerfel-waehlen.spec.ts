@@ -164,11 +164,11 @@ test('WS-AK1 A3 mit Vilma auf 1.1 und 1.2: 1.3 und 1.4 antippen, «2 Würfel sä
 
   // Schritt 2: die gewählten Würfel stehen fest, keine Stepper für Pflanzen und Schwämme
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
-  await expect(wuerfelKnopf(page, 'Würfel 1.3, gewählt für Prairie Fire')).toBeVisible();
-  await expect(wuerfelKnopf(page, 'Würfel 1.4, gewählt für Prairie Fire')).toBeVisible();
-  await expect(raster(page).locator('[aria-label$=", neu für Prairie Fire"]')).toHaveCount(0);
+  await expect(wuerfelKnopf(page, 'Würfel 1.3, gewählt für Chili Prairie Fire')).toBeVisible();
+  await expect(wuerfelKnopf(page, 'Würfel 1.4, gewählt für Chili Prairie Fire')).toBeVisible();
+  await expect(raster(page).locator('[aria-label$=", neu für Chili Prairie Fire"]')).toHaveCount(0);
   await expect(wuerfelMitNamen(page, 'Würfel 2.1, frei')).toHaveCount(1);
-  const k = karte(page, 'Prairie Fire');
+  const k = karte(page, 'Chili Prairie Fire');
   await expect(gruppe(k, 'Pflanzen')).toHaveCount(0);
   await expect(gruppe(k, 'Schwämme')).toHaveCount(0);
   await expect(gruppe(k, 'Samen je Schwamm')).toBeVisible();
@@ -179,7 +179,7 @@ test('WS-AK1 A3 mit Vilma auf 1.1 und 1.2: 1.3 und 1.4 antippen, «2 Würfel sä
 
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz, 2 Schwämme/)).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('Prairie Fire · A3 · 1.3 bis 1.4', { exact: false })).toBeVisible();
+  await expect(page.getByText('Chili Prairie Fire · A3 · 1.3 bis 1.4', { exact: false })).toBeVisible();
 
   await endstandPruefen(m);
   expect(zeilenVon(m, 'pflanzvorgang')[0]?.['einstieg']).toBe('gefaess');
@@ -230,28 +230,28 @@ test('WS-AK2 Prairie Fire über Saatgut: «Säen» startet in Schritt 2, Vorschl
   await expect(page.getByText('Schritt 1 von 2')).toHaveCount(0);
   await expect(raster(page)).toBeVisible();
   // Vorschlag der App nach R6.4: die ganz freie Reihe 2
-  await expect(wuerfelKnopf(page, 'Würfel 2.1, neu für Prairie Fire')).toBeVisible();
-  await expect(wuerfelKnopf(page, 'Würfel 2.2, neu für Prairie Fire')).toBeVisible();
-  await expect(raster(page).locator('[aria-label$=", neu für Prairie Fire"]')).toHaveCount(2);
-  const k = karte(page, 'Prairie Fire');
+  await expect(wuerfelKnopf(page, 'Würfel 2.1, neu für Chili Prairie Fire')).toBeVisible();
+  await expect(wuerfelKnopf(page, 'Würfel 2.2, neu für Chili Prairie Fire')).toBeVisible();
+  await expect(raster(page).locator('[aria-label$=", neu für Chili Prairie Fire"]')).toHaveCount(2);
+  const k = karte(page, 'Chili Prairie Fire');
   await expect(k.getByText('Würfel 2.1 bis 2.2', { exact: true })).toBeVisible();
 
   // erster Tipp ersetzt den Vorschlag (Plan 388 A1)
   await tipp(m, wuerfelKnopf(page, 'Würfel 1.3, frei'));
-  await expect(wuerfelKnopf(page, 'Würfel 1.3, gewählt für Prairie Fire')).toBeVisible();
+  await expect(wuerfelKnopf(page, 'Würfel 1.3, gewählt für Chili Prairie Fire')).toBeVisible();
   await expect(wuerfelKnopf(page, 'Würfel 2.1, frei')).toBeVisible();
   await expect(wuerfelKnopf(page, 'Würfel 2.2, frei')).toBeVisible();
-  await expect(raster(page).locator('[aria-label$=", neu für Prairie Fire"]')).toHaveCount(0);
+  await expect(raster(page).locator('[aria-label$=", neu für Chili Prairie Fire"]')).toHaveCount(0);
   await expect(k.getByText('1 Würfel · Vorschlag 2 Schwämme', { exact: true })).toBeVisible();
   await tipp(m, wuerfelKnopf(page, 'Würfel 1.4, frei'));
-  await expect(wuerfelKnopf(page, 'Würfel 1.4, gewählt für Prairie Fire')).toBeVisible();
+  await expect(wuerfelKnopf(page, 'Würfel 1.4, gewählt für Chili Prairie Fire')).toBeVisible();
   await expect(k.getByText('Würfel 1.3 bis 1.4', { exact: true })).toBeVisible();
   await expect(k.getByText('2 Würfel · Vorschlag 2 Schwämme', { exact: true })).toBeVisible();
   await expect(gruppe(k, 'Schwämme')).toHaveCount(0);
 
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz, 2 Schwämme/)).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('Prairie Fire · A3 · 1.3 bis 1.4', { exact: false })).toBeVisible();
+  await expect(page.getByText('Chili Prairie Fire · A3 · 1.3 bis 1.4', { exact: false })).toBeVisible();
   await endstandPruefen(m);
   // «Säen», 1.3, 1.4, «Säen speichern» (BZ-AK1: höchstens 5)
   expect(m.tipper, 'ab «Säen» in der Sorte').toBeLessThanOrEqual(4);
@@ -285,7 +285,7 @@ test('WS-AK3 belegter Würfel zeigt unten Sorte, Phase, «Keimung prüfen» und 
   // ohne Tipp kein «Keimung prüfen» (Vilma steht auf Würfeln, nicht unter «Ohne Würfelplatz»)
   await expect(page.getByRole('link', { name: 'Keimung prüfen' })).toHaveCount(0);
 
-  const w11 = wuerfelKnopf(page, 'Würfel 1.1, Vilma F1');
+  const w11 = wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1');
   await expect(w11).toHaveAttribute('aria-pressed', 'false');
   await w11.click();
   await expect(w11).toHaveAttribute('aria-pressed', 'true');
@@ -293,7 +293,7 @@ test('WS-AK3 belegter Würfel zeigt unten Sorte, Phase, «Keimung prüfen» und 
   await expect(l).toContainText('Würfel 1.1');
   const eintrag = l.locator('.hv-wuerfelleiste-eintrag');
   await expect(eintrag).toHaveCount(1);
-  await expect(eintrag).toContainText('Vilma F1');
+  await expect(eintrag).toContainText('Tomate Vilma F1');
   await expect(eintrag).toContainText('Keimung · Tag 3');
   await expect(knopf(l, 'Keimung prüfen')).toHaveAttribute('href', `#/keimung/${SATZ_W.vilma}`);
   await expect(knopf(l, 'Pflanze öffnen')).toHaveAttribute('href', `#/pflanze/${PFLANZUNG_W.vilma11}`);
@@ -302,14 +302,14 @@ test('WS-AK3 belegter Würfel zeigt unten Sorte, Phase, «Keimung prüfen» und 
   await expect(page.getByRole('link', { name: 'Keimung prüfen' })).toHaveCount(1);
 
   // 1.2 zeigt seine eigene Pflanzung
-  await wuerfelKnopf(page, 'Würfel 1.2, Vilma F1').click();
+  await wuerfelKnopf(page, 'Würfel 1.2, Tomate Vilma F1').click();
   await expect(w11).toHaveAttribute('aria-pressed', 'false');
   await expect(l).toContainText('Würfel 1.2');
   await expect(knopf(l, 'Pflanze öffnen')).toHaveAttribute('href', `#/pflanze/${PFLANZUNG_W.vilma12}`);
 
   // zweiter Tipp schliesst
-  await wuerfelKnopf(page, 'Würfel 1.2, Vilma F1').click();
-  await expect(wuerfelKnopf(page, 'Würfel 1.2, Vilma F1')).toHaveAttribute('aria-pressed', 'false');
+  await wuerfelKnopf(page, 'Würfel 1.2, Tomate Vilma F1').click();
+  await expect(wuerfelKnopf(page, 'Würfel 1.2, Tomate Vilma F1')).toHaveAttribute('aria-pressed', 'false');
   await expect(l.locator('.hv-wuerfelleiste-eintrag')).toHaveCount(0);
   await expect(knopf(l, 'Säen')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Keimung prüfen' })).toHaveCount(0);
@@ -324,17 +324,17 @@ test('WS-AK3 ohne offene Keimprüfung kein «Keimung prüfen»; Pflanzen ohne W�
   page,
 }) => {
   await boxOeffnen(page, a3MitVilma({ nichtFaellig: true, ohneWuerfelplatz: true }));
-  const ohne = page.getByRole('listitem').filter({ hasText: 'Ohne Würfelplatz: Cayenne 2' });
+  const ohne = page.getByRole('listitem').filter({ hasText: 'Ohne Würfelplatz: Chili Cayenne 2' });
   await expect(ohne).toHaveCount(1);
   await expect(knopf(ohne, 'Pflanze öffnen')).toHaveAttribute('href', `#/pflanze/${PFLANZUNG_W.cayenne1}`);
   await expect(knopf(ohne, 'Keimung prüfen')).toHaveAttribute('href', `#/keimung/${SATZ_W.cayenne}`);
   // die Liste steht unter dem Raster
   expect((await rahmen(ohne)).y).toBeGreaterThan((await rahmen(raster(page))).y);
 
-  await wuerfelKnopf(page, 'Würfel 1.1, Vilma F1').click();
+  await wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1').click();
   const l = leiste(page);
   await expect(l).toContainText('Würfel 1.1');
-  await expect(l.locator('.hv-wuerfelleiste-eintrag')).toContainText('Vilma F1');
+  await expect(l.locator('.hv-wuerfelleiste-eintrag')).toContainText('Tomate Vilma F1');
   await expect(l.locator('.hv-wuerfelleiste-eintrag')).toContainText('Anzucht · Tag 3');
   await expect(knopf(l, 'Keimung prüfen')).toHaveCount(0);
   await expect(knopf(l, 'Pflanze öffnen')).toHaveAttribute('href', `#/pflanze/${PFLANZUNG_W.vilma11}`);
@@ -353,12 +353,12 @@ test('WS-AK4 belegte Würfel sind beim Säen keine Tasten, auch mit zwei Sorten;
   // Box-Maske: ein belegter Würfel kommt nie in die Wahl (Plan 388 A7)
   await tipp(m, wuerfelKnopf(page, 'Würfel 1.3, frei'));
   await expect(knopf(leiste(page), '1 Würfel säen')).toBeVisible();
-  await tipp(m, wuerfelKnopf(page, 'Würfel 1.1, Vilma F1'));
+  await tipp(m, wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1'));
   await expect(leiste(page)).toContainText('Würfel 1.1');
   await expect(leiste(page).getByText(/\d+ Würfel säen/)).toHaveCount(0);
   await expect(wuerfelKnopf(page, 'Würfel 1.3, frei')).toHaveAttribute('aria-pressed', 'false');
   await tipp(m, wuerfelKnopf(page, 'Würfel 1.3, frei'));
-  await expect(wuerfelKnopf(page, 'Würfel 1.1, Vilma F1')).toHaveAttribute('aria-pressed', 'false');
+  await expect(wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1')).toHaveAttribute('aria-pressed', 'false');
   await expect(knopf(leiste(page), '1 Würfel säen')).toBeVisible();
   await tipp(m, wuerfelKnopf(page, 'Würfel 1.4, frei'));
   await tipp(m, knopf(leiste(page), '2 Würfel säen'));
@@ -372,24 +372,26 @@ test('WS-AK4 belegte Würfel sind beim Säen keine Tasten, auch mit zwei Sorten;
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
 
   // belegt: keine Taste, Name mit Sorte
-  await expect(raster(page).getByRole('img', { name: 'Würfel 1.1, Vilma F1', exact: true })).toHaveCount(1);
-  await expect(wuerfelKnopf(page, 'Würfel 1.1, Vilma F1')).toHaveCount(0);
-  await expect(wuerfelKnopf(page, 'Würfel 1.2, Vilma F1')).toHaveCount(0);
+  await expect(
+    raster(page).getByRole('img', { name: 'Würfel 1.1, Tomate Vilma F1', exact: true }),
+  ).toHaveCount(1);
+  await expect(wuerfelKnopf(page, 'Würfel 1.1, Tomate Vilma F1')).toHaveCount(0);
+  await expect(wuerfelKnopf(page, 'Würfel 1.2, Tomate Vilma F1')).toHaveCount(0);
   // die Würfel aus der Box gehören der ersten Sorte (Plan 388 A2)
-  await expect(wuerfelKnopf(page, 'Würfel 1.3, gewählt für Prairie Fire')).toBeVisible();
+  await expect(wuerfelKnopf(page, 'Würfel 1.3, gewählt für Chili Prairie Fire')).toBeVisible();
 
   const wahl = gruppe(page, 'Sorte für die Würfel');
   await expect(wahl).toBeVisible();
-  await expect(knopf(wahl, 'S1 Prairie Fire')).toHaveAttribute('aria-pressed', 'true');
-  await tipp(m, knopf(wahl, 'S2 Cayenne'));
-  await expect(knopf(wahl, 'S2 Cayenne')).toHaveAttribute('aria-pressed', 'true');
+  await expect(knopf(wahl, 'S1 Chili Prairie Fire')).toHaveAttribute('aria-pressed', 'true');
+  await tipp(m, knopf(wahl, 'S2 Chili Cayenne'));
+  await expect(knopf(wahl, 'S2 Chili Cayenne')).toHaveAttribute('aria-pressed', 'true');
 
   // für Prairie Fire vorgemerkt: nicht wählbar, Zustand im Namen
-  await expect(wuerfelMitNamen(page, 'Würfel 1.3, gewählt für Prairie Fire')).toHaveCount(1);
-  await expect(wuerfelKnopf(page, 'Würfel 1.3, gewählt für Prairie Fire')).toHaveCount(0);
-  await expect(wuerfelKnopf(page, 'Würfel 1.4, gewählt für Prairie Fire')).toHaveCount(0);
+  await expect(wuerfelMitNamen(page, 'Würfel 1.3, gewählt für Chili Prairie Fire')).toHaveCount(1);
+  await expect(wuerfelKnopf(page, 'Würfel 1.3, gewählt für Chili Prairie Fire')).toHaveCount(0);
+  await expect(wuerfelKnopf(page, 'Würfel 1.4, gewählt für Chili Prairie Fire')).toHaveCount(0);
   // Vorschlag für Cayenne weicht 1.1 bis 1.4 aus
-  const cayenneNeu = raster(page).locator('[aria-label$=", neu für Cayenne"]');
+  const cayenneNeu = raster(page).locator('[aria-label$=", neu für Chili Cayenne"]');
   expect(await cayenneNeu.count()).toBeGreaterThan(0);
   for (const name of await cayenneNeu.evaluateAll((els) =>
     els.map((e) => e.getAttribute('aria-label') ?? ''),
@@ -398,14 +400,14 @@ test('WS-AK4 belegte Würfel sind beim Säen keine Tasten, auch mit zwei Sorten;
 
   // Tipp auf 3.1 setzt Cayenne fest auf 3.1
   await tipp(m, wuerfelKnopf(page, 'Würfel 3.1, frei'));
-  await expect(wuerfelKnopf(page, 'Würfel 3.1, gewählt für Cayenne')).toBeVisible();
+  await expect(wuerfelKnopf(page, 'Würfel 3.1, gewählt für Chili Cayenne')).toBeVisible();
   await expect(cayenneNeu).toHaveCount(0);
   // erzwungener Klick auf den belegten Würfel ändert nichts
-  await raster(page).locator('[aria-label="Würfel 1.1, Vilma F1"]').click({ force: true });
-  await expect(raster(page).locator('[aria-label="Würfel 1.1, Vilma F1"]')).toHaveCount(1);
-  await expect(raster(page).locator('[aria-label$=", gewählt für Cayenne"]')).toHaveCount(1);
-  await expect(raster(page).locator('[aria-label$=", gewählt für Prairie Fire"]')).toHaveCount(2);
-  await expect(karte(page, 'Cayenne').getByText('Würfel 3.1', { exact: true })).toBeVisible();
+  await raster(page).locator('[aria-label="Würfel 1.1, Tomate Vilma F1"]').click({ force: true });
+  await expect(raster(page).locator('[aria-label="Würfel 1.1, Tomate Vilma F1"]')).toHaveCount(1);
+  await expect(raster(page).locator('[aria-label$=", gewählt für Chili Cayenne"]')).toHaveCount(1);
+  await expect(raster(page).locator('[aria-label$=", gewählt für Chili Prairie Fire"]')).toHaveCount(2);
+  await expect(karte(page, 'Chili Cayenne').getByText('Würfel 3.1', { exact: true })).toBeVisible();
 
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 2 Sätze, 3 Schwämme/)).toBeVisible({ timeout: 15_000 });
@@ -427,9 +429,9 @@ test('WS-AK4 Abwählen: selbst getippte Würfel gehen nicht an eine andere Sorte
   await knopf(leiste(page), '2 Würfel säen').click();
   await sorteWaehlen(page, 'Chili', 'Prairie Fire');
   await sorteWaehlen(page, 'Chili', 'Cayenne', undefined, { weiter: true });
-  await knopf(gruppe(page, 'Sorte für die Würfel'), 'S2 Cayenne').click();
+  await knopf(gruppe(page, 'Sorte für die Würfel'), 'S2 Chili Cayenne').click();
   await wuerfelKnopf(page, 'Würfel 3.1, frei').click();
-  await expect(wuerfelKnopf(page, 'Würfel 3.1, gewählt für Cayenne')).toBeVisible();
+  await expect(wuerfelKnopf(page, 'Würfel 3.1, gewählt für Chili Cayenne')).toBeVisible();
 
   const abwaehlen = async (sorte: string) => {
     await knopf(page, 'Zurück').click();
@@ -439,15 +441,15 @@ test('WS-AK4 Abwählen: selbst getippte Würfel gehen nicht an eine andere Sorte
   };
   await abwaehlen('Cayenne');
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', undefined, { weiter: true });
-  await expect(page.locator('[aria-label$=", gewählt für Lollo Rossa"]')).toHaveCount(0);
+  await expect(page.locator('[aria-label$=", gewählt für Salat Lollo Rossa"]')).toHaveCount(0);
   await expect(wuerfelMitNamen(page, 'Würfel 3.1, frei')).toHaveCount(1);
-  await expect(raster(page).locator('[aria-label$=", gewählt für Prairie Fire"]')).toHaveCount(2);
+  await expect(raster(page).locator('[aria-label$=", gewählt für Chili Prairie Fire"]')).toHaveCount(2);
 
   // die Würfel aus der Box gehen an die nächste Sorte
   await abwaehlen('Prairie Fire');
   await sorteWaehlen(page, 'Chili', 'Cayenne', undefined, { weiter: true });
-  await expect(raster(page).locator('[aria-label$=", gewählt für Lollo Rossa"]')).toHaveCount(2);
-  await expect(wuerfelMitNamen(page, 'Würfel 1.3, gewählt für Lollo Rossa')).toHaveCount(1);
+  await expect(raster(page).locator('[aria-label$=", gewählt für Salat Lollo Rossa"]')).toHaveCount(2);
+  await expect(wuerfelMitNamen(page, 'Würfel 1.3, gewählt für Salat Lollo Rossa')).toHaveCount(1);
 });
 
 // ---------------------------------------------------------------------
@@ -505,7 +507,7 @@ for (const thema of ['hell', 'dunkel'] as const) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(saeen).toBeInViewport();
     const l = await rahmen(leiste(page));
-    for (const name of ['Würfel 1.1, Vilma F1', 'Würfel 1.5, frei', 'Würfel 5.1, frei']) {
+    for (const name of ['Würfel 1.1, Tomate Vilma F1', 'Würfel 1.5, frei', 'Würfel 5.1, frei']) {
       const w = await rahmen(wuerfelMitNamen(page, name));
       const ueberlappt = w.y < l.y + l.height && w.y + w.height > l.y;
       expect(ueberlappt, `${name} unter der Leiste`).toBe(false);
@@ -518,10 +520,10 @@ for (const thema of ['hell', 'dunkel'] as const) {
     });
     await knopf(page.locator('main'), 'Säen').click();
     await expect(page.getByText('Schritt 2 von 2')).toBeVisible({ timeout: 15_000 });
-    await expect(wuerfelKnopf(page, 'Würfel 2.1, neu für Prairie Fire')).toBeVisible();
+    await expect(wuerfelKnopf(page, 'Würfel 2.1, neu für Chili Prairie Fire')).toBeVisible();
     await pruefen('Säen');
     await wuerfelKnopf(page, 'Würfel 1.3, frei').click();
-    await expect(wuerfelKnopf(page, 'Würfel 1.3, gewählt für Prairie Fire')).toBeVisible();
+    await expect(wuerfelKnopf(page, 'Würfel 1.3, gewählt für Chili Prairie Fire')).toBeVisible();
     await pruefen('Säen mit Wahl');
     await expect(knopf(page, 'Säen speichern')).toBeInViewport();
   });

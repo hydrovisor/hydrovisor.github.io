@@ -10,13 +10,13 @@ import {
   type Teile,
 } from '../anlage/teile.ts';
 import type { Schritt, Verstoss, Vorgang } from '../datenpfad/erfassung.ts';
+import { sorteDesSatzes } from '../sorten/titel.ts';
 import { kalendertag, tagKurz, tageZwischen, type Zeitzone } from '../zeit.ts';
 import {
   deckelBelegung,
   istStation,
   lochGroesse,
   pflanzungenImTopf,
-  sorteDesSatzes,
   topfOrt,
   type DeckelLoch,
 } from './topf.ts';

@@ -102,7 +102,7 @@ describe('UC6-AK2 Keimung je Schwamm', () => {
     const a = ansicht(t);
     expect(a).toMatchObject({
       satzId: KEIM_SATZ,
-      sorte: 'Lollo Rossa',
+      sorte: 'Salat Lollo Rossa',
       kulturform: 'kopf',
       ort: { platzId: platzId('A1'), kennung: 'A1', code: 'R-A1', direktsaat: false },
       saatdatum: '2027-01-07',
@@ -505,7 +505,7 @@ describe('UC6 Eingabe und Varianten', () => {
     const [aufgabe, ...mehr] = fuer(JETZT);
     expect(mehr).toEqual([]);
     expect(aufgabe).toMatchObject({ satzId: KEIM_SATZ, ort: 'R-A1', faelligAm: '2027-01-11' });
-    expect(aufgabe?.text).toContain('Lollo Rossa');
+    expect(aufgabe?.text).toContain('Salat Lollo Rossa');
     // nach der vollständigen Prüfung keine Aufgabe mehr
     const fertig = pflanzVorgangAnwenden(t, vorgang(t, eingabe([2, 2, 1, 2, 0, 2])), JETZT);
     expect(keimAufgaben(fertig, JETZT, Z).filter((a) => a.satzId === KEIM_SATZ)).toEqual([]);

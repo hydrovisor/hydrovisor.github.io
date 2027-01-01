@@ -301,7 +301,7 @@ test('TF1-AK6 Neue Sorte mit Fotos schreibt tuetenfoto, das Foto erscheint im De
     await page.getByRole('radio', { name: 'Blatt', exact: true }).check();
     await knopf(page, 'Weiter').click();
     await knopf(page, 'Sorte speichern').click();
-    await expect(page.getByText(`Gespeichert: ${name} mit Packung`)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(`Gespeichert: Salat ${name} mit Packung`)).toBeVisible({ timeout: 15_000 });
 
     const sorteId = await db.sorteNachName(name);
     expect(sorteId).toMatch(/^[0-9a-f-]{36}$/);
@@ -353,7 +353,7 @@ test('TF1-AK6 «Ohne KI weiter» mit gewählten Fotos lädt sie beim Speichern h
     await page.getByRole('radio', { name: 'Blatt', exact: true }).check();
     await knopf(page, 'Weiter').click();
     await knopf(page, 'Sorte speichern').click();
-    await expect(page.getByText(`Gespeichert: ${name} mit Packung`)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(`Gespeichert: Salat ${name} mit Packung`)).toBeVisible({ timeout: 15_000 });
     // die KI wurde nicht gerufen
     expect(tuete).toEqual([]);
 
@@ -385,14 +385,16 @@ test('TF1-AK6 Packung zu … schreibt tuetenfoto der bestehenden Sorte', async (
     await page.goto('/#/sorten/neu');
     await fotoWaehlen(page, 'Vorderseite', await testbild(page, '#33691e', 'Packung'));
     await knopf(page, 'Tüte lesen').click();
-    await expect(page.getByText(new RegExp(`${sorte.name} gibt es schon`, 'i'))).toBeVisible({
+    await expect(page.getByText(new RegExp(`Spinat ${sorte.name} gibt es schon`, 'i'))).toBeVisible({
       timeout: 15_000,
     });
     const fotopfade = (tuete[0]?.['fotopfade'] ?? []) as string[];
     expect(fotopfade).toHaveLength(1);
-    await knopf(page, `Packung zu ${sorte.name} erfassen`).click();
+    await knopf(page, `Packung zu Spinat ${sorte.name} erfassen`).click();
     await knopf(page, 'Packung speichern').click();
-    await expect(page.getByText(`Gespeichert: Packung zu ${sorte.name}`)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(`Gespeichert: Packung zu Spinat ${sorte.name}`)).toBeVisible({
+      timeout: 15_000,
+    });
 
     const zeilen = await db.fotos(sorte.id, start);
     expect(zeilen).toHaveLength(1);

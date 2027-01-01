@@ -7,6 +7,7 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { anlagenAus, anzuchtortAm, plaetzeAus, type Teile } from '../../domain/anlage/teile.ts';
+import { mitGemuese } from '../../domain/sorten/titel.ts';
 import { boxBelegung } from '../../domain/anzucht/kapazitaet.ts';
 import { wuerfelRaster, wuerfelText } from '../../domain/anzucht/wuerfel.ts';
 import { naechsteWahl, saatRasterWahl } from '../../domain/anzucht/wuerfelwahl.ts';
@@ -205,6 +206,11 @@ export function Saeen({
   const zielG = ziele.find((z) => z.platzId === zielPlatzId);
   const heute = kalendertag(jetzt(), ZEITZONE);
   const saatdatum = tagPlus(heute, -rueck);
+  /** Anzeigename mit Gemüse («Chili Prairie Fire», Entscheid 0061) */
+  const titelVon = (id: string | undefined) => {
+    const s = sorten.find((x) => x.sorteId === id);
+    return s ? mitGemuese(s.artName, s.name) : undefined;
+  };
   const kulturformVon = (id: string) => {
     const s = sorten.find((x) => x.sorteId === id);
     return (kulturform[id] ?? s?.wieLetztesMal ?? s?.vorgabe) as Kulturform;
@@ -795,9 +801,7 @@ export function Saeen({
       : 0;
     const toepfeZiel = zielG ? zieltoepfe(teile, zielG.platzId, toepfe, umsetzenAm, zielG.direktsaat) : [];
     const mitTopf: Loch[] = toepfeZiel.map((t): Loch => {
-      const name = t.marke
-        ? sorten.find((s) => s.sorteId === gewaehlt[(t.marke as number) - 1])?.name
-        : undefined;
+      const name = t.marke ? titelVon(gewaehlt[(t.marke as number) - 1]) : undefined;
       if (t.zustand === 'belegt' || t.zustand === 'reserviert')
         return {
           nr: t.lochNr,
@@ -850,7 +854,7 @@ export function Saeen({
         ? gewaehlt
             .map((id) => sorten.find((s) => s.sorteId === id))
             .filter((s) => s && !umsetzenBekannt(teile, s.artId))
-            .map((s) => s?.name)
+            .map((s) => titelVon(s?.sorteId))
         : [];
     // Schritt 2: Satzkarten mit Box und Würfeln, Gesät, Vorschau, «Ziel jetzt reservieren»
     const saetze = vorschlag?.saetze ?? [];
@@ -930,7 +934,7 @@ export function Saeen({
                     zeile
                     optionen={gewaehlt.map((id, i) => ({
                       wert: String(i + 1),
-                      titel: `S${i + 1} ${sorten.find((s) => s.sorteId === id)?.name ?? ''}`,
+                      titel: `S${i + 1} ${titelVon(id) ?? ''}`,
                     }))}
                     gewaehlt={[String(aktiv)]}
                     onWahl={(w) => setAktiv(Number(w))}
@@ -961,7 +965,7 @@ export function Saeen({
                       }))
                     }
                     anzeige={(w) => tagKurz(tagPlus(fensterAktiv.vorschlag, w))}
-                    hinweis={`${gewaehlt.length > 1 ? `${aktiveSorte.name}: ` : ''}Vorschlag ${tagKurz(fensterAktiv.vorschlag)} · ${fensterAktiv.grenze ? 'spätestens' : 'wählbar bis'} ${tagKurz(fensterAktiv.letzter)}`}
+                    hinweis={`${gewaehlt.length > 1 ? `${titelVon(aktiveSorte.sorteId) ?? ''}: ` : ''}Vorschlag ${tagKurz(fensterAktiv.vorschlag)} · ${fensterAktiv.grenze ? 'spätestens' : 'wählbar bis'} ${tagKurz(fensterAktiv.letzter)}`}
                   />
                 ) : null}
                 <Button variant="secondary" disabled={!aktivMalbar || freiAnzahl === 0} onClick={alleFreien}>
@@ -977,7 +981,7 @@ export function Saeen({
                       key={`passung-${id}`}
                       kompakt
                       tone={NOTICE_TON[p.passung.einstufung]}
-                      title={`${p.name}: ${passungText(p.passung)}`}
+                      title={`${titelVon(id) ?? p.name}: ${passungText(p.passung)}`}
                     />
                   ) : null;
                 })}

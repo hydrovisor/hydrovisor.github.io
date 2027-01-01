@@ -41,10 +41,12 @@ test.describe('Z-A1 der Demo-Daten bei 360 × 780', () => {
     // auch nach einem Tipp auf einen Würfel bleibt es bei einem Hinweis (Rasterzweig, Plan 344 A8)
     await page
       .locator('main')
-      .getByRole('button', { name: 'Würfel 2.3, Genoveser, gekeimt', exact: true })
+      .getByRole('button', { name: 'Würfel 2.3, Basilikum Genoveser, gekeimt', exact: true })
       .click();
     await expect(
-      page.locator('main').getByRole('button', { name: 'Würfel 2.3, Genoveser, nicht gekeimt', exact: true }),
+      page
+        .locator('main')
+        .getByRole('button', { name: 'Würfel 2.3, Basilikum Genoveser, nicht gekeimt', exact: true }),
     ).toBeVisible();
     await expect(hinweis).toHaveCount(1);
   });
@@ -72,8 +74,8 @@ basis.describe('Box ohne Würfelplatz bei 360 × 780', () => {
       await erwarte(gruppen(page)).toHaveCount(3);
       await erwarte(region(page, 'Rucola × 5')).toContainText(/Rucola × 5 · \S.* · gesät 8\.1\./);
       await erwarte(region(page, 'Rucola × 5')).toContainText('5 Schwämme');
-      await erwarte(region(page, 'Lollo Rossa × 5')).toHaveCount(1);
-      await erwarte(region(page, 'Eichblatt × 4')).toHaveCount(1);
+      await erwarte(region(page, 'Salat Lollo Rossa × 5')).toHaveCount(1);
+      await erwarte(region(page, 'Salat Eichblatt × 4')).toHaveCount(1);
       const anzahl = await gruppen(page).evaluateAll((e) =>
         e.map((x) => Number(/ × (\d+)$/.exec(x.getAttribute('aria-label') ?? '')?.[1])),
       );
@@ -115,18 +117,18 @@ basis(
 
     // 14 Sätze in 3 Gruppen
     await erwarte(gruppen(page)).toHaveCount(3);
-    for (const name of ['Lollo Rossa × 5', 'Rucola × 5', 'Eichblatt × 4'])
+    for (const name of ['Salat Lollo Rossa × 5', 'Rucola × 5', 'Salat Eichblatt × 4'])
       await erwarte(
         region(page, name).getByRole('button', { name: 'Alle gekeimt', exact: true }),
         name,
       ).toHaveAttribute('aria-pressed', 'true');
-    await erwarte(region(page, 'Lollo Rossa 1')).toHaveCount(0);
+    await erwarte(region(page, 'Salat Lollo Rossa 1')).toHaveCount(0);
 
     // «Abweichung» der Gruppe: die 5 Sätze einzeln, jeder «Alle gekeimt»; die anderen Gruppen bleiben zu
-    const lollo = region(page, 'Lollo Rossa × 5');
+    const lollo = region(page, 'Salat Lollo Rossa × 5');
     await lollo.getByRole('button', { name: 'Abweichung', exact: true }).click();
     for (let i = 1; i <= 5; i += 1) {
-      const einzeln = region(page, `Lollo Rossa ${i}`);
+      const einzeln = region(page, `Salat Lollo Rossa ${i}`);
       await erwarte(einzeln).toBeVisible();
       await erwarte(einzeln.getByRole('button', { name: 'Alle gekeimt', exact: true })).toHaveAttribute(
         'aria-pressed',
@@ -137,7 +139,7 @@ basis(
     await erwarte(gruppen(page)).toHaveCount(3);
 
     // Satz 3 der Gruppe (Nr. 96): der Schwamm keimt nicht
-    const drei = region(page, 'Lollo Rossa 3');
+    const drei = region(page, 'Salat Lollo Rossa 3');
     await drei.getByRole('button', { name: 'Abweichung', exact: true }).click();
     const weniger = drei.getByRole('button', { name: /^Schwamm 1(?!\d).* weniger$/ });
     await weniger.click();
@@ -179,20 +181,20 @@ basis(
     await page.reload();
     await erwarte(page.getByText('R-A1 · 14 Sätze')).toBeVisible({ timeout: 15_000 });
 
-    const lollo = region(page, 'Lollo Rossa × 5');
+    const lollo = region(page, 'Salat Lollo Rossa × 5');
     await lollo.getByRole('button', { name: 'Abweichung', exact: true }).click();
-    const drei = region(page, 'Lollo Rossa 3');
+    const drei = region(page, 'Salat Lollo Rossa 3');
     await drei.getByRole('button', { name: 'Abweichung', exact: true }).click();
     await drei.getByRole('button', { name: /^Schwamm 1(?!\d).* weniger$/ }).click();
     await erwarte(page.getByText('14 Sätze · 27 von 28 Samen (96 %)')).toBeVisible();
 
     await lollo.getByRole('button', { name: 'Alle gekeimt', exact: true }).first().click();
-    await erwarte(region(page, 'Lollo Rossa 3')).toHaveCount(0);
+    await erwarte(region(page, 'Salat Lollo Rossa 3')).toHaveCount(0);
     await erwarte(page.getByText('14 Sätze · 28 von 28 Samen (100 %)')).toBeVisible();
     // erneut aufgeklappt: wieder alle Samen vorbelegt
     await lollo.getByRole('button', { name: 'Abweichung', exact: true }).click();
     await erwarte(
-      region(page, 'Lollo Rossa 3').getByRole('button', { name: 'Alle gekeimt', exact: true }),
+      region(page, 'Salat Lollo Rossa 3').getByRole('button', { name: 'Alle gekeimt', exact: true }),
     ).toHaveAttribute('aria-pressed', 'true');
   },
 );

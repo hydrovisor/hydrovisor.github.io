@@ -3,7 +3,8 @@
 // Bündels, keine Uhr (A7: Stand des Bündels, keine Prognose).
 import { pflanzungenInBox } from '../anzucht/kapazitaet.ts';
 import { rasterVon, type Raster } from '../anzucht/wuerfel.ts';
-import { deckelBelegung, sorteDesSatzes } from '../pflanzung/topf.ts';
+import { deckelBelegung } from '../pflanzung/topf.ts';
+import { sorteDesSatzes } from '../sorten/titel.ts';
 import {
   anzuchtortAm,
   bereicheAus,

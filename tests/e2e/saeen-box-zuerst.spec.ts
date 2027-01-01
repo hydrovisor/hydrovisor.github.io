@@ -229,7 +229,7 @@ test('BZ-AK1 zwei Schritte: Lollo Rossa ohne Ziel nach «Säen» in 4 Tippern ge
   await expect(zielReservieren(page)).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByRole('button', { name: 'Ziel später', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Weiter', exact: true })).toHaveCount(0);
-  await expect(karte(page, 'Lollo Rossa')).toContainText('Lollo Rossa · Kopf · Ziel später');
+  await expect(karte(page, 'Salat Lollo Rossa')).toContainText('Salat Lollo Rossa · Kopf · Ziel später');
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible({ timeout: 15_000 });
 
@@ -252,7 +252,7 @@ test('BZ-AK1 zwei Schritte: Lollo Rossa ohne Ziel nach «Säen» in 4 Tippern ge
   expect(nummern).toEqual(Array.from({ length: nummern.length }, (_, i) => i + 1));
   for (const p of pflanzungen) expect(p['einstufung'] ?? null).toBeNull();
   await expect(
-    page.getByText(`Lollo Rossa · A1 · ${wuerfelBereich(nummern.length)}`, { exact: false }),
+    page.getByText(`Salat Lollo Rossa · A1 · ${wuerfelBereich(nummern.length)}`, { exact: false }),
   ).toBeVisible();
 });
 
@@ -300,7 +300,7 @@ test('BZ-AK1 TO2 TO8 «Säen speichern» ohne Netz in Schritt 2: Eingaben bleibe
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByRole('alert').filter({ hasText: /nicht gespeichert/ })).toBeVisible();
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
-  await expect(karte(page, 'Lollo Rossa')).toBeVisible();
+  await expect(karte(page, 'Salat Lollo Rossa')).toBeVisible();
   await expect(page.getByText(/Gespeichert: /)).toHaveCount(0);
   expect(m.geschrieben).toEqual([]);
 
@@ -375,12 +375,12 @@ test('BZ-AK2 Detail eines Dunkelkeimers zeigt den Hinweis vor «Wählen»; Schri
 
   await tipp(m, page.getByRole('button', { name: 'Diese säen', exact: true }));
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
-  const k = karte(page, 'Cayenne');
+  const k = karte(page, 'Chili Cayenne');
   await expect(k.getByText('Box A3 · Dunkelkeimer', { exact: true })).toBeVisible();
   await expect(k.getByText('Box A3 statt A1: Dunkelkeimer')).toBeVisible();
   await expect(raster(page, 'A3')).toBeVisible();
   await expect(raster(page, 'A1')).toHaveCount(0);
-  expect(await neuFuer(raster(page, 'A3'), 'Cayenne').count()).toBeGreaterThan(0);
+  expect(await neuFuer(raster(page, 'A3'), 'Chili Cayenne').count()).toBeGreaterThan(0);
 
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible({ timeout: 15_000 });
@@ -421,7 +421,7 @@ test('BZ-AK3 Schritt 2 zeigt «Box A1 · Lichtkeimer», Würfel «Würfel 1.1, n
   await lolloInSchritt2(page);
   await expect(page.getByRole('heading', { name: 'In die Box', level: 2 })).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Wohin\?/ })).toHaveCount(0);
-  const k = karte(page, 'Lollo Rossa');
+  const k = karte(page, 'Salat Lollo Rossa');
   await expect(k.getByText('Box A1 · Lichtkeimer', { exact: true })).toBeVisible();
   await expect(k.getByText(/^Würfel 1\.1 bis 1\.\d$/)).toBeVisible();
 
@@ -429,14 +429,14 @@ test('BZ-AK3 Schritt 2 zeigt «Box A1 · Lichtkeimer», Würfel «Würfel 1.1, n
   const box = raster(page, 'A1');
   await expect(box).toBeVisible();
   await expect(box.locator('[aria-label^="Würfel "]')).toHaveCount(25);
-  const erster = box.locator('[aria-label="Würfel 1.1, neu für Lollo Rossa"]');
+  const erster = box.locator('[aria-label="Würfel 1.1, neu für Salat Lollo Rossa"]');
   await expect(erster).toHaveCount(1);
   await expect(erster).toHaveClass(/(^|\s)hv-wuerfel-neu(\s|$)/);
   await expect(erster).toContainText('neu');
   const schwaemme = gruppe(k, 'Schwämme');
   const n = Number(await wert(schwaemme).innerText());
   expect(n).toBeGreaterThan(0);
-  await expect(neuFuer(box, 'Lollo Rossa')).toHaveCount(n);
+  await expect(neuFuer(box, 'Salat Lollo Rossa')).toHaveCount(n);
   await expect(box.locator('[aria-label$=", frei"]')).toHaveCount(25 - n);
   await expect(k.getByText(`Würfel ${wuerfelBereich(n)}`, { exact: true })).toBeVisible();
 
@@ -464,18 +464,18 @@ test('BZ-AK3 Schwämme + markiert einen Würfel mehr ohne Neuladen', async ({ pa
   await page.evaluate(() => {
     (window as unknown as { bzMarke?: number }).bzMarke = 323;
   });
-  const k = karte(page, 'Lollo Rossa');
+  const k = karte(page, 'Salat Lollo Rossa');
   const box = raster(page, 'A1');
   const schwaemme = gruppe(k, 'Schwämme');
   const n = Number(await wert(schwaemme).innerText());
-  await expect(neuFuer(box, 'Lollo Rossa')).toHaveCount(n);
+  await expect(neuFuer(box, 'Salat Lollo Rossa')).toHaveCount(n);
   await schwaemme.getByRole('button', { name: 'Schwämme mehr', exact: true }).click();
   await expect(wert(schwaemme)).toHaveText(String(n + 1));
-  await expect(neuFuer(box, 'Lollo Rossa')).toHaveCount(n + 1);
+  await expect(neuFuer(box, 'Salat Lollo Rossa')).toHaveCount(n + 1);
   await expect(k.getByText(`Würfel ${wuerfelBereich(n + 1)}`, { exact: true })).toBeVisible();
   await schwaemme.getByRole('button', { name: 'Schwämme weniger', exact: true }).click();
   await expect(wert(schwaemme)).toHaveText(String(n));
-  await expect(neuFuer(box, 'Lollo Rossa')).toHaveCount(n);
+  await expect(neuFuer(box, 'Salat Lollo Rossa')).toHaveCount(n);
   // dieselbe Seite: kein Neuladen
   expect(await page.evaluate(() => (window as unknown as { bzMarke?: number }).bzMarke)).toBe(323);
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
@@ -492,7 +492,7 @@ test('BZ-AK3 volle Box (Randfall): «A1: 30 von 25 Würfeln» ohne Sperre, das R
     if (p) p['wuerfel_nr'] = i + 1;
   });
   await lolloInSchritt2(page, t);
-  const k = karte(page, 'Lollo Rossa');
+  const k = karte(page, 'Salat Lollo Rossa');
   const schwaemme = gruppe(k, 'Schwämme');
   // Schwämme auf 4: 23 + 4 = 27 Würfel; die Fixture hat in A1 schon 3 Pflanzungen ohne Würfelplatz, die
   // Kapazität zählt sie mit (Plan 319 A6): 30 von 25
@@ -503,10 +503,10 @@ test('BZ-AK3 volle Box (Randfall): «A1: 30 von 25 Würfeln» ohne Sperre, das R
   await expect(wert(schwaemme)).toHaveText('4');
   await expect(page.getByText('A1: 30 von 25 Würfeln')).toBeVisible();
   const box = raster(page, 'A1');
-  await expect(neuFuer(box, 'Lollo Rossa')).toHaveCount(2);
-  await expect(box.locator('[aria-label="Würfel 5.4, neu für Lollo Rossa"]')).toHaveCount(1);
-  await expect(box.locator('[aria-label="Würfel 5.5, neu für Lollo Rossa"]')).toHaveCount(1);
-  await expect(box.locator('[aria-label="Würfel 1.1, Eichblatt"]')).toHaveCount(1);
+  await expect(neuFuer(box, 'Salat Lollo Rossa')).toHaveCount(2);
+  await expect(box.locator('[aria-label="Würfel 5.4, neu für Salat Lollo Rossa"]')).toHaveCount(1);
+  await expect(box.locator('[aria-label="Würfel 5.5, neu für Salat Lollo Rossa"]')).toHaveCount(1);
+  await expect(box.locator('[aria-label="Würfel 1.1, Salat Eichblatt"]')).toHaveCount(1);
   await expect(box.locator('[aria-label$=", frei"]')).toHaveCount(0);
   await expect(knopf(page, 'Säen speichern')).toBeEnabled();
 });
@@ -619,10 +619,10 @@ test('BZ-AK4 mit gewählten Zieltöpfen schreibt «Säen speichern» die Reservi
   await expect(gewaehlteLoecher(page)).toHaveCount(4);
   // der Titel nennt den Stand, die Karte die Zieltöpfe; ohne «Ziel später» kein Stepper «Pflanzen»
   await expect(zielReservieren(page)).toHaveAccessibleName(/^Ziel jetzt reservieren · 1\.1, 4 Zieltöpfe/);
-  const k = karte(page, 'Lollo Rossa');
-  await expect(k).toContainText('Lollo Rossa · Kopf · 4 Zieltöpfe');
+  const k = karte(page, 'Salat Lollo Rossa');
+  await expect(k).toContainText('Salat Lollo Rossa · Kopf · 4 Zieltöpfe');
   await expect(gruppe(k, 'Pflanzen')).toHaveCount(0);
-  await expect(page.getByText(/^Lollo Rossa: Empfohlen/)).toBeVisible();
+  await expect(page.getByText(/^Salat Lollo Rossa: Empfohlen/)).toBeVisible();
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible({ timeout: 15_000 });
   // Säen (Lollo: Kachel, Sorte, «Diese säen»), Aufklappen, Alle freien, Speichern
@@ -647,7 +647,7 @@ test('BZ-AK4 ein angetipptes Ziel ohne Töpfe speichert «Ziel später» ohne Re
   await expect(zielgefaess(page, '3.1')).toHaveAttribute('aria-pressed', 'true');
   await expect(gewaehlteLoecher(page)).toHaveCount(0);
   await expect(zielReservieren(page)).toHaveAccessibleName('Ziel jetzt reservieren einklappen');
-  await expect(karte(page, 'Lollo Rossa')).toContainText('Ziel später');
+  await expect(karte(page, 'Salat Lollo Rossa')).toContainText('Ziel später');
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => zeilenVon(m, 'pflanzung').length).toBeGreaterThan(0);
@@ -705,12 +705,12 @@ test('BZ-AK4 Duplikat mit Töpfen öffnet den Teil mit Ziel und Töpfen, 2 Berü
   for (const k of [3, 4]) pflanzungAnlegen(t, 70, k, { status: 'ueberzaehlig' });
   const m = await oeffnen(page, t, '/#/saeen', JETZT_W4);
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
-  await tipp(m, knopf(page, 'Lollo Rossa vom 7.1. duplizieren'));
+  await tipp(m, knopf(page, 'Salat Lollo Rossa vom 7.1. duplizieren'));
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await expect(zielReservieren(page)).toHaveAttribute('aria-expanded', 'true');
   await expect(zielReservieren(page)).toHaveAccessibleName(/^Ziel jetzt reservieren · 2\.3, 2 Zieltöpfe/);
   await expect(zielgefaess(page, '2.3')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: /^Loch [12], .*für Lollo Rossa$/ })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /^Loch [12], .*für Salat Lollo Rossa$/ })).toHaveCount(2);
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText('Gespeichert: 1 Satz, 4 Schwämme')).toBeVisible({ timeout: 15_000 });
   expect(m.tipper).toBe(2);

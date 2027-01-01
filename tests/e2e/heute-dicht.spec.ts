@@ -337,10 +337,10 @@ test('UH-AK1 «Ernte möglich · Lollo Rossa» ist eine Zeile: Link links mit de
   const karte = page
     .getByRole('heading', { name: 'Ernte und Kulturende', exact: true })
     .locator('xpath=ancestor::section[1]');
-  const zeile = karte.getByRole('listitem').filter({ hasText: 'Ernte möglich · Lollo Rossa' });
+  const zeile = karte.getByRole('listitem').filter({ hasText: 'Ernte möglich · Salat Lollo Rossa' });
   await expect(zeile).toHaveCount(1);
   await expect(zeile).toHaveClass(/hv-aufgabe-dicht/);
-  const link = zeile.getByRole('link', { name: /^Ernte möglich · Lollo Rossa/ });
+  const link = zeile.getByRole('link', { name: /^Ernte möglich · Salat Lollo Rossa/ });
   const taste = zeile.getByRole('button', { name: 'Alle 2 abernten', exact: true });
   await expect(link).toBeVisible();
   await expect(taste).toBeVisible();
@@ -368,12 +368,12 @@ test('UH-AK1 Erntezeile: sichtbar nur die Sorte, «Ernte möglich · » versteck
   const zeile = page
     .getByRole('list', { name: 'Ernte und Kulturende', exact: true })
     .getByRole('listitem')
-    .filter({ hasText: 'Lollo Rossa' });
+    .filter({ hasText: 'Salat Lollo Rossa' });
   await expect(zeile).toHaveCount(1);
-  const link = zeile.getByRole('link', { name: 'Ernte möglich · Lollo Rossa', exact: true });
+  const link = zeile.getByRole('link', { name: 'Ernte möglich · Salat Lollo Rossa', exact: true });
   await expect(link).toBeVisible();
   // zugänglicher Name und textContent ganz, sichtbar nur die Sorte
-  await expect(link).toHaveText('Ernte möglich · Lollo Rossa');
+  await expect(link).toHaveText('Ernte möglich · Salat Lollo Rossa');
   await expect(link.locator('.hv-visually-hidden')).toHaveText('Ernte möglich ·');
   // der versteckte Teil nimmt keinen Platz ein (visually-hidden), sichtbar bleibt die Sorte
   const versteckt = await link

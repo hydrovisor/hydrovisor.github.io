@@ -313,7 +313,7 @@ test('SG1-AK5 Neues Saatgut mit Vorder- und Rückseite, unbekannte Sorte: «Stim
     await bildschirm(page, testInfo, 'tuete-schritt-3-neu');
 
     await knopf(page, 'Speichern').click();
-    await expect(page.getByRole('heading', { name: `${name} gespeichert`, level: 1 })).toBeVisible({
+    await expect(page.getByRole('heading', { name: `Salat ${name} gespeichert`, level: 1 })).toBeVisible({
       timeout: 15_000,
     });
     await expect(page.getByText(/noch nicht eingerichtet/)).toBeVisible({ timeout: 15_000 });
@@ -377,7 +377,9 @@ test('SG1-AK6 Neues Saatgut ohne Rückseite, vorhandene Sorte: «Packung hinzuf�
     await expect(kameraSeite(page, 'Rückseite')).toHaveAttribute('aria-current', 'step');
     await knopf(page, 'Ohne Rückseite').click();
 
-    await expect(page.getByRole('heading', { name: `${sorte.name} hast du schon`, level: 1 })).toBeVisible({
+    await expect(
+      page.getByRole('heading', { name: `${sorte.nameDe} ${sorte.name} hast du schon`, level: 1 }),
+    ).toBeVisible({
       timeout: 15_000,
     });
     await expect(knopf(page, 'Ist eine andere Sorte')).toBeVisible();
