@@ -467,3 +467,8 @@ tests/e2e/loecher-waehlen.spec.ts
 # #401 Tütenfoto wischen, Steckbrief, «Weiter säen» (Routine, Tests vom Lead; Entscheid 0060)
 tests/unit/saeen-ergebnis.test.ts
 tests/e2e/foto-wischen.spec.ts
+
+# #405 Station melden und setzen (Plan 405)
+tests/unit/station-melden.test.ts
+tests/unit/station-umschalten.test.ts
+tests/e2e/station.spec.ts

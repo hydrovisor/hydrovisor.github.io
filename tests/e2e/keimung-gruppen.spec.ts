@@ -11,6 +11,8 @@
 // Erwartete Oberfläche (Plan 336): je Gruppe eine Section (role region) mit aria-label «Sorte × n», darin «Alle
 // gekeimt» (vorgewählt) und «Abweichung»; «Abweichung» zeigt die Sätze der Gruppe als Regionen «Sorte 1» … «Sorte n»
 // mit «Alle gekeimt» und «Abweichung» wie bisher. «Station voll: n Schwämme bleiben bis … in der Box» einmal.
+// Plan 405 (Befund 4): Die Anlage Z aus S9 hat kein Gefäss mit fester Dosis; UK-AK3 erwartet dort seither einmal
+// «Keine Station mit 5 und 8 cm in dieser Anlage: n Schwämme bleiben bis zum Umsetzen in der Box.» und kein «Station voll».
 import { expect as erwarte, test as basis, type Page } from '@playwright/test';
 import { KEIM_BOX_NR, KEIM_JETZT, keimBoxTeile, pflanzungId } from '../fixtures/keimung.ts';
 import type { Teile } from '../fixtures/regal.ts';
@@ -28,16 +30,20 @@ const hoehe = (page: Page) => page.evaluate(() => document.documentElement.scrol
 test.describe('Z-A1 der Demo-Daten bei 360 × 780', () => {
   test.use({ viewport: { width: 360, height: 780 } });
 
-  test('UK-AK3 «Station voll» steht höchstens einmal, mit der Summe der Schwämme', async ({
+  test('UK-AK3 ST-AK4 Z-A1 ohne Station: «Keine Station mit 5 und 8 cm» steht höchstens einmal, mit der Summe der Schwämme', async ({
     page,
     konto,
   }) => {
     await konto.anmelden(page);
     await page.goto('/#/keimung/box/Z-A1');
     await expect(page.getByText('Z-A1 · 14 Sätze')).toBeVisible({ timeout: 15_000 });
-    const hinweis = page.getByText(/Station voll/);
+    // Anlage Z ohne Gefäss mit fester Dosis (Plan 405, Befund 4): kein «Station voll»
+    const hinweis = page.getByText(/Keine Station mit/);
     await expect(hinweis).toHaveCount(1);
-    await expect(hinweis).toHaveText(/^Station voll: \d+ Schwämme bleiben bis \d+\.\d+\. in der Box$/);
+    await expect(hinweis).toHaveText(
+      /^Keine Station mit 5 und 8 cm in dieser Anlage: \d+ Schwämme bleiben bis zum Umsetzen in der Box\.$/,
+    );
+    await expect(page.getByText(/Station voll/)).toHaveCount(0);
     // auch nach einem Tipp auf einen Würfel bleibt es bei einem Hinweis (Rasterzweig, Plan 344 A8)
     await page
       .locator('main')
@@ -49,6 +55,7 @@ test.describe('Z-A1 der Demo-Daten bei 360 × 780', () => {
         .getByRole('button', { name: 'Würfel 2.3, Basilikum Genoveser, nicht gekeimt', exact: true }),
     ).toBeVisible();
     await expect(hinweis).toHaveCount(1);
+    await expect(page.getByText(/Station voll/)).toHaveCount(0);
   });
 });
 
