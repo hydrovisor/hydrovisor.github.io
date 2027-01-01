@@ -172,6 +172,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0059 Schnittlauch entfällt in der ersten Runde](docs/entscheide/0059-schnittlauch-entfaellt.md)
 - [0060 Tütenfoto wischen, Steckbrief neben dem Foto, «Weiter säen»](docs/entscheide/0060-tuetenfoto-wischen.md)
 - [0061 Sorten stehen überall mit ihrem Gemüse](docs/entscheide/0061-sorten-mit-gemuese.md)
+- [0062 Station verständlich melden und nachträglich setzen](docs/entscheide/0062-station-melden-und-setzen.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung
