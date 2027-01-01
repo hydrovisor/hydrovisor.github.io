@@ -191,7 +191,7 @@ export function Kamera({
             aria-label="Schliessen"
             onClick={onSchliessen}
           >
-            <Symbol name="plus" />
+            <Symbol name="schliessen" />
           </button>
         ) : (
           <Button symbol="beenden" variant="secondary" size="compact" onClick={onSchliessen}>

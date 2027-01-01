@@ -346,11 +346,11 @@ function Maske({ satz, wie, jetzt }: { satz: string; wie: 'geplant' | undefined;
           </Button>
           <Button
             symbol="umsetzen"
-            aria-label={schritt.art === 'zusammen' ? undefined : 'Umsetzen bestätigen'}
             disabled={sendet || eingabe.zuweisung.length + eingabe.inStationLassen.length === 0}
             onClick={() => senden(eingabe)}
           >
             Umsetzen
+            {schritt.art === 'zusammen' ? null : <span className="hv-visually-hidden"> bestätigen</span>}
           </Button>
         </div>
       </main>

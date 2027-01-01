@@ -47,10 +47,15 @@ export function ZahlEingabe({
         schritt={schritt}
         speichern={
           <div className="hv-ansatz-frage">
-            <Button symbol="schliessen" variant="secondary" onClick={() => onFertig(undefined)}>
+            <Button
+              symbol="schliessen"
+              variant="secondary"
+              className="hv-btn-gestapelt"
+              onClick={() => onFertig(undefined)}
+            >
               Abbrechen
             </Button>
-            <Button symbol="haken" onClick={() => tippen('weiter')}>
+            <Button symbol="haken" className="hv-btn-gestapelt" onClick={() => tippen('weiter')}>
               Übernehmen
             </Button>
           </div>

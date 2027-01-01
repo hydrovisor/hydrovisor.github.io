@@ -35,6 +35,13 @@ body {
   row-gap: 0;
 }
 
+/* mit Symbol bleibt «Neu laden» neben dem Titel (Plan 408) */
+.hv-neue-version .hv-btn {
+  --symbol-groesse: 20px;
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+}
+
 .hv-neue-version .hv-notice-text {
   flex: 0 0 auto;
 }

@@ -19,7 +19,7 @@ Seit #401 tragen die Tasten in «Säen» und in den Bestätigungen ein Symbol, d
 
 - Sechs Handlungen ausserhalb des Entwurfs haben im selben Stil ein eigenes Symbol erhalten: Anmelden, App installieren, Nach oben springen, Nachlesen («Info öffnen», «Anleitung»), Zu den Einstellungen, Aus Dateien wählen.
 - «Am Ende korrigieren» im Rundgang gilt als Aufschieben, «Box wechseln» als Ziel wählen, «Kein Saatgut mehr» als Beenden.
-- «Prüfen» in einer Aufgabenzeile trägt das Symbol dessen, was geprüft wird: den Keimling bei der Keimung, sonst das Klemmbrett.
+- «Prüfen» trägt das Klemmbrett, in der Aufgabenzeile der Keimung den Keimling.
 
 ## Folgen
 

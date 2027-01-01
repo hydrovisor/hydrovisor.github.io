@@ -112,7 +112,7 @@ nimmt ein Wort dieser Tabelle oder ergänzt es hier; `tests/unit/tasten-symbol.t
 | Handlung | Wörter | Symbol |
 |---|---|---|
 | Festhalten, bestätigen | «Speichern», «Speichern …», «… speichern», «Speichern und Etikett drucken», «Speichern und nächstes erfassen», «Übernehmen», «Alle übernehmen», «Vorschlag übernehmen», «Erledigt», «Alles ok», «Pegel ok», «Wurzeln ok», «Deckel geöffnet», «Abdeckung entfernt», «Nachgefüllt», «… gegeben», «Als gedruckt bestätigen», «Saatempfehlung bestätigen», «Ohne Rückseite», «Ohne Rückseite speichern», «Auskneifen und weiter», «Blüte nutzen, weiter» | `haken` |
-| Weitergehen | «Weiter», «Weiter mit …», «Weiter wechseln», «Fortsetzen», «Rundgang fortsetzen», «Nächste Aufgabe: …», «Diese säen», «Ohne KI weiter», «Ohne Rückseite weiter» | `weiter` |
+| Weitergehen | «Weiter», «Weiter mit …», «Weiter wechseln», «Fortsetzen», «… fortsetzen», «Nächste Aufgabe: …», «Diese säen», «Ohne KI weiter», «Ohne Rückseite weiter» | `weiter` |
 | Zurückgehen | «Zurück», «Zurück zu …», «Alle Gemüse» | `zurueck` |
 | Abbrechen, schliessen | «Abbrechen», «Wechsel abbrechen», «Schliessen», «Feld schliessen», «Abwählen» | `schliessen` |
 | Rückgängig machen | «Rückgängig», «Wiederherstellen», «Wieder vorrätig» | `rueckgaengig` |
@@ -120,10 +120,10 @@ nimmt ein Wort dieser Tabelle oder ergänzt es hier; `tests/unit/tasten-symbol.t
 | Ändern | «Ändern», «… ändern», «Korrigieren», «… korrigieren», «Menge eintragen», «Ziel-EC eingeben», «Von Hand», «Von Hand ausfüllen», «Ist eine andere Sorte» | `stift` |
 | Entfernen | «Entfernen», «Entfernen bestätigen», «Gefäss entfernen», «Löschen», «Löschen bestätigen» | `loeschen` |
 | Erneut versuchen | «Erneut senden», «Erneut lesen», «Speichern wiederholen», «Neu laden» | `erneut` |
-| Säen | «Säen», «Jetzt säen», «Weiter säen», «Neu bepflanzen», «Säen öffnen», «Aussaat erfassen» | `saeen` |
-| Keimung prüfen | «Keimung prüfen», «Prüfen» | `keimung` |
-| Prüfen | «Gefäss prüfen», «Gefässe prüfen», «Schreibweg prüfen» | `kurzpruefung` |
-| Messen | «Messen», «Leitungswasser messen» | `messen` |
+| Säen | «Säen», «Jetzt säen», «Weiter säen», «Neu bepflanzen», «Säen öffnen», «… säen», «Aussaat erfassen» | `saeen` |
+| Keimung prüfen | «Keimung prüfen» | `keimung` |
+| Prüfen | «Prüfen», «Gefäss prüfen», «Gefässe prüfen», «Schreibweg prüfen» | `kurzpruefung` |
+| Messen | «Messen», «Jetzt: Messen», «Leitungswasser messen» | `messen` |
 | Nachfüllen | «Nachfüllen» | `nachfuellen` |
 | Lösung wechseln | «Lösung wechseln», «Lösung wechseln in …», «Wechseln …» | `loesung_wechseln` |
 | Ansetzen | «Ansetzen» | `ansatz` |
@@ -163,6 +163,6 @@ nimmt ein Wort dieser Tabelle oder ergänzt es hier; `tests/unit/tasten-symbol.t
 | Zum Saatgut | «Zum Saatgut», «Saatgut öffnen», «Saatgut verwalten», «Sorte öffnen» | `saatgut` |
 | Zur Pflanze | «Pflanze öffnen» | `pflanze` |
 
-- «Prüfen» in einer Aufgabenzeile von Heute trägt das Symbol dessen, was geprüft wird: `keimung` bei der Keimung, sonst
-  `kurzpruefung`.
+- «Prüfen» trägt `kurzpruefung`, in Heute und in der Maske Gefäss. Einzige Ausnahme: In der Aufgabenzeile «Keimung prüfen»
+  steht `keimung`, weil die Taste zur Keimung führt.
 - Welche Tasten kein Symbol tragen, steht in `Button.md` «Ohne Symbol».

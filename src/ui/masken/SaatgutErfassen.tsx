@@ -410,7 +410,7 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
       disabled={sendet}
       onClick={onSchliessen}
     >
-      <Symbol name="plus" className="hv-symbol-kreuz" />
+      <Symbol name="schliessen" />
     </button>
   );
   const vonHandTaste = (

@@ -285,7 +285,7 @@ button.hv-tile { cursor: pointer; touch-action: manipulation; }
 
 /* Abhakliste (Checklist): Zeilen in fester Reihenfolge, nur die nächste offene Zeile ist abhakbar */
 .hv-checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.hv-check-row { display: grid; grid-template-columns: 2.5ch 1fr var(--size-touch-regal); align-items: center; gap: var(--space-3); min-height: var(--size-touch-regal); padding: var(--space-2) var(--space-3);
+.hv-check-row { display: grid; grid-template-columns: 2.5ch minmax(0, 1fr) var(--size-touch-regal); align-items: center; gap: var(--space-3); min-height: var(--size-touch-regal); padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md); background: var(--surface-raised); border: 1px solid var(--line); }
 .hv-check-aktiv { border: 2px solid var(--brand); padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px); }
 .hv-check-nr { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink-muted); text-align: right; }
@@ -301,6 +301,8 @@ button.hv-tile { cursor: pointer; touch-action: manipulation; }
 .hv-check-aktion { margin-top: var(--space-2); }
 /* U-01 (B10): die Taste bleibt in der Textspalte und bricht um, statt in den Statuskreis zu ragen */
 .hv-check-aktion .hv-btn { max-width: 100%; white-space: normal; text-align: center; }
+/* Symbol über dem Wort: die Spalte neben dem Statuskreis ist nur so breit wie «Leitungswasser» (Plan 408) */
+.hv-check-aktion .hv-btn:has(> .hv-symbol) { flex-direction: column; gap: 2px; min-width: var(--size-touch); padding: var(--space-1) var(--space-2); --symbol-groesse: 20px; }
 /* Plan 29: Hinweis unter dem Titel (Notice-Ton) und fester Haken einer erledigten Zeile, die nicht mehr abwählbar ist */
 .hv-check-hinweis { margin-top: var(--space-1); font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink); }
 .hv-check-fest { display: inline-flex; align-items: center; justify-content: center; cursor: default; }
@@ -980,7 +982,6 @@ a.hv-quellenzeile:focus-visible { outline: 2px solid var(--focus); outline-offse
 .hv-kamera-fuss:has(.hv-kamera-fuss-aktion) .hv-kamera-ausloeser { gap: var(--space-3); }
 .hv-kamera-schliessen { flex: none; display: grid; place-items: center; width: var(--size-touch); height: var(--size-touch); padding: 0; border: 1px solid var(--ink-on-brand-muted); border-radius: var(--radius-full);
   background: transparent; color: var(--ink-on-brand); cursor: pointer; }
-.hv-kamera-schliessen .hv-symbol, .hv-symbol-kreuz { transform: rotate(45deg); }
 .hv-kamera-seiten { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .hv-kamera-seite { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-height: var(--size-touch); padding: 0 var(--space-3); border: 1px solid var(--ink-on-brand-muted); border-radius: var(--radius-full);
   background: transparent; color: var(--ink-on-brand); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }

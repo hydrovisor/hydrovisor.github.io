@@ -6,6 +6,7 @@ import {
   einrichtungsStand,
   EINWEICHEN_MS,
   type Punkt,
+  punktTaste,
 } from '../../domain/einrichtung/checkliste.ts';
 import { Button } from '../bausteine/Button.tsx';
 import { Symbol } from '../bausteine/Symbol.tsx';
@@ -26,6 +27,7 @@ function Aktion({
   ueberspringen: () => void;
 }) {
   const z = punkt.ziel;
+  const taste = punktTaste(punkt);
   // #185: wer den Messstift schon eingelegt hat, hakt den Punkt mit «Einweichen überspringen» sofort ab
   const schon = (
     <Button symbol="ueberspringen" variant="secondary" onClick={ueberspringen}>
@@ -35,8 +37,8 @@ function Aktion({
   if (z.art === 'einweichen')
     return punkt.timerEnde === undefined ? (
       <>
-        <Button symbol="starten" variant="secondary" onClick={starten}>
-          {punkt.knopf}
+        <Button symbol={taste.symbol} variant="secondary" onClick={starten}>
+          {taste.text}
         </Button>
         {schon}
       </>
@@ -52,29 +54,29 @@ function Aktion({
         className="hv-btn hv-btn-secondary"
         href={hashZu({ name: 'gefaess-neu', ...(z.rolle ? { rolle: z.rolle } : {}) })}
       >
-        <Symbol name="plus" />
-        {z.rolle === 'messstelle' ? 'Messstelle W erfassen' : punkt.knopf}
+        <Symbol name={taste.symbol} />
+        {taste.text}
       </a>
     );
   if (z.art === 'pruefen')
     return (
       <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'pruefen', code: z.code })}>
-        <Symbol name="kurzpruefung" />
-        {punkt.knopf}
+        <Symbol name={taste.symbol} />
+        {taste.text}
       </a>
     );
   if (z.art === 'anlage-neu')
     return (
       <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'anlage-neu' })}>
-        <Symbol name="plus" />
-        {punkt.knopf}
+        <Symbol name={taste.symbol} />
+        {taste.text}
       </a>
     );
   if (z.art === 'vorlagen')
     return (
       <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'vorlagen' })}>
-        <Symbol name="plus" />
-        {punkt.knopf}
+        <Symbol name={taste.symbol} />
+        {taste.text}
       </a>
     );
   if (z.art === 'etiketten')
@@ -83,22 +85,22 @@ function Aktion({
         className="hv-btn hv-btn-secondary"
         href={hashZu({ name: 'etiketten', ...(z.kuerzel ? { kuerzel: z.kuerzel } : {}) })}
       >
-        <Symbol name="drucken" />
-        {punkt.knopf}
+        <Symbol name={taste.symbol} />
+        {taste.text}
       </a>
     );
   if (z.art === 'saeen')
     return (
       <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'saeen' })}>
-        <Symbol name="saeen" />
-        {punkt.knopf}
+        <Symbol name={taste.symbol} />
+        {taste.text}
       </a>
     );
   if (z.art === 'messen')
     return (
       <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'messen', code: z.code })}>
-        <Symbol name="messen" />
-        {punkt.knopf}
+        <Symbol name={taste.symbol} />
+        {taste.text}
       </a>
     );
   return <span className="hv-check-menge">Ablauf folgt mit einer der nächsten Versionen</span>;

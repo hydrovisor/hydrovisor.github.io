@@ -286,7 +286,7 @@ function Nebenknoepfe({ a, teile }: { a: Gefaessansicht; teile: Teile }) {
           </a>
         ) : k.art === 'wechseln' ? (
           <a key={k.art} className="hv-btn hv-btn-secondary" href={hashZu({ name: 'ansatz', code: a.code })}>
-            <Symbol name="loesung_wechseln" />
+            <Symbol name={k.text === 'Lösung wechseln' ? 'loesung_wechseln' : 'weiter'} />
             {k.text}
           </a>
         ) : k.art === 'aendern' ? (

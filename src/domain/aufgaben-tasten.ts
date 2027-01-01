@@ -24,7 +24,7 @@ type Roh =
   { art: 'schreiben'; aktion: Aktion; text: string } | { art: 'link'; ziel: AufgabenZiel; text: string };
 
 /** Wort der Taste je Maske */
-const WORT: Readonly<Record<AufgabenZiel['name'], string>> = {
+export const ZIEL_WORT: Readonly<Record<AufgabenZiel['name'], string>> = {
   messen: 'Messen',
   pruefen: 'Prüfen',
   keimung: 'Prüfen',
@@ -87,7 +87,7 @@ function eigene(a: Aufgabe, wo: 'heute' | 'gefaess'): Roh[] {
   const ziel = aufgabeZiel(a);
   // ein Link auf die Maske Gefäss ist «Öffnen» und kommt unten, nur in Heute
   return ziel && ziel.name !== 'gefaess'
-    ? [{ art: 'link', ziel: mitHerkunft(ziel, wo), text: WORT[ziel.name] }]
+    ? [{ art: 'link', ziel: mitHerkunft(ziel, wo), text: ZIEL_WORT[ziel.name] }]
     : [];
 }
 
