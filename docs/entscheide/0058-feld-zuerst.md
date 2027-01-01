@@ -32,5 +32,5 @@ Tim wollte in A3 Prairie Fire in 1.3 und 1.4 säen. Die App gab 2.1 und 2.2 vor,
 ## Folgen
 
 - `docs/spec/05_masken.md` 3.3 und 3.6, R6.4 in `docs/spec/01_fachregeln.md` und `design-system/components/Wuerfelraster.md` werden mit den Paketen nachgeführt.
-- Konzept: Nachführung von UC5, 5.8 und R8.3 in der nächsten Fassung mit Eintrag in Anhang B.2; Tim bestätigt die Fassung. Bis dahin geht dieser Entscheid den genannten Stellen vor.
+- Konzept: nachgeführt in der Fassung 1.24 mit E59 (5.8, UC1, UC5, UC6, 6.3, R8.3, R12.1, 8.2, 10, 19; von Tim bestätigt am 1.1.2027).
 - Nachtrag 31.12.2026 (#390): Punkt 8 ist umgesetzt. Das Lochbild ist die Auswahl (05 3.3, `Deckel.md`); Säen per Loch geht, wo Direktsaat möglich ist (R6.1), ein belegtes Loch zeigt seine Handlungen statt die Pflanze direkt zu öffnen.
