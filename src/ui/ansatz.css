@@ -20,6 +20,11 @@
   gap: var(--space-2);
 }
 
+/* grosse Systemschrift: die Antwort bricht um, statt überzustehen (Plan 408) */
+.hv-ansatz-frage > .hv-btn {
+  white-space: normal;
+}
+
 .hv-ansatz-aktionen {
   display: flex;
   flex-wrap: wrap;
@@ -103,6 +108,14 @@
 .hv-block-glieder .hv-btn {
   height: 100%;
   padding: var(--space-2);
+}
+
+/* bis drei Glieder nebeneinander: das Symbol steht über dem Wort (Button.md «gestapelt», Plan 408) */
+.hv-block-glieder .hv-btn:has(> .hv-symbol) {
+  --symbol-groesse: 20px;
+  flex-direction: column;
+  gap: 0;
+  padding-inline: var(--space-1);
 }
 
 .hv-block-leiste {

@@ -1,5 +1,6 @@
 // Block-Leiste in der Maske Ansatz (R5.6, Plan 139): Ist das Gefäss Glied eines Wechselblocks und liegt der nächste
 // Schritt in einem anderen Gefäss, führt «Weiter mit 2.1: Absaugen» dorthin. Nur ein Vorschlag, keine Sperre (A1).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useMemo, useState } from 'react';
 import { offeneAblaeufe, type AblaufEintrag } from '../../ablauf/speicher.ts';
 import { schrittText, wechselblock } from '../../domain/abhakliste/block.ts';
@@ -64,6 +65,7 @@ export function BlockLeiste({
   if (n?.art !== 'schritt' || n.platzId === platzId) return null;
   return (
     <a className="hv-btn hv-btn-primary hv-block-leiste" href={hashZu({ name: 'ansatz', code: n.code })}>
+      <Symbol name="weiter" />
       {`Weiter mit ${schrittText(n)}`}
     </a>
   );

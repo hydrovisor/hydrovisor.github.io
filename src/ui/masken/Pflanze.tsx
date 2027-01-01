@@ -2,6 +2,7 @@
 // aufschieben, Datum korrigieren, Sollbereich und Zielbereich, Teilernte und Abernten, Kulturfrage, Blüte melden,
 // Ausfall, Verlauf mit Wiederherstellen. Alle Erfassungen über schreiben(); bis zum neuen Bündel rechnet die Maske mit
 // teileNach() auf den gespeicherten Vorgängen (Plan 38 A1, Plan 35 A8).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import type { Teile } from '../../domain/anlage/teile.ts';
@@ -57,6 +58,7 @@ const SCHOSSEN_KNOPF = {
   ernten_beenden: 'Sofort ernten und beenden',
   bluete_nutzen: 'Blüte nutzen, weiter',
 } as const;
+const SCHOSSEN_SYMBOL = { auskneifen: 'haken', ernten_beenden: 'ernte', bluete_nutzen: 'haken' } as const;
 
 type Art = 'phase' | 'ende';
 interface Ergebnis {
@@ -77,11 +79,13 @@ function PflanzenKopf({ zurueck, zuHeute = true }: { zurueck?: string; zuHeute?:
       <span className="hv-seite-kopf-aktionen">
         {zurueck ? (
           <a className="hv-btn hv-btn-ghost hv-btn-compact" href={zurueck}>
+            <Symbol name="zurueck" />
             Zurück
           </a>
         ) : null}
         {zuHeute ? (
           <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+            <Symbol name="heute" />
             Zu Heute
           </a>
         ) : null}
@@ -132,6 +136,7 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
         <PflanzenKopf zuHeute={false} {...(von === 'ernte' ? { zurueck: hashZu({ name: 'ernte' }) } : {})} />
         <p>{liest ? 'Daten werden geladen' : 'Pflanze nicht bekannt'}</p>
         <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'heute' })}>
+          <Symbol name="heute" />
           Zu Heute
         </a>
       </main>
@@ -324,8 +329,15 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
           <span>{ergebnis.text}</span>
           {ergebnis.text !== 'Rückgängig gemacht' &&
           (ergebnis.art === 'phase' || endeRueckgaengig(ergebnis.vorgang).length > 0) ? (
-            <Button variant="secondary" size="compact" disabled={sendet} onClick={zuruecknehmen}>
-              Rückgängig machen
+            <Button
+              symbol="rueckgaengig"
+              aria-label="Rückgängig machen"
+              variant="secondary"
+              size="compact"
+              disabled={sendet}
+              onClick={zuruecknehmen}
+            >
+              Rückgängig
             </Button>
           ) : null}
         </div>
@@ -339,6 +351,7 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
             <span className="hv-pflanze-knoepfe">
               {weiter.links.map((l) => (
                 <a key={l.href} className="hv-btn hv-btn-secondary hv-btn-compact" href={l.href}>
+                  <Symbol name={l.href.startsWith('#/saeen') ? 'saeen' : 'gefaess'} />
                   {l.text}
                 </a>
               ))}
@@ -354,7 +367,7 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
           tone="info"
           title={`Wissen: ${PHASE_NAME[wissenFuerPhase]}`}
           action={
-            <Button variant="secondary" size="compact" onClick={() => setWissenZu(true)}>
+            <Button symbol="schliessen" variant="secondary" size="compact" onClick={() => setWissenZu(true)}>
               Schliessen
             </Button>
           }
@@ -387,16 +400,30 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
               onWahl={(w) => setMerkmal(w === merkmal ? undefined : (w as 'ja' | 'nein'))}
             />
           ) : null}
-          <Button disabled={sendet || gesperrt || !stand?.wechselMoeglich} onClick={() => antworten('ja')}>
+          <Button
+            symbol="phase"
+            disabled={sendet || gesperrt || !stand?.wechselMoeglich}
+            onClick={() => antworten('ja')}
+          >
             Phase wechseln
           </Button>
           {!stand?.wechselMoeglich && stand?.wechselAb ? (
             <p className="hv-pflanze-zeile">{`möglich ab ${tagKurz(stand.wechselAb)}`}</p>
           ) : null}
-          <Button variant="secondary" disabled={sendet || gesperrt} onClick={() => antworten('noch_nicht')}>
+          <Button
+            symbol="spaeter"
+            variant="secondary"
+            disabled={sendet || gesperrt}
+            onClick={() => antworten('noch_nicht')}
+          >
             Noch nicht
           </Button>
-          <Button variant="secondary" disabled={sendet || gesperrt} onClick={() => antworten('problem')}>
+          <Button
+            symbol="melden"
+            variant="secondary"
+            disabled={sendet || gesperrt}
+            onClick={() => antworten('problem')}
+          >
             Problem
           </Button>
         </div>
@@ -413,6 +440,7 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
               onWert={setVersatz}
             />
             <Button
+              symbol="haken"
               disabled={sendet}
               onClick={() =>
                 void senden(
@@ -427,7 +455,7 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
             </Button>
           </div>
         ) : (
-          <Button variant="secondary" onClick={() => setKorrigieren(true)}>
+          <Button symbol="stift" variant="secondary" onClick={() => setKorrigieren(true)}>
             Datum korrigieren
           </Button>
         )
@@ -462,10 +490,20 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
               title="Kultur beenden oder verlängern?"
               action={
                 <span className="hv-pflanze-knoepfe">
-                  <Button variant="secondary" disabled={sendet} onClick={() => entscheiden('beenden')}>
+                  <Button
+                    symbol="beenden"
+                    variant="secondary"
+                    disabled={sendet}
+                    onClick={() => entscheiden('beenden')}
+                  >
                     Beenden
                   </Button>
-                  <Button variant="secondary" disabled={sendet} onClick={() => entscheiden('verlaengern')}>
+                  <Button
+                    symbol="verlaengern"
+                    variant="secondary"
+                    disabled={sendet}
+                    onClick={() => entscheiden('verlaengern')}
+                  >
                     {`Verlängern um ${String(VERLAENGERN_TAGE)} Tage`}
                   </Button>
                 </span>
@@ -486,12 +524,13 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
             />
           ) : null}
           {ernte.teilernteErlaubt ? (
-            <Button disabled={sendet} onClick={() => ernten('teil')}>
+            <Button symbol="teilernte" disabled={sendet} onClick={() => ernten('teil')}>
               Teilernte
             </Button>
           ) : null}
           <div className={ernte.teilernteErlaubt ? 'hv-pflanze-abernten' : undefined}>
             <Button
+              symbol="ernte"
               variant={ernte.teilernteErlaubt ? 'secondary' : 'primary'}
               disabled={sendet}
               onClick={() => ernten('ab')}
@@ -504,7 +543,7 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
 
       {aktiv && ernte?.schossenHandlung ? (
         <section className="hv-pflanze-weitere" aria-label="Blüte">
-          <Button variant="secondary" onClick={() => setBluete((x) => !x)}>
+          <Button symbol="bluete" variant="secondary" onClick={() => setBluete((x) => !x)}>
             Blüte melden
           </Button>
           {bluete ? (
@@ -513,6 +552,7 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
               title="Blüte heisst hier Schossen"
               action={
                 <Button
+                  symbol={SCHOSSEN_SYMBOL[ernte.schossenHandlung]}
                   variant="secondary"
                   disabled={sendet}
                   onClick={() =>
@@ -536,18 +576,20 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
 
       {aktiv ? (
         <section className="hv-pflanze-weitere" aria-label="Weitere Aktionen">
-          <Button variant="secondary" onClick={() => setWeitere((x) => !x)}>
+          <Button symbol="mehr" variant="secondary" onClick={() => setWeitere((x) => !x)}>
             Weitere Aktionen
           </Button>
           {weitere ? (
             <div className="hv-pflanze-knoepfe">
               {a.umsetzen ? (
                 <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'umsetzen', satz: a.satzId })}>
+                  <Symbol name="umsetzen" />
                   Umsetzen
                 </a>
               ) : null}
               {a.topf ? (
                 <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'verschieben', topf: a.topf })}>
+                  <Symbol name="verschieben" />
                   Verschieben
                 </a>
               ) : null}
@@ -561,6 +603,7 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
                 onWahl={(w) => setUrsache(w === ursache ? undefined : (w as AusfallUrsache))}
               />
               <Button
+                symbol="haken"
                 variant="secondary"
                 disabled={sendet}
                 onClick={() =>
@@ -589,6 +632,7 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
                 <>
                   {' '}
                   <Button
+                    symbol="rueckgaengig"
                     variant="secondary"
                     size="compact"
                     disabled={sendet}

@@ -79,7 +79,12 @@ export function Aufgabenliste({ jetzt, faellig }: { jetzt: Date; faellig: readon
           tone="warn"
           title="Daten unvollständig"
           action={
-            <Button variant="secondary" size="compact" onClick={() => window.location.reload()}>
+            <Button
+              symbol="erneut"
+              variant="secondary"
+              size="compact"
+              onClick={() => window.location.reload()}
+            >
               Neu laden
             </Button>
           }

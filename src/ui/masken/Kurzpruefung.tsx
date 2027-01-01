@@ -1,6 +1,7 @@
 // Kurzprüfung (Plan 30, Plan 225): der Sammel-Tipp des Rundgangs als Baustein (Rahmen, Punkte mit Wort und Symbol) und
 // die Maske «Kurzprüfung eines Orts» aus Heute und Gefäss («Etwas stimmt nicht», «Belüftung prüfen»): dieselben Punkte
 // und derselbe Vorgang wie im Rundgang, auf einen Ort beschränkt (UX3, R5.2).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { einstellungenAus } from '../../domain/aufgaben.ts';
@@ -38,12 +39,13 @@ export function Rahmen({
       <header className="hv-messen-kopf">
         <h1 className="hv-messen-titel">{titel}</h1>
         {beenden ? (
-          <Button variant="ghost" size="compact" onClick={beenden}>
+          <Button symbol="beenden" variant="ghost" size="compact" onClick={beenden}>
             Rundgang beenden
           </Button>
         ) : null}
         {zuHeute ? (
           <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+            <Symbol name="heute" />
             Zu Heute
           </a>
         ) : null}
@@ -145,7 +147,7 @@ export function Kurzpruefung({
         })}
       </ul>
       <div className="hv-rundgang-fuss">
-        <Button block disabled={sendet} onClick={() => onSpeichern(abw)}>
+        <Button symbol="haken" block disabled={sendet} onClick={() => onSpeichern(abw)}>
           {abw.size === 0
             ? 'Alles ok'
             : `Speichern mit ${String(abw.size)} Abweichung${abw.size === 1 ? '' : 'en'}`}
@@ -159,6 +161,7 @@ export function Kurzpruefung({
 export function ZumGefaess({ code, von }: { code: string; von?: 'gefaess' }) {
   return von === 'gefaess' ? (
     <a className="hv-btn hv-btn-ghost hv-btn-block" href={hashZu({ name: 'gefaess', code })}>
+      <Symbol name="gefaess" />
       {`Zum Gefäss ${code}`}
     </a>
   ) : null;

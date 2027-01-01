@@ -1,5 +1,6 @@
 // Anlage anlegen mit Bereichen (UC1 Ablauf Anlage anlegen; Kontext Schreibtisch, Systemtastatur erlaubt; Plan 20).
 // Ein Vorgang über schreiben(); eine Wiederholung sendet dieselben Client-UUIDs (Konzept 11.4).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useState } from 'react';
 import { neueClientId, schreiben, type Schreibergebnis } from '../../daten/schreiben.ts';
 import {
@@ -84,6 +85,7 @@ export function AnlageNeu() {
       <header className="hv-seite-kopf">
         <h1 className="hv-seite-titel">Anlage anlegen</h1>
         <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'anlage' })}>
+          <Symbol name="anlage" />
           Zur Anlage
         </a>
       </header>
@@ -223,7 +225,7 @@ export function AnlageNeu() {
             </fieldset>
           );
         })}
-        <Button type="submit" block disabled={sendet}>
+        <Button symbol="haken" type="submit" block disabled={sendet}>
           Anlage speichern
         </Button>
       </form>
@@ -233,6 +235,7 @@ export function AnlageNeu() {
           title="Schon gespeichert"
           action={
             <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'anlage', kuerzel: e.kuerzel })}>
+              <Symbol name="anlage" />
               Anlage öffnen
             </a>
           }
@@ -245,7 +248,13 @@ export function AnlageNeu() {
           tone="danger"
           action={
             schreibfehler.wiederholbar ? (
-              <Button variant="secondary" size="compact" disabled={sendet} onClick={() => void speichern()}>
+              <Button
+                symbol="erneut"
+                variant="secondary"
+                size="compact"
+                disabled={sendet}
+                onClick={() => void speichern()}
+              >
                 Erneut senden
               </Button>
             ) : undefined

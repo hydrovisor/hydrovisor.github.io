@@ -410,7 +410,7 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
       disabled={sendet}
       onClick={onSchliessen}
     >
-      <Symbol name="plus" className="hv-symbol-kreuz" />
+      <Symbol name="schliessen" />
     </button>
   );
   const vonHandTaste = (
@@ -502,7 +502,7 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
         symbol={ansicht === 'kein_netz' ? 'kein_netz' : 'unlesbar'}
         fuss={
           <>
-            <Button block onClick={() => void lesen(fotos)}>
+            <Button symbol="erneut" block onClick={() => void lesen(fotos)}>
               Erneut lesen
             </Button>
             {vonHandTaste}
@@ -524,14 +524,14 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
         fuss={
           <>
             <a className="hv-btn hv-btn-primary hv-btn-block" href={hashZu({ name: 'saeen' })}>
-              <Symbol name="keimung" />
+              <Symbol name="saeen" />
               Jetzt säen
             </a>
             <Button variant="secondary" block onClick={zuruecksetzen}>
               <Symbol name="kamera" />
               Nächste Tüte
             </Button>
-            <Button variant="ghost" block onClick={onSchliessen}>
+            <Button symbol="saatgut" variant="ghost" block onClick={onSchliessen}>
               Zum Saatgut
             </Button>
           </>
@@ -595,6 +595,7 @@ export function SaatgutErfassen({ onSchliessen }: { onSchliessen: () => void }) 
       />
       {!ki && !hatFotos ? (
         <a className="hv-btn hv-btn-ghost hv-btn-block" href={hashZu({ name: 'sorte-neu' })}>
+          <Symbol name="plus" />
           Alle Angaben erfassen
         </a>
       ) : null}

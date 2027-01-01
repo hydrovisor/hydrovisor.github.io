@@ -1,6 +1,7 @@
 // Stromausfall erfassen (Plan 30; UC8 Ablauf 8, Ablauf «Nach Stromausfall»; R5.2): Beginn als hh:mm über den
 // Ziffernblock mit «heute» oder «gestern», Ende ist jetzt. Das Ereignis hängt an der Anlage des Rundgangs (A1); die
 // Folgeaufgaben rechnet die Aufgaben-Rechnung. Regal-Maske ohne Systemtastatur.
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { stromausfallVorgang } from '../../domain/aufgaben-stromausfall.ts';
@@ -66,11 +67,12 @@ export function Stromausfall() {
   const anzeige = `${ziffern.padEnd(4, '–').slice(0, 2)}:${ziffern.padEnd(4, '–').slice(2)}`;
   return (
     <main className="hv-seite hv-messen" data-density="regal">
-      <header className="hv-messen-kopf">
+      <header className="hv-messen-kopf hv-kopf-umbruch">
         <h1 className="hv-messen-titel">
           {wahl.zeigen && anlage ? `Stromausfall · ${anlage.kuerzel}` : 'Stromausfall'}
         </h1>
         <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+          <Symbol name="heute" />
           Zu Heute
         </a>
       </header>
@@ -90,7 +92,12 @@ export function Stromausfall() {
         echo={anzeige}
         ohnePlusMinus
         speichern={
-          <Button block disabled={sendet || vorgang.length === 0} onClick={() => void speichern()}>
+          <Button
+            symbol="haken"
+            block
+            disabled={sendet || vorgang.length === 0}
+            onClick={() => void speichern()}
+          >
             Speichern
           </Button>
         }

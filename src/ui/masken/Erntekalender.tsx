@@ -2,6 +2,7 @@
 // lesen. Je aktivem Satz eine Zeile mit Phasenbalken über acht Wochen ab Montag der laufenden Woche; ein Tipp wählt den
 // Satz (Adresse #/ernte/<satz>, ohne Eintrag im Verlauf) und zeigt unten das Feld mit allen Terminen. «Pflanze öffnen»
 // führt in die Pflanze, deren «Zurück» hierher mit derselben Auswahl zurückführt (A15).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   erntekalender,
@@ -182,12 +183,14 @@ function Feld({ z, heute, onSchliessen }: { z: KalenderZeile; heute: string; onS
       </dl>
       <div className="hv-kalender-knoepfe">
         <button type="button" className="hv-btn hv-btn-secondary" onClick={onSchliessen}>
+          <Symbol name="schliessen" />
           Feld schliessen
         </button>
         <a
           className="hv-btn hv-btn-primary"
           href={hashZu({ name: 'pflanze', pflanzung: z.pflanzungId, von: 'ernte' })}
         >
+          <Symbol name="pflanze" />
           Pflanze öffnen
         </a>
       </div>
@@ -268,6 +271,7 @@ export function Erntekalender({ satz }: { satz?: string }) {
         <>
           <p>Kein Satz aktiv. Säen findest du unter Saatgut.</p>
           <a className="hv-btn hv-btn-secondary hv-btn-block" href={hashZu({ name: 'sorten' })}>
+            <Symbol name="saatgut" />
             Saatgut öffnen
           </a>
         </>

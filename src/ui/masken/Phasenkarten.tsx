@@ -185,7 +185,7 @@ export function Phasenkarten({ jetzt }: { jetzt: Date }) {
         <Card
           title={`Phasen nachführen (${String(nachZeilen.length)} ${nachZeilen.length === 1 ? 'Satz' : 'Sätze'})`}
           footer={
-            <Button disabled={sendet} onClick={alleUebernehmen}>
+            <Button symbol="haken" disabled={sendet} onClick={alleUebernehmen}>
               Alle übernehmen
             </Button>
           }

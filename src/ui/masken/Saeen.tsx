@@ -412,7 +412,7 @@ export function Saeen({
           nurHeute={fertig.zurueck === true}
           haupt={{
             text: 'Weiter säen',
-            symbol: 'keimung',
+            symbol: 'saeen',
             route: {
               name: 'anlagen',
               ...(anlage?.standort === 'outdoor' ? { standort: 'outdoor' as const } : {}),
@@ -715,6 +715,7 @@ export function Saeen({
             title="Alle Sorten aufgebraucht"
             action={
               <a className="hv-btn hv-btn-secondary hv-btn-compact" href={hashZu({ name: 'sorten' })}>
+                <Symbol name="saatgut" />
                 Zum Saatgut
               </a>
             }
@@ -727,6 +728,7 @@ export function Saeen({
             title="Noch keine Sorten"
             action={
               <a className="hv-btn hv-btn-secondary hv-btn-compact" href={hashZu({ name: 'sorte-neu' })}>
+                <Symbol name="plus" />
                 Sorte erfassen
               </a>
             }
@@ -763,6 +765,7 @@ export function Saeen({
               <div key={k.satzId} className="hv-saeen-box hv-saeen-kopie">
                 <p>{k.text}</p>
                 <Button
+                  symbol="kopieren"
                   variant="secondary"
                   aria-label={`${k.name} vom ${tagKurz(k.saatdatum)} duplizieren`}
                   onClick={() => duplizieren(k)}
@@ -968,7 +971,12 @@ export function Saeen({
                     hinweis={`${gewaehlt.length > 1 ? `${titelVon(aktiveSorte.sorteId) ?? ''}: ` : ''}Vorschlag ${tagKurz(fensterAktiv.vorschlag)} · ${fensterAktiv.grenze ? 'spätestens' : 'wählbar bis'} ${tagKurz(fensterAktiv.letzter)}`}
                   />
                 ) : null}
-                <Button variant="secondary" disabled={!aktivMalbar || freiAnzahl === 0} onClick={alleFreien}>
+                <Button
+                  symbol="alle"
+                  variant="secondary"
+                  disabled={!aktivMalbar || freiAnzahl === 0}
+                  onClick={alleFreien}
+                >
                   Alle freien wählen
                 </Button>
                 {/* Plan 228: Passung je Sorte unter dem Deckel, damit der Deckel des Ziels im Bild bleibt */}
@@ -1283,7 +1291,7 @@ function SatzKarte({
             {fest && s.schwaemme === 0 ? <p>Keine Würfel gewählt</p> : null}
           </div>
           {boxListe.length > 1 && !boxOffen && !gesperrt ? (
-            <Button variant="ghost" size="compact" onClick={() => setBoxOffen(true)}>
+            <Button symbol="ziel" variant="ghost" size="compact" onClick={() => setBoxOffen(true)}>
               Box wechseln
             </Button>
           ) : null}

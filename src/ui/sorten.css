@@ -313,7 +313,8 @@
   flex: 1 1 130px;
   padding: 0 var(--space-2);
   font-size: var(--text-small-size);
-  white-space: nowrap;
+  /* mit Symbol bricht das Wort um, statt überzustehen (Plan 408) */
+  white-space: normal;
 }
 
 .hv-quellenliste {

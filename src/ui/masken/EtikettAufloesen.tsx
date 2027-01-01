@@ -1,6 +1,7 @@
 // Aufruf eines Etiketts #/e/<code> (R9.2, UC14-AK2, 04_architektur.md 3; Plan 22): Kontext Regal. Löst den Code aus
 // dem Bündel auf (ohne Netz, TO1), schreibt je Aufruf eine Zeile etikett_aufruf im Hintergrund (A3) und ersetzt die
 // Adresse durch das Ziel; bei «entfernt» und «unbekannt» bleibt die Maske mit Hinweis stehen.
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { offeneAblaeufe } from '../../ablauf/speicher.ts';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
@@ -103,10 +104,12 @@ export function EtikettAufloesen({ code }: { code: string }) {
               className="hv-btn hv-btn-primary"
               href={hashZu({ name: 'anlage', kuerzel: aufloesung.kuerzel })}
             >
+              <Symbol name="anlage" />
               Zur Anlage
             </a>
           ) : (
             <a className="hv-btn hv-btn-primary" href={hashZu({ name: 'heute' })}>
+              <Symbol name="heute" />
               Zu Heute
             </a>
           )}

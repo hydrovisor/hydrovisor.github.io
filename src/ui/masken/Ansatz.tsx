@@ -5,6 +5,7 @@
 // bleibt in `ausstehend` und geht beim nächsten Tipp, beim Öffnen und beim Sichtbarwerden mit derselben client_id
 // erneut hinaus (TO2, Prüferbefunde 1 und 2). Gesendet wird immer nur ein Paket zugleich; danach fällt genau dieses
 // Paket aus `ausstehend`, später angehängte Vorgänge bleiben und gehen gleich hinterher.
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ablaufLesen, ablaufLoeschen, ablaufSchreiben, type AblaufEintrag } from '../../ablauf/speicher.ts';
 import { useWachhalten } from '../../ablauf/wachhalten.ts';
@@ -663,6 +664,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
         {eingaben.gerechnetFuer ? <span>{eingaben.gerechnetFuer}</span> : null}
       </span>
       <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+        <Symbol name="heute" />
         Zu Heute
       </a>
     </header>
@@ -682,7 +684,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
             kompakt
             tone="danger"
             action={
-              <Button variant="secondary" size="compact" onClick={() => void nachsenden()}>
+              <Button symbol="erneut" variant="secondary" size="compact" onClick={() => void nachsenden()}>
                 Erneut senden
               </Button>
             }
@@ -691,6 +693,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
           </Notice>
         ) : null}
         <a className="hv-btn hv-btn-primary hv-btn-block" href={hashZu({ name: 'heute' })}>
+          <Symbol name="heute" />
           Zu Heute
         </a>
       </main>
@@ -782,6 +785,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
           className="hv-btn hv-btn-secondary hv-btn-compact"
           href={hashZu({ name: 'messen', code: ort.code, zeile: d.nr as 3 | 14 | 17 })}
         >
+          <Symbol name="messen" />
           Messen
         </a>
       ) : istAktiv && d.nr === 2 && ersterAnsatz ? (
@@ -810,7 +814,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
             }}
           />
           <small className="hv-num">{phErfahrung(phFormVon(z))}</small>
-          <Button variant="secondary" size="compact" onClick={() => setEingabe('menge')}>
+          <Button symbol="stift" variant="secondary" size="compact" onClick={() => setEingabe('menge')}>
             Menge ändern
           </Button>
         </span>
@@ -819,7 +823,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
           {(z?.aufzuege ?? 1) > 1 ? (
             <span className="hv-num">{`Aufzug ${String((z?.aufzuegeErledigt ?? 0) + 1)} von ${String(z?.aufzuege ?? 1)}`}</span>
           ) : null}
-          <Button variant="secondary" size="compact" onClick={() => setEingabe('menge')}>
+          <Button symbol="stift" variant="secondary" size="compact" onClick={() => setEingabe('menge')}>
             Menge ändern
           </Button>
         </span>
@@ -838,6 +842,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
       <span className="hv-ansatz-sperre">
         {sperre4}
         <Button
+          symbol="nach_oben"
           variant="secondary"
           size="compact"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -881,7 +886,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
           kompakt
           tone="danger"
           action={
-            <Button variant="secondary" size="compact" onClick={() => void nachsenden()}>
+            <Button symbol="erneut" variant="secondary" size="compact" onClick={() => void nachsenden()}>
               Erneut senden
             </Button>
           }
@@ -917,6 +922,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
                 onWahl={(w) => setStadiumWahl(w as Stadium)}
               />
               <Button
+                symbol="stift"
                 variant="secondary"
                 onClick={() => {
                   setStadiumWahl((s) => s ?? eingaben.stadiumVorschlag ?? 'wachstum');
@@ -980,16 +986,22 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
       {abbrechenFrage !== undefined ? (
         <Card title="Wechsel abbrechen?">
           <div className="hv-ansatz-frage">
-            <Button variant="secondary" onClick={() => setAbbrechenFrage(undefined)}>
+            <Button symbol="weiter" variant="secondary" onClick={() => setAbbrechenFrage(undefined)}>
               Weiter wechseln
             </Button>
-            <Button variant="danger" disabled={jetztMs - abbrechenFrage < SPERRE_MS} onClick={abbrechen}>
+            <Button
+              symbol="schliessen"
+              variant="danger"
+              disabled={jetztMs - abbrechenFrage < SPERRE_MS}
+              onClick={abbrechen}
+            >
               Wechsel abbrechen
             </Button>
           </div>
         </Card>
       ) : (
         <Button
+          symbol="schliessen"
           variant="ghost"
           onClick={() => {
             setAbbrechenFrage(Date.now());

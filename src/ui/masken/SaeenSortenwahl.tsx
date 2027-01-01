@@ -174,7 +174,7 @@ export function SaeenSortenwahl({
 
   const nichtEmpfohlenKnopf = (n: number) =>
     n > 0 ? (
-      <Button variant="secondary" block onClick={() => setNichtOffen(true)}>
+      <Button symbol="mehr" variant="secondary" block onClick={() => setNichtOffen(true)}>
         {`Nicht empfohlen (${String(n)}) anzeigen`}
       </Button>
     ) : null;

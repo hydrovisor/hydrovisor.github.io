@@ -1,5 +1,6 @@
 // Schreibweg prüfen (Kontext Schreibtisch, Plan 11 D2, F1): pH-Kontrolle mit Datenart test über schreiben().
 // Prüfstand für TO2 und TO8, bis I0-07 die einfache Messung bringt. Die client_id hängt am Eingabe-Schnappschuss (Ü1).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useState } from 'react';
 import { neueClientId, schreiben, type Schreibergebnis } from '../../daten/schreiben.ts';
 import { ZEITZONE } from '../../domain/zeit.ts';
@@ -73,6 +74,7 @@ export function Schreibprobe() {
       <header className="hv-seite-kopf">
         <h1 className="hv-seite-titel">Schreibweg prüfen</h1>
         <a className="hv-btn hv-btn-ghost" href={hashZu({ name: 'info' })}>
+          <Symbol name="lesen" />
           Info öffnen
         </a>
       </header>
@@ -93,7 +95,7 @@ export function Schreibprobe() {
             setUngueltig(false);
           }}
         />
-        <Button block disabled={!geraet || sendet} onClick={() => void senden()}>
+        <Button symbol="haken" block disabled={!geraet || sendet} onClick={() => void senden()}>
           Speichern
         </Button>
         {erfassung ? (
@@ -114,11 +116,18 @@ export function Schreibprobe() {
           tone="danger"
           action={
             fehler.wiederholbar ? (
-              <Button variant="secondary" size="compact" disabled={sendet} onClick={() => void senden()}>
+              <Button
+                symbol="erneut"
+                variant="secondary"
+                size="compact"
+                disabled={sendet}
+                onClick={() => void senden()}
+              >
                 Erneut senden
               </Button>
             ) : (
               <Button
+                symbol="kopieren"
                 variant="secondary"
                 size="compact"
                 onClick={() =>

@@ -1,6 +1,7 @@
 // Baustein PhotoField (design-system/components/PhotoField.md): Foto mit der Kamera aufnehmen, aus der Galerie oder aus
 // Dateien und Cloud-Ablagen wählen; Vorschau, «Foto ersetzen» (Plan kamera: Chrome ab Android 14 zeigt für
 // accept="image/*" ohne capture nur den Fotoauswähler ohne Kamera)
+import { Symbol } from './Symbol.tsx';
 import { useId, type ChangeEvent } from 'react';
 
 interface PhotoFieldProps {
@@ -40,6 +41,7 @@ export function PhotoField({ label, vorschau, hint, error, onWahl, knopf, deakti
           onChange={gewaehlt}
         />
         <label htmlFor={`${id}-kamera`} className="hv-btn hv-btn-secondary" aria-disabled={gesperrt}>
+          <Symbol name="kamera" />
           {knopf ?? (vorschau ? 'Foto ersetzen' : 'Foto aufnehmen')}
         </label>
         {vorschau ? <img className="hv-photo-preview" src={vorschau} alt={`Foto ${label}`} /> : null}
@@ -60,6 +62,7 @@ export function PhotoField({ label, vorschau, hint, error, onWahl, knopf, deakti
           className="hv-btn hv-btn-ghost hv-btn-compact"
           aria-disabled={gesperrt}
         >
+          <Symbol name="bild" />
           Aus Galerie wählen
         </label>
         {/* ohne accept: Android zeigt die Dateiauswahl mit Drive und anderen Cloud-Ablagen (Plan kamera A1) */}
@@ -76,6 +79,7 @@ export function PhotoField({ label, vorschau, hint, error, onWahl, knopf, deakti
           className="hv-btn hv-btn-ghost hv-btn-compact"
           aria-disabled={gesperrt}
         >
+          <Symbol name="dateien" />
           Aus Dateien wählen
         </label>
       </div>

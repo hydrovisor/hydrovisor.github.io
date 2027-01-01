@@ -1,6 +1,7 @@
 // Gefäss prüfen, Schritte 1 bis 3 (R9.3, 05_masken.md 3.8; Plan 21): Kontext Regal (68 dp), ohne Systemtastatur.
 // Jeder Tipp ist ein eigener Vorgang mit einem Ereignis gefaesspruefung; der Stand kommt nach dem Neuladen aus den
 // Ereignissen (A11).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { deckeltyp, gefaessAm } from '../../domain/anlage/teile.ts';
@@ -60,6 +61,7 @@ export function GefaessPruefen({ code, scan = false }: { code: string; scan?: bo
     <header className="hv-messen-kopf">
       <h1 className="hv-messen-titel">{ort ? `${ort.kennung} prüfen` : 'Gefäss prüfen'}</h1>
       <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+        <Symbol name="heute" />
         Zu Heute
       </a>
     </header>
@@ -175,6 +177,7 @@ export function GefaessPruefen({ code, scan = false }: { code: string; scan?: bo
           className="hv-btn hv-btn-secondary"
           href={hashZu({ name: 'gefaess-aendern', code, teil: 'deckel' })}
         >
+          <Symbol name="stift" />
           Deckel ändern
         </a>
       ) : null}

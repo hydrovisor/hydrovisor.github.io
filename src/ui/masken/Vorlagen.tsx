@@ -1,6 +1,7 @@
 // Vorlagen für Box, Deckel und Platte (UC2; Kontext Schreibtisch, Systemtastatur erlaubt; Plan 19).
 // Erfassen, Korrigieren (Storno plus neue Zeile) und Löschen (Storno) über schreiben(); genutzte Vorlagen sind
 // nicht löschbar. Die Deckelgrafik erscheint sofort beim Tippen von «Löcher je Reihe».
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useRef, useState, type ReactNode } from 'react';
 import { buendelNeuLaden, neueClientId, schreiben, type Schreibergebnis } from '../../daten/schreiben.ts';
 import type { Verstoss, Vorgang } from '../../domain/datenpfad/erfassung.ts';
@@ -139,10 +140,10 @@ function Wahl<T extends string | number>({
 function Formularknoepfe({ sendet, abbrechen }: { sendet: boolean; abbrechen: () => void }) {
   return (
     <div className="hv-vorlagen-aktionen">
-      <Button type="submit" disabled={sendet}>
+      <Button symbol="haken" type="submit" disabled={sendet}>
         Speichern
       </Button>
-      <Button variant="ghost" onClick={abbrechen}>
+      <Button symbol="schliessen" variant="ghost" onClick={abbrechen}>
         Abbrechen
       </Button>
     </div>
@@ -296,7 +297,7 @@ function Vorschlag({ e, uebernehmen }: { e: GefaessmodellEingabe; uebernehmen: (
         <p className="hv-vorlagen-angabe hv-num">
           Vorschlag aus Länge × Breite × Füllhöhe: {v.liter.toFixed(1)} l
         </p>
-        <Button variant="secondary" size="compact" onClick={() => uebernehmen(v.liter)}>
+        <Button symbol="haken" variant="secondary" size="compact" onClick={() => uebernehmen(v.liter)}>
           Vorschlag übernehmen
         </Button>
       </div>
@@ -462,22 +463,23 @@ function Eintrag({
           {fragt ? (
             <>
               <Button
+                symbol="loeschen"
                 variant="danger"
                 size="compact"
                 onClick={() => void loeschen().then((ok) => !ok && setFragt(false))}
               >
                 Löschen bestätigen
               </Button>
-              <Button variant="ghost" size="compact" onClick={() => setFragt(false)}>
+              <Button symbol="schliessen" variant="ghost" size="compact" onClick={() => setFragt(false)}>
                 Abbrechen
               </Button>
             </>
           ) : (
             <>
-              <Button variant="secondary" size="compact" onClick={korrigieren}>
+              <Button symbol="stift" variant="secondary" size="compact" onClick={korrigieren}>
                 Korrigieren
               </Button>
-              <Button variant="ghost" size="compact" onClick={() => setFragt(true)}>
+              <Button symbol="loeschen" variant="ghost" size="compact" onClick={() => setFragt(true)}>
                 Löschen
               </Button>
             </>
@@ -526,6 +528,7 @@ export function Vorlagen() {
       <header className="hv-seite-kopf">
         <h1 className="hv-seite-titel">Vorlagen</h1>
         <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+          <Symbol name="heute" />
           Zu Heute
         </a>
       </header>
@@ -577,6 +580,7 @@ export function Vorlagen() {
                       <p className="hv-vorlagen-angabe hv-num">{deckelVorschlagText(v)}</p>
                       <div className="hv-vorlagen-aktionen">
                         <Button
+                          symbol="haken"
                           variant="secondary"
                           size="compact"
                           aria-label={`${v.name} übernehmen`}
@@ -590,7 +594,7 @@ export function Vorlagen() {
                 </ul>
               </section>
             ) : null}
-            <Button variant="secondary" block onClick={() => oeffnen({ art: 'deckel' })}>
+            <Button symbol="plus" variant="secondary" block onClick={() => oeffnen({ art: 'deckel' })}>
               Deckel erfassen
             </Button>
           </>
@@ -625,7 +629,7 @@ export function Vorlagen() {
             abbrechen={() => setOffen(undefined)}
           />
         ) : offen === undefined ? (
-          <Button variant="secondary" block onClick={() => oeffnen({ art: 'box' })}>
+          <Button symbol="plus" variant="secondary" block onClick={() => oeffnen({ art: 'box' })}>
             Box erfassen
           </Button>
         ) : null}

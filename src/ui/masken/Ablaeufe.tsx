@@ -2,6 +2,8 @@
 // Nachmessung eine Zeile mit «Fortsetzen» bzw. «Messen». Quelle: Speicher «ablaeufe» und das Bündel (Gerätewechsel).
 // Wechselblock (R5.6, Plan 139): bilden 2 oder 3 laufende oder fällige Ansätze einer Anlage einen Block, stehen ihre
 // Zeilen im Abschnitt «Wechselblock» mit «Lösung wechseln 1.1: …» oben (Plan 337); laufende behalten ihre Zeile «Wechsel läuft» (A9).
+import type { SymbolName } from '../../domain/symbole.ts';
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { ablaufLoeschen, offeneAblaeufe, type AblaufEintrag } from '../../ablauf/speicher.ts';
 import {
@@ -32,6 +34,7 @@ interface Eintrag {
   ziel: string;
   /** «Fortsetzen», «Messen» oder im Wechselblock «Wechseln 1.1» (Plan 337 A2) */
   knopf: string;
+  symbol: SymbolName;
   lokalId?: string;
   alt: boolean;
   /** Platz eines Wechsels, für die Zuordnung zum Block */
@@ -109,6 +112,7 @@ export function Ablaeufe({
       text: `${ort?.kennung ?? code} Wechsel läuft · ${wasAktiv(s, nr)}`,
       ziel: hashZu({ name: 'ansatz', code }),
       knopf: 'Fortsetzen',
+      symbol: 'weiter',
       lokalId: e.id,
       alt: jetzt.getTime() - Date.parse(s.letzteAktionAm) > TAG_MS,
       platzId: s.platzId,
@@ -127,6 +131,7 @@ export function Ablaeufe({
       text: `${ort.kennung} Wechsel läuft · Zeile ${String(naechste)}`,
       ziel: hashZu({ name: 'ansatz', code: ort.code }),
       knopf: 'Fortsetzen',
+      symbol: 'weiter',
       alt: false,
       platzId: l.platzId,
     });
@@ -145,6 +150,7 @@ export function Ablaeufe({
       text: `Rundgang läuft · ${String(f.fertig)} von ${String(f.von)}`,
       ziel: hashZu({ name: 'rundgang', kuerzel: kuerzel.kuerzel }),
       knopf: 'Fortsetzen',
+      symbol: 'weiter',
       lokalId: e.id,
       alt: false,
     });
@@ -173,6 +179,7 @@ export function Ablaeufe({
       text: `${ort.kennung} Nachmessen ab ${uhrzeit(new Date(n.faelligAb), ZEITZONE)}`,
       ziel: hashZu({ name: 'messen', code: ort.code, nachmessen: ansatzId }),
       knopf: 'Messen',
+      symbol: 'messen',
       ...(n.lokalId ? { lokalId: n.lokalId } : {}),
       // ab 24 h auch hier «Abbrechen», sonst blockiert der Eintrag den Versionshinweis (Risiko 4)
       alt: jetzt.getTime() - Date.parse(n.faelligAb) > TAG_MS,
@@ -197,6 +204,7 @@ export function Ablaeufe({
           text: blockText(g, ZEITZONE),
           ziel: hashZu({ name: 'ansatz', code: g.code }),
           knopf: `Wechseln ${g.kennung}`,
+          symbol: 'loesung_wechseln',
           alt: false,
           platzId: g.platzId,
         },
@@ -217,6 +225,7 @@ export function Ablaeufe({
                     className="hv-btn hv-btn-primary"
                     href={hashZu({ name: 'ansatz', code: b.naechster.code })}
                   >
+                    <Symbol name="weiter" />
                     Weiter
                   </a>
                 ) : null}
@@ -226,6 +235,7 @@ export function Ablaeufe({
               {blockZeilen(b).map((e) => (
                 <li key={e.schluessel}>
                   <a className="hv-btn hv-btn-secondary hv-btn-zweizeilig hv-btn-block" href={e.ziel}>
+                    <Symbol name={e.symbol} />
                     {e.knopf}
                     <small className="hv-num">{e.text}</small>
                   </a>
@@ -248,10 +258,12 @@ export function Ablaeufe({
       <li key={e.schluessel} className="hv-ablauf-zeile">
         <span className="hv-ablauf-text hv-num">{e.text}</span>
         <a className="hv-btn hv-btn-primary hv-btn-compact" href={e.ziel}>
+          <Symbol name={e.symbol} />
           {e.knopf}
         </a>
         {e.alt && e.lokalId ? (
           <Button
+            symbol="schliessen"
             variant="ghost"
             size="compact"
             onClick={() => {

@@ -2,6 +2,7 @@
 // (Platz, Box, Deckel, Zusammenfassung). Speichern ist ein Vorgang über schreiben(); eine Wiederholung sendet
 // dieselben Client-UUIDs (Konzept 11.4, TO2). U-05 (#168): W öffnet nach dem Speichern die Messmaske (B16);
 // «Speichern und nächstes erfassen» beginnt mit derselben Rolle wieder bei Schritt 1 (B17).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useRef, useState } from 'react';
 import { neueClientId, schreiben, type Schreibergebnis } from '../../daten/schreiben.ts';
 import type { Betriebsart } from '../../domain/anlage/anlegen.ts';
@@ -313,6 +314,7 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
           className="hv-btn hv-btn-ghost hv-btn-compact"
           href={hashZu({ name: 'anlage', ...(anlage ? { kuerzel: anlage.kuerzel } : {}) })}
         >
+          <Symbol name="anlage" />
           Zur Anlage
         </a>
       </header>
@@ -468,7 +470,7 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
               abbrechen={() => setVorlageOffen(false)}
             />
           ) : (
-            <Button variant="secondary" onClick={() => setVorlageOffen(true)}>
+            <Button symbol="plus" variant="secondary" onClick={() => setVorlageOffen(true)}>
               Neue Box erfassen
             </Button>
           )}
@@ -500,7 +502,7 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
               abbrechen={() => setVorlageOffen(false)}
             />
           ) : (
-            <Button variant="secondary" onClick={() => setVorlageOffen(true)}>
+            <Button symbol="plus" variant="secondary" onClick={() => setVorlageOffen(true)}>
               Neuen Deckel erfassen
             </Button>
           )}
@@ -574,14 +576,26 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
           {fehler.map((f) => (
             <Notice key={f.feld + f.grund} tone="danger" title={f.grund} />
           ))}
-          <Button block disabled={sendet} onClick={() => void speichern('maske')}>
+          <Button symbol="haken" block disabled={sendet} onClick={() => void speichern('maske')}>
             Speichern
           </Button>
-          <Button block variant="secondary" disabled={sendet} onClick={() => void speichern('drucken')}>
+          <Button
+            symbol="haken"
+            block
+            variant="secondary"
+            disabled={sendet}
+            onClick={() => void speichern('drucken')}
+          >
             Speichern und Etikett drucken
           </Button>
           {rolle !== 'messstelle' ? (
-            <Button block variant="secondary" disabled={sendet} onClick={() => void speichern('naechstes')}>
+            <Button
+              symbol="haken"
+              block
+              variant="secondary"
+              disabled={sendet}
+              onClick={() => void speichern('naechstes')}
+            >
               Speichern und nächstes erfassen
             </Button>
           ) : null}
@@ -591,6 +605,7 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
         <div className="hv-messen-speichern">
           {schritt > 1 ? (
             <Button
+              symbol="zurueck"
               variant="secondary"
               onClick={() => {
                 setVorlageOffen(false);
@@ -601,7 +616,12 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
               Zurück
             </Button>
           ) : null}
-          <Button className="hv-messen-speichern-knopf" disabled={!weiterMoeglich} onClick={weiter}>
+          <Button
+            symbol="weiter"
+            className="hv-messen-speichern-knopf"
+            disabled={!weiterMoeglich}
+            onClick={weiter}
+          >
             Weiter
           </Button>
         </div>
@@ -611,7 +631,13 @@ export function GefaessNeu({ kuerzel, rolle: startRolle }: { kuerzel?: string; r
           tone="danger"
           action={
             schreibfehler.wiederholbar ? (
-              <Button variant="secondary" size="compact" disabled={sendet} onClick={() => void speichern()}>
+              <Button
+                symbol="erneut"
+                variant="secondary"
+                size="compact"
+                disabled={sendet}
+                onClick={() => void speichern()}
+              >
                 Erneut senden
               </Button>
             ) : undefined

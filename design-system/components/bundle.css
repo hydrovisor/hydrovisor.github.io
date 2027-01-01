@@ -24,6 +24,9 @@ a:hover { color: var(--brand-strong); }
   border-radius: var(--radius-md); border: 1px solid transparent; cursor: pointer;
   font-size: 15px; line-height: 20px; font-weight: 600; text-decoration: none; white-space: nowrap;
   transition: background-color .15s ease-out, border-color .15s ease-out, color .15s ease-out; }
+/* Taste mit Symbol: das Wort bricht um, bevor es übersteht (360 dp, grosse Systemschrift; Plan 408) */
+.hv-btn:has(> .hv-symbol) { white-space: normal; text-align: center; }
+.hv-btn:has(> .hv-symbol):not(.hv-btn-gestapelt) { min-width: min-content; }
 .hv-btn-compact { min-height: var(--size-touch-compact); padding: 0 var(--space-4); }
 .hv-btn-block { display: flex; width: 100%; }
 .hv-btn-icon { display: inline-flex; width: var(--size-icon); height: var(--size-icon); align-items: center; justify-content: center; }
@@ -77,6 +80,7 @@ a:hover { color: var(--brand-strong); }
 .hv-notice-text { font-size: 14px; line-height: 20px; }
 .hv-notice-text p { margin: 0; }
 .hv-notice-action { padding-top: var(--space-1); }
+.hv-notice-action .hv-btn { max-width: 100%; white-space: normal; }
 .hv-notice-ok { background: var(--status-ok-soft); } .hv-notice-ok .hv-notice-icon { color: var(--status-ok); }
 .hv-notice-warn { background: var(--status-warn-soft); } .hv-notice-warn .hv-notice-icon { color: var(--status-warn); }
 .hv-notice-danger { background: var(--status-danger-soft); } .hv-notice-danger .hv-notice-icon { color: var(--status-danger); }
@@ -281,7 +285,7 @@ button.hv-tile { cursor: pointer; touch-action: manipulation; }
 
 /* Abhakliste (Checklist): Zeilen in fester Reihenfolge, nur die nächste offene Zeile ist abhakbar */
 .hv-checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.hv-check-row { display: grid; grid-template-columns: 2.5ch 1fr var(--size-touch-regal); align-items: center; gap: var(--space-3); min-height: var(--size-touch-regal); padding: var(--space-2) var(--space-3);
+.hv-check-row { display: grid; grid-template-columns: 2.5ch minmax(0, 1fr) var(--size-touch-regal); align-items: center; gap: var(--space-3); min-height: var(--size-touch-regal); padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md); background: var(--surface-raised); border: 1px solid var(--line); }
 .hv-check-aktiv { border: 2px solid var(--brand); padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px); }
 .hv-check-nr { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink-muted); text-align: right; }
@@ -297,6 +301,8 @@ button.hv-tile { cursor: pointer; touch-action: manipulation; }
 .hv-check-aktion { margin-top: var(--space-2); }
 /* U-01 (B10): die Taste bleibt in der Textspalte und bricht um, statt in den Statuskreis zu ragen */
 .hv-check-aktion .hv-btn { max-width: 100%; white-space: normal; text-align: center; }
+/* Symbol über dem Wort: die Spalte neben dem Statuskreis ist nur so breit wie «Leitungswasser» (Plan 408) */
+.hv-check-aktion .hv-btn:has(> .hv-symbol) { flex-direction: column; gap: 2px; min-width: var(--size-touch); padding: var(--space-1) var(--space-2); --symbol-groesse: 20px; }
 /* Plan 29: Hinweis unter dem Titel (Notice-Ton) und fester Haken einer erledigten Zeile, die nicht mehr abwählbar ist */
 .hv-check-hinweis { margin-top: var(--space-1); font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink); }
 .hv-check-fest { display: inline-flex; align-items: center; justify-content: center; cursor: default; }
@@ -486,6 +492,9 @@ button.hv-wuerfel-tipp:focus-visible { outline: none; box-shadow: var(--focus-ri
 .hv-btn-zweizeilig { flex-direction: column; gap: 0; white-space: normal; line-height: 20px;
   min-height: calc(var(--size-touch-regal) + var(--space-1)); }
 .hv-btn-zweizeilig small { font-size: var(--text-caption-size); line-height: 16px; font-weight: 500; }
+/* mit Symbol (Plan 408): Symbol links, daneben Verb und Unterzeile */
+.hv-btn-zweizeilig:has(> .hv-symbol) { flex-direction: row; gap: var(--space-2); }
+.hv-btn-zweizeilig:has(> .hv-symbol) small { display: block; }
 
 /* Kennung bildschirmfüllend (Plan 30, Rundgang): 1 s zwischen zwei Orten, ohne Tipp */
 .hv-kennung { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4);
@@ -643,7 +652,7 @@ a.hv-sortenzeile, a.hv-sortenzeile:hover { color: var(--ink); text-decoration: n
   border-top: 1px solid var(--line); box-shadow: var(--shadow-sm); }
 .hv-meldezeile-text { flex: 1 1 auto; min-width: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .hv-meldezeile-aktion { flex: none; }
-.hv-meldezeile-aktion .hv-btn { max-width: calc(2 * var(--size-touch-regal)); padding: var(--space-1) var(--space-3); white-space: normal; text-align: center; }
+.hv-meldezeile-aktion .hv-btn { padding: var(--space-1) var(--space-2); --symbol-groesse: 20px; text-align: center; }
 @media print { .hv-meldezeile { display: none; } }
 
 /* Weiterführung nach dem Speichern (Button.md): Hauptaktion zuoberst, darunter «Nächste Aufgabe: …» und «Zu Heute» */
@@ -715,7 +724,7 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-phasenbalken-legende svg { width: 14px; height: 14px; color: var(--status-ok); }
 
 /* Erntekalender (Phasenbalken.md, Abschnitt Kalender): Achse, Zeile je Satz, Feld unten */
-.hv-kalender-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.hv-kalender-kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .hv-kalender-stand { font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); white-space: nowrap; }
 .hv-kalender-achse { position: relative; display: block; height: 30px; margin: 0 13px; font-size: 11px; line-height: 14px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .hv-kalender-tick { position: absolute; top: 14px; height: 16px; padding-left: 2px; border-left: 1px solid var(--line-control); white-space: nowrap; }
@@ -735,7 +744,7 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-kalender-angaben dd { margin: 0; }
 .hv-kalender-zusatz { color: var(--ink-muted); }
 .hv-kalender-knoepfe { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.hv-kalender-knoepfe .hv-btn { flex: 1 1 140px; padding: 0 var(--space-2); }
+.hv-kalender-knoepfe .hv-btn { flex: 1 1 140px; padding: 0 var(--space-2); white-space: normal; gap: var(--space-1); }
 
 /* Dichte «regal»: Textlinks ohne eigene Klasse mit 48 dp Trefferhöhe (UX7, Issue #229) */
 /* Die Trefferfläche wächst über Innenabstand und gleich grossen negativen Aussenabstand: die Zeile wird nicht höher. */
@@ -757,6 +766,12 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-aufgabe-dicht.hv-aufgabe-symbol .hv-aufgabe-unterzeile { grid-column: 1 / 3; grid-row: 3; margin-top: 2px; }
 .hv-aufgabe-dicht.hv-aufgabe-symbol > .hv-aufgabe-knoepfe { grid-column: 3; grid-row: 1 / 5; align-self: center; }
 .hv-aufgabe-dicht.hv-aufgabe-symbol > .hv-aufgabe-knoepfe .hv-btn { padding: 0 var(--space-2); }
+/* Symbol in den Tasten der Zeile (Plan 408): 20 dp, damit der Titel Platz behält */
+.hv-aufgabe .hv-btn { --symbol-groesse: 20px; gap: var(--space-1); }
+/* Symbol über dem Wort (Button.md «gestapelt», Plan 408): so breit wie das Wort allein */
+.hv-btn-gestapelt, .hv-aufgabe-dicht > .hv-aufgabe-knoepfe .hv-btn { flex-direction: column; gap: 2px; }
+/* Kopf der Regal-Masken («Zu Heute», «Zurück»): Symbol über dem Wort, damit weder Titel noch Untertitel umbrechen (Plan 408) */
+[data-density="regal"] :is(header, .hv-seite-kopf-aktionen) > .hv-btn-ghost:has(> .hv-symbol) { flex-direction: column; gap: 2px; white-space: nowrap; }
 .hv-aufgabe-dicht.hv-aufgabe-symbol > .hv-aufgabe-neben { grid-row: 5; }
 .hv-aufgabe-dicht.hv-aufgabe-symbol .hv-aufgabe-unter { line-height: 18px; }
 .hv-aufgabe-umbruch.hv-aufgabe-symbol { justify-content: flex-start; }
@@ -780,7 +795,7 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 .hv-aufgabe-kurz-kopf .hv-symbol { --symbol-groesse: 20px; color: var(--ink-muted); }
 .hv-aufgabe-kurz-kopf .hv-aufgabe-titel { flex: none; white-space: nowrap; line-height: 22px; }
 .hv-aufgabe-kurz-kopf small { flex: 1 1 auto; min-width: 0; font-size: var(--text-small-size); line-height: var(--text-small-line); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hv-aufgabe-dicht.hv-aufgabe-kurz .hv-aufgabe-knoepfe .hv-btn { width: 90px; padding: 0 var(--space-1); line-height: 24px; white-space: normal; text-align: center; hyphens: manual; }
+.hv-aufgabe-dicht.hv-aufgabe-kurz .hv-aufgabe-knoepfe .hv-btn { width: 90px; padding: 2px var(--space-1) 4px; line-height: calc(var(--text-text-regal-line) * 0.8); white-space: normal; text-align: center; hyphens: manual; }
 /* Kurzprüfung in der Maske Gefäss: Felder über die ganze Breite, darunter die Haupttaste */
 .hv-aufgabe-umbruch.hv-aufgabe-kurz > .hv-kurzfelder { flex: 0 0 100%; gap: var(--space-2); }
 /* Fristbalken (Fristbalken.md, #343): Titel und Marke, darunter je Tag ein Feld; Status nie nur über Farbe (Marke mit Symbol und Wort) */
@@ -815,10 +830,13 @@ a.hv-belegung, a.hv-belegung:hover { color: var(--ink); text-decoration: none; }
 [data-muster="4"]::after { border-width: 4px; border-style: double; }
 .hv-legende { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-width: 0; }
 .hv-legende-zeile { flex: 1 1 8.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
+/* Taste je Satz in der schmalen Spalte neben dem Lochbild: Symbol über dem Wort (Plan 408) */
+.hv-legende-zeile .hv-btn:has(> .hv-symbol) { --symbol-groesse: 20px; flex-direction: column; gap: 2px; padding-inline: var(--space-2); }
 .hv-legende-marke { position: relative; flex: none; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: var(--text-small-size); line-height: 1; font-weight: 800; color: var(--ink); }
 .hv-legende-marke::after { inset: 2px; }
 .hv-legende-text { flex: 1 1 6.5rem; min-width: 0; display: flex; flex-direction: column; font-size: var(--text-small-size); line-height: var(--text-small-line); font-weight: 600; }
-.hv-legende .hv-legende-text small { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 500; color: var(--ink-muted); white-space: nowrap; }
+/* die Zeile «Wachstum · Tag 30» darf in den Seitenrand ragen und bricht erst um, wenn auch der nicht reicht (grosse Schrift, Plan 408) */
+.hv-legende .hv-legende-text small { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 500; color: var(--ink-muted); margin-right: calc(-1 * var(--space-4)); }
 /* Verlaufskurve (Verlaufskurve.md, Issue #346): kleine Kurve je Messgrösse mit Zielband, Marken und Legende */
 .hv-verlaufskurven { display: grid; gap: var(--space-3); }
 .hv-verlaufskurve { color: var(--chart-ph); }
@@ -969,7 +987,6 @@ a.hv-quellenzeile:focus-visible { outline: 2px solid var(--focus); outline-offse
 .hv-kamera-fuss:has(.hv-kamera-fuss-aktion) .hv-kamera-ausloeser { gap: var(--space-3); }
 .hv-kamera-schliessen { flex: none; display: grid; place-items: center; width: var(--size-touch); height: var(--size-touch); padding: 0; border: 1px solid var(--ink-on-brand-muted); border-radius: var(--radius-full);
   background: transparent; color: var(--ink-on-brand); cursor: pointer; }
-.hv-kamera-schliessen .hv-symbol, .hv-symbol-kreuz { transform: rotate(45deg); }
 .hv-kamera-seiten { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .hv-kamera-seite { display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-height: var(--size-touch); padding: 0 var(--space-3); border: 1px solid var(--ink-on-brand-muted); border-radius: var(--radius-full);
   background: transparent; color: var(--ink-on-brand); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }

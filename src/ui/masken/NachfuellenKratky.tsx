@@ -81,7 +81,12 @@ export function KratkyNachfuellen({
         echo={eingabe === '' ? 'Liter' : `${eingabe} l`}
         ohnePlusMinus
         speichern={
-          <Button block disabled={sendet || !(liter > 0) || zuViel} onClick={() => onNachgefuellt(liter)}>
+          <Button
+            symbol="haken"
+            block
+            disabled={sendet || !(liter > 0) || zuViel}
+            onClick={() => onNachgefuellt(liter)}
+          >
             Nachgefüllt
           </Button>
         }

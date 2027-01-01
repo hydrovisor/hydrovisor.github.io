@@ -97,6 +97,18 @@
   padding-right: var(--space-3);
 }
 
+/* neben «über ⅓» und «unter ⅓» steht das Symbol über dem Wort (Button.md «gestapelt», Plan 408) */
+.hv-messen-speichern > .hv-btn-gestapelt {
+  min-width: min-content;
+  padding-inline: var(--space-1);
+}
+
+/* bei grosser Systemschrift brechen «über ⅓» und «unter ⅓» um, «Speichern» bleibt ganz */
+.hv-messen-speichern:has(> .hv-btn-gestapelt) > .hv-btn:not(.hv-btn-gestapelt) {
+  min-width: 0;
+  white-space: normal;
+}
+
 /* Plan 29: «pH-Minus gegeben» im pH-Hinweis der Ergebniszone, ohne die Zone zu vergrössern */
 .hv-ergebnis-aktion {
   display: flex;
