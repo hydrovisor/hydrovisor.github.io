@@ -2,14 +2,16 @@
 // Personendaten. Gemeinsam für tests/unit/wechselblock.test.ts und tests/e2e/wechselblock.spec.ts.
 //
 // Werte, auf die die Tests rechnen:
-// - ZEILEN_SIM: synthetische Zeilen 0 bis 17 mit Timer 15 min auf 11, 13 und 16, Messzeilen 3, 14 und 17, je 1 Aufzug,
-//   keine Teilschritte (Simulationsmodell WB-AK1, WB-AK2). Das Modell behält bewusst alle 18 Nummern, auch die
-//   entfallenen Zeilen 0 (Entscheid 0053), 3, 6 und 8: es prüft nur die Reihenfolge über die Gefässe; wechselblock()
-//   liest lokale Stände über ohneEntfallene() (Plan 376, Abweichung von der Testliste).
+// - ZEILEN_SIM: synthetische Zeilen 0 bis 17 ohne Timer, Messzeilen 3, 14 und 17, je 1 Aufzug, keine Teilschritte
+//   (Simulationsmodell WB-AK1, WB-AK2). Das Modell behält bewusst alle 18 Nummern, auch die entfallenen Zeilen 0
+//   (Entscheid 0053), 3, 6, 8 und 10, 11, 13, 16 (Entscheid 0064, Plan 410: keine Wartezeit mehr): es prüft nur die
+//   Reihenfolge über die Gefässe; wechselblock() liest lokale Stände über ohneEntfallene() (Plan 376, Abweichung von
+//   der Testliste).
 // - standBis(kennung, zeiten): Abhakliste mit den Zeilen 0 bis zeiten.length − 1 erledigt zu den angegebenen Zeiten,
 //   Messzeilen mit Messung; letzteAktionAm = letzter Haken (sonst `neu`).
 // - aufgabe(): Ansatz-Aufgabe wie aus verteilteAufgaben() (Regal R, Kalendertag 12.1.2027 Zürich).
-// - wechselblockTeile(): Regal R aus ansatzTeile() mit laufendem Wechsel 2.3 bis Zeile 10 (timer_ende 19:02) und
+// - wechselblockTeile(): Regal R aus ansatzTeile() mit laufendem Wechsel 2.3 bis Zeile 10 (alter Wechsel mit
+//   timer_ende 19:02 wie die Datenbank; seit Entscheid 0064 steht das Glied ohne Timer auf Zeile 12) und
 //   «Lösung wechseln» am 12.1.2027 in 1.1 und 2.1. ansatzTeile() macht am 12.1. keinen Wechsel fällig (1.1, 2.1, 2.2
 //   sind leer in v_fuellzustand, Intervall 14 Tage ab 3./5./7.1.); deshalb hier Füllzustand «loesung» und
 //   naechster_wechsel_am 12.1.2027 für 1.1 und 2.1 (Vorgabe nach dem letzten Neuansatz, nicht vorziehbar; Plan 139 A10
@@ -22,7 +24,7 @@ import { ANLAGE_R, platzId, uid, type Teile } from './regal.ts';
 
 export { um };
 
-/** Schritte 0 bis 17 wie in der Abhakliste */
+/** Schritte 0 bis 17 wie in der Abhakliste vor den Entscheiden 0027, 0051, 0053 und 0064 */
 const SCHRITTE: readonly SchrittTyp[] = [
   'kalibrierung_pruefen',
   'absaugen',
@@ -44,15 +46,12 @@ const SCHRITTE: readonly SchrittTyp[] = [
   'endmessung',
 ];
 
-export const TIMER_ZEILEN: readonly number[] = [11, 13, 16];
-
-/** synthetische Zeilen 0 bis 17 für die Simulation */
+/** synthetische Zeilen 0 bis 17 für die Simulation, ohne Timer (Entscheid 0064) */
 export const ZEILEN_SIM: readonly ZeileDef[] = SCHRITTE.map((schritt, nr) => ({
   nr,
   schritt,
   titel: schritt,
   aufzuege: 1,
-  ...(TIMER_ZEILEN.includes(nr) ? { timerMin: 15 } : {}),
   ...(MESSZEILEN[nr] ? { messfelder: [...(MESSZEILEN[nr] ?? [])] } : {}),
 }));
 
@@ -167,7 +166,10 @@ export function mitAbbruch(t: Teile, nr: number): Teile {
   return t;
 }
 
-/** Regal R für WB-AK4 und WB-AK5: 2.3 läuft bis Zeile 10 (Timer bis 19:02), «Lösung wechseln» fällig in 1.1 und 2.1 */
+/**
+ * Regal R für WB-AK4 und WB-AK5: 2.3 läuft bis Zeile 10 (alter Wechsel, timer_ende 19:02 im Kopf), «Lösung wechseln»
+ * fällig in 1.1 und 2.1
+ */
 export function wechselblockTeile(): Teile {
   const t = laufenderWechsel(ansatzTeile(), 10);
   // letzter Neuansatz wie in ansatzTeile(): 1.1 am 3.1., 2.1 am 5.1.2027

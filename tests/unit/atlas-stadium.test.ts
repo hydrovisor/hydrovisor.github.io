@@ -6,6 +6,8 @@
 // Regel: Im Gefäss mit Direktsaat je Loch (Anlage direktsaat_je_loch, Gefäss ohne feste Dosis) setzt stadiumEingabe()
 // direktsaat: false; herstellerstadium() folgt der bestätigten Phase der Leitkultur: Keimung und Anzucht →
 // «1. echte Blätter» (Grow : Micro : Bloom = 1.0 : 1.0 : 1.0 ml/L), Wachstum → «Wachstum» (1.8 : 1.2 : 0.6 ml/L).
+// Seit Entscheid 0064 (Plan 410, LK-AK2, LK-AK4) gibt es bei nur Keimlingen keinen Dünger: Rechnung und Nachfüllen mit
+// Dosis 0, nur Wasser.
 // Direktsaat im Regal (Kratky, kein Direktsaat je Loch) rechnet weiter ab dem Saattag in Wachstum.
 import { describe, expect, it } from 'vitest';
 import { rechnen, rechnungEingaben } from '../../src/domain/abhakliste/rechnung.ts';
@@ -63,21 +65,32 @@ const stadium = (t: Teile) => ansatzGrundlage(t, PLATZ_AT, JETZT, Z).stadiumVors
 
 describe('GR-AK7 Stadium im Gefäss mit Direktsaat je Loch (R4.3)', () => {
   it('GR-AK7 Atlas Keimlinge ohne bestätigtes Wachstum 1 : 1 : 1', () => {
-    for (const phase of ['keimung', 'anzucht']) {
-      const t = atlas(phase);
-      expect(stadium(t), phase).toBe('echte_blaetter');
-      const r = rechnungEingaben(t, PLATZ_AT, JETZT, Z);
-      expect(r.eingabe.stadium, phase).toBe('echte_blaetter');
-      expect(rechnen(r)?.dosisHersteller, phase).toEqual({ grow: 100, micro_hard_water: 100, bloom: 100 });
+    // nur Pflanzungen in der Anzucht (gekeimt): Micro, Grow und Bloom zu gleichen Teilen
+    const t = atlas('anzucht');
+    expect(stadium(t)).toBe('echte_blaetter');
+    const r = rechnungEingaben(t, PLATZ_AT, JETZT, Z);
+    expect(r.eingabe.stadium).toBe('echte_blaetter');
+    expect(rechnen(r)?.dosisHersteller).toEqual({ grow: 100, micro_hard_water: 100, bloom: 100 });
 
-      // Nachfüllen am Gefäss: gleiche Teile Micro, Grow und Bloom
-      messungHeute(t, 0.6);
-      const b = nachfuellBlatt(t, PLATZ_AT, 2, JETZT, Z);
-      const m = b.ergebnis?.mengen;
-      expect(m?.grow, phase).toBeGreaterThan(0);
-      expect(m?.micro_hard_water, phase).toBe(m?.grow);
-      expect(m?.bloom, phase).toBe(m?.grow);
-    }
+    // Nachfüllen am Gefäss: gleiche Teile Micro, Grow und Bloom
+    messungHeute(t, 0.6);
+    const b = nachfuellBlatt(t, PLATZ_AT, 2, JETZT, Z);
+    const m = b.ergebnis?.mengen;
+    expect(m?.grow).toBeGreaterThan(0);
+    expect(m?.micro_hard_water).toBe(m?.grow);
+    expect(m?.bloom).toBe(m?.grow);
+  });
+
+  it('GR-AK7 LK-AK2 LK-AK4 Atlas nur Keimlinge in der Keimung: ohne Dünger, Nachfüllen nur Wasser (Entscheid 0064)', () => {
+    const t = atlas('keimung');
+    const r = rechnungEingaben(t, PLATZ_AT, JETZT, Z);
+    expect((r as unknown as { ohneDuenger?: boolean }).ohneDuenger).toBe(true);
+    expect(rechnen(r)?.dosisHersteller).toEqual({ grow: 0, micro_hard_water: 0, bloom: 0 });
+
+    messungHeute(t, 0.6);
+    const b = nachfuellBlatt(t, PLATZ_AT, 2, JETZT, Z);
+    expect(b.ergebnis?.nurWasser).toBe(true);
+    expect(b.ergebnis?.mengen).toEqual({ grow: 0, micro_hard_water: 0, bloom: 0 });
   });
 
   it('GR-AK7 Atlas nach bestätigtem Wachstum 1.8 : 1.2 : 0.6', () => {

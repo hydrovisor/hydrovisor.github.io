@@ -123,12 +123,8 @@ const ZUSTANDSSPALTEN = [
 type Neu = Extract<Schritt, { art: 'neu' }>;
 const neue = (v: Vorgang) => v.filter((s): s is Neu => s.art === 'neu');
 const tabellen = (v: Vorgang) => v.map((s) => `${s.art}:${s.tabelle}`);
-const zeitNach = (nr: number) => {
-  // Timerzeilen 11, 13, 16 erst nach 15 min; sonst je eine Minute
-  let t = T0.getTime();
-  for (let i = 1; i <= nr; i += 1) t += (i === 11 || i === 13 || i === 16 ? 16 : 1) * 60_000;
-  return new Date(t);
-};
+/** je Zeilennummer eine Minute; seit Entscheid 0064 (Plan 410) ohne Wartezeit */
+const zeitNach = (nr: number) => new Date(T0.getTime() + nr * 60_000);
 
 /**
  * Definition vor Issue #369 mit Zeile 3 «Frischwasser messen» (alter lokaler Stand eines laufenden Wechsels, Plan 369
@@ -373,6 +369,16 @@ describe('Schritte nach dem Kopf (A10)', () => {
         alle.filter((s) => s.felder['produkt_id'] === k),
         k,
       ).toHaveLength(2);
+  });
+
+  it('Loesungswechsel-AK3 LK-AK1 der Durchlauf schreibt keine Schritte 10, 11, 13 und 16 (kein Umrühren, keine Wartezeit)', () => {
+    const { vorgaenge, stand } = durchlauf(zaehler());
+    for (const nr of [10, 11, 13, 16]) expect(vorgaenge[nr], `Zeile ${nr}`).toBeUndefined();
+    const schritte = neue(Object.values(vorgaenge).flat()).filter((x) => x.tabelle === 'ansatz_schritt');
+    expect(schritte.map((x) => x.felder['nr'])).toEqual([1, 2, 4, 5, 7, 9, 12, 14, 15, 17]);
+    expect(schritte.map((x) => x.felder['schritt'])).not.toContain('umruehren');
+    expect(schritte.map((x) => x.felder['schritt'])).not.toContain('timer');
+    expect(stand.zeilen.every((z) => z.erledigtAm !== undefined)).toBe(true);
   });
 
   it('Loesungswechsel-AK3 kein Schritt schreibt eine Zustandsspalte von naehrloesungsansatz', () => {

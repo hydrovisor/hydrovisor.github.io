@@ -8,16 +8,17 @@ import { bewertungsband } from '../bewertung/sollband.ts';
 import type { Datenart } from '../datenart.ts';
 import {
   ecWasser,
+  messmittelJe,
   neuansatz,
   type NeuansatzEingabe,
   type NeuansatzErgebnis,
   type Stadium,
 } from '../rechner.ts';
 import { ecSollIst, kStabil, teilDosis, type StabilZeile } from '../rechner-korrektur.ts';
-import type { KSatz } from '../rechner-zahlen.ts';
+import type { KSatz, Mengen } from '../rechner-zahlen.ts';
 import type { PhArt } from '../rechner-ph.ts';
 import type { Zeitzone } from '../zeit.ts';
-import type { Zweck } from '../zielbereich.ts';
+import { gerechnetFuerText, ohneDuengerAm, stehendeAlle, type Zweck } from '../zielbereich.ts';
 import { ansatzGrundlage, type Leitkultur } from '../zielbereich-leitkultur.ts';
 
 type Zeile = Record<string, unknown>;
@@ -39,6 +40,8 @@ export interface Rechnungseingaben {
   zweck: Zweck;
   leitkultur: Leitkultur;
   gerechnetFuer: string;
+  /** nur Keimlinge im Gefäss je Loch: Frischwasser ohne Dünger (Entscheid 0064) */
+  ohneDuenger: boolean;
   pflanzungIds: string[];
   stadiumVorschlag: Stadium | undefined;
   phBand?: Band;
@@ -159,13 +162,27 @@ function ecSollIstTeil(teile: Teile, a: Zeile, kJetzt: KSatz): number | undefine
   }).gerundet;
 }
 
+/** Ansatz ohne Dünger (Entscheid 0064): Kopf mit Dosis 0 oder alle Düngerpositionen mit Ist 0; sagt nichts über k */
+function ohneDuengerAngesetzt(teile: Teile, a: Zeile): boolean {
+  if (zahl(a['dosis_verwendet_ml_l']) === 0) return true;
+  const duenger = teil(teile, 'ansatz_position').filter(
+    (p) =>
+      p['ansatz_id'] === a['id'] &&
+      (p['storniert_am'] ?? null) === null &&
+      KOMPONENTEN.some((c) => c === p['produkt_id']),
+  );
+  return duenger.length > 0 && duenger.every((p) => Number(p['ist_ml'] ?? p['soll_ml']) === 0);
+}
+
 /** Neuansätze im Bündel für kStabil (A12): nur abgeschlossene, Vergleich mit ECSoll_ist der Teil-Dosis */
 function stabilZeilen(teile: Teile, datenart: Datenart, kJetzt: KSatz): StabilZeile[] {
   const messungen = new Map(teil(teile, 'messung').map((m) => [text(m['id']), m]));
   return (
     teil(teile, 'naehrloesungsansatz')
       // nur abgeschlossene: ein laufender Wechsel hat noch keine Kontrolle und zählt nicht als instabil (A12)
-      .filter((a) => a['typ'] === 'neuansatz' && a['status'] === 'abgeschlossen')
+      .filter(
+        (a) => a['typ'] === 'neuansatz' && a['status'] === 'abgeschlossen' && !ohneDuengerAngesetzt(teile, a),
+      )
       .map((a) => {
         const kontrolle = messungen.get(text(a['kontrollmessung_id']));
         return {
@@ -222,6 +239,7 @@ export function rechnungEingaben(
   const grundwasser = grundwasserEc(teile, platzId);
   const wasser = ecWasser({ frischwasser: e.frischwasserEc, letzteW: grundwasser.wert });
   const stadiumVorschlag = grundlage.stadiumVorschlag;
+  const ohneDuenger = ohneDuengerAm(teile, platzId);
   const eingabe: NeuansatzEingabe = {
     volumen,
     stadium: e.stadiumGewaehlt ?? stadiumVorschlag,
@@ -237,7 +255,10 @@ export function rechnungEingaben(
     eingabe,
     zweck: grundlage.zweck,
     leitkultur: grundlage.leitkultur,
-    gerechnetFuer: grundlage.gerechnetFuer,
+    gerechnetFuer: ohneDuenger
+      ? `${gerechnetFuerText(teile, stehendeAlle(teile, platzId))}, ohne Dünger`
+      : grundlage.gerechnetFuer,
+    ohneDuenger,
     pflanzungIds: grundlage.pflanzungIds,
     stadiumVorschlag,
     ...(phBand ? { phBand } : {}),
@@ -250,8 +271,32 @@ export function rechnungEingaben(
   };
 }
 
+/** Ansatz nur aus Frischwasser (Entscheid 0064): Dosis und Mengen 0, EC wie das Wasser; braucht kein Ziel (kein RF7) */
+function nurWasser(e: NeuansatzEingabe): NeuansatzErgebnis {
+  const null3 = (): Mengen => ({ grow: 0, micro_hard_water: 0, bloom: 0 });
+  return {
+    art: 'ergebnis',
+    stadium: e.stadium ?? 'echte_blaetter',
+    dosisHersteller: null3(),
+    dosisVerwendet: null3(),
+    ecSoll: e.ecWasser,
+    ecZiel: e.ecWasser,
+    skaliert: false,
+    gekappt: false,
+    kontrolleFolgetag: false,
+    teilDosis: e.teilDosis,
+    mengen: null3(),
+    mengenTeil: null3(),
+    messmittel: messmittelJe(null3()),
+    ecErwartetTeil: e.ecWasser,
+    rundungsabweichungEc: 0,
+    hinweise: [],
+  };
+}
+
 /** Rechnung aus den Eingaben; undefined, solange Ziel-EC oder Stadium fehlen (RF7) */
 export function rechnen(r: Rechnungseingaben): NeuansatzErgebnis | undefined {
+  if (r.ohneDuenger) return nurWasser(r.eingabe);
   const x = neuansatz(r.eingabe);
   return x.art === 'ergebnis' ? x : undefined;
 }

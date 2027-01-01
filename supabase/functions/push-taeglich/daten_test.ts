@@ -9,7 +9,8 @@
 // - supabaseDaten(db).teile(stichtag) lädt jeden Teil aus AUFGABEN_TEILE mit Tabelle (teil.tabelle ?? name), Spalten,
 //   Filtern (ohneStorno → is storniert_am null, gueltig → is gueltig_bis null, typen → in typ, fensterTage → gte
 //   gilt_ab fensterBeginn), Ordnung je Spalte aufsteigend und Seiten zu SEITE, danach teileKuerzen().
-// - laufendeTimer(von, bis) fragt naehrloesungsansatz mit status laufend, ohne Storno und von < timer_ende ≤ bis ab (A).
+// - laufendeTimer(von, bis) fragt naehrloesungsansatz mit status laufend, ohne Storno und von < timer_ende ≤ bis ab (A);
+//   seit Entscheid 0064 (Issue #410, LK-AK9) nur typ ph_korrektur.
 import { AUFGABEN_TEILE } from '../../../src/domain/aufgaben.ts';
 import { fensterBeginn, teileKuerzen } from '../../../src/domain/datenpfad/buendel.ts';
 import { BUENDEL_TEILE, SEITE } from '../../../src/domain/datenpfad/buendel-teile.ts';
@@ -275,7 +276,7 @@ Deno.test(
 );
 
 Deno.test(
-  'TP5 laufendeTimer fragt nur laufende Ansätze ohne Storno mit von < timer_ende ≤ bis ab',
+  'TP5 LK-AK9 laufendeTimer fragt nur laufende pH-Korrekturen ohne Storno mit von < timer_ende ≤ bis ab',
   async () => {
     const db = new FakeDb(tabellen());
     const von = new Date('2027-01-20T09:45:00.000Z');
@@ -293,6 +294,7 @@ Deno.test(
         `keine Abfrage auf naehrloesungsansatz mit status laufend: ${JSON.stringify(db.abfragen)}`,
       );
     wahr(hat(a, 'is', 'storniert_am', null), 'ohne Storno');
+    wahr(hat(a, 'eq', 'typ', 'ph_korrektur'), 'nur pH-Korrekturen (Entscheid 0064)');
     wahr(
       op(a, 'gt').some((o) => o[1] === 'timer_ende' && iso(o[2]) === von.toISOString()),
       'timer_ende > von',

@@ -103,6 +103,16 @@ export function ohneKeimlinge(
   return gekeimt.length > 0 ? gekeimt : liste.map((p) => ({ ...p, phase: 'anzucht' as const }));
 }
 
+/**
+ * Kein Dünger bis zur Keimung (Entscheid 0064, E61): Gefäss mit Direktsaat je Loch, in dem nur Keimlinge stehen. Die
+ * erste gekeimte Pflanze beendet das; ein leeres Gefäss zählt nicht dazu.
+ */
+export function ohneDuengerAm(teile: Teile, platzId: string): boolean {
+  if (!jeLoch(teile, platzId)) return false;
+  const alle = stehendeAlle(teile, platzId);
+  return alle.length > 0 && alle.every((p) => p.phase === 'keimung');
+}
+
 /** stehende am Platz mit der Regel für Gefässe je Loch (wie v_zielbereich) */
 function stehende(teile: Teile, platzId: string): ZaehlendePflanzung[] {
   return ohneKeimlinge(teile, platzId, stehendeAlle(teile, platzId));

@@ -258,7 +258,8 @@ describe('OK-AK5 Lösungswechsel beginnt mit Zeile 1 (R4.6)', () => {
     expect(d.map((x) => x.nr)).not.toContain(0);
     expect(d.some((x) => x.schritt === 'kalibrierung_pruefen')).toBe(false);
     expect(d[0]).toMatchObject({ nr: 1, schritt: 'absaugen', titel: 'Alte Lösung absaugen' });
-    expect(d.map((x) => x.nr)).toEqual([1, 2, 4, 5, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    // seit Entscheid 0064 (Plan 410) auch ohne 10, 11, 13 und 16
+    expect(d.map((x) => x.nr)).toEqual([1, 2, 4, 5, 7, 9, 12, 14, 15, 17]);
     expect(JSON.stringify(d)).not.toMatch(/kalibr/i);
     expect(ENTFALLENE_ZEILEN).toContain(0);
     // ein neuer Stand steht sofort auf Zeile 1
@@ -315,7 +316,7 @@ describe('OK-AK5 Lösungswechsel beginnt mit Zeile 1 (R4.6)', () => {
       ['2.1', 1, 'absaugen'],
     ]);
     expect(JSON.stringify(bloecke)).not.toMatch(/kalibr/i);
-    // nächster Schritt: Timer in 2.3 läuft bis 19:02, also 1.1 mit Zeile 1
+    // nächster Schritt: kleinste Zeile, also 1.1 mit Zeile 1 (2.3 steht seit Entscheid 0064 ohne Timer auf Zeile 12)
     expect(bloecke[0]?.naechster).toMatchObject({ art: 'schritt', kennung: '1.1', zeile: 1 });
   });
 
@@ -329,19 +330,15 @@ describe('OK-AK5 Lösungswechsel beginnt mit Zeile 1 (R4.6)', () => {
     const g23 = b[0]?.glieder.find((g) => g.platzId === regalPlatz('2.3'));
     expect(g23).toMatchObject({ zeile: 5, quelle: 'buendel', zeilenText: 'Micro' });
     // alte Schritte 0 zählen nicht: ohne Schritt oder nur mit Schritt 0 folgt Zeile 1
-    expect(buendelZeile([], null).zeile).toBe(1);
+    expect(buendelZeile([]).zeile).toBe(1);
     expect(
-      buendelZeile([{ nr: 0, schritt: 'kalibrierung_pruefen', erledigt_am: min(1).toISOString() }], null)
-        .zeile,
+      buendelZeile([{ nr: 0, schritt: 'kalibrierung_pruefen', erledigt_am: min(1).toISOString() }]).zeile,
     ).toBe(1);
     expect(
-      buendelZeile(
-        [
-          { nr: 0, schritt: 'kalibrierung_pruefen', erledigt_am: min(1).toISOString() },
-          { nr: 1, schritt: 'absaugen', erledigt_am: min(2).toISOString() },
-        ],
-        null,
-      ).zeile,
+      buendelZeile([
+        { nr: 0, schritt: 'kalibrierung_pruefen', erledigt_am: min(1).toISOString() },
+        { nr: 1, schritt: 'absaugen', erledigt_am: min(2).toISOString() },
+      ]).zeile,
     ).toBe(2);
   });
 

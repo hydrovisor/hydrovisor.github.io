@@ -206,9 +206,9 @@ test('07 Messmaske bei Systemschrift 130 % auf 780 und 640 dp (Vorprobe zu Issue
 
 test('08 Abhakliste Lösungswechsel: Zeilen abhaken (wie abhakliste.spec.ts)', async ({ page, sim }) => {
   await sim.start(ansatzTeile(), '/#/ansatz/R-2.3', um('18:30'));
-  // UX8 (Plan 230): «Messbecher spülen» steht als Hinweis an Micro und Grow; Issue #369 (GR-AK8): ohne Zeile 3;
-  // Entscheid 0053 (Plan 376): ohne Zeile 0, 14 Zeilen
-  await expect(page.locator('ol.hv-checklist li.hv-check-row')).toHaveCount(14, { timeout: 15_000 });
+  // UX8 (Plan 230): ohne Zeilen 6 und 8; Issue #369 (GR-AK8): ohne Zeile 3; Entscheid 0053 (Plan 376): ohne Zeile 0;
+  // Entscheid 0064 (Issue #410): ohne 10, 11, 13, 16 und ohne Spülhinweis, 10 Zeilen
+  await expect(page.locator('ol.hv-checklist li.hv-check-row')).toHaveCount(10, { timeout: 15_000 });
   await sim.zeige('Abhakliste 2.3: nur die nächste offene Zeile ist abhakbar');
   await sim.regeln('Abhakliste');
   for (const [nr, uhr] of [
@@ -224,15 +224,18 @@ test('08 Abhakliste Lösungswechsel: Zeilen abhaken (wie abhakliste.spec.ts)', a
   await sim.foto('Abhakliste nach Zeile 2');
 });
 
-test('09 Abhakliste mit laufendem Timer (Bildschirm an, Ton und Vibration bleiben am Honor)', async ({
+test('09 Abhakliste ohne Wartezeit: nach Bloom sofort pH einstellen (Bildschirm an bleibt am Honor)', async ({
   page,
   sim,
 }) => {
-  await sim.start(laufenderWechsel(ansatzTeile(), 10), '/#/ansatz/R-2.3', um('18:48'));
-  await expect(page.getByRole('timer').first()).toBeVisible({ timeout: 15_000 });
-  await sim.zeige('Zeile 11 «15 min warten»: Restzeit, Haken bis zum Ablauf gesperrt');
-  await sim.regeln('Abhakliste Timer');
-  await sim.zeige('Am Honor prüfen: Bildschirm bleibt an, Ton und Vibration am Ende (nicht simulierbar)');
+  // Entscheid 0064 (Issue #410): kein Umrühren, kein Timer; nach Zeile 9 ist Zeile 12 sofort abhakbar
+  await sim.start(laufenderWechsel(ansatzTeile(), 9), '/#/ansatz/R-2.3', um('18:46'));
+  const zwoelf = page.getByRole('button', { name: 'Zeile 12 abhaken', exact: true });
+  await expect(zwoelf).toBeEnabled({ timeout: 15_000 });
+  await expect(page.getByRole('timer')).toHaveCount(0);
+  await sim.zeige('Zeile 12 «pH einstellen» sofort nach Bloom, ohne Wartezeit');
+  await sim.regeln('Abhakliste ohne Wartezeit');
+  await sim.zeige('Am Honor prüfen: Bildschirm bleibt während des Wechsels an (nicht simulierbar)');
 });
 
 test('10 Wie geplant umsetzen von Heute aus (wie umsetzen.spec.ts)', async ({ page, sim }) => {

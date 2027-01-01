@@ -48,18 +48,19 @@ describe('WB-AK3 Zeile aus dem Bündel', () => {
     storniert_am: storniert,
   });
 
-  it('WB-AK3 Timer nur bei aktiver Timerzeile, sonst aus Haken + 15 min', () => {
+  it('WB-AK3 LK-AK5 nach 10 folgt 12 ohne Timer; Schritte 10, 11, 13, 16 alter Wechsel zählen nicht', () => {
     const zehn = Array.from({ length: 11 }, (_, i) => s(i, um('18:47').toISOString()));
-    expect(buendelZeile(zehn, um('19:02').toISOString())).toEqual({
-      zeile: 11,
-      timerEnde: um('19:02').toISOString(),
-    });
-    expect(buendelZeile(zehn, null)).toEqual({ zeile: 11, timerEnde: um('19:02').toISOString() });
+    expect(buendelZeile(zehn)).toEqual({ zeile: 12 });
     const elf = [...zehn, s(11, um('19:03').toISOString())];
-    expect(buendelZeile(elf, um('19:02').toISOString())).toEqual({ zeile: 12 });
+    expect(buendelZeile(elf)).toEqual({ zeile: 12 });
+    const zwoelf = [...elf, s(12, um('19:05').toISOString())];
+    expect(buendelZeile(zwoelf)).toEqual({ zeile: 14 });
+    expect(buendelZeile([...zwoelf, s(13, um('19:20').toISOString())])).toEqual({ zeile: 14 });
+    // ohne Dünger folgt nach 12 die Endmessung
+    expect(buendelZeile(zwoelf, true)).toEqual({ zeile: 17 });
     // stornierter Schritt zählt nicht
-    expect(
-      buendelZeile([...zehn, s(11, um('19:03').toISOString(), um('19:04').toISOString())], null).zeile,
-    ).toBe(11);
+    expect(buendelZeile([...elf, s(12, um('19:05').toISOString(), um('19:06').toISOString())]).zeile).toBe(
+      12,
+    );
   });
 });

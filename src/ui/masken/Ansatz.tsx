@@ -1,5 +1,6 @@
 // Maske «Ansatz» #/ansatz/:code (05_masken.md 3.5; UC7, R4.4 bis R4.8, U4, U7, U13, Konzept 11.4; Plan 29): Kopf,
-// Rechnung, Abhakliste der Zeilen 0 bis 17, Rückfrage nach einer Pause, Abschluss. Regal-Dichte, nur Antippen.
+// Rechnung, Abhakliste der Zeilen 1 bis 17, Rückfrage nach einer Pause, Abschluss. Regal-Dichte, nur Antippen. Ohne
+// Wartezeiten; im Atlas bis zur Keimung ohne Dünger (Entscheid 0064).
 // Jeder Tipp schreibt zuerst den Ablaufstand in IndexedDB, dann den Vorgang über schreiben(). Was nicht gesendet ist,
 // bleibt in `ausstehend` und geht beim nächsten Tipp, beim Öffnen und beim Sichtbarwerden mit derselben client_id
 // erneut hinaus (TO2, Prüferbefunde 1 und 2). Gesendet wird immer nur ein Paket zugleich; danach fällt genau dieses
@@ -7,9 +8,10 @@
 import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ablaufLesen, ablaufLoeschen, ablaufSchreiben, type AblaufEintrag } from '../../ablauf/speicher.ts';
-import { timerSignal, useWachhalten } from '../../ablauf/wachhalten.ts';
+import { useWachhalten } from '../../ablauf/wachhalten.ts';
 import { BlockLeiste } from './BlockLeiste.tsx';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
+import { buendelOhneDuenger } from '../../domain/abhakliste/block.ts';
 import { laufendeAnsaetze } from '../../domain/abhakliste/folgen.ts';
 import { erstAnsatzAm, grundwasserEc, rechnen, rechnungEingaben } from '../../domain/abhakliste/rechnung.ts';
 import {
@@ -21,14 +23,15 @@ import {
   aufzugAbhaken,
   defsUebernehmen,
   mengeAendern,
+  mitMerker,
   phFormWaehlen,
   phMengeAendern,
   rueckfrage,
   rueckfrageBeantworten,
   standAusSchritten,
   standNeu,
-  timerEnde,
-  wachBis,
+  wechselOhneDuenger,
+  zugabenMl,
   type AblaufMessung,
   type AblaufStand,
   type ZeilenStand,
@@ -41,7 +44,7 @@ import {
   leitkulturGewaehltVorgang,
   schrittVorgang,
 } from '../../domain/abhakliste/vorgaenge.ts';
-import { zeile4Sperre, zeilenAus, ZUGABEN } from '../../domain/abhakliste/zeilen.ts';
+import { MESSZEILEN, zeile4Sperre, zeilenAus, ZUGABEN } from '../../domain/abhakliste/zeilen.ts';
 import type { AnsatzZeile } from '../../domain/bewertung/verlauf.ts';
 import type { Schritt } from '../../domain/datenpfad/erfassung.ts';
 import { pruefschritt4Vorgang, volumenVorschlag } from '../../domain/etikett/pruefung.ts';
@@ -182,14 +185,13 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
   const [abgeschlossen, setAbgeschlossen] = useState<{ text: string[] }>();
   const sendet = useRef(false);
   const aktivRef = useRef<HTMLDivElement>(null);
-  const signalFuer = useRef<number | undefined>(undefined);
 
   function setStand(s: AblaufStand) {
     standRef.current = s;
     setStandRoh(s);
   }
 
-  // Uhr: jede Sekunde neu, für Timer und Rückfrage
+  // Uhr: jede Sekunde neu, für die Rückfrage
   useEffect(() => {
     const id = window.setInterval(() => setJetztMs(Date.now()), 1000);
     return () => window.clearInterval(id);
@@ -209,7 +211,17 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
       }),
     [teile, ort.platzId, frischEc, minute, zielEc, stadiumWahl, volumenFest],
   );
-  const rechnung = stand?.rechnung ?? rechnen(eingaben);
+  // nur Keimlinge im Atlas: Frischwasser ohne Dünger, ab Zeile 4 für diesen Wechsel fest (Entscheid 0064)
+  const ohneDuenger = stand
+    ? wechselOhneDuenger({
+        lage: eingaben.ohneDuenger,
+        ...(stand.ohneDuenger === undefined ? {} : { gemerkt: stand.ohneDuenger }),
+        zugabenMl: zugabenMl(stand),
+      })
+    : eingaben.ohneDuenger;
+  const rechnung = ohneDuenger
+    ? rechnen({ ...eingaben, ohneDuenger })
+    : (stand?.rechnung ?? rechnen({ ...eingaben, ohneDuenger }));
   const phZiel = phZielErsteinstellung({
     art: eingaben.phArt,
     ...(eingaben.phBand ? { phBand: eingaben.phBand } : {}),
@@ -231,7 +243,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
   // Restdosis und Prüfung «doppelt dosiert» nach der Kontrollmessung (R4.7, R4.8)
   const kontrolleEc = stand?.messungen.kontrolle?.ec;
   const folgeKontrolle = useMemo(() => {
-    if (!rechnung || kontrolleEc === undefined || !stand) return undefined;
+    if (ohneDuenger || !rechnung || kontrolleEc === undefined || !stand) return undefined;
     const ist = istTeil(stand);
     const soll = ecSollIst({ ist, volumen, k: eingaben.eingabe.k, ecWasser: eingaben.eingabe.ecWasser });
     const rest = restdosis({
@@ -254,7 +266,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
       },
     });
     return { rest, doppelt, soll };
-  }, [stand, rechnung, eingaben, volumen, kontrolleEc]);
+  }, [stand, rechnung, eingaben, volumen, kontrolleEc, ohneDuenger]);
 
   const defs = useMemo(
     () =>
@@ -265,8 +277,9 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
         phZiel,
         ...(folgeKontrolle ? { restdosis: folgeKontrolle.rest } : {}),
         gerechnetFuer: eingaben.gerechnetFuer,
+        ohneDuenger,
       }),
-    [rechnung, ersterAnsatz, volumen, phZiel, folgeKontrolle, eingaben.gerechnetFuer],
+    [rechnung, ersterAnsatz, volumen, phZiel, folgeKontrolle, eingaben.gerechnetFuer, ohneDuenger],
   );
 
   /** ein Paket senden; danach fällt genau dieses Paket aus `ausstehend` (Prüferbefund 1) */
@@ -315,17 +328,26 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
         lokal = undefined;
       }
       if (!aktiv) return;
-      if (lokal) setStand(lokal);
+      if (lokal) setStand(mitMerker(lokal, eingaben.ohneDuenger));
       else {
         const b = ausBuendel(teile, ort.platzId);
         const t = uhrJetzt();
         if (b) {
+          // die Zeilen nach diesem Wechsel, nicht nach der Lage: schon gegebener Dünger bleibt so erledigt
+          const ohne = buendelOhneDuenger(teile, b.kopf, b.laufend.schritte);
           const s = standAusSchritten(
             {
               platzId: ort.platzId,
               code: ort.code,
               ansatzId: b.laufend.ansatzId,
-              defs,
+              defs: zeilenAus({
+                rechnung,
+                ersterAnsatz,
+                volumen,
+                phZiel,
+                gerechnetFuer: eingaben.gerechnetFuer,
+                ohneDuenger: ohne,
+              }),
               schritte: b.laufend.schritte,
               begonnenAm: text(b.kopf?.['begonnen_am']),
               volumen: Math.round(Number(b.kopf?.['volumen_l'] ?? 0) * 100),
@@ -335,6 +357,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
           // Messungen des Ansatzes aus dem Bündel: Restdosis und Abschluss auch nach einem Gerätewechsel (Befund 10)
           setStand({
             ...s,
+            ohneDuenger: ohne,
             ...(b.frischwasser ? { frischwasser: b.frischwasser } : {}),
             messungen: {
               ...(b.kontrolle ? { kontrolle: b.kontrolle } : {}),
@@ -364,14 +387,19 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
   const aktuell = stand ? defsUebernehmen(stand, defs) : undefined;
 
   const aktiv = aktuell ? aktiveZeile(aktuell) : undefined;
-  const ende = aktuell && aktiv !== undefined ? timerEnde(aktuell, aktiv) : undefined;
-  useWachhalten(geladen && !abgeschlossen, ende ? wachBis(ende) : undefined);
+  useWachhalten(geladen && !abgeschlossen);
+
+  // Die Messmaske liest den Stand aus IndexedDB: steht die Liste auf einer Messzeile, muss der bereinigte Stand dort
+  // liegen (Wechsel von vor dem Update oder von einem anderen Gerät), sonst geht die Messung verloren (Entscheid 0064)
+  const messzeileAktiv = aktiv !== undefined && MESSZEILEN[aktiv] !== undefined;
   useEffect(() => {
-    if (ende && jetztMs >= ende.getTime() && signalFuer.current !== ende.getTime()) {
-      signalFuer.current = ende.getTime();
-      if (jetztMs - ende.getTime() < 5_000) timerSignal();
-    }
-  }, [ende, jetztMs]);
+    const s = standRef.current;
+    if (!geladen || !messzeileAktiv || !s) return;
+    const neu = { ...defsUebernehmen(s, defs), ...(s.kopfGeschrieben ? { ohneDuenger } : {}) };
+    setStand(neu);
+    void ablaufSchreiben(neu as AblaufStand & AblaufEintrag).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- einmal je erreichter Messzeile
+  }, [geladen, messzeileAktiv, aktiv]);
 
   // die aktive Zeile im Blick halten (A14)
   useEffect(() => {
@@ -401,6 +429,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
     if (volumen <= 0 || !rechnung) return { echt, banner: false };
     const k = eingaben.eingabe.k;
     const wasser = eingaben.eingabe.ecWasser;
+    if (ohneDuenger) return { ecErwartetFinal: wasser, echt, banner: false };
     const final = ecSollIst({ ist: gesamt, volumen, k, ecWasser: wasser });
     const teil = ecSollIst({ ist: teilIst, volumen, k, ecWasser: wasser });
     const kontrolle = s.messungen.kontrolle?.ec;
@@ -462,6 +491,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
           },
           ecWasser: eingaben.eingabe.ecWasser,
           rechnung,
+          ohneDuenger,
           ...(geraet ? { messgeraetId: geraet.id } : {}),
         },
         neueClientId,
@@ -513,6 +543,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
           ...(neu.frischwasser ? { frischwasser: { ...neu.frischwasser, id: neueClientId() } } : {}),
         };
         delete neu.rechnung;
+        delete neu.ohneDuenger;
       }
       void weiter(neu, storno);
       return;
@@ -551,7 +582,9 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
     const end = s.messungen.end?.ec;
     const w = abschlussWerte(s);
     const zeilen: string[] = [];
-    if (end !== undefined && rechnung) {
+    if (end !== undefined && ohneDuenger) {
+      zeilen.push(`Endmessung EC ${ecText(end)}, ohne Dünger angesetzt`);
+    } else if (end !== undefined && rechnung) {
       const abw = end - rechnung.ecZiel;
       zeilen.push(
         `Endmessung EC ${ecText(end)}, Ziel ${ecText(rechnung.ecZiel)} (${ecText(abw, { vorzeichen: true })})`,
@@ -745,7 +778,6 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
     const zustand: ChecklistZeile['zustand'] =
       z?.erledigtAm !== undefined ? 'erledigt' : d.nr === aktiv ? 'aktiv' : 'offen';
     const istAktiv = zustand === 'aktiv';
-    const te = timerEnde(aktuell, d.nr);
     const messzeile = d.messfelder !== undefined;
     const aktion =
       istAktiv && messzeile ? (
@@ -803,7 +835,9 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
     // Zeile 4 gesperrt: sagen, was oben fehlt, weil die Liste zur aktiven Zeile scrollt und die Karten über ihr am
     // Honor nicht zu sehen sind (#123)
     const sperre4 =
-      istAktiv && d.nr === 4 ? zeile4Sperre(eingaben.leitkultur.art, rechnung !== undefined) : undefined;
+      istAktiv && d.nr === 4 && !ohneDuenger
+        ? zeile4Sperre(eingaben.leitkultur.art, rechnung !== undefined)
+        : undefined;
     const hinweis: ReactNode = sperre4 ? (
       <span className="hv-ansatz-sperre">
         {sperre4}
@@ -831,7 +865,6 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
       nr: d.nr,
       titel: d.titel,
       ...(menge ? { menge } : {}),
-      ...(te && zustand !== 'erledigt' ? { timerEnde: te.getTime() } : {}),
       zustand,
       ...(aktion ? { aktion } : {}),
       ...(hinweis ? { hinweis } : {}),
@@ -861,7 +894,7 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
           {fehler}
         </Notice>
       ) : null}
-      {!aktuell.kopfGeschrieben && eingaben.leitkultur.art === 'wahl_noetig' ? (
+      {!aktuell.kopfGeschrieben && !ohneDuenger && eingaben.leitkultur.art === 'wahl_noetig' ? (
         <Card title="Leitkultur wählen">
           <p>Gleichstand: Wähle die Art, nach der Zielbereich und Stadium gelten</p>
           <Choice
@@ -874,7 +907,9 @@ function Abhakliste({ ort, teile: teileBuendel }: { ort: Ort; teile: Teile }) {
       ) : null}
       {!aktuell.kopfGeschrieben ? (
         <Card title="Rechnung">
-          {!rechnung ? (
+          {ohneDuenger ? (
+            <p>Nur Keimlinge: Frischwasser ohne Dünger</p>
+          ) : !rechnung ? (
             // RF7: ohne Zielbereich Ziel-EC von Hand, Stadium mit Vorschlag Wachstum
             <>
               <p>Kein Zielbereich: Ziel-EC und Stadium wählen</p>

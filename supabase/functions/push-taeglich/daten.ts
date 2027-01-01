@@ -176,6 +176,8 @@ export function supabaseDaten(db: SupabaseClient): PushDaten {
       const r = await db
         .from('naehrloesungsansatz')
         .select('id,typ,timer_ende,platz:platz_id(kennung,anlage:anlage_id(kuerzel,datenart))')
+        // der Lösungswechsel hat keine Wartezeit mehr, nur «Nachmessen» nach der pH-Korrektur (Entscheid 0064)
+        .eq('typ', 'ph_korrektur')
         .eq('status', 'laufend')
         .is('storniert_am', null)
         .gt('timer_ende', von.toISOString())

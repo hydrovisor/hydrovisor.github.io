@@ -1,9 +1,7 @@
 // Block-Leiste in der Maske Ansatz (R5.6, Plan 139): Ist das Gefäss Glied eines Wechselblocks und liegt der nächste
 // Schritt in einem anderen Gefäss, führt «Weiter mit 2.1: Absaugen» dorthin. Nur ein Vorschlag, keine Sperre (A1).
-// Läuft in einem anderen Glied ein Timer ab, während die Maske offen ist, gibt die Leiste einmal das Signal (A6).
 import { Symbol } from '../bausteine/Symbol.tsx';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { timerSignal } from '../../ablauf/wachhalten.ts';
+import { useEffect, useMemo, useState } from 'react';
 import { offeneAblaeufe, type AblaufEintrag } from '../../ablauf/speicher.ts';
 import { schrittText, wechselblock } from '../../domain/abhakliste/block.ts';
 import type { AblaufStand } from '../../domain/abhakliste/stand.ts';
@@ -25,7 +23,6 @@ export function BlockLeiste({
   jetzt: Date;
 }) {
   const [lokal, setLokal] = useState<AblaufEintrag[]>([]);
-  const signalFuer = useRef(new Set<string>());
 
   // übrige Abläufe beim Öffnen, beim Sichtbarwerden und nach jedem eigenen Haken neu lesen
   const eigeneAktion = stand.letzteAktionAm;
@@ -63,20 +60,6 @@ export function BlockLeiste({
   const block = wechselblock({ teile, aufgaben, lokal: [...staende, stand] }, jetzt, ZEITZONE).find((b) =>
     b.glieder.some((g) => g.platzId === platzId),
   );
-
-  // Signal, wenn der Timer eines anderen Glieds abläuft
-  useEffect(() => {
-    if (!block) return;
-    for (const g of block.glieder) {
-      if (g.platzId === platzId || g.timerEnde === undefined) continue;
-      const ende = Date.parse(g.timerEnde);
-      const schluessel = `${g.platzId}|${g.timerEnde}`;
-      if (jetzt.getTime() >= ende && !signalFuer.current.has(schluessel)) {
-        signalFuer.current.add(schluessel);
-        if (jetzt.getTime() - ende < 5_000) timerSignal();
-      }
-    }
-  }, [block, jetzt, platzId]);
 
   const n = block?.naechster;
   if (n?.art !== 'schritt' || n.platzId === platzId) return null;

@@ -6,12 +6,12 @@
 // Konfiguration.
 //
 // Erwartete Oberfläche (vom Testentwickler festgelegt, wo Plan 29 offen ist):
-// - #/ansatz/R-2.3: main[data-density="regal"] mit der Abhakliste ol.hv-checklist aus dem Baustein Checklist, 14
+// - #/ansatz/R-2.3: main[data-density="regal"] mit der Abhakliste ol.hv-checklist aus dem Baustein Checklist, 10
 //   Zeilen li.hv-check-row in der Reihenfolge 1 bis 17 ohne 6 und 8 (UX8, Plan 230), ohne 3 «Frischwasser messen»
-//   (Issue #369, GR-AK8) und ohne 0 «Kalibrierung prüfen» (Entscheid 0053, Plan 376), Nummer in .hv-check-nr, mit
-//   data-zustand offen | aktiv | erledigt; der Haken der
-//   aktiven Zeile heisst «Zeile n abhaken», eine abwählbare erledigte Zeile «Zeile n abwählen».
-// - Timer-Zeile mit role="timer" und Restzeit «14:00»; der Haken ist bis zum Ende gesperrt (disabled).
+//   (Issue #369, GR-AK8), ohne 0 «Kalibrierung prüfen» (Entscheid 0053, Plan 376) und ohne 10, 11, 13, 16 (Umrühren
+//   und Wartezeit, Entscheid 0064, Issue #410), Nummer in .hv-check-nr, mit data-zustand offen | aktiv | erledigt;
+//   der Haken der aktiven Zeile heisst «Zeile n abhaken», eine abwählbare erledigte Zeile «Zeile n abwählen».
+// - Kein Timer mehr (Entscheid 0064): nach Zeile 9 ist Zeile 12 sofort abhakbar, auch nach dem Neuladen.
 // - Rückfrage nach mehr als 2 min Pause als Card über der Liste mit dem Text «Zuletzt bestätigt: Micro 7.0 ml um
 //   18:42. Grow schon im Wasser?» und den Knöpfen «Nein, jetzt geben» und «Ja, war schon drin».
 // - Heute (#/heute): je offenem Wechsel eine Zeile «2.3 Wechsel läuft · Zeile n …» mit «Fortsetzen».
@@ -58,7 +58,7 @@ async function mitDaten(page: Page, start: Teile, pfad: string, uhr: Date): Prom
 
 const liste = (page: Page) => page.locator('ol.hv-checklist');
 const zeilen = (page: Page) => liste(page).locator('li.hv-check-row');
-// UX8 und GR-AK8: die Nummern haben Lücken (0, 3, 6, 8), die Zeile wird über ihre Nummer gefunden, nicht über den Index
+// UX8, GR-AK8 und Entscheid 0064: die Nummern haben Lücken (0, 3, 6, 8, 10, 11, 13, 16), die Zeile wird über ihre Nummer gefunden, nicht über den Index
 const zeile = (page: Page, nr: number) =>
   zeilen(page).filter({ has: page.locator('.hv-check-nr', { hasText: new RegExp(`^${String(nr)}$`) }) });
 const abhaken = (page: Page, nr: number) =>
@@ -67,12 +67,12 @@ const knopf = (page: Page, name: string) => page.getByRole('button', { name, exa
 
 async function listeGeladen(page: Page): Promise<void> {
   await expect(page.locator('main[data-density="regal"]')).toBeVisible({ timeout: 15_000 });
-  await expect(zeilen(page)).toHaveCount(14, { timeout: 15_000 });
+  await expect(zeilen(page)).toHaveCount(10, { timeout: 15_000 });
 }
 
 async function zustaende(page: Page, erledigtBis: number, aktiv: number): Promise<void> {
   for (let nr = 0; nr <= erledigtBis; nr += 1) {
-    if (nr === 0 || nr === 3 || nr === 6 || nr === 8) continue;
+    if ([0, 3, 6, 8, 10, 11, 13, 16].includes(nr)) continue;
     await expect(zeile(page, nr), `Zeile ${nr}`).toHaveAttribute('data-zustand', 'erledigt');
   }
   await expect(zeile(page, aktiv), `Zeile ${aktiv}`).toHaveAttribute('data-zustand', 'aktiv');
@@ -139,28 +139,31 @@ test('Loesungswechsel-AK3 abgebrochener Wechsel erscheint in Heute und setzt bei
   await zustaende(page, 2, 4);
 });
 
-test('Loesungswechsel-AK3 Timer läuft nach Neuladen gegen die absolute Endzeit weiter', async ({ page }) => {
-  // Zeile 10 um 18:47 (anderes Gerät), timer_ende 19:02
-  const m = await mitDaten(page, laufenderWechsel(ansatzTeile(), 10), '/#/ansatz/R-2.3', um('18:48'));
+test('Loesungswechsel-AK3 LK-AK1 nach Neuladen ist nach Zeile 9 sofort Zeile 12 aktiv, ohne Timer', async ({
+  page,
+}) => {
+  // Kopf und Zeilen bis 9 (Bloom um 18:45) aus einem anderen Gerät; Umrühren und Wartezeit entfallen (Entscheid 0064)
+  const m = await mitDaten(page, laufenderWechsel(ansatzTeile(), 9), '/#/ansatz/R-2.3', um('18:46'));
   await listeGeladen(page);
-  await zustaende(page, 10, 11);
-  await expect(zeile(page, 11).getByRole('timer')).toHaveText('14:00');
-  await expect(abhaken(page, 11)).toBeDisabled();
+  await zustaende(page, 9, 12);
+  await expect(page.getByRole('timer')).toHaveCount(0);
+  await expect(abhaken(page, 12)).toBeEnabled();
 
-  await page.clock.setFixedTime(um('18:57'));
+  await page.clock.setFixedTime(um('18:47'));
   await page.reload();
   await listeGeladen(page);
-  await expect(zeile(page, 11).getByRole('timer')).toHaveText('5:00');
-  await expect(abhaken(page, 11)).toBeDisabled();
-
-  await page.clock.setFixedTime(um('19:02'));
-  await expect(abhaken(page, 11)).toBeEnabled({ timeout: 5_000 });
-  await abhaken(page, 11).click();
-  await expect(zeile(page, 11)).toHaveAttribute('data-zustand', 'erledigt');
-  await expect.poll(() => schrittNr(m, 11).length).toBe(1);
-  const [elf] = schrittNr(m, 11);
-  expect(elf).toMatchObject({ ansatz_id: LAUFEND, nr: 11, schritt: 'timer' });
-  expect(Date.parse(String(elf?.['erledigt_am']))).toBe(um('19:02').getTime());
+  await zustaende(page, 9, 12);
+  await expect(page.getByRole('timer')).toHaveCount(0);
+  await expect(abhaken(page, 12)).toBeEnabled();
+  await abhaken(page, 12).click();
+  await expect(zeile(page, 12)).toHaveAttribute('data-zustand', 'erledigt');
+  // Zeile 14 sofort aktiv (keine Zeile 13)
+  await expect(zeile(page, 14)).toHaveAttribute('data-zustand', 'aktiv');
+  await expect.poll(() => schrittNr(m, 12).length).toBe(1);
+  const [zwoelf] = schrittNr(m, 12);
+  expect(zwoelf).toMatchObject({ ansatz_id: LAUFEND, nr: 12, schritt: 'ph_einstellen' });
+  expect(Date.parse(String(zwoelf?.['erledigt_am']))).toBe(um('18:47').getTime());
+  expect(schritte(m).filter((z) => ['umruehren', 'timer'].includes(String(z['schritt'])))).toEqual([]);
 });
 
 test('Loesungswechsel-AK3 anderes Gerät setzt aus Bündel und Schritten fort', async ({ page }) => {

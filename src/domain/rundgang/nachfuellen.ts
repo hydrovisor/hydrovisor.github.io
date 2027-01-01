@@ -15,6 +15,7 @@ import {
   dosisSumme,
   gerundet,
   HERSTELLERDOSIS,
+  hinweis,
   mengenRoh,
   messmittelJe,
   neuansatz,
@@ -98,6 +99,18 @@ function rechnenAb(
   spritzen?: readonly number[],
 ): NachfuellErgebnis {
   const { r, dosis, dAnsatz } = dosisVon(teile, platzId, jetzt, zeitzone);
+  // nur Keimlinge im Gefäss je Loch: bis zur Keimung nur Wasser, auch unter dem Zielbereich (Entscheid 0064)
+  if (r.ohneDuenger && liter > 0) {
+    const leer = { grow: 0, micro_hard_water: 0, bloom: 0 };
+    return {
+      dMlL: 0,
+      mengen: leer,
+      messmittel: messmittelJe(leer, spritzen),
+      nurWasser: true,
+      kontrolleFolgetag: false,
+      hinweise: [hinweis('nur_wasser')],
+    };
+  }
   const band = r.eingabe.zielbereich ?? bewertungsband(teile, platzId, jetzt)?.ec;
   return nachfuellen({
     volumen: r.volumen,
@@ -225,8 +238,8 @@ export function kratkySchritt(
   const modell = g ? gefaessmodell(teile, g.gefaessmodell_id) : undefined;
   const band = bewertungsband(teile, platzId, new Date(messung.gilt_ab))?.ec;
   const fuellstand: Fuellstand = messung.fuellstand === 'unter_drittel' ? 'unter_drittel' : 'ueber_drittel';
-  const { dAnsatz } = dosisVon(teile, platzId, new Date(messung.gilt_ab), zeitzone);
-  return kratkyNachfuellen({
+  const { r, dAnsatz } = dosisVon(teile, platzId, new Date(messung.gilt_ab), zeitzone);
+  const k = kratkyNachfuellen({
     fuellstand,
     ecIst: hundertstel(messung.ec) ?? 0,
     zielbereich: band ? { min: band.min, max: band.max } : { min: 0, max: Number.MAX_SAFE_INTEGER },
@@ -234,6 +247,9 @@ export function kratkySchritt(
     innenLMm: Number(modell?.innen_l_mm ?? 0),
     innenBMm: Number(modell?.innen_b_mm ?? 0),
   });
+  return r.ohneDuenger && k.art === 'halbe_konzentration'
+    ? { art: 'nur_wasser', hoechstensLiter: k.hoechstensLiter }
+    : k;
 }
 
 /**

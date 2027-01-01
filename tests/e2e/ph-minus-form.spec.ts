@@ -232,7 +232,7 @@ async function zeile12Aktiv(page: Page): Promise<Locator> {
 test('PM-AK4 Zeile 12: Form wählen, Ziffernblock in ml oder mg, Wahl bleibt nach dem Neuladen, Haken schreibt ph_minus_mg', async ({
   page,
 }) => {
-  // Zeilen 0 bis 11 erledigt (Zeile 11 um 19:02), Zeile 12 aktiv
+  // Schritte bis 11 erledigt (seit Entscheid 0064 ohne Umrühren und Timer 10, 11: Bloom ist die letzte), Zeile 12 aktiv
   const m = await oeffnen(
     page,
     laufenderWechsel(ansatzTeile(), 11),

@@ -40,7 +40,6 @@ export interface ZeileDef {
   sollMl?: number;
   messmittel?: Messmittel;
   aufzuege: number;
-  timerMin?: number;
   messfelder?: Messfeld[];
   hinweis?: string;
   /** Name der Zugabe (Micro, Grow, Bloom) für die Rückfrage */
@@ -54,15 +53,13 @@ export interface ZeileDef {
 /**
  * Zeilen, die es seit Entscheid 0027 (UX8, Issue #230) nicht mehr gibt: «Messbecher spülen» nach Micro und nach Grow
  * steht als Hinweis in der Dosierzeile. Seit Entscheid 0051 (Issue #369) fehlt auch «Frischwasser messen» (Zeile 3):
- * das Grundwasser hat einen festen Wert. Seit Entscheid 0053 (Issue #376) entfällt Zeile 0 «Kalibrierung prüfen». Die
- * Nummern der übrigen Zeilen bleiben (ab 1, Lücken 3, 6 und 8).
+ * das Grundwasser hat einen festen Wert. Seit Entscheid 0053 (Issue #376) entfällt Zeile 0 «Kalibrierung prüfen». Seit
+ * Entscheid 0064 (Issue #410) fehlen «Umrühren» (10) und die Wartezeiten (11, 13, 16) samt Spülhinweis. Die Nummern der
+ * übrigen Zeilen bleiben.
  */
-export const ENTFALLENE_ZEILEN: readonly number[] = [0, 3, 6, 8];
-/** Hinweis der Dosierzeilen Micro und Grow (Entscheid 0027) */
-export const SPUELHINWEIS = 'danach Messbecher spülen';
-
-/** Wartezeit der Zeilen 11, 13 und 16 (R4.6, A21) */
-export const TIMER_MIN = 15;
+export const ENTFALLENE_ZEILEN: readonly number[] = [0, 3, 6, 8, 10, 11, 13, 16];
+/** Zeilen ohne Dünger: im Atlas, solange nur Keimlinge stehen (R2.2, Entscheid 0064) */
+export const ZEILEN_OHNE_DUENGER: readonly number[] = [1, 2, 4, 12, 17];
 /** Messzeilen mit Messung im Ablauf */
 export const MESSZEILEN: Readonly<Record<number, Messfeld[]>> = {
   3: ['ec', 'temperatur'],
@@ -95,6 +92,8 @@ export function zeilenAus(e: {
   phZiel: number;
   restdosis?: RestdosisErgebnis;
   gerechnetFuer?: string;
+  /** nur Frischwasser und pH: die Zeilen 5, 7, 9, 14 und 15 fehlen */
+  ohneDuenger?: boolean;
 }): ZeileDef[] {
   const zugabe = (z: (typeof ZUGABEN)[number]): ZeileDef => {
     const soll = e.rechnung?.mengenTeil[z.komponente];
@@ -118,15 +117,8 @@ export function zeilenAus(e: {
   const teile = teilschritteAus(e.restdosis);
   const restSumme = teile.reduce((s, t) => s + t.sollMl, 0);
   const mitRest = teile.filter((t) => t.sollMl > 0);
-  const timer = (nr: number): ZeileDef => ({
-    nr,
-    schritt: 'timer',
-    titel: `${String(TIMER_MIN)} min warten`,
-    aufzuege: 1,
-    timerMin: TIMER_MIN,
-  });
   const ph = (e.phZiel / 100).toFixed(2);
-  return [
+  const alle: ZeileDef[] = [
     { nr: 1, schritt: 'absaugen', titel: 'Alte Lösung absaugen', aufzuege: 1 },
     {
       nr: 2,
@@ -147,13 +139,10 @@ export function zeilenAus(e: {
             : 'Gerechnet für: prüfen',
       aufzuege: 1,
     },
-    { ...zugabe(micro), hinweis: SPUELHINWEIS },
-    { ...zugabe(grow), hinweis: SPUELHINWEIS },
+    zugabe(micro),
+    zugabe(grow),
     zugabe(bloom),
-    { nr: 10, schritt: 'umruehren', titel: 'Umrühren', aufzuege: 1 },
-    timer(11),
     { nr: 12, schritt: 'ph_einstellen', titel: `pH einstellen auf ${ph}`, aufzuege: 1 },
-    timer(13),
     {
       nr: 14,
       schritt: 'kontrollmessung',
@@ -172,7 +161,6 @@ export function zeilenAus(e: {
       aufzuege: Math.max(1, mitRest.length),
       teilschritte: mitRest,
     },
-    timer(16),
     {
       nr: 17,
       schritt: 'endmessung',
@@ -181,6 +169,7 @@ export function zeilenAus(e: {
       messfelder: [...(MESSZEILEN[17] ?? [])],
     },
   ];
+  return e.ohneDuenger ? alle.filter((z) => ZEILEN_OHNE_DUENGER.includes(z.nr)) : alle;
 }
 
 /**

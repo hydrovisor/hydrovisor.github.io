@@ -1,5 +1,5 @@
 // Bildschirm wach halten in der Abhakliste und der Messmaske im Ablauf (U7, E-F4-6; Plan 29 A15, Risiko 5).
-// Ohne navigator.wakeLock fällt der Hook still zurück. Am Timerende Ton und Vibration, wenn die Maske sichtbar ist.
+// Ohne navigator.wakeLock fällt der Hook still zurück.
 import { useEffect } from 'react';
 
 interface WakeLockSentinelLike {
@@ -47,29 +47,4 @@ export function useWachhalten(aktiv: boolean, bis?: Date): void {
       freigeben();
     };
   }, [aktiv, bisMs]);
-}
-
-/** kurzer Ton und Vibration am Timerende, nur bei sichtbarer Maske (A15) */
-export function timerSignal(): void {
-  if (document.visibilityState !== 'visible') return;
-  try {
-    navigator.vibrate?.([200, 100, 200]);
-  } catch {
-    // ohne Vibration
-  }
-  try {
-    const Kontext = window.AudioContext as typeof AudioContext | undefined;
-    if (!Kontext) return;
-    const ctx = new Kontext();
-    const ton = ctx.createOscillator();
-    const lautstaerke = ctx.createGain();
-    ton.frequency.value = 880;
-    lautstaerke.gain.value = 0.2;
-    ton.connect(lautstaerke).connect(ctx.destination);
-    ton.start();
-    ton.stop(ctx.currentTime + 0.4);
-    ton.onended = () => void ctx.close();
-  } catch {
-    // ohne Ton
-  }
 }

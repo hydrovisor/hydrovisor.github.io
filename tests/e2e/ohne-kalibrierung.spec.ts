@@ -125,8 +125,8 @@ test('OK-AK4 Lösungswechsel in R-2.3 beginnt mit «Alte Lösung absaugen», ohn
   await mitDaten(page, ansatzTeile(), '/#/ansatz/R-2.3', um('18:30'));
   await expect(page.locator('main[data-density="regal"]')).toBeVisible({ timeout: 15_000 });
   const zeilen = page.locator('ol.hv-checklist li.hv-check-row');
-  // 14 Zeilen: 1, 2, 4, 5, 7, 9 bis 17 (ohne 0, 3, 6 und 8)
-  await expect(zeilen).toHaveCount(14, { timeout: 15_000 });
+  // 10 Zeilen: 1, 2, 4, 5, 7, 9, 12, 14, 15, 17 (ohne 0, 3, 6, 8 und seit Entscheid 0064 ohne 10, 11, 13, 16)
+  await expect(zeilen).toHaveCount(10, { timeout: 15_000 });
   await expect(zeilen.locator('.hv-check-nr')).toHaveText([
     '1',
     '2',
@@ -134,13 +134,9 @@ test('OK-AK4 Lösungswechsel in R-2.3 beginnt mit «Alte Lösung absaugen», ohn
     '5',
     '7',
     '9',
-    '10',
-    '11',
     '12',
-    '13',
     '14',
     '15',
-    '16',
     '17',
   ]);
   const erste = zeilen.first();

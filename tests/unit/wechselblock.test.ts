@@ -12,6 +12,9 @@
 // Simulationsmodell WB-AK1/WB-AK2 (Plan 139 Testliste): je Gefäss standNeu() mit ZEILEN_SIM; ab 18:00 je Runde
 // naechsterSchritt() über gliedAusStand() aller Stände; bei «schritt» Messzeile zuerst messungZuordnen(), dann
 // abhaken() zur Uhrzeit t, danach t + 1 min; bei «warten» t = bis; bei «fertig» Ende.
+// Seit Entscheid 0064 (Plan 410, LK-AK1) haben die Abhaklisten keine Wartezeit mehr: die Stände liefern kein timerEnde,
+// die Simulation wartet nie. naechsterSchritt() bleibt unverändert (Plan 410 A3); seine Regel (a) für Glieder mit
+// timerEnde prüft WB-AK2 mit von Hand gebauten Gliedern.
 import { describe, expect, it } from 'vitest';
 import {
   blockText,
@@ -26,7 +29,6 @@ import {
   abhaken,
   aktiveZeile,
   messungZuordnen,
-  timerEnde,
   type AblaufStand,
 } from '../../src/domain/abhakliste/stand.ts';
 import { MESSZEILEN } from '../../src/domain/abhakliste/zeilen.ts';
@@ -139,47 +141,29 @@ describe('WB-AK1 Schrittfolge über die Gefässe', () => {
   });
 });
 
-describe('WB-AK2 Überlappende Timer', () => {
-  const am = (r: ReturnType<typeof simuliere>, kennung: string, zeile: number) =>
-    r.folge.find((h) => h.kennung === kennung && h.zeile === zeile)?.am;
-
-  it('WB-AK2 Timer der Gefässe überlappen', () => {
+describe('WB-AK2 Reihenfolge ohne Wartezeit (LK-AK1) und Regel (a) des nächsten Schritts', () => {
+  it('WB-AK2 LK-AK1 ohne Timer wartet der Block nie, Haken im Minutentakt', () => {
     const zwei = simuliere(['1.1', '1.2'], um('18:00'));
-    expect(['1.1', '1.2'].map((k) => am(zwei, k, 10))).toEqual(['18:20', '18:21']);
-    expect(['1.1', '1.2'].map((k) => am(zwei, k, 11))).toEqual(['18:35', '18:36']);
-    expect(['1.1', '1.2'].map((k) => am(zwei, k, 12))).toEqual(['18:37', '18:38']);
-    expect(['1.1', '1.2'].map((k) => am(zwei, k, 13))).toEqual(['18:52', '18:53']);
-    expect(am(zwei, '1.2', 15)).toBe('18:57');
-    expect(['1.1', '1.2'].map((k) => am(zwei, k, 16))).toEqual(['19:11', '19:12']);
-    expect(am(zwei, '1.2', 17)).toBe('19:14');
-
-    // Intervalle [Haken Zeile 10, Timerende 11] schneiden sich paarweise
-    const intervall = (r: ReturnType<typeof simuliere>, k: string): [number, number] => {
-      const s = r.staende.get(platzId(k))?.s as AblaufStand;
-      const von = Date.parse(s.zeilen[10]?.erledigtAm as string);
-      const bis = timerEnde(s, 11)?.getTime() as number;
-      return [von, bis];
-    };
-    const [a, b] = [intervall(zwei, '1.1'), intervall(zwei, '1.2')];
-    expect([hhmm(new Date(a[0])), hhmm(new Date(a[1]))]).toEqual(['18:20', '18:35']);
-    expect([hhmm(new Date(b[0])), hhmm(new Date(b[1]))]).toEqual(['18:21', '18:36']);
-    expect(a[0] < b[1] && b[0] < a[1]).toBe(true);
-
-    const drei = simuliere(['1.1', '1.2', '2.1'], um('18:00'));
-    expect(['1.1', '1.2', '2.1'].map((k) => am(drei, k, 10))).toEqual(['18:30', '18:31', '18:32']);
-    const iv = ['1.1', '1.2', '2.1'].map((k) => intervall(drei, k));
-    expect(iv.map(([, bis]) => hhmm(new Date(bis)))).toEqual(['18:45', '18:46', '18:47']);
-    for (const x of iv) for (const y of iv) expect(x[0] < y[1] && y[0] < x[1]).toBe(true);
+    expect(zwei.vorschlaege.some((n) => n.art === 'warten')).toBe(false);
+    expect(zwei.folge.map((h) => h.am).slice(0, 4)).toEqual(['18:00', '18:01', '18:02', '18:03']);
+    expect(zwei.ende).toBe('18:35');
+    // kein Glied trägt ein Timerende, auch nicht auf einer alten Timerzeile des Simulationsmodells
+    for (const zeiten of [11, 13, 16].map((n) => takt(um('18:00'), n, 1))) {
+      const g = gliedAusStand(standBis('1.1', zeiten), ort('1.1'));
+      expect(g && 'timerEnde' in g, `Glied auf Zeile ${String(zeiten.length)}`).toBe(false);
+    }
   });
 
   it('WB-AK2 alle Timer laufen → warten bis frühestes Ende', () => {
-    const s11 = standBis('1.1', takt(um('18:00'), 11, 2));
-    const s12 = standBis('1.2', takt(um('18:01'), 11, 2));
-    const glieder = [gliedAusStand(s11, ort('1.1')), gliedAusStand(s12, ort('1.2'))] as BlockGlied[];
-    expect(glieder.map((g) => [g.zeile, g.timerEnde && hhmm(g.timerEnde)])).toEqual([
-      [11, '18:35'],
-      [11, '18:36'],
-    ]);
+    const g = (kennung: string, zeile: number, timerEnde?: Date): BlockGlied => ({
+      platzId: platzId(kennung),
+      code: `R-${kennung}`,
+      kennung,
+      zeile,
+      quelle: 'lokal',
+      ...(timerEnde ? { timerEnde: timerEnde.toISOString() } : {}),
+    });
+    const glieder = [g('1.1', 11, um('18:35')), g('1.2', 11, um('18:36'))];
     const n = naechsterSchritt(glieder, um('18:22'));
     expect(n.art).toBe('warten');
     expect(n.art === 'warten' && Date.parse(n.bis)).toBe(um('18:35').getTime());
@@ -191,26 +175,29 @@ describe('WB-AK2 Überlappende Timer', () => {
       zeile: 11,
     });
     // läuft ein Timer und ist ein anderes Gefäss bereit, kommt dessen Schritt
-    const s12bereit = standBis('1.2', takt(um('18:01'), 10, 2));
-    expect(
-      naechsterSchritt(
-        [glieder[0] as BlockGlied, gliedAusStand(s12bereit, ort('1.2')) as BlockGlied],
-        um('18:22'),
-      ),
-    ).toMatchObject({ art: 'schritt', kennung: '1.2', zeile: 10 });
+    expect(naechsterSchritt([glieder[0] as BlockGlied, g('1.2', 10)], um('18:22'))).toMatchObject({
+      art: 'schritt',
+      kennung: '1.2',
+      zeile: 10,
+    });
   });
 
   it('WB-AK2 abgelaufener Timer zuerst', () => {
-    // 1.1 bis Zeile 12 (12 um 18:37), Timer 13 bis 18:52; 1.2 später begonnen, auf Zeile 2
-    const zeiten11 = [...takt(um('18:00'), 11, 2), um('18:35'), um('18:37')];
-    const s11 = standBis('1.1', zeiten11);
-    const s12 = standBis('1.2', [um('18:40'), um('18:41')]);
-    const g11 = gliedAusStand(s11, ort('1.1')) as BlockGlied;
-    const g12 = gliedAusStand(s12, ort('1.2')) as BlockGlied;
-    expect(g11).toMatchObject({ zeile: 13, quelle: 'lokal' });
-    expect(Date.parse(g11.timerEnde as string)).toBe(um('18:52').getTime());
-    expect(g12).toMatchObject({ zeile: 2, quelle: 'lokal' });
-    expect(g12.timerEnde).toBeUndefined();
+    const g11: BlockGlied = {
+      platzId: platzId('1.1'),
+      code: 'R-1.1',
+      kennung: '1.1',
+      zeile: 13,
+      quelle: 'lokal',
+      timerEnde: um('18:52').toISOString(),
+    };
+    const g12: BlockGlied = {
+      platzId: platzId('1.2'),
+      code: 'R-1.2',
+      kennung: '1.2',
+      zeile: 2,
+      quelle: 'lokal',
+    };
     // vor Ablauf: 1.2 ist bereit
     expect(naechsterSchritt([g11, g12], um('18:51'))).toMatchObject({
       art: 'schritt',
@@ -228,29 +215,20 @@ describe('WB-AK2 Überlappende Timer', () => {
       kennung: '1.1',
       zeile: 13,
     });
-
-    // Messzeile 14 ohne Messung ist bereit (Schritt «messen»), auch wenn im anderen Gefäss ein Timer läuft
-    const s11m = standBis('1.1', [...zeiten11, um('18:52')]);
-    const s12t = standBis('1.2', takt(um('18:38'), 13, 1)); // Zeile 12 um 18:50, Timer 13 bis 19:05
-    const g11m = gliedAusStand(s11m, ort('1.1')) as BlockGlied;
-    expect(g11m).toMatchObject({ zeile: 14 });
+    // aus den Ständen: auch auf der alten Timerzeile 13 des Simulationsmodells kein Timerende
+    const s11 = standBis('1.1', takt(um('18:00'), 13, 1));
+    const g11m = gliedAusStand(s11, ort('1.1')) as BlockGlied;
+    expect(g11m).toMatchObject({ zeile: 13, quelle: 'lokal' });
     expect(g11m.timerEnde).toBeUndefined();
-    expect(
-      naechsterSchritt([g11m, gliedAusStand(s12t, ort('1.2')) as BlockGlied], um('18:55')),
-    ).toMatchObject({
-      art: 'schritt',
-      kennung: '1.1',
-      zeile: 14,
-    });
   });
 
   it('WB-AK2 Block kürzer als nacheinander', () => {
     const block = simuliere(['1.1', '1.2'], um('18:00'));
-    expect(block.ende).toBe('19:14');
+    expect(block.ende).toBe('18:35');
     const erst = simuliere(['1.1'], um('18:00'));
-    expect(erst.ende).toBe('18:59');
+    expect(erst.ende).toBe('18:17');
     const dann = simuliere(['1.2'], um('19:00'));
-    expect(dann.ende).toBe('19:59');
+    expect(dann.ende).toBe('19:17');
     expect((block.ende as string) < (dann.ende as string)).toBe(true);
   });
 });
@@ -311,7 +289,7 @@ describe('WB-AK3 Glieder des Blocks', () => {
 
   it('WB-AK3 Gerätewechsel: Glied aus dem Bündel', () => {
     const wechsel11 = aufgabe({ kennung: '1.1' });
-    // Zeile 10 erledigt (18:47), aktive Zeile 11 mit Timer bis 19:02
+    // Zeile 10 erledigt (18:47, alter Wechsel): aktive Zeile 12 ohne Timer, obwohl timer_ende im Kopf steht (LK-AK5)
     const zehn = wechselblock(
       { teile: laufenderWechsel(ansatzTeile(), 10), aufgaben: [wechsel11], lokal: [] },
       jetzt,
@@ -319,18 +297,18 @@ describe('WB-AK3 Glieder des Blocks', () => {
     );
     expect(codes(zehn[0])).toEqual(['R-1.1', 'R-2.3']);
     const g23 = zehn[0]?.glieder[1];
-    expect(g23).toMatchObject({ platzId: platzId('2.3'), kennung: '2.3', zeile: 11, quelle: 'buendel' });
-    expect(Date.parse(g23?.timerEnde as string)).toBe(um('19:02').getTime());
+    expect(g23).toMatchObject({
+      platzId: platzId('2.3'),
+      kennung: '2.3',
+      zeile: 12,
+      zeilenText: 'pH einstellen',
+      quelle: 'buendel',
+    });
+    expect(g23?.timerEnde).toBeUndefined();
+    // kleinste Zeile zuerst (Regel b)
     expect(zehn[0]?.naechster).toMatchObject({ art: 'schritt', kennung: '1.1', zeile: 1 });
-    // um 19:03 ist der Timer abgelaufen: 2.3 zuerst (Regel a)
-    const spaeter = wechselblock(
-      { teile: laufenderWechsel(ansatzTeile(), 10), aufgaben: [wechsel11], lokal: [] },
-      um('19:03'),
-      ZEITZONE,
-    );
-    expect(spaeter[0]?.naechster).toMatchObject({ art: 'schritt', kennung: '2.3', zeile: 11 });
 
-    // Zeile 11 erledigt: aktive Zeile 12 ist keine Timerzeile → kein timerEnde, obwohl timer_ende gesetzt ist
+    // Zeile 11 erledigt: aktive Zeile 12, kein timerEnde
     const elf = wechselblock(
       { teile: laufenderWechsel(ansatzTeile(), 11), aufgaben: [wechsel11], lokal: [] },
       um('19:03'),
@@ -458,7 +436,7 @@ describe('WB-AK3 Glieder des Blocks', () => {
 });
 
 describe('WB-AK4 Texte des Blocks', () => {
-  it('WB-AK4 blockText je Glied', () => {
+  it('WB-AK4 LK-AK1 blockText je Glied, ohne «weiter ab»', () => {
     const g = (x: Partial<BlockGlied> & { kennung: string }): BlockGlied => ({
       platzId: platzId(x.kennung),
       code: `R-${x.kennung}`,
@@ -470,11 +448,15 @@ describe('WB-AK4 Texte des Blocks', () => {
       '1.2 · Zeile 1 absaugen',
     );
     expect(
+      blockText(g({ kennung: '2.3', zeile: 12, zeilenText: 'pH einstellen', quelle: 'buendel' }), ZEITZONE),
+    ).toBe('2.3 · Zeile 12 pH einstellen');
+    // auch ein Glied mit Timerende (alter Stand) nennt keine Wartezeit
+    expect(
       blockText(
-        g({ kennung: '2.3', zeile: 11, timerEnde: um('19:02').toISOString(), quelle: 'buendel' }),
+        g({ kennung: '2.3', zeile: 12, zeilenText: 'pH einstellen', timerEnde: um('19:02').toISOString() }),
         ZEITZONE,
       ),
-    ).toBe('2.3 · Zeile 11 · weiter ab 19:02');
+    ).not.toContain('weiter ab');
     expect(
       blockText(g({ kennung: '2.1', quelle: 'aufgabe', aufgabe: 'loesung_wechseln|x|2027-01-12' }), ZEITZONE),
     ).toBe('noch nicht begonnen');
