@@ -330,7 +330,7 @@ test('NS1-AK2 «Neues Saatgut erfassen» öffnet sofort die Kamera; nach vorne u
   nichtsGeschrieben(s);
 
   await tipp(s, knopf(page, 'Speichern'));
-  await expect(titel(page, `${name} gespeichert`)).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, `Salat ${name} gespeichert`)).toBeVisible({ timeout: 15_000 });
   expect(s.tipper).toBe(4);
   expect(s.tuete).toHaveLength(1);
 
@@ -375,7 +375,7 @@ test('NS1-AK2 «Ohne Rückseite» liest mit einem Foto', async ({ page }) => {
   expect(fotopfadeAus(s)).toHaveLength(1);
   nichtsGeschrieben(s);
   await tipp(s, knopf(page, 'Speichern'));
-  await expect(titel(page, `${name} gespeichert`)).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, `Salat ${name} gespeichert`)).toBeVisible({ timeout: 15_000 });
   expect(zeilen(s, 'tuetenfoto').map((f) => f['seite'])).toEqual(['vorne']);
   expect(s.tipper).toBe(4);
 });
@@ -445,7 +445,7 @@ test('NS1-AK3 «Stimmt das?» zeigt die gelesenen Werte; Korrektur von Sorte und
   nichtsGeschrieben(s);
 
   await knopf(page, 'Speichern').click();
-  await expect(titel(page, 'Probesalat Korrigiert gespeichert')).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, 'Salat Probesalat Korrigiert gespeichert')).toBeVisible({ timeout: 15_000 });
   const sorte = s.wissen.find((w) => w.aktion === 'sorte_neu')?.daten ?? {};
   expect(sorte['name']).toBe('Probesalat Korrigiert');
   const keimwert = s.wissen.find((w) => w.aktion === 'tuetenwert' && w.daten['groesse'] === 'keimart');
@@ -489,7 +489,7 @@ test('NS1-AK3 Blätter Keimtemperatur und Aussaat: Felder «von», «bis» und M
   await expect(wertKnopf(page, 'Aussaat', /.*März.*Sep.*/)).toBeVisible();
 
   await knopf(page, 'Speichern').click();
-  await expect(titel(page, 'Probesalat Spanne gespeichert')).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, 'Salat Probesalat Spanne gespeichert')).toBeVisible({ timeout: 15_000 });
   const keimtemp = s.wissen.find((w) => w.aktion === 'tuetenwert' && w.daten['groesse'] === 'keimtemp');
   expect(keimtemp?.daten).toMatchObject({ wert_min: 16, wert_max: 21 });
   const protokoll = zeilen(s, 'ki_feldprotokoll');
@@ -528,7 +528,7 @@ test('NS1-AK3 fehlender Wert «nicht auf der Tüte», Pflichtwert «fehlt»: «S
   await sorteBlatt.getByLabel('Name der Sorte').fill('Probesalat Nachgetragen');
   await sorteBlatt.getByRole('button', { name: 'Übernehmen', exact: true }).click();
   await knopf(page, 'Speichern').click();
-  await expect(titel(page, 'Probesalat Nachgetragen gespeichert')).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, 'Salat Probesalat Nachgetragen gespeichert')).toBeVisible({ timeout: 15_000 });
   expect(zeilen(s, 'saatgut')).toHaveLength(1);
   expect(zeilen(s, 'ki_feldprotokoll').find((z) => z['feld'] === 'keimdauer')).toMatchObject({
     wert_ki: null,
@@ -559,7 +559,7 @@ test('NS1-AK4 Minze unbekannt: Vorschlag «neue Art», vorher nichts geschrieben
   expect((s.daten['art'] ?? []).some((a) => a['art_id'] === 'mentha_spicata')).toBe(false);
 
   await tipp(s, knopf(page, 'Speichern'));
-  await expect(titel(page, `${name} gespeichert`)).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, `Minze ${name} gespeichert`)).toBeVisible({ timeout: 15_000 });
   expect(s.tipper).toBe(4);
 
   const art = s.wissen.find((w) => w.aktion === 'art_neu')?.daten;
@@ -625,7 +625,7 @@ test('NS1-AK4 Blatt «Gemüse» zeigt die neue Art mit Namen und Pflanzengruppe;
   nichtsGeschrieben(s);
 
   await knopf(page, 'Speichern').click();
-  await expect(titel(page, 'Probeminze Dunkel gespeichert')).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, 'Petersilie Probeminze Dunkel gespeichert')).toBeVisible({ timeout: 15_000 });
   expect(aktionen(s)).not.toContain('art_neu');
   expect(s.wissen.find((w) => w.aktion === 'sorte_neu')?.daten['art_id']).toBe('petroselinum_crispum');
   expect(zeilen(s, 'ki_feldprotokoll').find((z) => z['feld'] === 'art')).toMatchObject({
@@ -682,7 +682,7 @@ test('NS1-AK4 Teilerfolg: erstes Tütenfoto 503 nach Wissen und Packung; erneute
 
   await knopf(page, 'Speichern').click();
   await expect.poll(() => fotoVersuche, { timeout: 15_000 }).toBeGreaterThanOrEqual(1);
-  await expect(titel(page, `${name} gespeichert`)).toHaveCount(0);
+  await expect(titel(page, `Minze ${name} gespeichert`)).toHaveCount(0);
   expect(aktionen(s).filter((a) => a === 'art_neu')).toHaveLength(1);
   expect(zeilen(s, 'saatgut')).toHaveLength(1);
   const erstePackung = zeilen(s, 'saatgut')[0] ?? {};
@@ -690,7 +690,7 @@ test('NS1-AK4 Teilerfolg: erstes Tütenfoto 503 nach Wissen und Packung; erneute
   expect((s.daten['art'] ?? []).some((a) => a['art_id'] === 'mentha_spicata')).toBe(true);
 
   await knopf(page, 'Speichern').click();
-  await expect(titel(page, `${name} gespeichert`)).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, `Minze ${name} gespeichert`)).toBeVisible({ timeout: 15_000 });
   expect(aktionen(s).filter((a) => a === 'art_neu')).toHaveLength(1);
   expect(aktionen(s).filter((a) => a === 'sorte_neu')).toHaveLength(1);
   const packungen = zeilen(s, 'saatgut');
@@ -732,7 +732,7 @@ test('NS1-AK4 Teilerfolg: die Art steht, die Sorte scheitert mit 503; mit nachge
   await expect(wertKnopf(page, 'Gemüse', 'Minze')).toBeVisible();
 
   await knopf(page, 'Speichern').click();
-  await expect(titel(page, `${name} gespeichert`)).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, `Minze ${name} gespeichert`)).toBeVisible({ timeout: 15_000 });
   expect(aktionen(s).filter((a) => a === 'art_neu')).toHaveLength(1);
   const sorten = s.wissen.filter((w) => w.aktion === 'sorte_neu');
   expect(sorten).toHaveLength(1);
@@ -750,7 +750,7 @@ test('NS1-AK6 vorhandene Sorte: «Eichblatt hast du schon», «Packung hinzufüg
   const s = await appVorbereiten(page, kiOk('„EICHBLATT“ ', 'Salat', null));
   await tipp(s, knopf(page, NEUES_SAATGUT));
   await beideSeiten(s, page);
-  await expect(titel(page, 'Eichblatt hast du schon')).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, 'Salat Eichblatt hast du schon')).toBeVisible({ timeout: 15_000 });
   await expect(knopf(page, 'Ist eine andere Sorte')).toBeVisible();
   const fotopfade = fotopfadeAus(s);
   expect(fotopfade).toHaveLength(2);
@@ -783,10 +783,14 @@ test('NS1-AK6 «Ist eine andere Sorte» führt zu «Stimmt das?» ohne zu schrei
   const s = await appVorbereiten(page, kiOk('Eichblatt', 'Salat', null));
   await tipp(s, knopf(page, NEUES_SAATGUT));
   await beideSeiten(s, page);
-  await expect(titel(page, 'Eichblatt hast du schon')).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, 'Salat Eichblatt hast du schon')).toBeVisible({ timeout: 15_000 });
   await knopf(page, 'Ist eine andere Sorte').click();
   await expect(stimmtDas(page)).toBeVisible();
   await expect(wertKnopf(page, 'Sorte')).toBeVisible();
+  nichtsGeschrieben(s);
+  // Entscheid 0061: auch der Hinweis auf den vergebenen Namen nennt das Gemüse
+  await knopf(page, 'Speichern').click();
+  await expect(page.getByText('Salat Eichblatt hast du schon. Gib einen anderen Namen ein')).toBeVisible();
   nichtsGeschrieben(s);
 });
 
@@ -839,7 +843,7 @@ test('NS1-AK7 Hochladen scheitert: «Kein Netz», «Deine Fotos bleiben hier.»,
   expect(fotopfadeAus(s)).toHaveLength(2);
   expect(s.hochgeladen).toHaveLength(2);
   await knopf(page, 'Speichern').click();
-  await expect(titel(page, 'Probesalat Netz gespeichert')).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, 'Salat Probesalat Netz gespeichert')).toBeVisible({ timeout: 15_000 });
   expect(zeilen(s, 'tuetenfoto').map((f) => f['pfad'])).toEqual(fotopfadeAus(s));
 });
 
@@ -864,7 +868,7 @@ test('NS1-AK7 KI antwortet «von_hand»: «Lesen gerade nicht möglich» mit Hin
   nichtsGeschrieben(s);
 
   await knopf(page, 'Speichern').click();
-  await expect(titel(page, 'Probesalat Von Hand gespeichert')).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, 'Salat Probesalat Von Hand gespeichert')).toBeVisible({ timeout: 15_000 });
   expect(s.wissen.find((w) => w.aktion === 'sorte_neu')?.daten).toMatchObject({
     name: 'Probesalat Von Hand',
     art_id: 'lactuca_sativa',
@@ -891,7 +895,7 @@ test('NS1-AK7 «Von Hand ausfüllen» nach «Kein Netz» behält die Fotos für 
 
   s.ohneNetz = false;
   await knopf(page, 'Speichern').click();
-  await expect(titel(page, 'Probesalat Offline gespeichert')).toBeVisible({ timeout: 15_000 });
+  await expect(titel(page, 'Salat Probesalat Offline gespeichert')).toBeVisible({ timeout: 15_000 });
   expect(s.tuete).toEqual([]);
   expect(s.hochgeladen).toHaveLength(2);
   const sorteId = String(s.wissen.find((w) => w.aktion === 'sorte_neu')?.daten['sorte_id']);

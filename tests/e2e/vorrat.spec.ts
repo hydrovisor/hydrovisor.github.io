@@ -376,7 +376,9 @@ test('NB1-AK6 neue Packung macht die aufgebrauchte Sorte wieder vorrätig, Verla
     await expect(erfassenKamera(page)).toBeVisible();
     await galerieWaehlen(page, 'Vorderseite', await testbild(page, '#f9a825', 'Balconi'));
     await knopf(page, 'Ohne Rückseite').click();
-    await expect(page.getByRole('heading', { name: `${sorte.name} hast du schon`, level: 1 })).toBeVisible({
+    await expect(
+      page.getByRole('heading', { name: `${sorte.nameDe} ${sorte.name} hast du schon`, level: 1 }),
+    ).toBeVisible({
       timeout: 15_000,
     });
     expect(tuete).toHaveLength(1);

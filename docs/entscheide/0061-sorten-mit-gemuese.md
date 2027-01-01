@@ -16,8 +16,9 @@ Unter dem Würfelraster von A3 stand «S1 Prairie Fire · 1.3 bis 1.4». Der Ern
 ## Umsetzung (A, Lead)
 
 - Einzige Stelle für den Namen ist `src/domain/sorten/titel.ts`; Client und Push rechnen damit gleich (R5.1).
-- Nur die Sorte steht weiterhin, wo das Gemüse direkt darüber als Überschrift steht: Sortenliste beim Säen und in «Saatgut», Seite der Sorte, Karte der Phasenfrage («Salat · A1 · gesät 7.1.»).
+- Nur die Sorte steht weiterhin, wo das Gemüse direkt darüber oder darunter steht: Sortenliste beim Säen und in «Saatgut», Seite der Sorte, «Fotos nachtragen», Karte der Phasenfrage («Salat · A1 · gesät 7.1.»).
 - Die Kürzel an Loch und Würfel bleiben beim Sortennamen («PF», nicht «CP»), sonst begännen alle Tomaten mit «T».
+- Bei gleicher Anzahl ordnen die Sorten einer Anlage nach dem Namen mit Gemüse, gleiche Gemüse stehen also beisammen.
 - In der Liste «Anlagen» bricht die Zeile der Sorten um, statt am Rand abgeschnitten zu werden.
 
 ## Folgen

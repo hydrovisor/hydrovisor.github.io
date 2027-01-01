@@ -218,7 +218,7 @@ test('UC4-AK9 Neue Sorte aus Tütentext: KI-Vorschlag, Art bestätigen, Packung,
   await ohneWaagrechtesScrollen(page);
   await knopf(page, 'Sorte speichern').click();
 
-  await expect(page.getByText('Gespeichert: Testsorte Rot mit Packung')).toBeVisible();
+  await expect(page.getByText('Gespeichert: Salat Testsorte Rot mit Packung')).toBeVisible();
   await expect(page.getByText(/noch nicht eingerichtet/)).toBeVisible();
 
   const sorteNeu = m.wissen.find((a) => a.aktion === 'sorte_neu');

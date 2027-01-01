@@ -27,7 +27,7 @@ import {
   type SortenFormular,
 } from '../../domain/sorten/erfassung.ts';
 import { KULTURFORMEN_JE_TYP } from '../../domain/wissen/luecken.ts';
-import { sortenTitel } from '../../domain/sorten/titel.ts';
+import { mitGemuese, sortenTitel } from '../../domain/sorten/titel.ts';
 import type { TuetenfotoSeite } from '../../domain/sorten/tuetenfoto.ts';
 import { ZEITZONE } from '../../domain/zeit.ts';
 import { APP_VERSION } from '../../konstanten.ts';
@@ -682,7 +682,7 @@ export function SorteNeu() {
           <Notice tone="ok">
             {nurPackung
               ? `Gespeichert: Packung zu ${vorhandenName ?? name}`
-              : `Gespeichert: ${name} mit Packung`}
+              : `Gespeichert: ${mitGemuese(f.neueArt?.nameDe ?? arten.find((a) => a.art_id === artId)?.name_de, name)} mit Packung`}
           </Notice>
           <RechercheHinweis recherche={recherche} />
           <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'sorte', sorte: zielSorte })}>

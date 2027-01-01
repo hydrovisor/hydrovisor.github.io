@@ -433,7 +433,7 @@ const seiteAktiv = (page: Page, seite: 'Vorderseite' | 'Rückseite') =>
   expect(kameraSeite(page, seite)).toHaveAttribute('aria-current', 'step');
 const stimmtDas = (page: Page) => page.getByRole('heading', { name: 'Stimmt das?', level: 1 });
 const gespeichert = (page: Page, name: string) =>
-  page.getByRole('heading', { name: `${name} gespeichert`, level: 1 });
+  page.getByRole('heading', { name: `Salat ${name} gespeichert`, level: 1 });
 
 /** Foto über die Galerie der Kamera wählen und als einen Tipper zählen («Foto aufnehmen»; A9) */
 async function fotoTipp(s: Tuete, page: Page, seite: 'Vorderseite' | 'Rückseite', farbe: string) {
