@@ -1,5 +1,6 @@
 // Notfall- und Vertretungsblatt (Druck, Plan 32; Konzept 11.7; design-system/components/Notfallblatt.md): derselbe
 // Druckweg wie der Etikettenbogen. Die Telefonnummer kommt nur online aus der Datenbank (Annahme 12).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useState } from 'react';
 import { einstellungSchreiben } from '../../daten/schreiben.ts';
 import {
@@ -72,10 +73,11 @@ export function Notfallblatt({ kuerzel }: { kuerzel?: string }) {
     <main className="hv-druck">
       <div className="hv-druck-steuerung">
         {/* ohne gelesene Telefonnummer kein Druck: das Blatt sagte sonst «eintragen», obwohl eine Nummer da ist */}
-        <Button disabled={telefonFehler !== undefined} onClick={() => window.print()}>
+        <Button symbol="drucken" disabled={telefonFehler !== undefined} onClick={() => window.print()}>
           Drucken
         </Button>
         <a className="hv-btn hv-btn-ghost" href={hashZu({ name: 'einstellungen' })}>
+          <Symbol name="einstellungen" />
           Zu den Einstellungen
         </a>
         {/* in der Steuerung, die nicht gedruckt wird (Befund 2) */}

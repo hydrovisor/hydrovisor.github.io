@@ -1,5 +1,6 @@
 // Anmeldung (Kontext Schreibtisch, docs/spec/05_masken.md 4): Logo mit Claim, E-Mail, Passwort, «Anmelden»;
 // keine Registrierung, kein Magic Link (Use Cases F4 UC0). Tims Konto ist von Hand angelegt.
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useState, type FormEvent } from 'react';
 import { anmeldeFehlerText } from '../../anmeldung/sitzung.ts';
 import { supabase } from '../../daten/supabase.ts';
@@ -58,11 +59,18 @@ export function Anmeldung() {
           onChange={(e) => setPasswort(e.target.value)}
         />
         {fehler ? <Notice tone="danger">{fehler}</Notice> : null}
-        <Button type="submit" block disabled={sendet || !email.trim() || !passwort} aria-busy={sendet}>
+        <Button
+          symbol="anmelden"
+          type="submit"
+          block
+          disabled={sendet || !email.trim() || !passwort}
+          aria-busy={sendet}
+        >
           Anmelden
         </Button>
       </form>
       <a className="hv-btn hv-btn-ghost" href={hashZu({ name: 'info' })}>
+        <Symbol name="lesen" />
         Info öffnen
       </a>
     </main>

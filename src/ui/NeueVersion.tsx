@@ -14,6 +14,7 @@ function NeuLaden() {
   const [laedt, setLaedt] = useState(false);
   return (
     <Button
+      symbol="erneut"
       variant="secondary"
       size="compact"
       disabled={laedt}
@@ -81,6 +82,7 @@ export function VersionSuchen() {
   return (
     <>
       <Button
+        symbol="suchen"
         variant="secondary"
         block
         disabled={sucht}

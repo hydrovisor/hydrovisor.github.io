@@ -1,4 +1,5 @@
 // Info (Kontext Schreibtisch, docs/spec/05_masken.md 5): Logo mit Claim, App-Version mit Commit, Lizenz der Schrift
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { APP_COMMIT, APP_VERSION } from '../../konstanten.ts';
 import { kurzhash } from '../../version.ts';
 import { startzeitMedian } from '../../domain/rundgang/heute.ts';
@@ -28,6 +29,7 @@ export function Info() {
       <header className="hv-seite-kopf">
         <h1 className="hv-seite-titel">Info</h1>
         <a className="hv-btn hv-btn-ghost" href={hashZu({ name: 'heute' })}>
+          <Symbol name="heute" />
           Heute öffnen
         </a>
       </header>
@@ -59,13 +61,14 @@ export function Info() {
           </dd>
         </dl>
         {installieren ? (
-          <Button variant="secondary" block onClick={() => void installieren()}>
+          <Button symbol="installieren" variant="secondary" block onClick={() => void installieren()}>
             App installieren
           </Button>
         ) : null}
       </Card>
       {zustand === 'angemeldet' ? (
         <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'schreibprobe' })}>
+          <Symbol name="kurzpruefung" />
           Schreibweg prüfen
         </a>
       ) : null}

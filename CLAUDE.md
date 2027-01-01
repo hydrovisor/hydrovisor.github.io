@@ -173,6 +173,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0060 Tütenfoto wischen, Steckbrief neben dem Foto, «Weiter säen»](docs/entscheide/0060-tuetenfoto-wischen.md)
 - [0061 Sorten stehen überall mit ihrem Gemüse](docs/entscheide/0061-sorten-mit-gemuese.md)
 - [0062 Station verständlich melden und nachträglich setzen](docs/entscheide/0062-station-melden-und-setzen.md)
+- [0063 Symbole auf allen Tasten](docs/entscheide/0063-symbole-auf-allen-tasten.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung

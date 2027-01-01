@@ -78,6 +78,12 @@ export const SYMBOLE = [
   'anlage',
   'saatgut',
   'pflanze',
+  'anmelden',
+  'installieren',
+  'nach_oben',
+  'lesen',
+  'einstellungen',
+  'dateien',
 ] as const;
 
 export type SymbolName = (typeof SYMBOLE)[number];

@@ -149,6 +149,12 @@ const ZEICHNUNG: Readonly<Record<SymbolName, ReactNode>> = {
     'M12 9c0-3-2-5-6-5 0 3 2 5 6 5z',
     'M12 11c0-2.5 2-4 6-4 0 2.5-2 4-6 4z',
   ),
+  anmelden: p('M14 4h5v16h-5', 'M4 12h10', 'M10.5 8.5L14 12l-3.5 3.5'),
+  installieren: p('M12 3v11', 'M8 10.5l4 4 4-4', 'M4 16v4h16v-4'),
+  nach_oben: p('M12 20V5', 'M6 11l6-6 6 6'),
+  lesen: p('M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2z', 'M12 6.5v13'),
+  einstellungen: [...p('M3 7h8', 'M17 7h4', 'M3 17h4', 'M13 17h8'), k(14, 7, 3), k(10, 17, 3)],
+  dateien: p('M3 6h6l2 2.5h10V19H3z'),
 };
 
 /**

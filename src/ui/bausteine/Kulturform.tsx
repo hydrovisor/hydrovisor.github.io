@@ -67,7 +67,7 @@ export function Kulturform({
             <small>{ernte(form)}</small>
           </p>
           {formen.length > 1 ? (
-            <Button variant="secondary" size="compact" onClick={() => setOffen(true)}>
+            <Button symbol="stift" variant="secondary" size="compact" onClick={() => setOffen(true)}>
               Kulturform ändern
             </Button>
           ) : null}

@@ -1,6 +1,7 @@
 // Übergangsmaske #/push (Plan 13, Abweichung 4; Schreibtisch, Standarddichte 48 dp): Push einrichten, Test-Push
 // senden, Hinweis zur Akku-Optimierung und die letzten 7 Versände als Nachweis für UC8-AK8. Plan 31: Zustellung der
 // letzten 14 Tage aus v_push_zustellung mit EK5-Anteil (online, A11).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useState } from 'react';
 import { ek5Anteil, letzteTage, type ZustellungTag } from '../../domain/push/zustellung.ts';
 import { kalendertag, tagKurz, uhrzeit, ZEITZONE } from '../../domain/zeit.ts';
@@ -117,6 +118,7 @@ export function Push() {
     <main className="hv-seite">
       <header className="hv-seite-kopf">
         <a className="hv-btn hv-btn-ghost" href={hashZu({ name: 'heute' })}>
+          <Symbol name="heute" />
           Zu Heute
         </a>
       </header>
@@ -142,6 +144,7 @@ export function Push() {
               disabled={laeuft}
               onClick={() => void ausfuehren(() => aboEinrichten(aboSchreiben))}
             >
+              <Symbol name="push" />
               Push einrichten
             </button>
             <button
@@ -150,6 +153,7 @@ export function Push() {
               disabled={laeuft || stand.art !== 'eingerichtet'}
               onClick={() => void ausfuehren(testPushSenden)}
             >
+              <Symbol name="push" />
               Test-Push senden
             </button>
           </div>

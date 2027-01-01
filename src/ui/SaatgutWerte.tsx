@@ -263,7 +263,7 @@ function SorteBlatt({ formular, fehler, onUebernehmen, onSchliessen }: BlattProp
           error={fehler.find((f) => f.feld === 'name')?.text}
           onChange={(ev) => setName(ev.target.value)}
         />
-        <Button type="submit" block>
+        <Button symbol="haken" type="submit" block>
           Übernehmen
         </Button>
       </form>
@@ -357,7 +357,7 @@ function GemueseBlatt(p: BlattProps) {
           onWahl={(w) => setKulturtyp(w as Kulturtyp)}
         />
         {f('kulturtyp') ? <p className="hv-field-msg hv-field-msg-error">{f('kulturtyp')}</p> : null}
-        <Button type="submit" block>
+        <Button symbol="haken" type="submit" block>
           Übernehmen
         </Button>
       </form>
@@ -460,7 +460,7 @@ function SpanneBlatt({
             {fehler}
           </p>
         ) : null}
-        <Button type="submit" block>
+        <Button symbol="haken" type="submit" block>
           Übernehmen
         </Button>
       </form>
@@ -499,7 +499,7 @@ function AussaatBlatt({ formular, onUebernehmen, onSchliessen }: BlattProps) {
             {monate}
           </Auswahl>
         </div>
-        <Button type="submit" block>
+        <Button symbol="haken" type="submit" block>
           Übernehmen
         </Button>
       </form>

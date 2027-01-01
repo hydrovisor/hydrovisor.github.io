@@ -1,6 +1,7 @@
 // Maske «Neue Sorte» (UC4 Ablauf 1 bis 7, Varianten; Schreibtisch, Standarddichte, Systemtastatur erlaubt; Plan 37).
 // Vier Schritte: Tüte, Sorte und Art, Merkmale, Packung. Die KI liest nur die Tüte und füllt leere Felder; nach dem
 // Speichern ergänzt die Recherche fehlende Werte (Erratum E8). Eingaben bleiben bei jedem Fehler stehen (UC4-AK2, TO8).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useId, useState, type SelectHTMLAttributes } from 'react';
 import { rechercheStarten, tueteLesen } from '../../daten/ki.ts';
 import { neueClientId } from '../../daten/schreiben.ts';
@@ -320,6 +321,7 @@ export function SorteNeu() {
       <header className="hv-seite-kopf">
         <h1 className="hv-seite-titel">Neue Sorte</h1>
         <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'sorten' })}>
+          <Symbol name="saatgut" />
           Zum Saatgut
         </a>
       </header>
@@ -361,10 +363,10 @@ export function SorteNeu() {
           </div>
           {hinweis ? <Notice tone="warn">{hinweis}</Notice> : null}
           {liest ? <p role="status">Tüte wird gelesen</p> : null}
-          <Button disabled={liest} onClick={() => void lesen()}>
+          <Button symbol="kamera" disabled={liest} onClick={() => void lesen()}>
             Tüte lesen
           </Button>
-          <Button variant="secondary" disabled={liest} onClick={() => setSchritt('sorte')}>
+          <Button symbol="weiter" variant="secondary" disabled={liest} onClick={() => setSchritt('sorte')}>
             Ohne KI weiter
           </Button>
         </section>
@@ -457,6 +459,7 @@ export function SorteNeu() {
               title={`${vorhandenName} gibt es schon`}
               action={
                 <Button
+                  symbol="plus"
                   variant="secondary"
                   onClick={() => {
                     setNurPackung(vorhandenId);
@@ -496,7 +499,9 @@ export function SorteNeu() {
               Protokoll.
             </p>
           ) : null}
-          <Button onClick={() => weiter('merkmale')}>Weiter</Button>
+          <Button symbol="weiter" onClick={() => weiter('merkmale')}>
+            Weiter
+          </Button>
         </section>
       ) : null}
 
@@ -563,7 +568,9 @@ export function SorteNeu() {
             error={fehlerZu('shopLink')}
             onChange={(ev) => aendern({ shopLink: ev.target.value })}
           />
-          <Button onClick={() => weiter('packung')}>Weiter</Button>
+          <Button symbol="weiter" onClick={() => weiter('packung')}>
+            Weiter
+          </Button>
         </section>
       ) : null}
 
@@ -671,7 +678,7 @@ export function SorteNeu() {
             </div>
           ) : null}
           {meldung ? <Notice tone="danger">{meldung}</Notice> : null}
-          <Button disabled={sendet} onClick={() => void speichern()}>
+          <Button symbol="haken" disabled={sendet} onClick={() => void speichern()}>
             {nurPackung ? 'Packung speichern' : 'Sorte speichern'}
           </Button>
         </section>
@@ -686,9 +693,11 @@ export function SorteNeu() {
           </Notice>
           <RechercheHinweis recherche={recherche} />
           <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'sorte', sorte: zielSorte })}>
+            <Symbol name="saatgut" />
             Sorte öffnen
           </a>
           <a className="hv-btn hv-btn-ghost" href={hashZu({ name: 'sorten' })}>
+            <Symbol name="saatgut" />
             Zum Saatgut
           </a>
         </section>

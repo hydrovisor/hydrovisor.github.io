@@ -132,7 +132,7 @@ export function SaatgutNachtragen({
   const kopf = (
     <header className="hv-seite-kopf">
       <h1 className="hv-seite-titel">Fotos nachtragen</h1>
-      <Button variant="ghost" size="compact" disabled={laeuft} onClick={onSchliessen}>
+      <Button symbol="beenden" variant="ghost" size="compact" disabled={laeuft} onClick={onSchliessen}>
         Beenden
       </Button>
     </header>
@@ -144,7 +144,7 @@ export function SaatgutNachtragen({
         {kopf}
         <h2 className="hv-saatgut-ablauf-titel">Fertig</h2>
         <Notice tone="ok">{`Fertig: ${position.ergaenzt} ergänzt, ${position.uebersprungen} übersprungen`}</Notice>
-        <Button block onClick={onSchliessen}>
+        <Button symbol="saatgut" block onClick={onSchliessen}>
           Zum Saatgut
         </Button>
       </main>
@@ -155,8 +155,14 @@ export function SaatgutNachtragen({
   const titel = `${position.nummer} von ${position.gesamt}: ${eintrag.name}`;
   const vorne = kamera?.vorne;
   const kameraAktionen: KameraAktion[] = vorne
-    ? [{ text: 'Ohne Rückseite weiter', onClick: () => void reiheSpeichern(eintrag.sorteId, vorne.datei) }]
-    : [{ text: 'Sorte überspringen', onClick: () => weiter('uebersprungen') }];
+    ? [
+        {
+          text: 'Ohne Rückseite weiter',
+          symbol: 'weiter',
+          onClick: () => void reiheSpeichern(eintrag.sorteId, vorne.datei),
+        },
+      ]
+    : [{ text: 'Sorte überspringen', symbol: 'ueberspringen', onClick: () => weiter('uebersprungen') }];
   return (
     <main className="hv-seite">
       {kopf}
@@ -187,7 +193,7 @@ export function SaatgutNachtragen({
         />
       ) : null}
       {!einFoto ? (
-        <Button block disabled={laeuft} onClick={() => setKamera({})}>
+        <Button symbol="kamera" block disabled={laeuft} onClick={() => setKamera({})}>
           Vorder- und Rückseite aufnehmen
         </Button>
       ) : null}
@@ -215,16 +221,22 @@ export function SaatgutNachtragen({
       {laeuft ? <p role="status">Foto wird gespeichert</p> : null}
       {meldung ? <Notice tone="danger">{meldung}</Notice> : null}
       {offen && !laeuft ? (
-        <Button variant="secondary" block onClick={() => void wiederholen()}>
+        <Button symbol="erneut" variant="secondary" block onClick={() => void wiederholen()}>
           Speichern wiederholen
         </Button>
       ) : null}
       {einFoto ? (
-        <Button block disabled={laeuft} onClick={() => weiter('ergaenzt')}>
+        <Button symbol="weiter" block disabled={laeuft} onClick={() => weiter('ergaenzt')}>
           Weiter
         </Button>
       ) : (
-        <Button variant="secondary" block disabled={laeuft} onClick={() => weiter('uebersprungen')}>
+        <Button
+          symbol="ueberspringen"
+          variant="secondary"
+          block
+          disabled={laeuft}
+          onClick={() => weiter('uebersprungen')}
+        >
           Überspringen
         </Button>
       )}

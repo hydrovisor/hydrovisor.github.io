@@ -1,6 +1,7 @@
 // Druckansicht #/druck/etiketten?… (UC14-AK3, R9.1, LabelSheet.md; Plan 22): Steuerleiste nur am Bildschirm,
 // darunter je Seite ein Bogen A4 3 × 7. «Als gedruckt bestätigen» setzt gedruckt_am (Schritt setzen, A2), nicht beim
 // Testbogen.
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useState } from 'react';
 import { schreiben } from '../../daten/schreiben.ts';
 import { anlagenAus } from '../../domain/anlage/teile.ts';
@@ -68,11 +69,12 @@ export function DruckEtiketten({ route }: { route: Druckroute }) {
   return (
     <main className="hv-druck">
       <div className="hv-druck-steuerung">
-        <Button onClick={drucken} disabled={liste.length === 0}>
+        <Button symbol="drucken" onClick={drucken} disabled={liste.length === 0}>
           Drucken
         </Button>
         {route.test ? null : (
           <Button
+            symbol="haken"
             variant="secondary"
             disabled={sendet || liste.length === 0}
             onClick={() => void bestaetigen()}
@@ -84,6 +86,7 @@ export function DruckEtiketten({ route }: { route: Druckroute }) {
           className="hv-btn hv-btn-ghost"
           href={hashZu({ name: 'etiketten', kuerzel: route.kuerzel, codes: route.codes })}
         >
+          <Symbol name="zurueck" />
           Zurück zu den Etiketten
         </a>
         {route.test ? (

@@ -229,6 +229,7 @@ export function KeimungBox({ code }: { code: string }) {
     <header className="hv-seite-kopf">
       <h1 className="hv-seite-titel">Keimung prüfen</h1>
       <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+        <Symbol name="heute" />
         Zu Heute
       </a>
     </header>
@@ -240,6 +241,7 @@ export function KeimungBox({ code }: { code: string }) {
         <header className="hv-seite-kopf">
           <p className="hv-seite-titel">Keimung prüfen</p>
           <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+            <Symbol name="heute" />
             Zu Heute
           </a>
         </header>
@@ -286,6 +288,7 @@ export function KeimungBox({ code }: { code: string }) {
                 title={n}
                 action={
                   <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'saeen', ziel: box.code })}>
+                    <Symbol name="saeen" />
                     Säen öffnen
                   </a>
                 }
@@ -745,7 +748,7 @@ export function KeimungBox({ code }: { code: string }) {
         <p className="hv-keimbox-summe" aria-live="polite">
           {`${saetzeText(vorschau.je.length)} · ${gesamt.gekeimt} von ${gesamt.gesaet} Samen${anteil}`}
         </p>
-        <Button disabled={sendet || !bereit} onClick={() => void speichern()}>
+        <Button symbol="haken" disabled={sendet || !bereit} onClick={() => void speichern()}>
           Keimung speichern
         </Button>
       </div>

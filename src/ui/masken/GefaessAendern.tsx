@@ -1,6 +1,7 @@
 // Gefäss ändern und entfernen (UC3 Ändern und Entfernen, 05_masken.md 4; Plan 21): Kontext Schreibtisch.
 // Gesendet werden nur geänderte Werte: Intervalle als Korrektur, Volumen, Betriebsart, Box oder Deckel als neue
 // Belegung (A1). Das Feld «Wechseln» markiert beim Antippen seinen Inhalt (UC3-AK8: höchstens 5 Berührungen).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useState, type MouseEvent } from 'react';
 import { neueClientId, schreiben, type Schreibergebnis } from '../../daten/schreiben.ts';
 import {
@@ -57,6 +58,7 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
     <header className="hv-seite-kopf">
       <h1 className="hv-seite-titel">{ort ? `${ort.kennung} ändern` : 'Gefäss ändern'}</h1>
       <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'gefaess', code })}>
+        <Symbol name="gefaess" />
         Zum Gefäss
       </a>
     </header>
@@ -211,7 +213,7 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
             onChange={(e) => setzen('volumen', e.target.value)}
           />
         </div>
-        <Button type="submit" block disabled={sendet}>
+        <Button symbol="haken" type="submit" block disabled={sendet}>
           Speichern
         </Button>
         <fieldset className="hv-anlage-feldgruppe">
@@ -323,6 +325,7 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
           action={
             schreibfehler.wiederholbar && letzter ? (
               <Button
+                symbol="erneut"
                 variant="secondary"
                 size="compact"
                 disabled={sendet}
@@ -347,10 +350,11 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
           </Notice>
         ) : entfernenFragen ? (
           <div className="hv-messen-speichern">
-            <Button variant="secondary" onClick={() => setEntfernenFragen(false)}>
+            <Button symbol="schliessen" variant="secondary" onClick={() => setEntfernenFragen(false)}>
               Abbrechen
             </Button>
             <Button
+              symbol="loeschen"
               variant="danger"
               disabled={sendet}
               onClick={() =>
@@ -361,7 +365,7 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
             </Button>
           </div>
         ) : (
-          <Button variant="secondary" onClick={() => setEntfernenFragen(true)}>
+          <Button symbol="loeschen" variant="secondary" onClick={() => setEntfernenFragen(true)}>
             Gefäss entfernen
           </Button>
         )}

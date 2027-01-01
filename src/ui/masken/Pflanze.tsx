@@ -58,6 +58,7 @@ const SCHOSSEN_KNOPF = {
   ernten_beenden: 'Sofort ernten und beenden',
   bluete_nutzen: 'Blüte nutzen, weiter',
 } as const;
+const SCHOSSEN_SYMBOL = { auskneifen: 'haken', ernten_beenden: 'ernte', bluete_nutzen: 'haken' } as const;
 
 type Art = 'phase' | 'ende';
 interface Ergebnis {
@@ -551,7 +552,7 @@ export function Pflanze({ pflanzung, von }: { pflanzung: string; von?: 'ernte' }
               title="Blüte heisst hier Schossen"
               action={
                 <Button
-                  symbol="haken"
+                  symbol={SCHOSSEN_SYMBOL[ernte.schossenHandlung]}
                   variant="secondary"
                   disabled={sendet}
                   onClick={() =>

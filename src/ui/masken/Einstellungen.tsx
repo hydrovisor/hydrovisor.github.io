@@ -1,5 +1,6 @@
 // Einstellungen (Schreibtisch, Plan 32; UC0, UC0-AK3, UC0-AK4; R4.1, R4.4, R5.5): je Abschnitt ein Formular mit
 // eigenem «Speichern». Die Telefonnummer kommt nur online aus der Datenbank, nie ins Bündel (Ü3, Annahme 12).
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
   einstellungSchreiben,
@@ -95,7 +96,7 @@ function Abschnitt({
           </Notice>
         ) : null}
         {onSpeichern ? (
-          <Button type="submit" disabled={sperre}>
+          <Button symbol="haken" type="submit" disabled={sperre}>
             Speichern
           </Button>
         ) : null}
@@ -109,6 +110,7 @@ function Kopf() {
     <header className="hv-seite-kopf">
       <h1 className="hv-seite-titel">Einstellungen</h1>
       <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+        <Symbol name="heute" />
         Zu Heute
       </a>
     </header>
@@ -135,6 +137,7 @@ export function Einstellungen() {
               Die Einstellungen entstehen beim ersten Laden des Wissens (Seed).
             </Notice>
             <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'push' })}>
+              <Symbol name="push" />
               Push einrichten und Test-Push senden
             </a>
           </>
@@ -313,6 +316,7 @@ function Formulare({ e, geraet }: { e: Zeile; geraet: Zeile | undefined }) {
           onChange={(ev) => setVorlauf(ev.target.value)}
         />
         <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'push' })}>
+          <Symbol name="push" />
           Push einrichten und Test-Push senden
         </a>
         {/* E-Mail-Rückfall (R5.5, R13; Plan 31 A14): nur ohne gültiges Push-Abo, Standard Aus */}
@@ -391,10 +395,12 @@ function Formulare({ e, geraet }: { e: Zeile; geraet: Zeile | undefined }) {
             title={kFrage.text}
             action={
               <>
-                <Button variant="secondary" onClick={() => setKFrage(undefined)}>
+                <Button symbol="schliessen" variant="secondary" onClick={() => setKFrage(undefined)}>
                   Abbrechen
                 </Button>
-                <Button onClick={() => void kUebernehmen()}>Übernehmen</Button>
+                <Button symbol="haken" onClick={() => void kUebernehmen()}>
+                  Übernehmen
+                </Button>
               </>
             }
           />
@@ -469,6 +475,7 @@ function Formulare({ e, geraet }: { e: Zeile; geraet: Zeile | undefined }) {
               <li key={o.platzId}>
                 <span className="hv-num">{o.code}</span>
                 <Button
+                  symbol="ruhe"
                   variant="secondary"
                   size="compact"
                   aria-pressed={ruht}
@@ -503,18 +510,23 @@ function Formulare({ e, geraet }: { e: Zeile; geraet: Zeile | undefined }) {
 
       <nav className="hv-einstellungen-einstiege" aria-label="Einstiege">
         <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'anlage' })}>
+          <Symbol name="anlage" />
           Anlagen verwalten
         </a>
         <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'sorten' })}>
+          <Symbol name="saatgut" />
           Saatgut verwalten
         </a>
         <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'etiketten' })}>
+          <Symbol name="drucken" />
           Etiketten
         </a>
         <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'notfallblatt' })}>
+          <Symbol name="drucken" />
           Notfallblatt drucken
         </a>
         <a className="hv-btn hv-btn-secondary" href={GERAET_NEU} target="_blank" rel="noreferrer">
+          <Symbol name="lesen" />
           Anleitung «Gerät neu»
         </a>
       </nav>

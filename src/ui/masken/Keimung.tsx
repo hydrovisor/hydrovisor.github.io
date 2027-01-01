@@ -3,6 +3,7 @@
 // Stationsplätze bestätigen (Streichung (1): nur bestätigen). Ein Tipp auf «Keimung speichern» schreibt den ganzen
 // Vorgang über schreiben(); «Rückgängig machen» storniert ihn. «Keimt nicht» lässt sich 7 Tage lang wiederherstellen.
 // Regal-Dichte, keine Systemtastatur.
+import { Symbol } from '../bausteine/Symbol.tsx';
 import { useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { gefaessAm, zeilen, type Teile } from '../../domain/anlage/teile.ts';
@@ -56,6 +57,7 @@ export function Keimung({ satz }: { satz: string }) {
     <header className="hv-seite-kopf">
       <h1 className="hv-seite-titel">Keimung prüfen</h1>
       <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+        <Symbol name="heute" />
         Zu Heute
       </a>
     </header>
@@ -68,6 +70,7 @@ export function Keimung({ satz }: { satz: string }) {
         <header className="hv-seite-kopf">
           <p className="hv-seite-titel">Keimung prüfen</p>
           <a className="hv-btn hv-btn-ghost hv-btn-compact" href={hashZu({ name: 'heute' })}>
+            <Symbol name="heute" />
             Zu Heute
           </a>
         </header>
@@ -124,6 +127,7 @@ export function Keimung({ satz }: { satz: string }) {
                     className="hv-btn hv-btn-secondary"
                     href={hashZu({ name: 'saeen', ziel: ansicht.ort.code })}
                   >
+                    <Symbol name="saeen" />
                     Säen öffnen
                   </a>
                 }
@@ -275,7 +279,7 @@ export function Keimung({ satz }: { satz: string }) {
     />
   ) : null;
   const speichernKnopf = (
-    <Button disabled={sendet || !bereit} onClick={() => void speichern()}>
+    <Button symbol="haken" disabled={sendet || !bereit} onClick={() => void speichern()}>
       Keimung speichern
     </Button>
   );
@@ -330,7 +334,7 @@ export function Keimung({ satz }: { satz: string }) {
         {fehlerZeile}
         {teilweiseZeile}
         <div className="hv-keimung-fuss">
-          <Button variant="secondary" disabled={teilweise} onClick={() => setSchritt(1)}>
+          <Button symbol="zurueck" variant="secondary" disabled={teilweise} onClick={() => setSchritt(1)}>
             Zurück
           </Button>
           <span className="hv-keimung-haupt">{speichernKnopf}</span>
@@ -355,8 +359,14 @@ export function Keimung({ satz }: { satz: string }) {
             ? {}
             : {
                 action: (
-                  <Button variant="secondary" disabled={sendet} onClick={() => void wiederZurueck()}>
-                    Rückgängig machen
+                  <Button
+                    symbol="rueckgaengig"
+                    variant="secondary"
+                    disabled={sendet}
+                    aria-label="Rückgängig machen"
+                    onClick={() => void wiederZurueck()}
+                  >
+                    Rückgängig
                   </Button>
                 ),
               })}
@@ -444,7 +454,12 @@ export function Keimung({ satz }: { satz: string }) {
                 Schwamm {s.nr} · keimt nicht seit {s.abschluss ? tagKurz(s.abschluss.tag) : '–'}
               </span>
               {s.abschluss?.wiederherstellbar ? (
-                <Button variant="secondary" disabled={sendet} onClick={() => void wiederherstellen(s)}>
+                <Button
+                  symbol="rueckgaengig"
+                  variant="secondary"
+                  disabled={sendet}
+                  onClick={() => void wiederherstellen(s)}
+                >
                   Wiederherstellen
                 </Button>
               ) : (
@@ -469,7 +484,7 @@ export function Keimung({ satz }: { satz: string }) {
       {offene.length > 0 || nurStation ? (
         <div className="hv-keimung-fuss">
           {mitStationsschritt ? (
-            <Button disabled={!bereit} onClick={() => setSchritt(2)}>
+            <Button symbol="weiter" disabled={!bereit} onClick={() => setSchritt(2)}>
               Weiter
             </Button>
           ) : (
