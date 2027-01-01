@@ -104,7 +104,7 @@ test('Anzucht-AK1 6 Zieltöpfe, 2 Sorten, 1 Schwamm ohne Keimling, 5 umgesetzt: 
   // 1. Säen am 7.1.
   await oeffnen(page, m, SAEEN, '/#/saeen?box=R-A1', 'Säen');
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
-  // Plan 205 A6: «Wählen und weiter» bei der letzten Sorte spart den Tipp auf «Weiter»
+  // Plan 205 A6: «Diese säen» bei der letzten Sorte spart den Tipp auf «Weiter»
   await sorteWaehlen(page, 'Salat', 'Eichblatt', (ziel) => tipp(m, ziel), { weiter: true });
   // Plan 323: Zielwahl hinter «Ziel jetzt reservieren» (ein Tipp), dafür kein «Weiter» vor dem Speichern
   await zielTeilOeffnen(page, (ziel) => tipp(m, ziel));

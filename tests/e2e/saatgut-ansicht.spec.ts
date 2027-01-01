@@ -614,7 +614,8 @@ for (const thema of ['hell', 'dunkel'] as const) {
     );
     const seiten = gross.getByRole('group', { name: 'Seite der Tüte' });
     await expect(seiten).toBeVisible();
-    await seiten.getByText('Rückseite', { exact: true }).click();
+    // Plan 401: eine Taste mit der gezeigten Seite statt der Choice
+    await seiten.getByRole('button', { name: 'Vorderseite, Rückseite zeigen', exact: true }).click();
     await expect(gross.getByRole('img', { name: 'Tütenfoto Rückseite', exact: true })).toBeVisible();
     await ohneWaagrechtesScrollen(page);
     expect(await zuKleineTippflaechen(page, 'dialog')).toEqual([]);

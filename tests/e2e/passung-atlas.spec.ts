@@ -269,11 +269,11 @@ test('PA-AK5 fünf gesäte Genoveser in AT-1.1: Basilikum ohne Aufklappen sichtb
   await ohneUeberlauf(page, 'Für 1.1 · gerechnet in der Phase Wachstum');
   await ohneWaagrechtesScrollen(page);
 
-  // Basilikum › Pourpre: im Detail empfohlen, «Wählen und weiter»
+  // Basilikum › Pourpre: im Detail empfohlen, «Diese säen»
   await sorteOeffnen(page, 'Basilikum', 'Pourpre');
   await expect(page.locator('.hv-saeen-sortekopf')).toContainText('Empfohlen');
   await expect(page.locator('.hv-saeen-sortekopf')).not.toContainText('Nicht empfohlen');
-  await knopf(page, 'Wählen und weiter').click();
+  await knopf(page, 'Diese säen').click();
 
   // Schritt 2 «Ins Loch»: belegte Löcher nicht wählbar, Pourpre in 12, 13, 14, 17
   await expect(page.getByRole('heading', { level: 2, name: /Ins Loch/ })).toBeVisible();
@@ -353,7 +353,7 @@ test('PA-AK6 alle Sorten Nicht empfohlen: Liste offen, kein Knopf «anzeigen», 
   expect((hinweisBox?.x ?? 0) + (hinweisBox?.width ?? 999)).toBeLessThanOrEqual(360);
   await ohneWaagrechtesScrollen(page);
 
-  // Sortenwahl ohne Dialog: Salat › Lollo Rossa › «Wählen und weiter»
+  // Sortenwahl ohne Dialog: Salat › Lollo Rossa › «Diese säen»
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', undefined, { weiter: true });
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);

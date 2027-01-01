@@ -693,7 +693,9 @@ test('UX2-AK5 Säen bietet nach dem Speichern «Nächste Aufgabe» (erste Aufgab
 
   const weiter = naechste(page);
   await expect(weiter).toHaveAccessibleName(/^Nächste Aufgabe:\s*Gefäss prüfen R-3\.3$/);
-  await expect(weiter).toHaveClass(/hv-btn-primary/);
+  // Plan 401 (Entscheid 0060): nach dem Säen ist «Weiter säen» die Hauptaktion, die nächste Aufgabe folgt darunter
+  await expect(knopf(page.locator('main'), 'Weiter säen')).toHaveClass(/hv-btn-primary/);
+  await expect(weiter).not.toHaveClass(/hv-btn-primary/);
   await expect(knopf(page.locator('main'), 'Zu Heute').last()).toBeVisible();
   expect(await sperreBeimErscheinen(page)).toMatchObject({ naechste: true, zuHeute: true });
   await aktiv(weiter);

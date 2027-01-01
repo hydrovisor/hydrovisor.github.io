@@ -101,7 +101,7 @@ test('UC5-AK1 6 Zieltöpfe in 2.3 mit 2 Sorten, Anzucht in A1, in höchstens 14 
   // Schritt 1: zwei Sorten
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible();
   await sorteWaehlen(page, 'Salat', 'Lollo Rossa', (ziel) => tipp(m, ziel));
-  // Plan 205 A6: «Wählen und weiter» bei der letzten Sorte spart den Tipp auf «Weiter»
+  // Plan 205 A6: «Diese säen» bei der letzten Sorte spart den Tipp auf «Weiter»
   await sorteWaehlen(page, 'Salat', 'Eichblatt', (ziel) => tipp(m, ziel), { weiter: true });
 
   // Schritt 2: «Ziel jetzt reservieren» aufklappen (Plan 323, statt «Weiter» nach den Löchern), Malmodus in 2.3

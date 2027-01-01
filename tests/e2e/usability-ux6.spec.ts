@@ -123,7 +123,7 @@ function regal(): Teile {
   return t;
 }
 
-/** Säen ohne Box und Ziel öffnen und Lollo Rossa mit «Wählen und weiter» wählen */
+/** Säen ohne Box und Ziel öffnen und Lollo Rossa mit «Diese säen» wählen */
 async function lolloInSchritt2(page: Page, pfad = '/#/saeen'): Promise<Mitschnitt> {
   const m = await oeffnen(page, regal(), pfad, ZB_JETZT);
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
@@ -139,7 +139,7 @@ test('UX6-AK2 Schritt 2 zeigt aufgeklappt die Gruppe «Zielgefäss» und an jede
   page,
 }) => {
   const m = await lolloInSchritt2(page);
-  // nur Kachel, Sortenzeile, «Wählen und weiter»: kein Ziel angetippt
+  // nur Kachel, Sortenzeile, «Diese säen»: kein Ziel angetippt
   expect(m.tipper).toBe(3);
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   // Plan 323: die Zielwahl steht hinter «Ziel jetzt reservieren» (aufgeklappt, kein Ziel angetippt)

@@ -95,13 +95,13 @@ test('UC5-AK13 Setzen einer Nicht-empfohlen-Sorte braucht keine zusätzliche Ber
   const aufklappen = knopf(page, 'Nicht empfohlen (1) anzeigen');
   await expect(aufklappen).toBeVisible();
 
-  // ein Tipp klappt auf, dann wie jede Sorte: Kachel, «Wählen und weiter» ohne Rückfrage
+  // ein Tipp klappt auf, dann wie jede Sorte: Kachel, «Diese säen» ohne Rückfrage
   await tipp(m, aufklappen);
   await expect(gemueseKachel(page, 'Tomate')).toContainText('Nicht empfohlen');
   await sorteOeffnen(page, 'Tomate', 'Ochsenherz', (ziel) => tipp(m, ziel));
   await expect(page.locator('.hv-saeen-sortekopf')).toContainText('Nicht empfohlen');
   await expect(page.locator('.hv-saeen-sortekopf')).toContainText('nicht für Kratky');
-  await tipp(m, knopf(page, 'Wählen und weiter'));
+  await tipp(m, knopf(page, 'Diese säen'));
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('alertdialog')).toHaveCount(0);

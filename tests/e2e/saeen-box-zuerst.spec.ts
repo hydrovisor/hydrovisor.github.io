@@ -199,7 +199,7 @@ async function ausSaatgut(page: Page, m: Mitschnitt): Promise<number> {
   return abLeiste;
 }
 
-/** Säen ohne Box und Ziel öffnen und Lollo Rossa mit «Wählen und weiter» wählen (Passungs-Regal) */
+/** Säen ohne Box und Ziel öffnen und Lollo Rossa mit «Diese säen» wählen (Passungs-Regal) */
 async function lolloInSchritt2(page: Page, start = saatRegal(), pfad = '/#/saeen'): Promise<Mitschnitt> {
   const m = await oeffnen(page, start, pfad, ZB_JETZT);
   await expect(page.getByText('Schritt 1 von 2')).toBeVisible({ timeout: 15_000 });
@@ -370,10 +370,10 @@ test('BZ-AK2 Detail eines Dunkelkeimers zeigt den Hinweis vor «Wählen»; Schri
     .getByRole('status')
     .filter({ hasText: 'gehört in A3 oder A4' });
   await expect(hinweis).toBeVisible();
-  const waehlen = page.getByRole('button', { name: 'Wählen', exact: true });
+  const waehlen = page.getByRole('button', { name: 'Weitere Sorte wählen', exact: true });
   expect((await rahmen(hinweis)).y).toBeLessThan((await rahmen(waehlen)).y);
 
-  await tipp(m, page.getByRole('button', { name: 'Wählen und weiter', exact: true }));
+  await tipp(m, page.getByRole('button', { name: 'Diese säen', exact: true }));
   await expect(page.getByText('Schritt 2 von 2')).toBeVisible();
   const k = karte(page, 'Cayenne');
   await expect(k.getByText('Box A3 · Dunkelkeimer', { exact: true })).toBeVisible();
@@ -625,7 +625,7 @@ test('BZ-AK4 mit gewählten Zieltöpfen schreibt «Säen speichern» die Reservi
   await expect(page.getByText(/^Lollo Rossa: Empfohlen/)).toBeVisible();
   await tipp(m, knopf(page, 'Säen speichern'));
   await expect(page.getByText(/Gespeichert: 1 Satz/)).toBeVisible({ timeout: 15_000 });
-  // Säen (Lollo: Kachel, Sorte, «Wählen und weiter»), Aufklappen, Alle freien, Speichern
+  // Säen (Lollo: Kachel, Sorte, «Diese säen»), Aufklappen, Alle freien, Speichern
   expect(m.tipper).toBeLessThanOrEqual(6);
 
   await expect.poll(() => zeilenVon(m, 'reservierung').length, { timeout: 15_000 }).toBe(4);
