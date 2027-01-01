@@ -35,6 +35,8 @@ export interface KopfAngaben {
   ecWasser?: number;
   zielEcVorschlag?: number;
   rechnung: NeuansatzErgebnis;
+  /** Wechsel ohne Dünger; gilt ab dem Kopf für diesen Wechsel (Entscheid 0064) */
+  ohneDuenger?: boolean;
   /** Messgerät für die Frischwassermessung */
   messgeraetId?: string;
 }
@@ -167,7 +169,12 @@ export function kopfVorgang(
       ist_ersteinstellung: false,
     }),
   ];
-  let s: AblaufStand = { ...stand, kopfGeschrieben: true, volumen: k.volumen };
+  let s: AblaufStand = {
+    ...stand,
+    kopfGeschrieben: true,
+    volumen: k.volumen,
+    ...(k.ohneDuenger === undefined ? {} : { ohneDuenger: k.ohneDuenger }),
+  };
   const fw = stand.frischwasser;
   if (fw && k.messgeraetId)
     vorgang.push(

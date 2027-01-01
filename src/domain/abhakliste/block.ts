@@ -7,15 +7,20 @@ import { messbareOrte } from '../ort.ts';
 import type { Teile } from '../teile.ts';
 import { kalendertag, uhrzeit, type Zeitzone } from '../zeit.ts';
 import { laufendeAnsaetze } from './folgen.ts';
-import { aktiveZeile, ohneEntfallene, timerEnde, type AblaufStand, type SchrittZeile } from './stand.ts';
-import { ENTFALLENE_ZEILEN, TIMER_MIN, type SchrittTyp } from './zeilen.ts';
+import { ohneDuengerAm } from '../zielbereich.ts';
+import {
+  aktiveZeile,
+  ohneEntfallene,
+  wechselOhneDuenger,
+  type AblaufStand,
+  type SchrittZeile,
+} from './stand.ts';
+import { ENTFALLENE_ZEILEN, ZEILEN_OHNE_DUENGER, ZUGABEN, type SchrittTyp } from './zeilen.ts';
 
 export const MAX_ABHAKLISTEN_JE_BLOCK = 3;
 
 /** ein lokaler Stand ohne Aktion seit 24 h zählt nicht (wie «alt» in Heute, A4) */
 const ALT_MS = 24 * 60 * 60 * 1000;
-/** Timerzeilen der Abhakliste (R4.6) */
-const TIMER_ZEILEN: ReadonlySet<number> = new Set([11, 13, 16]);
 /** Ansatz-Aufgaben, die in die Maske Ansatz führen (A3: ohne station_echte_blaetter) */
 const BLOCK_TYPEN: ReadonlySet<AufgabenArt> = new Set<AufgabenArt>(['loesung_wechseln', 'ansatz']);
 
@@ -38,7 +43,7 @@ const SCHRITT_TEXT: Readonly<Record<SchrittTyp, string>> = {
   endmessung: 'Endmessung',
   abbruch: 'Abbruch',
 };
-/** Schritt je Zeilennummer (zeilenAus) für Glieder ohne lokalen Stand; ohne ENTFALLENE_ZEILEN (0, 3, 6, 8) */
+/** Schritt je Zeilennummer (zeilenAus) für Glieder ohne lokalen Stand; ohne ENTFALLENE_ZEILEN */
 const SCHRITT_JE_ZEILE: Readonly<Record<number, SchrittTyp>> = {
   1: 'absaugen',
   2: 'frischwasser',
@@ -46,13 +51,9 @@ const SCHRITT_JE_ZEILE: Readonly<Record<number, SchrittTyp>> = {
   5: 'micro',
   7: 'grow',
   9: 'bloom',
-  10: 'umruehren',
-  11: 'timer',
   12: 'ph_einstellen',
-  13: 'timer',
   14: 'kontrollmessung',
   15: 'restdosis',
-  16: 'timer',
   17: 'endmessung',
 };
 /** Zeilennummern der Liste in ihrer Reihenfolge */
@@ -76,7 +77,7 @@ export interface BlockGlied {
   zeile: number;
   /** Schritt der aktiven Zeile ('absaugen', 'Grow') */
   zeilenText?: string;
-  /** Ende des Timers der aktiven Zeile (ISO), nur wenn die aktive Zeile eine Timerzeile ist */
+  /** Ende einer Wartezeit (ISO); seit Entscheid 0064 setzt sie kein Glied mehr */
   timerEnde?: string;
   quelle: 'lokal' | 'buendel' | 'aufgabe';
   /** Aufgabenschlüssel bei quelle 'aufgabe' */
@@ -99,7 +100,7 @@ export interface Wechselblock {
   wartend: string[];
 }
 
-/** aktive Zeile und Timer eines lokalen Stands; undefined, wenn abgeschlossen */
+/** aktive Zeile eines lokalen Stands; undefined, wenn abgeschlossen */
 export function gliedAusStand(
   stand: AblaufStand,
   ort: { code: string; kennung: string },
@@ -107,7 +108,6 @@ export function gliedAusStand(
   const nr = aktiveZeile(stand);
   if (nr === undefined) return undefined;
   const z = stand.zeilen.find((x) => x.nr === nr);
-  const ende = timerEnde(stand, nr);
   const text = z ? SCHRITT_TEXT[z.schritt] : textZeile(nr);
   return {
     platzId: stand.platzId,
@@ -115,31 +115,37 @@ export function gliedAusStand(
     kennung: ort.kennung,
     zeile: nr,
     ...(text === undefined ? {} : { zeilenText: text }),
-    ...(ende === undefined ? {} : { timerEnde: ende.toISOString() }),
     quelle: 'lokal',
   };
 }
 
-/** aktive Zeile eines laufenden Neuansatzes aus dem Bündel und Timerende, nur bei aktiver Timerzeile (Gerätewechsel) */
-export function buendelZeile(
-  schritte: readonly SchrittZeile[],
-  timerEndeKopf: string | null | undefined,
-): { zeile: number; timerEnde?: string } {
+/** aktive Zeile eines laufenden Neuansatzes aus dem Bündel (Gerätewechsel); ohne Dünger folgt auf 4 die 12, dann 17 */
+export function buendelZeile(schritte: readonly SchrittZeile[], ohneDuenger = false): { zeile: number } {
   // Schritte der entfallenen Zeilen (alte Wechsel mit «spülen» oder «Kalibrierung prüfen») zählen nicht; nach der höchsten erledigten Zeile folgt
   // die nächste Zeile der Liste (nach 5 die 7, nach 7 die 9)
   const erledigt = schritte
     .filter((x) => !x.storniert_am && x.erledigt_am && !ENTFALLENE_ZEILEN.includes(x.nr))
     .map((x) => x.nr);
   const hoechste = erledigt.length === 0 ? -1 : Math.max(...erledigt);
-  const zeile = ZEILEN_NR.find((nr) => nr > hoechste) ?? 17;
-  if (!TIMER_ZEILEN.has(zeile)) return { zeile };
-  const vor = schritte.find((x) => x.nr === zeile - 1 && !x.storniert_am && x.erledigt_am);
-  const ende = timerEndeKopf
-    ? new Date(timerEndeKopf).toISOString()
-    : vor?.erledigt_am
-      ? new Date(Date.parse(vor.erledigt_am) + TIMER_MIN * 60_000).toISOString()
-      : undefined;
-  return ende === undefined ? { zeile } : { zeile, timerEnde: ende };
+  const liste = ohneDuenger ? ZEILEN_OHNE_DUENGER : ZEILEN_NR;
+  return { zeile: liste.find((nr) => nr > hoechste) ?? 17 };
+}
+
+/** Läuft der Neuansatz aus dem Bündel ohne Dünger (Entscheid 0064)? Gleiche Regel wie im lokalen Stand */
+export function buendelOhneDuenger(
+  teile: Teile,
+  kopf: { platz_id: string; dosis_verwendet_ml_l?: number | string | null } | undefined,
+  schritte: readonly (SchrittZeile & { ist_ml?: number | string | null })[],
+): boolean {
+  if (!kopf) return false;
+  const dosis = kopf.dosis_verwendet_ml_l ?? undefined;
+  return wechselOhneDuenger({
+    lage: ohneDuengerAm(teile, kopf.platz_id),
+    ...(dosis === undefined ? {} : { kopfDosis: Number(dosis) }),
+    zugabenMl: schritte
+      .filter((x) => !x.storniert_am && x.erledigt_am && ZUGABEN.some((z) => z.nr === x.nr))
+      .map((x) => Number(x.ist_ml ?? 0)),
+  });
 }
 
 const vergleichCode = (a: { code: string }, b: { code: string }) => a.code.localeCompare(b.code);
@@ -204,17 +210,15 @@ export function wechselblock(
     if (g) laufend.push({ anlageId: ort.anlageId, glied: g });
   }
 
-  const ansaetze = (e.teile['naehrloesungsansatz'] ?? []) as (AnsatzZeile & { timer_ende?: string | null })[];
+  const ansaetze = (e.teile['naehrloesungsansatz'] ?? []) as AnsatzZeile[];
   const schritte = (e.teile['ansatz_schritt'] ?? []) as (SchrittZeile & { ansatz_id: string })[];
   for (const l of laufendeAnsaetze(ansaetze, schritte)) {
     if (belegt.has(l.platzId)) continue;
     const ort = orte.get(l.platzId);
     if (!ort) continue;
     belegt.add(l.platzId);
-    const { zeile, timerEnde: ende } = buendelZeile(
-      l.schritte,
-      ansaetze.find((a) => a.id === l.ansatzId)?.timer_ende,
-    );
+    const kopf = ansaetze.find((a) => a.id === l.ansatzId);
+    const { zeile } = buendelZeile(l.schritte, buendelOhneDuenger(e.teile, kopf, l.schritte));
     const text = textZeile(zeile);
     laufend.push({
       anlageId: ort.anlageId,
@@ -224,7 +228,6 @@ export function wechselblock(
         kennung: ort.kennung,
         zeile,
         ...(text === undefined ? {} : { zeilenText: text }),
-        ...(ende === undefined ? {} : { timerEnde: ende }),
         quelle: 'buendel',
       },
     });
@@ -277,19 +280,18 @@ export function wechselblock(
   return bloecke;
 }
 
-/** «1.2 · Zeile 1 absaugen», «2.3 · Zeile 11 · weiter ab 19:02»; nicht begonnen nur «noch nicht begonnen», die
+/** «1.2 · Zeile 1 absaugen»; nicht begonnen nur «noch nicht begonnen», die
  * Kennung steht dort im Knopf «Wechseln 2.1» (Plan 337 A2) */
 export function blockText(g: BlockGlied, zeitzone: Zeitzone): string {
+  // ohne Wartezeit keine Uhrzeit mehr (Entscheid 0064); gleiche Form wie naechsterText()
+  void zeitzone;
   if (g.quelle === 'aufgabe') return 'noch nicht begonnen';
-  if (g.timerEnde !== undefined)
-    return `${g.kennung} · Zeile ${String(g.zeile)} · weiter ab ${uhrzeit(new Date(g.timerEnde), zeitzone)}`;
   return `${g.kennung} · Zeile ${String(g.zeile)}${g.zeilenText ? ` ${g.zeilenText}` : ''}`;
 }
 
-/** «1.2: Absaugen»; ohne Schritttext «2.3: Schritt 12»; eine Timerzeile ist nur nächster
- * Schritt, wenn ihr Timer nicht mehr läuft: «2.3: Wartezeit vorbei» (Plan 337 A1) */
+/** «1.2: Absaugen»; ohne Schritttext «2.3: Schritt 12» (Plan 337 A1) */
 export function schrittText(n: { kennung: string; zeile: number; zeilenText?: string }): string {
-  const t = TIMER_ZEILEN.has(n.zeile) ? 'Wartezeit vorbei' : n.zeilenText;
+  const t = n.zeilenText;
   return `${n.kennung}: ${t ? t.charAt(0).toUpperCase() + t.slice(1) : `Schritt ${String(n.zeile)}`}`;
 }
 

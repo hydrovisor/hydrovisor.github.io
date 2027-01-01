@@ -6,13 +6,14 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { ablaufLoeschen, offeneAblaeufe, type AblaufEintrag } from '../../ablauf/speicher.ts';
 import {
   blockText,
+  buendelOhneDuenger,
   buendelZeile,
   naechsterText,
   wechselblock,
   type Wechselblock,
 } from '../../domain/abhakliste/block.ts';
 import { laufendeAnsaetze, offeneNachmessungen } from '../../domain/abhakliste/folgen.ts';
-import { aktiveZeileAnzeige, timerEnde, type AblaufStand } from '../../domain/abhakliste/stand.ts';
+import { aktiveZeileAnzeige, type AblaufStand } from '../../domain/abhakliste/stand.ts';
 import type { Aufgabe } from '../../domain/aufgaben.ts';
 import type { AnsatzZeile } from '../../domain/bewertung/verlauf.ts';
 import { messbareOrte } from '../../domain/ort.ts';
@@ -37,14 +38,10 @@ interface Eintrag {
   platzId?: string;
 }
 
-/** «Zeile 7 Grow», «Zeile 11 · weiter ab 19:02», «Zeile 14 · messen ab 19:12» (Use Case Lösungswechsel) */
+/** «Zeile 7 Grow», «Zeile 12» (Use Case Lösungswechsel) */
 function wasAktiv(s: AblaufStand, nr: number | undefined): string {
   if (nr === undefined) return 'Zeile 17';
   const z = s.zeilen.find((x) => x.nr === nr);
-  const ende = timerEnde(s, nr);
-  if (ende) return `Zeile ${String(nr)} · weiter ab ${uhrzeit(ende, ZEITZONE)}`;
-  const vor = timerEnde(s, nr - 1);
-  if ((nr === 14 || nr === 17) && vor) return `Zeile ${String(nr)} · messen ab ${uhrzeit(vor, ZEITZONE)}`;
   return z?.zugabe ? `Zeile ${String(nr)} ${z.zugabe}` : `Zeile ${String(nr)}`;
 }
 
@@ -123,14 +120,11 @@ export function Ablaeufe({
     if (wechselOrte.has(l.platzId)) continue;
     const ort = codeVon(l.platzId);
     if (!ort) continue;
-    const { zeile: naechste, timerEnde: ende } = buendelZeile(
-      l.schritte,
-      ansaetze.find((a) => a.id === l.ansatzId)?.timer_ende,
-    );
-    const weiter = ende ? ` · weiter ab ${uhrzeit(new Date(ende), ZEITZONE)}` : '';
+    const kopf = ansaetze.find((a) => a.id === l.ansatzId);
+    const { zeile: naechste } = buendelZeile(l.schritte, buendelOhneDuenger(teile, kopf, l.schritte));
     eintraege.push({
       schluessel: `buendel:${l.ansatzId}`,
-      text: `${ort.kennung} Wechsel läuft · Zeile ${String(naechste)}${weiter}`,
+      text: `${ort.kennung} Wechsel läuft · Zeile ${String(naechste)}`,
       ziel: hashZu({ name: 'ansatz', code: ort.code }),
       knopf: 'Fortsetzen',
       alt: false,

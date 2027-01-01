@@ -5,14 +5,7 @@ import type { Schritt } from '../datenpfad/erfassung.ts';
 import type { PhForm, PhMenge } from '../ph-minus.ts';
 import type { NeuansatzErgebnis } from '../rechner.ts';
 import { uhrzeit, type Zeitzone } from '../zeit.ts';
-import {
-  ENTFALLENE_ZEILEN,
-  MESSZEILEN,
-  TIMER_MIN,
-  type Messfeld,
-  type Teilschritt,
-  type ZeileDef,
-} from './zeilen.ts';
+import { ENTFALLENE_ZEILEN, MESSZEILEN, type Messfeld, type Teilschritt, type ZeileDef } from './zeilen.ts';
 
 export interface AblaufMessung {
   id: string;
@@ -27,7 +20,6 @@ export interface ZeilenStand {
   schritt: ZeileDef['schritt'];
   sollMl?: number;
   aufzuege: number;
-  timerMin?: number;
   zugabe?: string;
   teilschritte?: Teilschritt[];
   erledigtAm?: string;
@@ -59,6 +51,8 @@ export interface AblaufStand {
   pruefschritt4Ids?: string[];
   ausstehend: Schritt[];
   rechnung?: NeuansatzErgebnis;
+  /** Wechsel ohne Dünger, ab Zeile 4 eingefroren (Entscheid 0064); fehlt in Ständen von vorher */
+  ohneDuenger?: boolean;
   frischwasser?: AblaufMessung;
   messungen: { kontrolle?: AblaufMessung; end?: AblaufMessung };
 }
@@ -76,7 +70,6 @@ function zeilenStand(d: ZeileDef): ZeilenStand {
     schritt: d.schritt,
     ...(d.sollMl === undefined ? {} : { sollMl: d.sollMl }),
     aufzuege: d.aufzuege,
-    ...(d.timerMin === undefined ? {} : { timerMin: d.timerMin }),
     ...(d.zugabe === undefined ? {} : { zugabe: d.zugabe }),
     ...(d.teilschritte === undefined ? {} : { teilschritte: d.teilschritte }),
     aufzuegeErledigt: 0,
@@ -105,25 +98,54 @@ export function standNeu(
 
 /**
  * Soll, Aufzüge und Teilschritte offener, nicht begonnener Zeilen aus neuen Zeilen übernehmen (Restdosis nach 14).
- * Zeilen ohne Definition entfallen (alter lokaler Stand mit den Zeilen 0, 3, 6 und 8, Entscheide 0027, 0051 und 0053);
- * ihre schon geschriebenen oder ausstehenden Schritte bleiben unberührt.
+ * ENTFALLENE_ZEILEN eines alten lokalen Stands fallen weg (Entscheide 0027, 0051, 0053, 0064), ebenso offene Zeilen
+ * ohne Definition, auch begonnene: sie wären aktiv, aber unsichtbar. Erledigte Zeilen ohne Definition bleiben. Zeilen,
+ * die dem Stand fehlen, kommen dazu (Keimung zwischen Zeile 2 und 4). Geschriebene und ausstehende Schritte bleiben.
  */
 export function defsUebernehmen(stand: AblaufStand, defs: readonly ZeileDef[]): AblaufStand {
-  const vorhanden = new Set(defs.map((d) => d.nr));
-  return {
-    ...stand,
-    zeilen: stand.zeilen
-      .filter((z) => vorhanden.has(z.nr))
-      .map((z) => {
-        const d = defs.find((x) => x.nr === z.nr);
-        if (!d || z.erledigtAm !== undefined || z.begonnen) return z;
-        return {
-          ...zeilenStand(d),
-          ...(z.schrittClientId === undefined ? {} : { schrittClientId: z.schrittClientId }),
-          ...(z.messungId === undefined ? {} : { messungId: z.messungId }),
-        };
-      }),
-  };
+  const vorhanden = new Set(stand.zeilen.map((z) => z.nr));
+  const zeilen = stand.zeilen.flatMap((z) => {
+    if (ENTFALLENE_ZEILEN.includes(z.nr)) return [];
+    if (z.erledigtAm !== undefined) return [z];
+    const d = defs.find((x) => x.nr === z.nr);
+    if (!d) return [];
+    if (z.begonnen) return [z];
+    return [
+      {
+        ...zeilenStand(d),
+        ...(z.schrittClientId === undefined ? {} : { schrittClientId: z.schrittClientId }),
+        ...(z.messungId === undefined ? {} : { messungId: z.messungId }),
+      },
+    ];
+  });
+  const neue = defs.filter((d) => !vorhanden.has(d.nr)).map(zeilenStand);
+  return { ...stand, zeilen: [...zeilen, ...neue].sort((a, b) => a.nr - b.nr) };
+}
+
+/**
+ * Läuft dieser Wechsel ohne Dünger (Entscheid 0064)? Ab Zeile 4 gilt der Merker im Stand. Ein Wechsel ohne Merker (vor
+ * dem Update begonnen oder aus dem Bündel) läuft ohne Dünger, wenn der Kopf Dosis 0 trägt oder wenn nur Keimlinge
+ * stehen und noch kein Dünger im Wasser ist.
+ */
+export function wechselOhneDuenger(e: {
+  /** ohneDuengerAm() am Platz */
+  lage: boolean;
+  gemerkt?: boolean;
+  /** dosis_verwendet_ml_l des Kopfs */
+  kopfDosis?: number;
+  /** gegebene Mengen der Zeilen 5, 7 und 9 */
+  zugabenMl: readonly number[];
+}): boolean {
+  if (e.gemerkt !== undefined) return e.gemerkt;
+  if (e.kopfDosis === 0) return true;
+  return e.lage && !e.zugabenMl.some((ml) => ml > 0);
+}
+
+/** gegebene Mengen der Zeilen 5, 7 und 9 eines lokalen Stands, auch ein erster von mehreren Aufzügen */
+export function zugabenMl(stand: AblaufStand): number[] {
+  return stand.zeilen
+    .filter((z) => z.zugabe !== undefined && (z.erledigtAm !== undefined || z.aufzuegeErledigt > 0))
+    .map((z) => z.istMl ?? z.sollMl ?? 0);
 }
 
 const zeileVon = (s: AblaufStand, nr: number) => s.zeilen.find((z) => z.nr === nr);
@@ -160,27 +182,15 @@ function ersetze(stand: AblaufStand, z: ZeilenStand, jetzt: Date): AblaufStand {
   };
 }
 
-/** Ende des Timers der Zeile nr: Haken der Vorgängerzeile + 15 min */
-export function timerEnde(stand: AblaufStand, nr: number): Date | undefined {
-  const z = zeileVon(stand, nr);
-  if (z?.timerMin === undefined) return undefined;
-  const vor = zeileVon(stand, nr - 1)?.erledigtAm;
-  return vor === undefined ? undefined : new Date(Date.parse(vor) + z.timerMin * 60_000);
-}
-
-export function wachBis(ende: Date): Date {
-  return new Date(ende.getTime() + WACH_NACH_MS);
-}
-
 const istMesszeile = (nr: number) => MESSZEILEN[nr] !== undefined;
 
-/** Die aktive Zeile ist abhakbar: Timer abgelaufen, Messzeile mit Messung */
+/** Die aktive Zeile ist abhakbar, eine Messzeile erst mit Messung */
 export function abhakbar(stand: AblaufStand, nr: number, jetzt: Date): boolean {
+  // ohne Wartezeit hängt nichts mehr an der Uhr (Entscheid 0064); «jetzt» bleibt Parameter wie in allen Übergängen
+  void jetzt;
   if (aktiveZeile(stand) !== nr) return false;
   const z = zeileVon(stand, nr);
   if (!z) return false;
-  const ende = timerEnde(stand, nr);
-  if (z.timerMin !== undefined && (ende === undefined || jetzt.getTime() < ende.getTime())) return false;
   if (istMesszeile(nr) && z.messungId === undefined) return false;
   return true;
 }
@@ -376,7 +386,7 @@ export function abbruchNr(stand: AblaufStand): number | undefined {
   return aktiveZeile(stand);
 }
 
-// --- Zustand wie ansatz_zustand_nachrechnen() (8.1 Regel 2, Risiko 11) ---
+// --- Zustand wie ansatz_zustand_nachrechnen() ohne timer_ende (8.1 Regel 2, Risiko 11; Entscheid 0064) ---
 
 export interface SchrittZeile {
   nr: number;
@@ -394,7 +404,6 @@ export interface MessungZeile {
 export interface Zustand {
   status: 'laufend' | 'abgeschlossen' | 'abgebrochen';
   abgeschlossenAm?: string;
-  timerEnde?: string;
   kontrollmessungId?: string;
   endmessungId?: string;
 }
@@ -418,20 +427,11 @@ export function zustandAusSchritten(
   const ende = g.find((s) => s.schritt === 'endmessung');
   const abschluss = abbruch ?? ende;
   const am = abschluss ? zeitpunkt(abschluss) : undefined;
-  let timer: string | undefined;
-  for (const t of [16, 13, 11]) {
-    const vor = g.find((s) => s.nr === t - 1 && s.schritt !== 'abbruch' && s.erledigt_am);
-    if (vor?.erledigt_am) {
-      timer = new Date(Date.parse(vor.erledigt_am) + TIMER_MIN * 60_000).toISOString();
-      break;
-    }
-  }
   const kontrolle = juengste(messungen, 'kontrolle_ansatz');
   const endm = juengste(messungen, 'end_ansatz');
   return {
     status: abbruch ? 'abgebrochen' : ende ? 'abgeschlossen' : 'laufend',
     ...(am ? { abgeschlossenAm: iso(am) } : {}),
-    ...(timer ? { timerEnde: timer } : {}),
     ...(kontrolle ? { kontrollmessungId: kontrolle } : {}),
     ...(endm ? { endmessungId: endm } : {}),
   };
