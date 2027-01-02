@@ -1,6 +1,7 @@
 // Nachbarn eines Gefässes für die Pfeile im Kopf (Issue #417, Plan 417, Entscheid 0066 Punkt 2).
 import { describe, expect, it } from 'vitest';
 import { nachbarOrte } from '../../src/domain/anlage/nachbarn.ts';
+import { ortsfolge } from '../../src/domain/rundgang/plan.ts';
 import { ANLAGE_R, gefaessId, platzId, regalTeile, type Teile } from '../fixtures/regal.ts';
 import { atlasSaatTeile } from './atlas-fixture.ts';
 
@@ -45,6 +46,29 @@ describe('nachbarOrte', () => {
       vorher: { code: 'R-1.2', kennung: '1.2' },
       naechster: { code: 'R-4.2', kennung: '4.2' },
     });
+  });
+
+  it('GP-AK1 Boxen auf Ebene 2, kein Laufweg: dieselbe Folge der Ebenen wie im Rundgang, Ebene 2 zuerst', () => {
+    const t = mitLaufweg(null);
+    const ebene2 = (t['platz'] ?? []).find((p) => p['id'] === platzId('2.1'))?.['bereich_id'];
+    t['platz'] = (t['platz'] ?? []).map((p) =>
+      p['rolle'] === 'anzuchtort' ? { ...p, bereich_id: ebene2 } : p,
+    );
+    expect(reihe(t, 'R-2.1').slice(0, 4)).toEqual(['2.1', '2.2', '2.3', '4.1']);
+    const orte = (t['platz'] ?? [])
+      .filter((p) => p['anlage_id'] === ANLAGE_R && ['gefaess', 'anzuchtort'].includes(p['rolle'] as string))
+      .map((p) => ({
+        platzId: p['id'] as string,
+        code: `R-${p['kennung'] as string}`,
+        kennung: p['kennung'] as string,
+        rolle: p['rolle'] as 'gefaess' | 'anzuchtort',
+        bereichId: p['bereich_id'] as string | null,
+      }));
+    const rundgang = ortsfolge(t, ANLAGE_R, orte)
+      .flatMap((e) => e.orte)
+      .filter((o) => o.rolle === 'gefaess')
+      .map((o) => o.kennung);
+    expect(reihe(t, 'R-2.1')).toEqual(rundgang);
   });
 
   it('GP-AK1 mit Laufweg gilt dessen Reihenfolge', () => {

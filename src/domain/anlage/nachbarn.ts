@@ -23,16 +23,22 @@ export function nachbarOrte(
     if (!hier) continue;
     const rolle = hier.rolle;
     if (rolle !== 'gefaess' && rolle !== 'anzuchtort') return undefined;
-    const orte = plaetze
-      .filter((p) => p.rolle === rolle && (rolle === 'anzuchtort' || gefaessAm(teile, p.id) !== undefined))
-      .map((p) => ({
-        platzId: p.id,
-        code: `${anlage.kuerzel}-${p.kennung}`,
-        kennung: p.kennung,
-        rolle,
-        bereichId: p.bereich_id,
-      }));
-    const folge = ortsfolge(teile, anlage.id, orte).flatMap((e) => e.orte);
+    // die ganze Anlage ordnen und erst danach die Art wählen: ohne Laufweg hängt die Folge der Ebenen auch an den Boxen
+    const orte = plaetze.flatMap((p) => {
+      if (p.rolle !== 'anzuchtort' && (p.rolle !== 'gefaess' || !gefaessAm(teile, p.id))) return [];
+      return [
+        {
+          platzId: p.id,
+          code: `${anlage.kuerzel}-${p.kennung}`,
+          kennung: p.kennung,
+          rolle: p.rolle,
+          bereichId: p.bereich_id,
+        },
+      ];
+    });
+    const folge = ortsfolge(teile, anlage.id, orte)
+      .flatMap((e) => e.orte)
+      .filter((o) => o.rolle === rolle);
     const i = folge.findIndex((o) => o.code === code);
     const vorher = folge.at(i - 1);
     const naechster = folge[(i + 1) % folge.length];

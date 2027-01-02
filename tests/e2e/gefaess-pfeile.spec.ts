@@ -1,10 +1,11 @@
 // Pfeile zum Nachbargefäss im Kopf der Maske «Gefäss» (Issue #417, Plan 417, Entscheid 0066 Punkt 2; GP-AK2 bis
 // GP-AK4). REST nachgebildet, Regal R am Di 12.1.2027 09:00 Zürich (tests/fixtures/rundgang.ts), 360 × 640.
 import { expect, test, type Page } from '@playwright/test';
-import { atlasMitLoechern, LOCH_JETZT } from '../fixtures/lochwahl.ts';
+import { atlasMitLoechern, LOCH_JETZT, regalMitLoechern } from '../fixtures/lochwahl.ts';
 import type { Teile } from '../fixtures/regal.ts';
-import { JETZT, rundgangTeile } from '../fixtures/rundgang.ts';
+import { JETZT, rundgangMessungDazu, rundgangTeile } from '../fixtures/rundgang.ts';
 import { sichtenNachrechnen } from '../fixtures/sichten.ts';
+import { schriftImBrowser } from '../honor/regeln.ts';
 import { authNachbilden, sitzungSpeichern } from './hilfen.ts';
 import { restNachbilden } from './rest.ts';
 
@@ -48,6 +49,20 @@ test('GP-AK2 links und rechts der Kennung je ein Pfeil mit Ziel, 68 dp hoch; ein
     expect(b.height).toBeGreaterThanOrEqual(68);
     expect(b.width).toBeGreaterThanOrEqual(48);
   }
+  // die ganze Höhe trifft den Pfeil, auch wo die Fläche über die Textzeile darunter ragt
+  for (const [richtung, b] of [
+    ['vorher', l],
+    ['naechster', r],
+  ] as const)
+    for (const y of [b.y + 4, b.y + b.height / 2, b.y + b.height - 4])
+      expect(
+        await page.evaluate(
+          ([px, py]) =>
+            document.elementFromPoint(px, py)?.closest<HTMLElement>('.hv-gefaess-pfeil')?.dataset['richtung'],
+          [b.x + b.width / 2, y] as [number, number],
+        ),
+        `${richtung} bei ${String(y)}`,
+      ).toBe(richtung);
   expect(l.x + l.width).toBeLessThanOrEqual(h.x);
   expect(h.x + h.width).toBeLessThanOrEqual(r.x);
 
@@ -82,7 +97,8 @@ test('GP-AK3 der Wechsel legt keinen Verlauf an, übernimmt kein offenes Blatt u
     .click();
   await titel(page, '1.1');
   const laenge = await page.evaluate(() => window.history.length);
-  // Blatt «Nachfüllen» von 1.1 offen, dann über die Tastatur des Kopfs weiter: in 1.2 ist es zu
+  // das Blatt ist modal, am Gerät ist der Pfeil dahinter gesperrt; der Klick per Skript prüft, dass das nächste
+  // Gefäss kein offenes Blatt übernimmt
   await page.getByRole('button', { name: 'Nachfüllen', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.locator('[data-richtung="vorher"]').evaluate((e) => (e as HTMLElement).click());
@@ -106,6 +122,36 @@ test('GP-AK3 gewählte Würfel gelten nur für ihre Box', async ({ page }) => {
   await expect(page.getByRole('link', { name: '1 Würfel säen' })).toHaveCount(0);
 });
 
+test('GP-AK3 gewähltes Loch gilt nur für sein Gefäss', async ({ page }) => {
+  await oeffnen(page, regalMitLoechern(), LOCH_JETZT, '/#/gefaess/R-3.1');
+  await page
+    .getByRole('group', { name: 'Deckel', exact: true })
+    .getByRole('button', { name: /^Loch 2,/ })
+    .click();
+  await expect(page.getByRole('link', { name: '1 Loch säen' })).toBeVisible();
+  await pfeil(page, 'Weiter zu Gefäss 3.2').click();
+  await titel(page, '3.2');
+  await expect(page.getByRole('link', { name: '1 Loch säen' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /gewählt/ })).toHaveCount(0);
+});
+
+test('GP-AK3 «Alle Werte» ist im nächsten Gefäss wieder zu', async ({ page }) => {
+  const t = structuredClone(rundgangTeile());
+  rundgangMessungDazu(t, { kennung: '1.1', ec: 1.25 });
+  rundgangMessungDazu(t, { kennung: '2.1', ec: 1.3 });
+  // Laufweg 1.1, 2.1, 3.1, nach Ebenen: 1.1, 1.2, 2.1; 1.2 ist leer und ohne Kurven
+  await oeffnen(page, sichtenNachrechnen(t), JETZT, '/#/gefaess/R-1.1');
+  await expect(page.locator('table.hv-verlauf')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Alle Werte anzeigen', exact: true }).click();
+  await expect(page.locator('table.hv-verlauf')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await pfeil(page, 'Weiter zu Gefäss 1.2').click();
+  await pfeil(page, 'Weiter zu Gefäss 2.1').click();
+  await titel(page, '2.1');
+  await expect(page.getByRole('button', { name: 'Alle Werte anzeigen', exact: true })).toBeVisible();
+  await expect(page.locator('table.hv-verlauf')).toHaveCount(0);
+});
+
 test('GP-AK4 Kopf bis und mit Hauptknopf bei 360 × 780 ohne Scrollen; kein waagrechtes Scrollen bei 360 × 640', async ({
   page,
 }) => {
@@ -122,7 +168,11 @@ test('GP-AK4 Kopf bis und mit Hauptknopf bei 360 × 780 ohne Scrollen; kein waag
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto(`/#/gefaess/${code}`);
     await titel(page, code.slice(2));
-    const kopf = await page.locator('.hv-gefaess-kopf').evaluate((e) => [e.scrollWidth, e.clientWidth]);
-    expect(kopf[0]).toBeLessThanOrEqual(kopf[1] as number);
+    const kopf = () => page.locator('.hv-gefaess-kopf').evaluate((e) => e.scrollWidth - e.clientWidth);
+    expect(await kopf(), code).toBeLessThanOrEqual(0);
+    // auch mit Systemschrift 130 % bleibt «Zu Heute» im Kopf
+    await page.evaluate(schriftImBrowser, 1.3);
+    expect(await kopf(), `${code} bei 130 %`).toBeLessThanOrEqual(0);
+    await page.reload();
   }
 });
