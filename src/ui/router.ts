@@ -50,9 +50,9 @@ export type Route =
   | { name: 'verschieben'; topf: string }
   | { name: 'anlage'; kuerzel?: string }
   | { name: 'anlage-neu' }
-  // Entscheid 0025 (Plan 212): Hauptseiten der Leiste unten; Standortwahl in der Adresse (A4)
+  // Entscheid 0025 (Plan 212): Hauptseiten der Leiste unten. Plan 416 (Entscheid 0066): kuerzel = gezeigte Anlage
   // Plan 401: anzucht = Kürzel der Anlage, deren Anzuchtboxen beim Öffnen im Bild stehen («Weiter säen»)
-  | { name: 'anlagen'; standort?: 'outdoor'; anzucht?: string }
+  | { name: 'anlagen'; kuerzel?: string; anzucht?: string }
   | { name: 'mehr' }
   | { name: 'vorlagen' }
   | { name: 'einstellungen' }
@@ -218,10 +218,11 @@ export function routeAusHash(hash: string): Route {
   if (pfad === '/anlage/neu') return { name: 'anlage-neu' };
   if (pfad === '/anlagen') {
     const p = new URLSearchParams(abfrage);
+    const kuerzel = p.get('a');
     const anzucht = p.get('anzucht');
     return {
       name: 'anlagen',
-      ...(p.get('standort') === 'outdoor' ? { standort: 'outdoor' as const } : {}),
+      ...(kuerzel && KUERZEL.test(kuerzel) ? { kuerzel } : {}),
       ...(anzucht && KUERZEL.test(anzucht) ? { anzucht } : {}),
     };
   }
@@ -265,6 +266,11 @@ export function oeffnen(route: Route): void {
   window.location.hash = hashZu(route);
 }
 
+/** wechselt ohne Eintrag im Verlauf: «Zurück» führt zur Maske davor (Plan 416) */
+export function ersetzen(route: Route): void {
+  window.location.replace(hashZu(route));
+}
+
 export function hashZu(route: Route): string {
   if (route.name === 'messen') {
     if (route.zeile) return `#/messen/${route.code}?zeile=${String(route.zeile)}`;
@@ -282,7 +288,7 @@ export function hashZu(route: Route): string {
   if (route.name === 'sorten') return '#/saatgut';
   if (route.name === 'anlagen') {
     const teile = [
-      route.standort ? `standort=${route.standort}` : '',
+      route.kuerzel ? `a=${route.kuerzel}` : '',
       route.anzucht ? `anzucht=${route.anzucht}` : '',
     ].filter(Boolean);
     return teile.length > 0 ? `#/anlagen?${teile.join('&')}` : '#/anlagen';

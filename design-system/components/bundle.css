@@ -1013,3 +1013,18 @@ a.hv-quellenzeile:focus-visible { outline: 2px solid var(--focus); outline-offse
 .hv-wertzeile[data-offen="ja"] .hv-wertzeile-wert { font-weight: 400; color: var(--ink-muted); }
 .hv-wertzeile[data-offen="pflicht"] .hv-wertzeile-wert { color: var(--status-danger); }
 .hv-wertzeile-platz { flex: 1; max-width: 180px; height: 16px; border-radius: var(--radius-sm); background: var(--line); }
+
+/* Reiterband (Reiterband.md, Entscheid 0066): gleichartige Ansichten nebeneinander, Wischen oder Tipp auf den Reiter */
+.hv-reiterband { min-width: 0; }
+.hv-reiter { position: sticky; top: 0; z-index: 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(var(--size-tile-min-width), 1fr); margin-bottom: var(--space-3); overflow-x: auto; scrollbar-width: none; background: var(--surface); box-shadow: inset 0 -1px var(--line); }
+.hv-reiter::-webkit-scrollbar, .hv-reiterband-band::-webkit-scrollbar { display: none; }
+.hv-reiter-taste { min-width: 0; min-height: 56px; padding: var(--space-1) 2px; border: 0; background: none; color: var(--ink-muted); font: inherit; font-size: var(--text-label-size); line-height: var(--text-label-line); text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hv-reiter-taste:active { background: var(--surface-sunken); }
+.hv-reiter-taste:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: var(--radius-sm); }
+.hv-reiter-name, .hv-reiter-stand { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hv-reiter-taste[aria-selected="true"] .hv-reiter-name { color: var(--ink); font-weight: 700; }
+.hv-reiter-stand { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hv-reiter-stand[data-warnt] { color: var(--status-danger); }
+.hv-reiter-strich { position: absolute; left: 0; bottom: 0; width: max(calc(100% / var(--reiter-zahl)), var(--size-tile-min-width)); height: 3px; border-radius: var(--radius-full); background: var(--brand); pointer-events: none; }
+.hv-reiterband-band { display: flex; align-items: flex-start; margin-inline: calc(-1 * var(--space-4)); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.hv-reiterband-seite { box-sizing: border-box; flex: 0 0 100%; min-width: 0; padding: 2px var(--space-4) var(--space-1); scroll-snap-align: start; scroll-snap-stop: always; }

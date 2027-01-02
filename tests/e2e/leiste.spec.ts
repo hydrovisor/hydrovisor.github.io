@@ -12,8 +12,8 @@
 // - Heute ohne «Anlage öffnen», «Säen» (weder im Kopf noch in der Leiste, Säen liegt in Saatgut), «Info öffnen»,
 //   «Einstellungen öffnen» und nav «Navigation»;
 //   «Rundgang starten (n Orte)» in nav.hv-heute-fuss fest unten über der Leiste.
-// - #/anlagen: h1 «Anlagen», group «Standort» mit «Indoor · n» und «Outdoor · m» (aria-pressed); Karte je Anlage mit
-//   Name und Link «Anlage <K> öffnen»; Outdoor leer: «Noch keine Outdoor-Anlage», Link «Anlage anlegen».
+// - #/anlagen: h1 «Anlagen»; Karte je Anlage mit Name und Link «Anlage <K> öffnen», darunter «Anlage anlegen»; seit
+//   #416 (Entscheid 0066) ohne Wahl «Indoor · n» / «Outdoor · m».
 // - #/mehr: h1 «Mehr», Links «Einstellungen», «Etiketten», «Vorlagen», «Push-Erinnerungen», «Notfallblatt»,
 //   «Info und Version».
 // - #/sorten leitet per location.replace auf #/saatgut; Säen ab Schritt 2, Messen, Ansatz, Neue Sorte und Gefäss
@@ -186,37 +186,24 @@ test('NV1-AK4 jedes Ziel öffnet seine Seite und ist dort aktiv: Anlagen, Ernte,
   await ohneWaagrechtesScrollen(page);
 });
 
-test('NV1-AK5 «Anlagen»: Wahl Indoor und Outdoor; Indoor mit «Anlage R öffnen» zur Anlage-Maske, Outdoor leer mit «Anlage anlegen»', async ({
+test('NV1-AK5 «Anlagen»: Karte mit «Anlage R öffnen» zur Anlage-Maske und «Anlage anlegen», seit #416 ohne Wahl Indoor und Outdoor', async ({
   page,
 }) => {
   await oeffnen(page, saatTeile(SAAT_JETZT, { ohneSatzIn23: true }), '/#/heute', SAAT_JETZT);
   await ziel(page, 'Anlagen').click();
   await expect(page.getByRole('heading', { name: 'Anlagen', level: 1 })).toBeVisible({ timeout: 15_000 });
 
-  const standort = page.getByRole('group', { name: 'Standort' });
-  const indoor = standort.getByRole('button', { name: 'Indoor · 1', exact: true });
-  const outdoor = standort.getByRole('button', { name: 'Outdoor · 0', exact: true });
-  await expect(indoor).toHaveAttribute('aria-pressed', 'true');
-  await expect(outdoor).toHaveAttribute('aria-pressed', 'false');
-
-  // Indoor: Karte mit Name und Link zur bestehenden Anlage-Maske
+  // Karte mit Name und Link zur bestehenden Anlage-Maske
   await expect(page.getByText('Indoor-Regal')).toBeVisible();
-  await expect(page.getByText('Noch keine Outdoor-Anlage')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^(Indoor|Outdoor)/ })).toHaveCount(0);
   await page.getByRole('link', { name: 'Anlage R öffnen', exact: true }).click();
   await expect(page).toHaveURL(/#\/anlage\?a=R$/);
   await expect(page.getByRole('heading', { name: 'Anlage R', level: 1 })).toBeVisible();
   // die Anlage ist eine Unterseite ohne Leiste (Plan 212 A1)
   await ohneLeiste(page);
 
-  // zurück: Outdoor ohne Anlage zeigt den leeren Zustand, die Wahl steht in der Adresse
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Anlagen', level: 1 })).toBeVisible();
-  await outdoor.click();
-  await expect(page).toHaveURL(/#\/anlagen\?standort=outdoor$/);
-  await expect(outdoor).toHaveAttribute('aria-pressed', 'true');
-  await expect(indoor).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByText('Noch keine Outdoor-Anlage')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Anlage R öffnen' })).toHaveCount(0);
   await aktiv(page, 'Anlagen', 'anlagen');
   await page.getByRole('link', { name: 'Anlage anlegen', exact: true }).click();
   await expect(page).toHaveURL(/#\/anlage\/neu$/);
@@ -224,7 +211,7 @@ test('NV1-AK5 «Anlagen»: Wahl Indoor und Outdoor; Indoor mit «Anlage R öffne
   await ohneWaagrechtesScrollen(page);
 });
 
-test('NV1-AK5 #/anlagen?standort=outdoor öffnet direkt Outdoor', async ({ page }) => {
+test('NV1-AK5 die alte Adresse #/anlagen?standort=outdoor öffnet die Anlagen', async ({ page }) => {
   await oeffnen(
     page,
     saatTeile(SAAT_JETZT, { ohneSatzIn23: true }),
@@ -232,10 +219,7 @@ test('NV1-AK5 #/anlagen?standort=outdoor öffnet direkt Outdoor', async ({ page 
     SAAT_JETZT,
   );
   await expect(page.getByRole('heading', { name: 'Anlagen', level: 1 })).toBeVisible({ timeout: 15_000 });
-  await expect(
-    page.getByRole('group', { name: 'Standort' }).getByRole('button', { name: 'Outdoor · 0', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('Noch keine Outdoor-Anlage')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Anlage R öffnen', exact: true })).toBeVisible();
   await aktiv(page, 'Anlagen', 'anlagen');
 });
 

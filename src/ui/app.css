@@ -1015,6 +1015,11 @@ html:has(.hv-rahmen-leiste .hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
   list-style: none;
 }
 
+/* Plan 416: die Reiter rücken an den Titel */
+.hv-anlagen-liste:has(> .hv-reiterband) {
+  margin-top: calc(-1 * var(--space-4));
+}
+
 /* #332: «Anlage anlegen» unter der Liste */
 .hv-anlagen-liste + .hv-btn {
   margin-top: var(--space-3);
