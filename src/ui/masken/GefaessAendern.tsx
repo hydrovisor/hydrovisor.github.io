@@ -2,7 +2,7 @@
 // Gesendet werden nur geänderte Werte: Intervalle als Korrektur, Volumen, Betriebsart, Box oder Deckel als neue
 // Belegung (A1). Das Feld «Wechseln» markiert beim Antippen seinen Inhalt (UC3-AK8: höchstens 5 Berührungen).
 import { Symbol } from '../bausteine/Symbol.tsx';
-import { useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { neueClientId, schreiben, type Schreibergebnis } from '../../daten/schreiben.ts';
 import {
   aenderungPruefen,
@@ -53,6 +53,15 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
   const [entfernenFragen, setEntfernenFragen] = useState(false);
   const [vorgang, setVorgang] = useState<{ schluessel: string; schritte: Vorgang }>();
   const [letzter, setLetzter] = useState<Vorgang>();
+  // «Speichern» steht oben, Meldungen zu Station und Deckel weit unten: nach jeder Ablehnung zur ersten springen (#407)
+  const formular = useRef<HTMLFormElement>(null);
+  const [abgelehnt, setAbgelehnt] = useState(0);
+  useEffect(() => {
+    if (abgelehnt > 0)
+      formular.current
+        ?.querySelector('.hv-field-error, .hv-notice-danger')
+        ?.scrollIntoView({ block: 'nearest' });
+  }, [abgelehnt]);
 
   const kopf = (
     <header className="hv-seite-kopf">
@@ -153,7 +162,10 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
     }
     const f = aenderungPruefen(teile, platzId, a);
     setFehler(f);
-    if (f.length > 0) return;
+    if (f.length > 0) {
+      setAbgelehnt((n) => n + 1);
+      return;
+    }
     void senden(
       gebunden(JSON.stringify(a), () => aenderungVorgang(teile, platzId, a, neueClientId, jetzt())),
     );
@@ -168,6 +180,7 @@ export function GefaessAendern({ code, teil }: { code: string; teil?: 'deckel' }
     <main className="hv-seite">
       {kopf}
       <form
+        ref={formular}
         className="hv-formular"
         onSubmit={(e) => {
           e.preventDefault();
