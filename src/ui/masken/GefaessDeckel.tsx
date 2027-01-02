@@ -14,10 +14,13 @@ import {
 import type { Teile } from '../../domain/anlage/teile.ts';
 import { ortAufloesen } from '../../domain/ort.ts';
 import { deckelReihen, lochArt, lochText } from '../../domain/pflanzung/topf.ts';
+import { Button } from '../bausteine/Button.tsx';
 import { Deckel } from '../bausteine/Deckel.tsx';
+import { Notice } from '../bausteine/Notice.tsx';
 import type { SymbolName } from '../../domain/symbole.ts';
 import { Symbol } from '../bausteine/Symbol.tsx';
 import { hashZu, type Route } from '../router.ts';
+import { useTopfZurueckstellen } from './topfZurueckstellen.ts';
 
 const platzVon = (a: Gefaessansicht, teile: Teile) =>
   ortAufloesen(a.code, (teile ?? {}) as Record<string, readonly unknown[]>)?.platzId;
@@ -111,22 +114,29 @@ function Taste({
   );
 }
 
-/** Leiste unten zum gewählten Loch, gleiche Klassen wie in der Box (Wuerfelraster.md); nur Links, sie schreibt nichts */
+/**
+ * Leiste unten zum gewählten Loch, gleiche Klassen wie in der Box (Wuerfelraster.md): Links in die Masken; nur
+ * «Zurückstellen» eines leeren Topfs von der Station schreibt sofort (Plan 414)
+ */
 export function Lochleiste({
   a,
   kopf,
   teile,
   auswahl,
+  onAuswahl,
 }: {
   a: Gefaessansicht;
   kopf: Gefaesskopf;
   teile: Teile;
   auswahl: DeckelAuswahl;
+  onAuswahl: (neu: DeckelAuswahl) => void;
 }) {
+  const topf = useTopfZurueckstellen(teile, () => onAuswahl({ gewaehlt: [] }));
   const platzId = platzVon(a, teile);
   if (!platzId) return null;
   const l = lochLeiste({ a, kopf, teile, auswahl, direktsaat: direktsaatAmPlatz(teile, platzId) });
   if (l.art === 'leer') return null;
+  const zurueck = l.art === 'loch' ? l.zurueckstellen : undefined;
   const verschieben = (topf: string | undefined) =>
     topf ? (
       <Taste symbol="verschieben" route={{ name: 'verschieben', topf }}>
@@ -176,8 +186,24 @@ export function Lochleiste({
       ) : (
         <div className="hv-wuerfelleiste-eintrag">
           {l.zeile ? <p>{l.zeile}</p> : null}
-          {l.verschiebenTopf || l.reserviertFuer ? (
+          {zurueck && topf.fehler?.netztopfId === zurueck.netztopfId ? (
+            <Notice kompakt tone="danger">
+              {topf.fehler.text}
+            </Notice>
+          ) : null}
+          {l.verschiebenTopf || l.reserviertFuer || zurueck ? (
             <span className="hv-wuerfel-handlungen">
+              {zurueck ? (
+                <Button
+                  symbol="verschieben"
+                  variant="secondary"
+                  size="compact"
+                  disabled={topf.sendet}
+                  onClick={() => void topf.zurueckstellen(zurueck.netztopfId)}
+                >
+                  Zurückstellen
+                </Button>
+              ) : null}
               {verschieben(l.verschiebenTopf)}
               {l.reserviertFuer ? (
                 <Taste symbol="pflanze" route={{ name: 'pflanze', pflanzung: l.reserviertFuer.pflanzungId }}>

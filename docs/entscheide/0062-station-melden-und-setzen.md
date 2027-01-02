@@ -26,4 +26,4 @@ Tim hat am 1.1.2027 in der Anlage IHD Prairie Fire gesät und sah «Station am 8
 
 - `docs/spec/01_fachregeln.md` (R6.1, R8.3, R9.3) und `docs/spec/05_masken.md` sind nachgeführt.
 - Konzept: nachgeführt in der Fassung 1.27 mit E62 (8.2; von Tim bestätigt am 1.1.2027).
-- Offen: Ohne Zieltopf erscheint in Heute keine Aufgabe «Umsetzen». Ein fremder Topf ohne Pflanze lässt sich auf einer Station nicht zurückstellen.
+- Offen: Ohne Zieltopf erscheint in Heute keine Aufgabe «Umsetzen». Ein fremder Topf ohne Pflanze liess sich auf einer Station nicht zurückstellen; seit #414 geht das mit einer Taste ([0065](0065-topf-zurueckstellen.md)).

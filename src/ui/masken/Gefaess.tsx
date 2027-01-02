@@ -253,7 +253,13 @@ export function Gefaess({ code }: { code: string }) {
           wuerfel={wuerfel}
         />
       ) : a.deckel.length > 0 && buendel ? (
-        <Lochleiste a={a} kopf={kopf} teile={buendel.teile} auswahl={deckelAuswahl} />
+        <Lochleiste
+          a={a}
+          kopf={kopf}
+          teile={buendel.teile}
+          auswahl={deckelAuswahl}
+          onAuswahl={(neu) => setLochWahl({ code, ...neu })}
+        />
       ) : null}
     </main>
   );
