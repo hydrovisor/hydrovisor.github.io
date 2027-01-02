@@ -3,6 +3,7 @@
 import { rasterVon, type Raster } from '../anzucht/wuerfel.ts';
 import type { Schritt, Verstoss, Vorgang } from '../datenpfad/erfassung.ts';
 import type { Betriebsart } from './anlegen.ts';
+import { lochbildGleich, lochbildHindernis } from './lochbildwechsel.ts';
 import {
   bereicheAus,
   deckeltyp,
@@ -287,6 +288,33 @@ export function topfgroesseErlaubt(
   return mm === 40 && jeLochAnlage && !festeDosis;
 }
 
+const ERFASSEN_RAT = {
+  pflanzen: 'Zuerst umsetzen oder beenden.',
+  toepfe_station: 'Zuerst zurückstellen oder Deckel und Station wie vorher wählen.',
+  toepfe: 'Zuerst Deckel und Station wie vorher wählen, danach verschieben.',
+} as const;
+
+/**
+ * Entferntes Gefäss mit anderem Lochbild oder anderer Rolle neu erfassen (Plan 414): Das Angleichen der Töpfe stornierte
+ * sonst still einen Topf, der anderswo steht oder eine Pflanze trägt. Mit gleichem Deckel und gleicher Rolle bleiben
+ * alle Töpfe, darum ist das immer möglich.
+ */
+function uebernehmenPruefen(
+  teile: Teile,
+  platz: PlatzZeile | undefined,
+  e: Extract<ErfassenEingabe, { rolle: 'gefaess' }>,
+): Verstoss[] {
+  if (!platz || !uebernommen(teile, platz)) return [];
+  const alt = gefaessAm(teile, platz.id);
+  const vorher = alt?.deckeltyp_id ? deckeltyp(teile, alt.deckeltyp_id) : undefined;
+  const nachher = deckeltyp(teile, e.deckeltypId);
+  if (!nachher) return [];
+  if (vorher && lochbildGleich(vorher, nachher) && (alt?.feste_dosis ?? false) === e.festeDosis) return [];
+  const hindernis = lochbildHindernis(teile, platz.id);
+  if (!hindernis) return [];
+  return [{ feld: 'deckel', grund: `Erfassen gesperrt: ${hindernis.grund}. ${ERFASSEN_RAT[hindernis.art]}` }];
+}
+
 export function erfassenPruefen(teile: Teile, e: ErfassenEingabe): Verstoss[] {
   const f: Verstoss[] = [];
   const kennung = kennungVon(teile, e);
@@ -317,6 +345,7 @@ export function erfassenPruefen(teile: Teile, e: ErfassenEingabe): Verstoss[] {
   const deckel = deckeltyp(teile, e.deckeltypId);
   if (!deckel || !topfgroesseErlaubt(teile, e.anlageId, deckel.topfdurchmesser_mm, e.festeDosis))
     f.push({ feld: 'topfgroesse', grund: TOPFGROESSE_GRUND });
+  f.push(...uebernehmenPruefen(teile, platzMit(teile, e.anlageId, kennung), e));
   if (e.festeDosis && e.betriebsart !== 'konstantpegel')
     f.push({ feld: 'feste_dosis', grund: 'Feste Dosis nur bei Konstantpegel.' });
   f.push(...intervallePruefen(e.betriebsart, e.intervalle));

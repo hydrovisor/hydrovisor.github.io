@@ -175,6 +175,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0062 Station verständlich melden und nachträglich setzen](docs/entscheide/0062-station-melden-und-setzen.md)
 - [0063 Symbole auf allen Tasten](docs/entscheide/0063-symbole-auf-allen-tasten.md)
 - [0064 Lösungswechsel kürzen: kein Dünger bis zur Keimung, keine Wartezeit, kein Umrühren](docs/entscheide/0064-loesungswechsel-kuerzen.md)
+- [0065 Leeren Topf von der Station zurückstellen, Neuerfassen sperren](docs/entscheide/0065-topf-zurueckstellen.md)
 - [0066 Anlagen wischen mit Reitern, Pfeile am Gefäss](docs/entscheide/0066-anlagen-wischen.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 

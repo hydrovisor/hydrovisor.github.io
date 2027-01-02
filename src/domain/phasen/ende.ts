@@ -8,6 +8,7 @@ import { wiederherstellbar } from '../anlage/entfernen.ts';
 import { jeLoch, kuerzelVon, ms, zeilen, type Teile } from '../anlage/teile.ts';
 import { rasterDerBox, wuerfelplatz } from '../anzucht/wuerfel.ts';
 import type { Schritt, Vorgang } from '../datenpfad/erfassung.ts';
+import { istStation, topfOrt } from '../pflanzung/topf.ts';
 import { kulturEntscheide } from '../pflanzung/belegung.ts';
 import { reservierungVergeben, wiederherstellenVorgang } from '../pflanzung/keimung.ts';
 import { sortenTitel } from '../sorten/titel.ts';
@@ -114,7 +115,7 @@ export function endzustand(
   if (!e) return undefined;
   const grund = grundVon(e);
   const text = grund === 'ausfall' ? datenVon(e)['text'] : undefined;
-  const gesperrt = lochSperre(teile, z);
+  const gesperrt = lochSperre(teile, z) ?? topfSperre(teile, z);
   return {
     grund,
     ereignisId: e.id,
@@ -143,11 +144,72 @@ function lochSperre(teile: Teile, z: Zustand): string | undefined {
   return `Loch ${kennung ?? ''}.${String(loch)} inzwischen belegt, zuerst verschieben`;
 }
 
+/**
+ * Sperrtext, wenn im Stationsloch inzwischen ein anderer fremder Topf steht (Plan 414, Prüfer Runde 1): Sonst stünden mit
+ * dem zurückgeholten Topf zwei im selben Loch. Die eigenen Töpfe der Station zählen nicht.
+ */
+function topfSperre(teile: Teile, z: Zustand): string | undefined {
+  if (!z.platz_id || !istStation(teile, z.platz_id)) return undefined;
+  const loch = Number(z.loch_nr);
+  const anderer = zeilen<{ id: string }>(teile, 'netztopf')
+    .filter((n) => n.id !== z.netztopf_id)
+    .map((n) => topfOrt(teile, n.id))
+    .find((o) => o?.platzId === z.platz_id && o.lochNr === loch && o.heimPlatzId !== z.platz_id);
+  if (!anderer) return undefined;
+  const station = zeilen<{ id: string; kennung: string }>(teile, 'platz').find(
+    (p) => p.id === z.platz_id,
+  )?.kennung;
+  return `Loch ${station ?? ''}.${String(loch)} inzwischen mit Topf ${anderer.kennung} belegt, zuerst zurückstellen`;
+}
+
 const neu = (id: string, felder: Record<string, unknown>): Schritt => ({
   art: 'neu',
   tabelle: 'ereignis',
   felder: { client_id: id, id, ...felder },
 });
+
+const TOPF_FEHLT = 'Zieltopf gibt es nicht mehr: Pflanze ohne Zieltopf';
+
+/**
+ * Stand die Pflanze auf der Station und ging ihr leerer Topf seither zurück (Plan 414), geht er mit dem Wiederherstellen
+ * wieder an ihr Loch. Ist er vergeben oder gibt es ihn nicht mehr, steht sie dort ohne Topf: sonst stünden zwei Pflanzen
+ * im selben Topf (R8.2).
+ */
+function topfZurueckholen(
+  teile: Teile,
+  pflanzungId: string,
+  ids: () => string,
+  jetzt: Date,
+): { schritt: Schritt; hinweis: string; fehlt: boolean } | undefined {
+  const z = zustandVon(teile, pflanzungId);
+  if (!z?.netztopf_id || !z.platz_id || !istStation(teile, z.platz_id)) return undefined;
+  const ort = topfOrt(teile, z.netztopf_id);
+  const lochNr = Number(z.loch_nr);
+  if (ort && ort.platzId === z.platz_id && ort.lochNr === lochNr) return undefined;
+  const frei = ort !== undefined && !reservierungVergeben(teile, pflanzungId, z.netztopf_id);
+  const station = zeilen<{ id: string; kennung: string }>(teile, 'platz').find(
+    (p) => p.id === z.platz_id,
+  )?.kennung;
+  return {
+    fehlt: ort === undefined,
+    ...(frei
+      ? { hinweis: `Topf ${ort.kennung} wieder auf ${station ?? ''}.${String(lochNr)} stellen` }
+      : { hinweis: ort ? `Topf ${ort.kennung} inzwischen vergeben: Pflanze ohne Topf` : TOPF_FEHLT }),
+    schritt: neu(ids(), {
+      typ: 'verschieben',
+      pflanzung_id: pflanzungId,
+      ...(frei ? { netztopf_id: z.netztopf_id } : {}),
+      gilt_ab: jetzt.toISOString(),
+      daten: {
+        // ohne Herkunft läse der Verlauf «Gesät in Loch n» (Direktsaat je Loch)
+        von_platz_id: frei ? ort.platzId : z.platz_id,
+        von_loch_nr: frei ? ort.lochNr : lochNr,
+        nach_platz_id: z.platz_id,
+        nach_loch_nr: lochNr,
+      },
+    }),
+  };
+}
 
 /**
  * Wiederherstellen eines Endzustands bis und mit 7. Kalendertag (R1.7, Konzept 6.3): wiederherstellen {ereignis_id}.
@@ -167,7 +229,8 @@ export function endeWiederherstellenVorgang(
   if (e.gesperrt) return { vorgang: [], hinweis: e.gesperrt };
   if (e.grund === 'keimt_nicht') return wiederherstellenVorgang(teile, pflanzungId, ids, jetzt, zeitzone);
   const schritte: Schritt[] = [];
-  let hinweis: string | undefined;
+  const mitTopf = topfZurueckholen(teile, pflanzungId, ids, jetzt);
+  let hinweis = mitTopf?.hinweis;
   if (e.grund === 'ausfall') {
     // nur eine Reservierung, die mit dem Wiederherstellen wieder auflebt: kein umsetzen danach (wie
     // v_reservierung_aktiv; Prüfer Runde 1 Befund 3)
@@ -181,7 +244,9 @@ export function endeWiederherstellenVorgang(
       )
       .sort((a, b) => ms(a.gilt_ab) - ms(b.gilt_ab))
       .at(-1);
-    if (res && reservierungVergeben(teile, pflanzungId, res.netztopf_id)) {
+    // ein Topf, den ein Deckeltausch inzwischen wegnahm, ist kein Ziel mehr (Plan 414)
+    const fehlt = res !== undefined && mitTopf?.fehlt === true;
+    if (res && (fehlt || reservierungVergeben(teile, pflanzungId, res.netztopf_id))) {
       schritte.push({
         art: 'storno',
         tabelle: 'reservierung',
@@ -191,7 +256,7 @@ export function endeWiederherstellenVorgang(
       const kennung = zeilen<{ id: string; kennung: string }>(teile, 'netztopf').find(
         (n) => n.id === res.netztopf_id,
       )?.kennung;
-      hinweis = `Zieltopf ${kennung ?? ''} inzwischen vergeben: Pflanze ohne Zieltopf`;
+      hinweis = fehlt ? TOPF_FEHLT : `Zieltopf ${kennung ?? ''} inzwischen vergeben: Pflanze ohne Zieltopf`;
     }
   }
   schritte.push(
@@ -202,6 +267,7 @@ export function endeWiederherstellenVorgang(
       daten: { ereignis_id: e.ereignisId },
     }),
   );
+  if (mitTopf) schritte.push(mitTopf.schritt);
   return { vorgang: schritte, ...(hinweis ? { hinweis } : {}) };
 }
 

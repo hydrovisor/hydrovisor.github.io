@@ -3,6 +3,7 @@
 import { ortAufloesen } from '../ort.ts';
 import { zielgefaessAm } from '../pflanzung/saeen.ts';
 import { lochName, pflanzungenImTopf, type DeckelLoch } from '../pflanzung/topf.ts';
+import { zurueckstellZiel } from '../pflanzung/zurueckstellen.ts';
 import { sorteDesSatzes } from '../sorten/titel.ts';
 import type { Gefaessansicht } from './gefaess.ts';
 import type { Gefaesskopf } from './gefaesskopf.ts';
@@ -43,6 +44,8 @@ export type LochLeiste =
       titel: string;
       zeile: string;
       verschiebenTopf?: string;
+      /** leerer Topf auf der Station, im Loch dort und in seinem Heimloch (Plan 414) */
+      zurueckstellen?: { netztopfId: string };
       reserviertFuer?: { pflanzungId: string; sorte: string };
     }
   | { art: 'belegt'; nr: number; titel: string; pflanzungen: LochPflanzung[] };
@@ -121,6 +124,7 @@ export function lochLeiste({
     };
 
   const reserviertFuer = loch.zustand === 'reserviert' ? reservierungFuer(teile, loch) : undefined;
+  const zurueck = loch.netztopfId ? zurueckstellZiel(teile, loch.netztopfId) : undefined;
   const ort =
     loch.kennung !== undefined
       ? `Topf ${loch.kennung} · ${loch.zustand}`
@@ -133,12 +137,17 @@ export function lochLeiste({
     titel: `Loch ${String(nr)} · ${ort}`,
     zeile: reserviertFuer
       ? `Reserviert für ${reserviertFuer.sorte}`
-      : !direktsaat
-        ? `Keine Direktsaat in ${a.kennung}`
-        : saebar(loch)
-          ? 'Zum Säen das Loch antippen'
-          : '',
+      : zurueck
+        ? zurueck.besetzt
+          ? `Leerer Topf: kommt in ${zurueck.text}, ${zurueck.besetzt} ist besetzt`
+          : `Leerer Topf: gehört in ${zurueck.text}`
+        : !direktsaat
+          ? `Keine Direktsaat in ${a.kennung}`
+          : saebar(loch)
+            ? 'Zum Säen das Loch antippen'
+            : '',
     ...topfCode(loch),
+    ...(zurueck ? { zurueckstellen: { netztopfId: zurueck.topf.netztopfId } } : {}),
     ...(reserviertFuer ? { reserviertFuer } : {}),
   };
 }
