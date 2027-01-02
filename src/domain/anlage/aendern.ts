@@ -98,6 +98,24 @@ export function sortenDer(teile: Teile, satzIds: readonly string[]): string[] {
   return [...new Set(satzIds.map((id) => sorteDesSatzes(teile, id) ?? 'Satz'))];
 }
 
+/**
+ * Töpfe ohne Pflanze zwischen diesem und einem anderen Gefäss, mit Kennung und Ort. Das Angleichen der Töpfe ergäbe mit
+ * einem fremden hier zwei Töpfe im selben Loch oder nähme ihm das Loch; ein eigener anderswo verschwände still von dort
+ * (Plan 405 A2, Plan 407).
+ */
+function toepfeUnterwegs(teile: Teile, platzId: string): string[] {
+  return deckelBelegung(teile, platzId).flatMap((l) => {
+    const ort = l.netztopfId && l.zustand !== 'belegt' ? topfOrt(teile, l.netztopfId) : undefined;
+    if (!ort) return [];
+    if (ort.platzId === platzId && ort.heimPlatzId !== platzId)
+      return [`Topf ${ort.kennung} steht noch in Loch ${String(l.lochNr)}`];
+    return l.abwesend && ort.platzId !== platzId
+      ? [`Topf ${l.abwesend.replace(' auf ', ' steht noch auf ')}`]
+      : [];
+  });
+}
+
+/** Deckel auf ein anderes Lochbild nur ohne Pflanzen und ohne Töpfe zwischen zwei Gefässen (R8.3, UC3-AK6, Plan 407) */
 export function deckeltauschPruefen(teile: Teile, platzId: string, deckeltypId: string): Verstoss[] {
   const alt = gefaessAm(teile, platzId);
   const vorher = alt?.deckeltyp_id ? deckeltyp(teile, alt.deckeltyp_id) : undefined;
@@ -105,7 +123,12 @@ export function deckeltauschPruefen(teile: Teile, platzId: string, deckeltypId: 
   if (!nachher) return [{ feld: 'deckel', grund: 'Wähle einen Deckel oder eine Platte.' }];
   if (vorher && lochbildGleich(vorher, nachher)) return [];
   const pflanzen = pflanzenAmPlatz(teile, platzId);
-  if (pflanzen.length === 0) return [];
+  if (pflanzen.length === 0) {
+    const unterwegs = toepfeUnterwegs(teile, platzId);
+    return unterwegs.length > 0
+      ? [{ feld: 'deckel', grund: `Deckeltausch gesperrt: ${unterwegs.join(', ')}` }]
+      : [];
+  }
   const sorten = sortenDer(
     teile,
     pflanzen.map((p) => p.satzId),
@@ -142,18 +165,8 @@ export function festeDosisPruefen(teile: Teile, platzId: string, festeDosis: boo
     );
     f.push(umschaltenGesperrt(`zuerst umsetzen oder beenden (${wer.join(', ')})`));
   }
-  // Töpfe ohne Pflanze zwischen zwei Gefässen (A2): ein fremder hier ergäbe beim Ausschalten zwei Töpfe im selben Loch,
-  // ein eigener anderswo verschwände beim Einschalten still von dort (Prüfer Runde 1, Befund 1)
-  const wer = deckelBelegung(teile, platzId).flatMap((l) => {
-    const ort = l.netztopfId && l.zustand !== 'belegt' ? topfOrt(teile, l.netztopfId) : undefined;
-    if (!ort) return [];
-    if (ort.platzId === platzId && ort.heimPlatzId !== platzId)
-      return [`Topf ${ort.kennung} steht noch in Loch ${String(l.lochNr)}`];
-    return l.abwesend && ort.platzId !== platzId
-      ? [`Topf ${l.abwesend.replace(' auf ', ' steht noch auf ')}`]
-      : [];
-  });
-  if (wer.length > 0) f.push(umschaltenGesperrt(wer.join(', ')));
+  const unterwegs = toepfeUnterwegs(teile, platzId);
+  if (unterwegs.length > 0) f.push(umschaltenGesperrt(unterwegs.join(', ')));
   return f;
 }
 
