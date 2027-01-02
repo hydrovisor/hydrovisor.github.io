@@ -31,7 +31,7 @@ test('DT-AK3 Topf 2.1.3 steht leer auf der Station: Maske nennt Topf und Ort, ni
 
   const deckel = page.getByRole('group', { name: 'Deckel oder Platte' });
   await expect(deckel.getByRole('radio', { name: 'D2', exact: true })).toBeChecked({ timeout: 15_000 });
-  await deckel.getByRole('radio', { name: 'D4', exact: true }).check();
+  await deckel.getByRole('radio', { name: 'D1', exact: true }).check();
   await page.getByRole('button', { name: 'Speichern', exact: true }).click();
 
   await expect(page.getByText('Deckeltausch gesperrt: Topf 2.1.3 steht noch auf 4.2.1')).toBeVisible();
