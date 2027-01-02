@@ -146,6 +146,7 @@ Stand 1.11.2026 · Auftrag 2 «Spezifikation». Bedeutungen stehen in Konzept v1
 | Reihenfolge von Heute, Folgeaufgabe «Nächste Aufgabe» (Plan 224) | – | `heuteFolge()`, `HeuteEintrag`, `folgeAufgabe()`, `Folgeaufgabe`, `aufgabeZiel()`, `AufgabenZiel`, `NachSpeichern`, `useHeuteVorher()`, `RueckgaengigTaste` (Plan 401) |
 | Steckbrief der Sorte beim Säen, Bestätigung nach dem Säen (Entscheid 0060, #401) | Route `anzucht` in `#/anlagen` | `Steckbrief`, `SteckbriefWert`, `saatErgebnis()` |
 | Anlagen wischen, Stand je Anlage im Reiter (Entscheid 0066, #416) | Route `#/anlagen?a=<Kürzel>` | `Reiterband`, `Bandseite`, `regalStand()`, `ersetzen()` |
+| Nachbarn eines Gefässes, Pfeile im Kopf (Entscheid 0066, #417) | – | `nachbarOrte()`, `Nachbarort` |
 | Aufgabenzeile, Tasten je Aufgabe (Plan 225) | – | Baustein `Aufgabenzeile`, `useAufgabenAktionen()`, `aufgabenTasten()`, `AufgabenTaste`, `Aktion` |
 | Kurzprüfung eines Orts, «Wurzeln ok» (Plan 225) | Ereignis `kurzpruefung` | `ortKurzpruefung()`, `lichtLuefterHeute()`, `pruefVorgang()`, `pruefFragen()`, `befundZeilen()`, `KURZ_ABWEICHUNG`, Maske `KurzpruefungOrt`, Route `kurzpruefung` |
 | Nachfüllen am Gefäss (Plan 369) | `naehrloesungsansatz` Typ `nachfuellen`, `ec_erwartet_final` | `nachfuellBlatt()`, `ausgangEc()`, `Ausgang` (`messung`, `schaetzung`, `keine`), `ecNachNachfuellen()`, `nachfuellErwartung()`, `NachfuellBlatt` |

@@ -392,6 +392,31 @@ html:has(.hv-rahmen-leiste .hv-wuerfelleiste-eintrag):not(:has(.hv-block)) {
   font-variant-numeric: tabular-nums;
 }
 
+/* Pfeile zum Nachbargefäss neben der Kennung (Plan 417): 68 dp hoch, Winkel über der Kennung des Ziels. Die
+   Tippfläche ragt oben und unten über die Zeile der Kennung in freien Raum, damit der Kopf nicht höher wird; der linke
+   rückt an den Seitenrand, damit die Winkel mit dem Text darunter fluchten */
+.hv-gefaess-ort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.hv-gefaess-kopf .hv-gefaess-pfeil {
+  flex-direction: column;
+  gap: 0;
+  min-width: 52px;
+  min-height: var(--size-touch-regal);
+  margin-block: calc((var(--text-value-regal-line) - var(--size-touch-regal)) / 2);
+  padding: 0;
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.hv-gefaess-pfeil[data-richtung='vorher'] {
+  margin-left: calc(-1 * var(--space-3));
+}
+
 .hv-gefaess-unter,
 .hv-gefaess-messzeit,
 .hv-verlauf-marker {

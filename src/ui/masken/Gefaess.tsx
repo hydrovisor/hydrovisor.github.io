@@ -2,12 +2,13 @@
 // Messanzeigen, Frist der Lösung, Lochbild mit Legende und Hauptknopf; darunter der Verlauf mit drei kleinen
 // Kurven (pH, EC, °C mit Zielband, #346) und der Zahlenreihe mit Ereignismarkern hinter «Alle Werte anzeigen».
 import { Symbol } from '../bausteine/Symbol.tsx';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { neueClientId, schreiben } from '../../daten/schreiben.ts';
 import { leerenVorgang } from '../../domain/anlage/aendern.ts';
 import { gefaessAnsicht, type Gefaessansicht } from '../../domain/anlage/gefaess.ts';
 import { gefaessKopf, type Gefaesskopf } from '../../domain/anlage/gefaesskopf.ts';
 import type { DeckelAuswahl } from '../../domain/anlage/lochwahl.ts';
+import { nachbarOrte, type Nachbarort } from '../../domain/anlage/nachbarn.ts';
 import { ereignisseAm, ms, type Teile } from '../../domain/anlage/teile.ts';
 import { verlaufskurven } from '../../domain/messung/verlaufskurve.ts';
 import type { Vorgang } from '../../domain/datenpfad/erfassung.ts';
@@ -28,17 +29,71 @@ import { Verlaufskurven } from '../bausteine/Verlaufskurve.tsx';
 import { Notice } from '../bausteine/Notice.tsx';
 import { useBuendel } from '../buendel.tsx';
 import { jetzt } from '../bundeldaten.ts';
-import { hashZu } from '../router.ts';
+import { ersetzen, hashZu } from '../router.ts';
 import { BoxAnsicht, Wuerfelleiste, type BoxAuswahl } from './GefaessBox.tsx';
 import { DeckelAnsicht, Lochleiste } from './GefaessDeckel.tsx';
 import { useWuerfelVerschieben } from './wuerfelVerschieben.ts';
 import { NachfuellBlatt } from './NachfuellBlatt.tsx';
 
-function Kopf({ titel, unter, status }: { titel: string; unter?: string; status?: string | undefined }) {
+type Richtung = 'vorher' | 'naechster';
+
+/** zuletzt getippter Pfeil: Die Maske hängt je Gefäss neu ein, der Fokus bleibt auf demselben Pfeil */
+let getippt: Richtung | undefined;
+function pfeilGetippt(richtung: Richtung | undefined): Richtung | undefined {
+  const vorher = getippt;
+  getippt = richtung;
+  return vorher;
+}
+
+/** Pfeil zum Nachbarn mit dessen Kennung (Plan 417, Entscheid 0066): nur ein Wechsel der Ansicht, ohne Verlauf */
+function Pfeil({ richtung, ort, art }: { richtung: Richtung; ort: Nachbarort; art: string }) {
+  return (
+    <a
+      className="hv-btn hv-btn-ghost hv-btn-gestapelt hv-gefaess-pfeil"
+      data-richtung={richtung}
+      href={hashZu({ name: 'gefaess', code: ort.code })}
+      aria-label={`${richtung === 'vorher' ? 'Zurück' : 'Weiter'} zu ${art} ${ort.kennung}`}
+      onClick={(e) => {
+        e.preventDefault();
+        pfeilGetippt(richtung);
+        ersetzen({ name: 'gefaess', code: ort.code });
+      }}
+    >
+      <Symbol name={richtung === 'vorher' ? 'zurueck' : 'naechster'} />
+      {ort.kennung}
+    </a>
+  );
+}
+
+function Kopf({
+  titel,
+  unter,
+  status,
+  nachbarn,
+  art = 'Gefäss',
+}: {
+  titel: string;
+  unter?: string;
+  status?: string | undefined;
+  nachbarn?: ReturnType<typeof nachbarOrte>;
+  art?: string;
+}) {
+  const reihe = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const richtung = pfeilGetippt(undefined);
+    if (richtung)
+      reihe.current
+        ?.querySelector<HTMLElement>(`[data-richtung="${richtung}"]`)
+        ?.focus({ preventScroll: true });
+  }, []);
   return (
     <header className="hv-gefaess-kopf">
       <div>
-        <h1 className="hv-gefaess-kennung">{titel}</h1>
+        <div ref={reihe} className="hv-gefaess-ort">
+          {nachbarn ? <Pfeil richtung="vorher" ort={nachbarn.vorher} art={art} /> : null}
+          <h1 className="hv-gefaess-kennung">{titel}</h1>
+          {nachbarn ? <Pfeil richtung="naechster" ort={nachbarn.naechster} art={art} /> : null}
+        </div>
         {unter ? <p className="hv-gefaess-unter">{unter}</p> : null}
         {/* Prüfstatus als Wort unter den Merkmalen (Plan 343 A7) */}
         {status ? <p className="hv-gefaess-unter">{status}</p> : null}
@@ -84,7 +139,13 @@ export function Gefaess({ code }: { code: string }) {
     .find((v) => v.text !== '');
   return (
     <main className="hv-seite hv-gefaess" data-density="regal">
-      <Kopf titel={a.kennung} unter={`Anlage ${a.kuerzel} · ${a.merkmale}`} status={a.pruefstatus} />
+      <Kopf
+        titel={a.kennung}
+        unter={`Anlage ${a.kuerzel} · ${a.merkmale}`}
+        status={a.pruefstatus}
+        nachbarn={nachbarOrte(buendel?.teile, a.code)}
+        {...(box ? { art: 'Anzuchtbox' } : {})}
+      />
       {a.entfernt ? <Notice tone="warn" title={a.entfernt} kompakt /> : null}
       <section className="hv-gefaess-zustand" aria-label="Zustand">
         {a.rolle === 'gefaess' ? (

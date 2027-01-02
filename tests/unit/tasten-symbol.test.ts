@@ -66,6 +66,8 @@ const AUS_DATEN: readonly {
   { datei: 'NachSpeichern.tsx', text: '<span> <small>Nächste Aufgabe' },
   // Name der beendeten Pflanze, Ziel ist die Maske Pflanze
   { datei: 'Gefaess.tsx', text: '{b.text}' },
+  // Kennung des Nachbargefässes unter dem Winkel (#417)
+  { datei: 'Gefaess.tsx', text: '{ort.kennung}' },
   // Beschriftung als Prop, Vorgaben im selben Ausdruck
   {
     datei: 'PhotoField.tsx',

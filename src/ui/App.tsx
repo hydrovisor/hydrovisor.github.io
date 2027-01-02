@@ -131,7 +131,8 @@ function Masken({ imAblauf, eingabeOffen }: { imAblauf: boolean; eingabeOffen: b
       ) : maske.name === 'keimung-box' ? (
         <KeimungBox key={maske.code} code={maske.code} />
       ) : maske.name === 'gefaess' ? (
-        <Gefaess code={maske.code} />
+        // je Gefäss neu eingehängt: die Pfeile übernehmen weder Auswahl noch offenes Blatt (Plan 417)
+        <Gefaess key={maske.code} code={maske.code} />
       ) : maske.name === 'anlage' ? (
         <Anlage {...(maske.kuerzel ? { kuerzel: maske.kuerzel } : {})} />
       ) : maske.name === 'anlage-neu' ? (
