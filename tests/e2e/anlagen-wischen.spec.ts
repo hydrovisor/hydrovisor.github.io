@@ -152,6 +152,47 @@ test('AW-AK2 Tipp auf den Reiter wechselt; aus der Tiefe des Regals beginnt der 
   await expect(reiter(page, /^Indoor-Regal/)).toBeFocused();
 });
 
+test('AW-AK2 zwei Pfeiltasten kurz nacheinander führen zurück; Reiter mit Fokus und gezeigte Anlage stimmen überein', async ({
+  page,
+}) => {
+  await oeffnen(page, atlasMitLoechern(), '/#/anlagen');
+  const erster = reiter(page, /^Indoor-Regal/);
+  await erster.focus();
+  // beide Tasten im selben Bild, das Band hat sich dazwischen noch nicht bewegt
+  await erster.evaluate((e) => {
+    for (const key of ['ArrowRight', 'ArrowLeft'])
+      (document.activeElement ?? e).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  });
+  await expect(erster).toBeFocused();
+  await page.waitForTimeout(600);
+  await expect(erster).toHaveAttribute('aria-selected', 'true');
+  await expect(page).toHaveURL(/#\/anlagen$/);
+});
+
+test('AW-AK2 «Belegung als Liste» aufklappen: das Band wächst mit, ohne Fehlermeldung des Browsers', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __fehler: string[] };
+    w.__fehler = [];
+    window.addEventListener('error', (e) => w.__fehler.push(e.message));
+  });
+  await oeffnen(page, atlasMitLoechern(), '/#/anlagen');
+  const r = page.locator('[data-seite="R"]');
+  const hoehen = () =>
+    Promise.all([
+      page.locator('.hv-reiterband-band').evaluate((e) => e.clientHeight),
+      r.evaluate((e) => (e as HTMLElement).offsetHeight),
+    ]);
+  await expect(karte(page, 'R')).toHaveCount(1);
+  const [vorher] = await hoehen();
+  await r.getByRole('button', { name: 'Belegung als Liste anzeigen', exact: true }).click();
+  await expect.poll(async () => (await hoehen())[0]).toBeGreaterThan(vorher + 500);
+  const [band, seite] = await hoehen();
+  expect(Math.abs(band - seite)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => (window as unknown as { __fehler: string[] }).__fehler)).toEqual([]);
+});
+
 test('AW-AK2 ein senkrechter Wisch rollt die Seite und wechselt die Anlage nicht', async ({ page }) => {
   await oeffnen(page, atlasMitLoechern(), '/#/anlagen');
   await expect(karte(page, 'R')).toHaveCount(1);

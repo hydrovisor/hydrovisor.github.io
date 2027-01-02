@@ -63,7 +63,6 @@ export function Reiterband({
 }) {
   const id = useId();
   const wurzel = useRef<HTMLDivElement>(null);
-  const reiter = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const strich = useRef<HTMLSpanElement>(null);
   const soll = Math.max(
@@ -91,17 +90,23 @@ export function Reiterband({
     const el = band.current;
     if (!el) return;
     let breite = el.clientWidth;
+    let bild = 0;
     const waechter = new ResizeObserver(() => {
       if (el.clientWidth !== breite) {
         const seite = Math.round(el.scrollLeft / Math.max(1, breite));
         breite = el.clientWidth;
         el.scrollTo({ left: seite * breite, behavior: 'instant' });
       }
-      nachfuehren(el, strich.current);
+      // erst im nächsten Bild: die Höhe im selben Durchgang zu ändern, meldet Chrome als Fehler
+      cancelAnimationFrame(bild);
+      bild = requestAnimationFrame(() => nachfuehren(el, strich.current));
     });
     waechter.observe(el);
     for (const kind of el.children) waechter.observe(kind);
-    return () => waechter.disconnect();
+    return () => {
+      cancelAnimationFrame(bild);
+      waechter.disconnect();
+    };
   }, [seiten.length]);
 
   const zeigen = (i: number) => {
@@ -121,16 +126,20 @@ export function Reiterband({
   }
 
   function taste(e: KeyboardEvent<HTMLDivElement>) {
-    const ziel = { ArrowRight: aktiv + 1, ArrowLeft: aktiv - 1, Home: 0, End: seiten.length - 1 }[e.key];
+    const tasten = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')];
+    // vom Reiter mit Fokus aus: «aktiv» folgt dem Band und hinkt bei zwei schnellen Tasten nach
+    const hier = tasten.findIndex((t) => t === document.activeElement);
+    const ab = hier < 0 ? aktiv : hier;
+    const ziel = { ArrowRight: ab + 1, ArrowLeft: ab - 1, Home: 0, End: seiten.length - 1 }[e.key];
     if (ziel === undefined || !seiten[ziel]) return;
     e.preventDefault();
-    reiter.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[ziel]?.focus({ preventScroll: true });
+    tasten[ziel]?.focus({ preventScroll: true });
     zeigen(ziel);
   }
 
   return (
     <div ref={wurzel} className="hv-reiterband" style={{ '--reiter-zahl': seiten.length } as CSSProperties}>
-      <div ref={reiter} role="tablist" aria-label={label} className="hv-reiter" onKeyDown={taste}>
+      <div role="tablist" aria-label={label} className="hv-reiter" onKeyDown={taste}>
         {seiten.map((s, i) => (
           <button
             key={s.schluessel}
