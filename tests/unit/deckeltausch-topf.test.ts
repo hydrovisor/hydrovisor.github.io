@@ -1,6 +1,6 @@
 // Deckeltausch mit einem Topf ohne Pflanze zwischen zwei Gefässen (Issue #407, Plan 407; R8.3). Rein, feste Uhr.
 import { describe, expect, it } from 'vitest';
-import { aenderungPruefen, deckeltauschPruefen } from '../../src/domain/anlage/aendern.ts';
+import { aenderungPruefen, aenderungVorgang, deckeltauschPruefen } from '../../src/domain/anlage/aendern.ts';
 import { verschiebenPruefen } from '../../src/domain/pflanzung/verschieben.ts';
 import { ZEITZONE } from '../../src/domain/zeit.ts';
 import { deckelId, netztopfId, platzId, uid, type Teile } from '../fixtures/regal.ts';
@@ -80,6 +80,16 @@ describe('DT-AK2 Deckeltausch bleibt frei oder meldet wie bisher (R8.3, UC3-AK6)
       storniert_am: null,
     });
     expect(deckeltauschPruefen(t, platzId('2.1'), uid('2f', 20))).toEqual([]);
+    let n = 0;
+    const v = aenderungVorgang(
+      t,
+      platzId('2.1'),
+      { deckeltypId: uid('2f', 20) },
+      () => uid('4d', ++n),
+      JETZT,
+    );
+    expect(v.length).toBeGreaterThan(0);
+    expect(v.filter((s) => s.tabelle === 'netztopf')).toEqual([]);
   });
 
   it('DT-AK2 eigene Töpfe im selben Gefäss vertauscht: nicht gesperrt', () => {
