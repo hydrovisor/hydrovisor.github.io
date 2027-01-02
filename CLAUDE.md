@@ -6,7 +6,7 @@ Private PWA mit Supabase für Tims Hydroponikregal; einziger Nutzer Tim, bedient
 
 | Was | Wo |
 |---|---|
-| Fachkonzept (massgebend) | `docs/input/konzept_v1.27.md` (Fassung 1.27 vom 1.1.2027 mit E62 bestätigt am 1.1.2027; Fassung 1.26 vom 1.1.2027 mit E61 beauftragt am 1.1.2027; Fassung 1.25 vom 1.1.2027 mit E60 beauftragt am 1.1.2027; Fassung 1.24 vom 1.1.2027 mit E59 bestätigt am 1.1.2027; Fassung 1.23 vom 31.12.2026 mit E58 bestätigt am 31.12.2026; Fassung 1.22 vom 31.12.2026 mit E57 beauftragt am 31.12.2026; Fassung 1.21 vom 31.12.2026 mit E56 bestätigt am 31.12.2026; Fassung 1.20 vom 31.12.2026 mit E55 bestätigt am 31.12.2026; Fassung 1.19 vom 31.12.2026 mit E54 bestätigt am 31.12.2026; Fassung 1.18 vom 31.12.2026 mit E53 beauftragt am 31.12.2026; Fassung 1.17 vom 30.12.2026 mit E52 bestätigt am 31.12.2026; E47 bis E51 bestätigt am 31.12.2026; E43 bis E46 bestätigt am 6.12.2026; E37 bis E42 bestätigt am 29.11.2026; E31 bis E36 bestätigt am 28.11.2026; E26 bis E30 bestätigt am 28.11.2026; E24 und E25 bestätigt am 22.11.2026; E23 beauftragt am 21.11.2026; E17 bis E22 bestätigt am 18.11.2026; E16 Erntekalender beauftragt am 14.11.2026); Änderungen nur als neue Fassung mit Eintrag in Anhang B.2 |
+| Fachkonzept (massgebend) | `docs/input/konzept_v1.28.md` (Fassung 1.28 vom 2.1.2027 mit E63 beauftragt am 2.1.2027; Fassung 1.27 vom 1.1.2027 mit E62 bestätigt am 1.1.2027; Fassung 1.26 vom 1.1.2027 mit E61 beauftragt am 1.1.2027; Fassung 1.25 vom 1.1.2027 mit E60 beauftragt am 1.1.2027; Fassung 1.24 vom 1.1.2027 mit E59 bestätigt am 1.1.2027; Fassung 1.23 vom 31.12.2026 mit E58 bestätigt am 31.12.2026; Fassung 1.22 vom 31.12.2026 mit E57 beauftragt am 31.12.2026; Fassung 1.21 vom 31.12.2026 mit E56 bestätigt am 31.12.2026; Fassung 1.20 vom 31.12.2026 mit E55 bestätigt am 31.12.2026; Fassung 1.19 vom 31.12.2026 mit E54 bestätigt am 31.12.2026; Fassung 1.18 vom 31.12.2026 mit E53 beauftragt am 31.12.2026; Fassung 1.17 vom 30.12.2026 mit E52 bestätigt am 31.12.2026; E47 bis E51 bestätigt am 31.12.2026; E43 bis E46 bestätigt am 6.12.2026; E37 bis E42 bestätigt am 29.11.2026; E31 bis E36 bestätigt am 28.11.2026; E26 bis E30 bestätigt am 28.11.2026; E24 und E25 bestätigt am 22.11.2026; E23 beauftragt am 21.11.2026; E17 bis E22 bestätigt am 18.11.2026; E16 Erntekalender beauftragt am 14.11.2026); Änderungen nur als neue Fassung mit Eintrag in Anhang B.2 |
 | Rangfolge bei Widerspruch | Konzept vor `docs/input/use_cases_f4.md` vor `docs/input/duengeplan_v1.6.md` vor W0 |
 | Spezifikation (abgenommen 1.11.2026) | `docs/spec/` (Fachregeln, Datenmodell, Import W0, Architektur, Masken, Tests, Glossar) |
 | Entscheide | `docs/spec/00_rueckfragen.md` (Auftrag 1) und `docs/entscheide/` (je Entscheid eine Datei) |
@@ -45,7 +45,7 @@ Fakten nur aus dem Repository. Fachliche Fakten, die nicht im Repository stehen,
 ## Oberfläche
 
 - **Honor-Viewport 360 × 780 dp** bis zum Gerätetest (Konzept 17), E2E mit 360 × 640 dp; Messmaske ohne Scrollen.
-- Regal-Masken mit `data-density="regal"`, Tasten 68 dp (`size-touch-regal`), keine Systemtastatur, keine Wischgesten ausser im Tütenfoto, dort mit gleichwertigem Tipp (Entscheid 0060); Schreibtisch-Masken Standarddichte 48 dp.
+- Regal-Masken mit `data-density="regal"`, Tasten 68 dp (`size-touch-regal`), keine Systemtastatur, keine Wischgesten ausser im Tütenfoto und von Anlage zu Anlage in «Anlagen», dort mit gleichwertigem Tipp (Entscheide 0060, 0066); Schreibtisch-Masken Standarddichte 48 dp.
 - Gestaltung nur mit dem Design System; fehlt ein Baustein, zuerst in `design-system/` ergänzen (Konzept 10, Entscheid R11).
 - Thema für die ganze App nach `einstellung.thema`, Standard «Hell». Status nie nur über Farbe.
 - Hash-Routing (`#/e/R-2.3`), Basis-URL `https://hydrovisor.github.io/` als Konstante.
@@ -175,6 +175,7 @@ Vorschau: Cloudflare Pages `hydrovisor-vorschau` baut jeden Zweig (`<zweig>.hydr
 - [0062 Station verständlich melden und nachträglich setzen](docs/entscheide/0062-station-melden-und-setzen.md)
 - [0063 Symbole auf allen Tasten](docs/entscheide/0063-symbole-auf-allen-tasten.md)
 - [0064 Lösungswechsel kürzen: kein Dünger bis zur Keimung, keine Wartezeit, kein Umrühren](docs/entscheide/0064-loesungswechsel-kuerzen.md)
+- [0066 Anlagen wischen mit Reitern, Pfeile am Gefäss](docs/entscheide/0066-anlagen-wischen.md)
 - Übrige Entscheide vom 1.11.2026: `docs/spec/00_rueckfragen.md` (R1 bis R13, W1 bis W14, Annahmen 1 bis 16)
 
 ## Arbeitsweise in der Sitzung

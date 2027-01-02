@@ -268,6 +268,22 @@ export function regalFelder(
 }
 
 /**
+ * Stand einer Anlage in einer Zeile (Reiter in «Anlagen», Plan 416): Zahl der überfälligen Orte, sonst der Orte von
+ * heute, sonst «nichts fällig». Gezählt wird, was das Regalbild zeigt.
+ */
+export function regalStand(faecher: readonly RegalFach<RegalFeld>[]): {
+  text: string;
+  ueberfaellig: boolean;
+} {
+  const felder = faecher.flatMap((f) => f.reihen.flat());
+  const zahl = (z: FeldZustand) => felder.filter((f) => f.zustand === z).length;
+  const spaet = zahl('ueberfaellig');
+  if (spaet > 0) return { text: `${String(spaet)} überfällig`, ueberfaellig: true };
+  const heute = zahl('heute');
+  return { text: heute > 0 ? `${String(heute)} heute` : 'nichts fällig', ueberfaellig: false };
+}
+
+/**
  * Ergänzt die Felder der Gefässe um Füllzustand und Prüfstatus (Maske «Anlage», Entscheid 0046, Plan 355): das Alter
  * der Lösung als Frist wie in der Maske «Gefäss» (`fristAnzeige()`), ohne Lösung `leer`; der Prüfstatus als Marke. Beide
  * stehen im zugänglichen Namen: «2.3, Wurzeln, überfällig, Lösung, Tag 12 von 14». Anzuchtboxen, Messstelle und Plätze

@@ -1,5 +1,5 @@
-// Anlagen (Entscheid 0025, Plan 212 und 216): Hauptseite der Leiste unten mit Wahl Indoor oder Outdoor; je Anlage eine
-// Karte mit den Ebenen und ihren Gefässen (belegte, reservierte und freie Töpfe), den Anzuchtboxen mit Inhalt und der
+// Anlagen (Entscheid 0025, Plan 212 und 216): Hauptseite der Leiste unten; ab zwei Anlagen wischt Tim von Anlage zu
+// Anlage, die Reiter darüber sind der gleichwertige Tipp (Plan 416, Entscheid 0066). Je Anlage eine Karte mit den Ebenen und ihren Gefässen (belegte, reservierte und freie Töpfe), den Anzuchtboxen mit Inhalt und der
 // Messstelle. Ein Tipp öffnet Gefäss oder Box, W die Messmaske; der Fuss öffnet das Regalbild der Anlage.
 import { Symbol } from '../bausteine/Symbol.tsx';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -10,31 +10,24 @@ import {
   type SortenAnzahl,
   type TopfZahlen,
 } from '../../domain/anlage/belegung.ts';
-import { regalFelder } from '../../domain/anlage/regalbild.ts';
+import { regalFelder, regalStand, type RegalFach, type RegalFeld } from '../../domain/anlage/regalbild.ts';
 import { anlagenAus, type AnlageZeile, type Teile } from '../../domain/anlage/teile.ts';
-import { einstellungenAus, type Aufgabe } from '../../domain/aufgaben.ts';
+import { einstellungenAus } from '../../domain/aufgaben.ts';
 import { verteilteAufgaben } from '../../domain/aufgaben-verteilung.ts';
 import { ZEITZONE } from '../../domain/zeit.ts';
 import { Aufklappzeile } from '../bausteine/Aufklappzeile.tsx';
 import { Belegungszeile } from '../bausteine/Belegungszeile.tsx';
 import { Card } from '../bausteine/Card.tsx';
-import { Choice } from '../bausteine/Choice.tsx';
 import { Regalbild } from '../bausteine/Regalbild.tsx';
+import { Reiterband } from '../bausteine/Reiterband.tsx';
 import { aufgabenSicher } from './Aufgabenliste.tsx';
 import { useBuendel } from '../buendel.tsx';
-import { hashZu, oeffnen } from '../router.ts';
+import { ersetzen, hashZu } from '../router.ts';
 
 const DATENART = { echt: '', demo: 'Demo', test: 'Test' } as const;
 
-type Standort = 'indoor' | 'outdoor';
-
 /** Anlagen mit aufgeklappter Liste, gemerkt für die Sitzung im Tab */
 const LISTE_OFFEN = new Set<string>();
-
-/** Standort einer Anlage; ohne Angabe Indoor (Datenmodell: Vorgabe 'indoor') */
-function standortVon(a: AnlageZeile): Standort {
-  return a.standort === 'outdoor' ? 'outdoor' : 'indoor';
-}
 
 /** «3 belegt · 1 reserviert · 5 frei», Teile mit 0 entfallen; alles 0: «0 frei» */
 function topfText(z: TopfZahlen): string {
@@ -64,14 +57,13 @@ function boxZeile(b: BoxBelegung): string {
 function AnlageKarte({
   anlage,
   teile,
-  faellig,
+  faecher,
 }: {
   anlage: AnlageZeile;
   teile: Teile;
-  faellig: readonly Aufgabe[];
+  faecher: readonly RegalFach<RegalFeld>[];
 }) {
   const b = useMemo(() => anlagenBelegung(teile, anlage.id), [teile, anlage.id]);
-  const faecher = useMemo(() => regalFelder(teile, anlage.id, faellig), [teile, anlage.id, faellig]);
   // Plan 345 (A5): zuerst das Bild; Belegung, Sorten und Raster je Ort stehen als Liste eingeklappt darunter. Offen
   // bleibt sie bis zum Neuladen, damit «zurück» aus einem Gefäss wieder in der Liste landet.
   const [listeOffen, setListeOffen] = useState(() => LISTE_OFFEN.has(anlage.id));
@@ -174,18 +166,17 @@ function AnlageKarte({
 }
 
 export function Anlagen({
-  standort = 'indoor',
+  kuerzel,
   anzucht,
 }: {
-  standort?: Standort;
+  /** Plan 416: gezeigte Anlage; ohne Angabe die aus `anzucht`, sonst die erste (Hauptanlage) */
+  kuerzel?: string;
   /** Plan 401: Kürzel der Anlage, deren Anzuchtboxen beim Öffnen im Bild stehen («Weiter säen») */
   anzucht?: string;
 }) {
   const { buendel, liest } = useBuendel();
   const teile = buendel?.teile;
-  const alle = anlagenAus(teile);
-  const zahl = (s: Standort) => alle.filter((a) => standortVon(a) === s).length;
-  const anlagen = alle.filter((a) => standortVon(a) === standort);
+  const anlagen = useMemo(() => anlagenAus(teile), [teile]);
   // fällige Aufgaben wie in Heute, einmal je Bündel; die Felder des Regalbilds zeigen sie je Ort (Plan 345)
   const [jetzt] = useState(() => Date.now());
   const faellig = useMemo(
@@ -198,12 +189,18 @@ export function Anlagen({
         : [],
     [teile, jetzt],
   );
+  const karten = useMemo(
+    () => anlagen.map((anlage) => ({ anlage, faecher: regalFelder(teile, anlage.id, faellig) })),
+    [anlagen, teile, faellig],
+  );
+  const gewaehlt = kuerzel ?? anzucht;
+  const gezeigt = (anlagen.find((a) => a.kuerzel === gewaehlt) ?? anlagen[0])?.kuerzel;
   // einmal je Öffnen, sobald die Karte steht; eine Anlage ohne Anzuchtboxen (Direktsaat je Loch) zeigt ihr Regalbild
-  const liste = useRef<HTMLUListElement>(null);
+  const liste = useRef<HTMLDivElement>(null);
   const offen = useRef(anzucht);
   useEffect(() => {
     if (!offen.current) return;
-    const karte = liste.current?.querySelector(`[data-anlage="${offen.current}"]`);
+    const karte = liste.current?.querySelector(`[data-seite="${offen.current}"]`);
     if (!karte) return;
     offen.current = undefined;
     (karte.querySelector('[data-art="anzucht"]') ?? karte).scrollIntoView({ block: 'center' });
@@ -211,49 +208,50 @@ export function Anlagen({
   return (
     <main className="hv-seite hv-anlagen">
       <h1 className="hv-seite-titel">Anlagen</h1>
-      <Choice
-        label="Standort"
-        zeile
-        einzeln
-        optionen={[
-          { wert: 'indoor', titel: `Indoor · ${String(zahl('indoor'))}` },
-          { wert: 'outdoor', titel: `Outdoor · ${String(zahl('outdoor'))}` },
-        ]}
-        gewaehlt={[standort]}
-        onWahl={(wert) => {
-          oeffnen(wert === 'outdoor' ? { name: 'anlagen', standort: 'outdoor' } : { name: 'anlagen' });
-        }}
-      />
       {anlagen.length === 0 ? (
         liest && !buendel ? (
           <p>Daten werden geladen</p>
         ) : (
           <Card
-            title={standort === 'outdoor' ? 'Noch keine Outdoor-Anlage' : 'Noch keine Anlage'}
+            title="Noch keine Anlage"
             footer={
               <a className="hv-btn hv-btn-secondary" href={hashZu({ name: 'anlage-neu' })}>
                 <Symbol name="plus" />
                 Anlage anlegen
               </a>
             }
-          >
-            {standort === 'outdoor' ? (
-              <p>Die Dachterrasse ist als Anlage ab Sommer 2027 vorgesehen.</p>
-            ) : null}
-          </Card>
+          />
         )
       ) : (
-        <ul
-          ref={liste}
-          className="hv-anlagen-liste"
-          aria-label={standort === 'outdoor' ? 'Outdoor' : 'Indoor'}
-        >
-          {anlagen.map((a) => (
-            <li key={a.id} data-anlage={a.kuerzel}>
-              <AnlageKarte anlage={a} teile={teile} faellig={faellig} />
-            </li>
-          ))}
-        </ul>
+        <div ref={liste} className="hv-anlagen-liste">
+          {gezeigt !== undefined && karten.length > 1 ? (
+            <Reiterband
+              label="Anlagen"
+              gezeigt={gezeigt}
+              // nur die Ansicht: die Anlage für Rundgang, Säen und Stromausfall (anlagenwahl.tsx) bleibt (Plan 416 A3)
+              onWechsel={(k) => ersetzen({ name: 'anlagen', kuerzel: k })}
+              seiten={karten.map(({ anlage, faecher }) => {
+                const stand = regalStand(faecher);
+                return {
+                  schluessel: anlage.kuerzel,
+                  // ab drei Reitern passt nur das Kürzel; die Karte nennt beides
+                  ...(karten.length > 2
+                    ? { name: anlage.kuerzel, titel: `${anlage.kuerzel}, ${anlage.name}` }
+                    : { name: anlage.name }),
+                  stand: stand.text,
+                  warnt: stand.ueberfaellig,
+                  inhalt: <AnlageKarte anlage={anlage} teile={teile} faecher={faecher} />,
+                };
+              })}
+            />
+          ) : (
+            karten.map(({ anlage, faecher }) => (
+              <div key={anlage.id} data-seite={anlage.kuerzel}>
+                <AnlageKarte anlage={anlage} teile={teile} faecher={faecher} />
+              </div>
+            ))
+          )}
+        </div>
       )}
       {/* #332: auch mit bestehender Anlage erreichbar (zweite Anlage, etwa Atlas) */}
       {anlagen.length > 0 ? (

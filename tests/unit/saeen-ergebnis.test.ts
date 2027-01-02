@@ -33,11 +33,11 @@ describe('saatErgebnis', () => {
 });
 
 describe('Adresse von «Weiter säen»', () => {
-  it('WT-AK4 #/anlagen?anzucht=IHD hin und zurück, auch Outdoor; ungültiges Kürzel fällt weg', () => {
+  it('WT-AK4 #/anlagen?anzucht=IHD hin und zurück, auch mit gezeigter Anlage (#416); ungültiges Kürzel fällt weg', () => {
     expect(hashZu({ name: 'anlagen', anzucht: 'IHD' })).toBe('#/anlagen?anzucht=IHD');
     expect(routeAusHash('#/anlagen?anzucht=IHD')).toEqual({ name: 'anlagen', anzucht: 'IHD' });
-    const aussen = { name: 'anlagen', standort: 'outdoor', anzucht: 'D' } as const;
-    expect(routeAusHash(hashZu(aussen))).toEqual(aussen);
+    const beides = { name: 'anlagen', kuerzel: 'AT', anzucht: 'IHD' } as const;
+    expect(routeAusHash(hashZu(beides))).toEqual(beides);
     expect(routeAusHash('#/anlagen?anzucht=x"]')).toEqual({ name: 'anlagen' });
   });
 });

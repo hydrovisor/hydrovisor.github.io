@@ -138,7 +138,7 @@ function Masken({ imAblauf, eingabeOffen }: { imAblauf: boolean; eingabeOffen: b
         <AnlageNeu />
       ) : maske.name === 'anlagen' ? (
         <Anlagen
-          {...(maske.standort ? { standort: maske.standort } : {})}
+          {...(maske.kuerzel ? { kuerzel: maske.kuerzel } : {})}
           {...(maske.anzucht ? { anzucht: maske.anzucht } : {})}
         />
       ) : maske.name === 'mehr' ? (

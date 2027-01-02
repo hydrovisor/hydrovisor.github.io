@@ -3,7 +3,7 @@
 // - src/ui/leiste.ts: LEISTE in der Reihenfolge Heute, Anlagen, Ernte, Saatgut, Mehr (Entscheid 0026 ersetzt «Säen»
 //   durch «Ernte», #/ernte); leisteZiel(route, sitzung, imAblauf) liefert das Ziel nur auf den fünf Hauptseiten und in
 //   Säen Schritt 1 (dort «saatgut», weil Säen in Saatgut liegt), ohne Sitzung nie.
-// - src/ui/router.ts: { name: 'anlagen'; standort?: 'outdoor' }, { name: 'mehr' }; #/saatgut und #/sorten ergeben die
+// - src/ui/router.ts: { name: 'anlagen'; kuerzel?: string } (seit #416, vorher standort), { name: 'mehr' }; #/saatgut und #/sorten ergeben die
 //   Sorten-Liste, hashZu davon ist #/saatgut; #/sorten/neu und #/sorten/<uuid> bleiben.
 // Das Modul wird je Test dynamisch geladen, damit die Router-Tests auch ohne src/ui/leiste.ts aus eigenem Grund rot sind.
 import { describe, expect, it } from 'vitest';
@@ -49,7 +49,7 @@ const UNTERSEITEN: Route[] = [
 const HAUPTSEITEN: [Route, string][] = [
   [r({ name: 'heute' }), 'heute'],
   [r({ name: 'anlagen' }), 'anlagen'],
-  [r({ name: 'anlagen', standort: 'outdoor' }), 'anlagen'],
+  [r({ name: 'anlagen', kuerzel: 'AT' }), 'anlagen'],
   [r({ name: 'ernte' }), 'ernte'],
   [r({ name: 'saeen' }), 'saatgut'],
   [r({ name: 'saeen', box: 'R-A1' }), 'saatgut'],
@@ -118,13 +118,13 @@ describe('Leiste: Ziele und aktives Ziel', () => {
 });
 
 describe('Router: Hauptseiten der Leiste', () => {
-  it('NV1-AK2 #/anlagen mit und ohne Standort, unbekannter Standort fällt weg', () => {
+  it('NV1-AK2 #/anlagen mit und ohne gezeigte Anlage; ungültiges Kürzel und der alte Standort fallen weg (#416)', () => {
     expect(routeAusHash('#/anlagen')).toEqual({ name: 'anlagen' });
-    expect(routeAusHash('#/anlagen?standort=outdoor')).toEqual({ name: 'anlagen', standort: 'outdoor' });
-    expect(routeAusHash('#/anlagen?standort=indoor')).toEqual({ name: 'anlagen' });
-    expect(routeAusHash('#/anlagen?standort=mond')).toEqual({ name: 'anlagen' });
+    expect(routeAusHash('#/anlagen?a=AT')).toEqual({ name: 'anlagen', kuerzel: 'AT' });
+    expect(routeAusHash('#/anlagen?a=x"]')).toEqual({ name: 'anlagen' });
+    expect(routeAusHash('#/anlagen?standort=outdoor')).toEqual({ name: 'anlagen' });
     expect(hashZu(r({ name: 'anlagen' }))).toBe('#/anlagen');
-    expect(hashZu(r({ name: 'anlagen', standort: 'outdoor' }))).toBe('#/anlagen?standort=outdoor');
+    expect(hashZu(r({ name: 'anlagen', kuerzel: 'AT' }))).toBe('#/anlagen?a=AT');
   });
 
   it('NV1-AK2 #/mehr', () => {
@@ -150,7 +150,7 @@ describe('Router: Hauptseiten der Leiste', () => {
     for (const hash of [
       '#/heute',
       '#/anlagen',
-      '#/anlagen?standort=outdoor',
+      '#/anlagen?a=AT',
       '#/ernte',
       '#/saeen',
       '#/saatgut',

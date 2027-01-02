@@ -4,7 +4,7 @@ Zeigt das Foto der Saattüte: im Detail einer Sorte beim Säen neben den Werten 
 
 - Props: `bild` (Vorderseite, URL), `rueckseite` (URL), `hinweis` (`'offline'` oder `'laedt'`), `leerText` (zweite Zeile des Platzhalters), `ansicht` (`'schmal'` oder `'gross'`), `start` (Seite am Anfang), `onVergroessern(seite)`, `onFehler(seite)`.
 - Fläche `surface-sunken`, Radius `radius-lg`; das Foto füllt sie mit `object-fit: contain`. `schmal` füllt die Spalte im Steckbrief (146 dp breit, mindestens 250 dp hoch, passend zu Hochformatfotos), `gross` die Höhe des Blatts. Alternativtext «Tütenfoto Vorderseite» bzw. «Tütenfoto Rückseite».
-- **Wischen** (einzige Wischgeste der App, Konzept 6.3): Beide Seiten liegen nebeneinander in einem Band, das waagrecht scrollt und je Seite einrastet (`hv-tuetenfoto-band`). Die nicht gezeigte Seite ist für Vorlesehilfen ausgeblendet.
+- **Wischen** (Konzept 6.3; die zweite Wischgeste der App ist das `Reiterband` in «Anlagen»): Beide Seiten liegen nebeneinander in einem Band, das waagrecht scrollt und je Seite einrastet (`hv-tuetenfoto-band`). Die nicht gezeigte Seite ist für Vorlesehilfen ausgeblendet.
 - **Ohne Wischen:** Unten im Foto steht die Anzeige der Seite (`hv-tuetenfoto-marke`: zwei Punkte und «Vorderseite» oder «Rückseite», `ink-on-brand` auf `surface-brand`). Sie ist eine Taste über die ganze Breite des Fotos, `size-touch-regal` hoch, mit dem Namen «Vorderseite, Rückseite zeigen» in der Gruppe «Seite der Tüte». Wischen greift auch auf ihr. In der grossen Ansicht schieben die Pfeiltasten das Band.
 - Mit `onVergroessern` öffnet ein Tipp aufs Foto die grosse Ansicht mit derselben Seite («Tütenfoto vergrössern», Zeichen `vergroessern` oben rechts).
 - Nur eine Seite vorhanden: diese Seite ohne Anzeige und ohne Wischen.

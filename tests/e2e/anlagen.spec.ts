@@ -58,7 +58,7 @@ const zeile = (page: Page, name: string) =>
 const listeZeigen = (page: Page) =>
   page.getByRole('button', { name: 'Belegung als Liste anzeigen', exact: true }).click();
 
-test('NV4-AK4 Indoor zeigt je Ebene die Gefässe mit Belegung und Sorten als Wort und die Anzuchtboxen mit Inhalt; Zeilen 68 px, kein waagrechtes Scrollen', async ({
+test('NV4-AK4 die Karte zeigt je Ebene die Gefässe mit Belegung und Sorten als Wort und die Anzuchtboxen mit Inhalt; Zeilen 68 px, kein waagrechtes Scrollen', async ({
   page,
 }) => {
   await oeffnen(page, belegtesRegal(), '/#/anlagen');
@@ -117,18 +117,7 @@ test('NV4-AK5 ein Tipp öffnet das Gefäss, die Box oder bei W die Messmaske', a
   await expect(page).toHaveURL(/#\/messen\/R-W$/);
 });
 
-test('NV4-AK6 Outdoor ohne Anlage: leerer Zustand mit «Anlage anlegen» und Hinweis auf die Dachterrasse', async ({
-  page,
-}) => {
-  await oeffnen(page, belegtesRegal(), '/#/anlagen?standort=outdoor');
-  await expect(page.getByText('Noch keine Outdoor-Anlage')).toBeVisible();
-  await expect(page.getByText(/Dachterrasse/)).toBeVisible();
-  await expect(page.locator('a.hv-belegung')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Anlage anlegen', exact: true }).click();
-  await expect(page).toHaveURL(/#\/anlage\/neu$/);
-});
-
-test('NV4-AK6 AA-AK2 ohne Anlage zeigt Indoor «Noch keine Anlage» mit «Anlage anlegen»', async ({ page }) => {
+test('NV4-AK6 AA-AK2 ohne Anlage zeigt «Noch keine Anlage» mit «Anlage anlegen»', async ({ page }) => {
   await oeffnen(page, { ...leeresRegal(), anlage: [], bereich: [] }, '/#/anlagen');
   await expect(page.getByText('Noch keine Anlage', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Anlage anlegen', exact: true })).toHaveCount(1);

@@ -415,7 +415,6 @@ export function Saeen({
             symbol: 'saeen',
             route: {
               name: 'anlagen',
-              ...(anlage?.standort === 'outdoor' ? { standort: 'outdoor' as const } : {}),
               ...(anlage ? { anzucht: anlage.kuerzel } : {}),
             },
           }}
