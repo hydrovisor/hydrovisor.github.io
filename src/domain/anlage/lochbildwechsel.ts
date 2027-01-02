@@ -2,6 +2,7 @@
 // Plan 414): Pflanzen, Reservierungen und Töpfe zwischen zwei Gefässen. Gemeinsam für «Gefäss ändern», «Gefäss
 // erfassen» und «Gefäss entfernen». Rein.
 import { deckelBelegung, topfOrt } from '../pflanzung/topf.ts';
+import { zurueckstellZiel } from '../pflanzung/zurueckstellen.ts';
 import { sorteDesSatzes } from '../sorten/titel.ts';
 import { zeilen, type Teile } from './teile.ts';
 
@@ -83,23 +84,33 @@ export function sortenDer(teile: Teile, satzIds: readonly string[]): string[] {
  * einem fremden hier zwei Töpfe im selben Loch oder nähme ihm das Loch; ein eigener anderswo verschwände still von dort
  * (Plan 405 A2, Plan 407).
  */
-export function toepfeUnterwegs(teile: Teile, platzId: string): string[] {
+export function toepfeUnterwegs(teile: Teile, platzId: string): { netztopfId: string; text: string }[] {
   return deckelBelegung(teile, platzId).flatMap((l) => {
     const ort = l.netztopfId && l.zustand !== 'belegt' ? topfOrt(teile, l.netztopfId) : undefined;
     if (!ort) return [];
     if (ort.platzId === platzId && ort.heimPlatzId !== platzId)
-      return [`Topf ${ort.kennung} steht noch in Loch ${String(l.lochNr)}`];
+      return [
+        { netztopfId: ort.netztopfId, text: `Topf ${ort.kennung} steht noch in Loch ${String(l.lochNr)}` },
+      ];
     return l.abwesend && ort.platzId !== platzId
-      ? [`Topf ${l.abwesend.replace(' auf ', ' steht noch auf ')}`]
+      ? [
+          {
+            netztopfId: ort.netztopfId,
+            text: `Topf ${l.abwesend.replace(' auf ', ' steht noch auf ')}`,
+          },
+        ]
       : [];
   });
 }
 
-/** Was ein anderes Lochbild hindert: zuerst Pflanzen und Reservierungen, sonst Töpfe zwischen zwei Gefässen */
+/**
+ * Was ein anderes Lochbild hindert: zuerst Pflanzen und Reservierungen, sonst Töpfe zwischen zwei Gefässen.
+ * `toepfe_station`: alle davon gehen mit «Zurückstellen» heim
+ */
 export function lochbildHindernis(
   teile: Teile,
   platzId: string,
-): { art: 'pflanzen' | 'toepfe'; grund: string } | undefined {
+): { art: 'pflanzen' | 'toepfe_station' | 'toepfe'; grund: string } | undefined {
   const pflanzen = pflanzenAmPlatz(teile, platzId);
   if (pflanzen.length > 0) {
     const sorten = sortenDer(
@@ -109,5 +120,9 @@ export function lochbildHindernis(
     return { art: 'pflanzen', grund: `im Gefäss stehen Pflanzen (${sorten.join(', ')})` };
   }
   const unterwegs = toepfeUnterwegs(teile, platzId);
-  return unterwegs.length > 0 ? { art: 'toepfe', grund: unterwegs.join(', ') } : undefined;
+  if (unterwegs.length === 0) return undefined;
+  return {
+    art: unterwegs.every((u) => zurueckstellZiel(teile, u.netztopfId)) ? 'toepfe_station' : 'toepfe',
+    grund: unterwegs.map((u) => u.text).join(', '),
+  };
 }

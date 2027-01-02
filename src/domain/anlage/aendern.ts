@@ -71,7 +71,7 @@ export function festeDosisPruefen(teile: Teile, platzId: string, festeDosis: boo
     f.push(umschaltenGesperrt(`zuerst umsetzen oder beenden (${wer.join(', ')})`));
   }
   const unterwegs = toepfeUnterwegs(teile, platzId);
-  if (unterwegs.length > 0) f.push(umschaltenGesperrt(unterwegs.join(', ')));
+  if (unterwegs.length > 0) f.push(umschaltenGesperrt(unterwegs.map((u) => u.text).join(', ')));
   return f;
 }
 

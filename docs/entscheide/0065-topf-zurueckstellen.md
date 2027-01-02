@@ -16,7 +16,7 @@ Endet eine Pflanze auf der Station, bleibt ihr leerer 8-cm-Topf dort stehen. «V
 
 - Ist das Heimloch nach einem früheren «Verschieben» besetzt, kommt der Topf in das Loch, das dadurch leer steht. Die Kennung bleibt, «Verschieben» bringt danach beide Töpfe nach Hause.
 - Zurückstellen geht auch, wenn Station oder Heimgefäss entfernt ist.
-- «Wiederherstellen» der Pflanze holt den Topf wieder auf die Station. Ist er vergeben oder nach einem Deckeltausch weggefallen, steht sie ohne Topf da, mit Hinweis.
+- «Wiederherstellen» der Pflanze holt den Topf wieder auf die Station. Ist er vergeben oder nach einem Deckeltausch weggefallen, steht sie ohne Topf da, mit Hinweis. Steht in ihrem Loch inzwischen ein anderer fremder Topf, sperrt die App das Wiederherstellen, bis er zurückgestellt ist.
 
 ## Folgen
 

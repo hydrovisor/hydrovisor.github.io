@@ -288,6 +288,12 @@ export function topfgroesseErlaubt(
   return mm === 40 && jeLochAnlage && !festeDosis;
 }
 
+const ERFASSEN_RAT = {
+  pflanzen: 'Zuerst umsetzen oder beenden.',
+  toepfe_station: 'Zuerst zurückstellen oder Deckel und Station wie vorher wählen.',
+  toepfe: 'Zuerst Deckel und Station wie vorher wählen, danach verschieben.',
+} as const;
+
 /**
  * Entferntes Gefäss mit anderem Lochbild oder anderer Rolle neu erfassen (Plan 414): Das Angleichen der Töpfe stornierte
  * sonst still einen Topf, der anderswo steht oder eine Pflanze trägt. Mit gleichem Deckel und gleicher Rolle bleiben
@@ -306,11 +312,7 @@ function uebernehmenPruefen(
   if (vorher && lochbildGleich(vorher, nachher) && (alt?.feste_dosis ?? false) === e.festeDosis) return [];
   const hindernis = lochbildHindernis(teile, platz.id);
   if (!hindernis) return [];
-  const rat =
-    hindernis.art === 'pflanzen'
-      ? 'Zuerst umsetzen oder beenden.'
-      : 'Zuerst zurückstellen oder Deckel und Station wie vorher wählen.';
-  return [{ feld: 'deckel', grund: `Erfassen gesperrt: ${hindernis.grund}. ${rat}` }];
+  return [{ feld: 'deckel', grund: `Erfassen gesperrt: ${hindernis.grund}. ${ERFASSEN_RAT[hindernis.art]}` }];
 }
 
 export function erfassenPruefen(teile: Teile, e: ErfassenEingabe): Verstoss[] {

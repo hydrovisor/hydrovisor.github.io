@@ -115,7 +115,7 @@ export function endzustand(
   if (!e) return undefined;
   const grund = grundVon(e);
   const text = grund === 'ausfall' ? datenVon(e)['text'] : undefined;
-  const gesperrt = lochSperre(teile, z);
+  const gesperrt = lochSperre(teile, z) ?? topfSperre(teile, z);
   return {
     grund,
     ereignisId: e.id,
@@ -142,6 +142,24 @@ function lochSperre(teile: Teile, z: Zustand): string | undefined {
     (p) => p.id === z.platz_id,
   )?.kennung;
   return `Loch ${kennung ?? ''}.${String(loch)} inzwischen belegt, zuerst verschieben`;
+}
+
+/**
+ * Sperrtext, wenn im Stationsloch inzwischen ein anderer fremder Topf steht (Plan 414, Prüfer Runde 1): Sonst stünden mit
+ * dem zurückgeholten Topf zwei im selben Loch. Die eigenen Töpfe der Station zählen nicht.
+ */
+function topfSperre(teile: Teile, z: Zustand): string | undefined {
+  if (!z.platz_id || !istStation(teile, z.platz_id)) return undefined;
+  const loch = Number(z.loch_nr);
+  const anderer = zeilen<{ id: string }>(teile, 'netztopf')
+    .filter((n) => n.id !== z.netztopf_id)
+    .map((n) => topfOrt(teile, n.id))
+    .find((o) => o?.platzId === z.platz_id && o.lochNr === loch && o.heimPlatzId !== z.platz_id);
+  if (!anderer) return undefined;
+  const station = zeilen<{ id: string; kennung: string }>(teile, 'platz').find(
+    (p) => p.id === z.platz_id,
+  )?.kennung;
+  return `Loch ${station ?? ''}.${String(loch)} inzwischen mit Topf ${anderer.kennung} belegt, zuerst zurückstellen`;
 }
 
 const neu = (id: string, felder: Record<string, unknown>): Schritt => ({
