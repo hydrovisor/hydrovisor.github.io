@@ -47,6 +47,7 @@ export const SYMBOLE = [
   // Tasten (Plan 401, Entscheid 0060): je Handlung ein Symbol
   'weiter',
   'zurueck',
+  'naechster',
   'rueckgaengig',
   'schliessen',
   'heute',

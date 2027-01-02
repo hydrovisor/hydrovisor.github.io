@@ -56,6 +56,7 @@ immer neben einem Wort oder trägt einen zugänglichen Namen; es ersetzt nie den
 | `kein_netz` | Funkwellen, durchgestrichen | kein Netz beim Hochladen oder Lesen |
 | `weiter` | Pfeil nach rechts | «Weiter», «Diese säen», «Nächste Aufgabe» |
 | `zurueck` | Winkel nach links | «Zurück» |
+| `naechster` | Winkel nach rechts | nächstes Gefäss im Kopf der Maske «Gefäss» (Plan 417) |
 | `rueckgaengig` | Pfeil zurück im Bogen | «Rückgängig» |
 | `schliessen` | Kreuz | «Abwählen», «Abbrechen» |
 | `heute` | Kalenderblatt mit Haken | «Zu Heute» |
@@ -114,6 +115,7 @@ nimmt ein Wort dieser Tabelle oder ergänzt es hier; `tests/unit/tasten-symbol.t
 | Festhalten, bestätigen | «Speichern», «Speichern …», «… speichern», «Speichern und Etikett drucken», «Speichern und nächstes erfassen», «Übernehmen», «Alle übernehmen», «Vorschlag übernehmen», «Erledigt», «Alles ok», «Pegel ok», «Wurzeln ok», «Deckel geöffnet», «Abdeckung entfernt», «Nachgefüllt», «… gegeben», «Als gedruckt bestätigen», «Saatempfehlung bestätigen», «Ohne Rückseite», «Ohne Rückseite speichern», «Auskneifen und weiter», «Blüte nutzen, weiter» | `haken` |
 | Weitergehen | «Weiter», «Weiter mit …», «Weiter wechseln», «Fortsetzen», «… fortsetzen», «Nächste Aufgabe: …», «Diese säen», «Ohne KI weiter», «Ohne Rückseite weiter» | `weiter` |
 | Zurückgehen | «Zurück», «Zurück zu …», «Alle Gemüse» | `zurueck` |
+| Zum Nachbargefäss blättern | Kennung des Ziels unter dem Winkel, «2.2» | `zurueck`, `naechster` |
 | Abbrechen, schliessen | «Abbrechen», «Wechsel abbrechen», «Schliessen», «Feld schliessen», «Abwählen» | `schliessen` |
 | Rückgängig machen | «Rückgängig», «Wiederherstellen», «Wieder vorrätig» | `rueckgaengig` |
 | Dazunehmen | «… hinzufügen», «… erfassen», «Anlage anlegen», «Weitere» | `plus` |
