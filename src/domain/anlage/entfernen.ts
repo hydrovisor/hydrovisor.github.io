@@ -1,7 +1,7 @@
 // Gefäss entfernen und wiederherstellen (UC3 Entfernen, Konzept 8.1; Plan 21 A10). Rein.
 import type { Vorgang } from '../datenpfad/erfassung.ts';
 import { kalendertag, tageZwischen, type Zeitzone } from '../zeit.ts';
-import { pflanzenAmPlatz, sortenDer } from './aendern.ts';
+import { pflanzenAmPlatz, sortenDer } from './lochbildwechsel.ts';
 import type { Teile } from './teile.ts';
 
 export interface Hindernis {

@@ -130,7 +130,7 @@ nimmt ein Wort dieser Tabelle oder ergänzt es hier; `tests/unit/tasten-symbol.t
 | Leeren | «Leeren» | `leeren` |
 | Umsetzen | «Umsetzen», «Wie geplant umsetzen» | `umsetzen` |
 | Ziel wählen | «Ziel wählen», «Anderes Loch», «Box wechseln» | `ziel` |
-| Verschieben | «Verschieben» | `verschieben` |
+| Verschieben | «Verschieben», «Zurückstellen» | `verschieben` |
 | Abernten | «Abernten», «Alle … abernten», «Jetzt abernten», «Sofort ernten und beenden» | `ernte` |
 | Teilernte | «Teilernte» | `teilernte` |
 | Phase wechseln | «Phase wechseln», «Phase» | `phase` |
